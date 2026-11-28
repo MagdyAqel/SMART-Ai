@@ -26,7 +26,7 @@ export const saveGemini = (key, model) => {
 
 const KIND = { written: "تقرير مكتوب", prompt: "أمر كتبه المتعلم ونتيجة الأداة", image: "تصميم صورة (رابط + وصف)", video: "فيديو (رابط + وصف)", file: "ملف (رابط + وصف)" };
 
-function prompt(task, sub) {
+function prompt(task, sub, hasPdf = false) {
   const rubric = (task.rubric || [])
     .map((r, i) => `${i + 1}. ${r.criterion} (من ${r.points} درجة)${r.description ? `: ${r.description}` : ""}`)
     .join("\n");
@@ -46,7 +46,7 @@ ${rubric}
 ${linkNote}
 
 <تسليم_المتعلم>
-${sub.type === "prompt" ? "الأمر:\n" : ""}${sub.answer || "(فارغ)"}
+${hasPdf ? "سلّم المتعلم عمله في ملف PDF المرفق أعلاه؛ قيّم محتوى الملف.\nملاحظة المتعلم: " : ""}${sub.type === "prompt" ? "الأمر:\n" : ""}${sub.answer || (hasPdf ? "(لا ملاحظة)" : "(فارغ)")}
 ${sub.output ? `\nنتيجة الأداة:\n${sub.output}` : ""}
 </تسليم_المتعلم>
 
@@ -54,7 +54,7 @@ ${sub.output ? `\nنتيجة الأداة:\n${sub.output}` : ""}
 }
 
 /** يعيد { scores, feedback } مقترحاً من Gemini. */
-export async function gradeWithGemini(task, sub) {
+export async function gradeWithGemini(task, sub, pdfBase64 = null) {
   const key = geminiKey();
   if (!key) throw new Error("أضف مفتاح Gemini أولاً.");
   const n = (task.rubric || []).length;
@@ -62,7 +62,13 @@ export async function gradeWithGemini(task, sub) {
     method: "POST",
     headers: { "Content-Type": "application/json", "x-goog-api-key": key },
     body: JSON.stringify({
-      contents: [{ role: "user", parts: [{ text: prompt(task, sub) }] }],
+      contents: [{
+        role: "user",
+        parts: [
+          ...(pdfBase64 ? [{ inline_data: { mime_type: "application/pdf", data: pdfBase64 } }] : []),
+          { text: prompt(task, sub, Boolean(pdfBase64)) },
+        ],
+      }],
       generationConfig: {
         temperature: 0.2,
         responseMimeType: "application/json",

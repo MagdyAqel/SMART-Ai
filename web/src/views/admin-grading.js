@@ -4,6 +4,7 @@ import { collectionGroup, doc, getDoc, getDocs, increment, serverTimestamp, upda
 import { FREE_PLAN, db } from "../firebase.js";
 import { loadCourses, state } from "../store.js";
 import { ar, errorMessage, esc, spinner, toast } from "../ui.js";
+import { loadPdfBase64, pdfUrl } from "../pdf-store.js";
 import { DEFAULT_MODEL, geminiKey, geminiModel, gradeWithGemini, saveGemini } from "../gemini-grade.js";
 
 const TASK_XP = 30;
@@ -61,8 +62,9 @@ export async function render(el, _params, qs) {
                 <p class="muted small">${esc(c?.title || s.courseId)} ← ${esc(l?.title || s.lessonId)}</p>
                 <h2>${KIND[s.type] || ""} ${esc(t?.title || "مهمة")}</h2>
                 <details><summary>المطلوب من المتدرب</summary><p>${esc(t?.instructions || "")}</p>${t?.deliver ? `<p class="muted">يسلّم: ${esc(t.deliver)}</p>` : ""}</details>
+                ${s.file ? `<p><button class="btn small open-pdf" type="button">📄 عرض ملف PDF: ${esc(s.file.name)}</button> <span class="muted small">${ar(Math.max(1, Math.round(s.file.size / 1024)))} ك.ب</span></p>` : ""}
                 ${s.link ? `<p>🔗 <a href="${esc(s.link)}" target="_blank" rel="noopener noreferrer" dir="ltr">${esc(s.link)}</a></p>` : ""}
-                ${s.answer ? `<div class="sub-answer"><b>${s.type === "prompt" ? "الأمر" : s.link ? "الوصف" : "الإجابة"}:</b><p>${esc(s.answer).replace(/\n/g, "<br>")}</p></div>` : ""}
+                ${s.answer ? `<div class="sub-answer"><b>${s.type === "prompt" ? "الأمر" : s.link ? "الوصف" : s.file ? "ملاحظة المتعلم" : "الإجابة"}:</b><p>${esc(s.answer).replace(/\n/g, "<br>")}</p></div>` : ""}
                 ${s.output ? `<div class="sub-answer"><b>نتيجة الأداة:</b><p>${esc(s.output).replace(/\n/g, "<br>")}</p></div>` : ""}
                 <table class="data-table rubric-table"><thead><tr><th>المعيار</th><th>الدرجة</th></tr></thead><tbody>
                   ${rubric
@@ -122,7 +124,8 @@ export async function render(el, _params, qs) {
       autoBtn.disabled = true;
       status.textContent = "يصحّح Gemini…";
       try {
-        const { scores, feedback } = await gradeWithGemini(t, s);
+        const pdf = s.file ? await loadPdfBase64(s.ref) : null;
+        const { scores, feedback } = await gradeWithGemini(t, s, pdf);
         scores.forEach((v, k) => (form[`c${k}`].value = v));
         if (!form.feedback.value.trim()) form.feedback.value = feedback;
         calc();
@@ -136,6 +139,22 @@ export async function render(el, _params, qs) {
       }
     };
     autoBtn.addEventListener("click", auto);
+    // عرض الملف داخل البطاقة مع زر تنزيل (فتح نافذة جديدة بعد التحميل يمنعه بعض المتصفحات)
+    const openBtn = form.querySelector(".open-pdf");
+    openBtn?.addEventListener("click", async () => {
+      openBtn.disabled = true;
+      try {
+        const url = await pdfUrl(s.ref);
+        openBtn.insertAdjacentHTML("afterend", `<span class="pdf-view">
+          <a class="btn small" href="${url}" download="${esc(s.file.name)}">⬇️ تنزيل</a>
+          <a class="btn small" href="${url}" target="_blank" rel="noopener">↗ فتح في نافذة</a>
+          <iframe src="${url}" title="${esc(s.file.name)}"></iframe></span>`);
+        openBtn.remove();
+      } catch (er) {
+        toast(errorMessage(er));
+        openBtn.disabled = false;
+      }
+    });
     if (s.status !== "graded") autos.push(auto);
     form.addEventListener("submit", async (e) => {
       e.preventDefault();

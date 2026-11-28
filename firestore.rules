@@ -78,13 +78,25 @@ service cloud.firestore {
         // الخطة المجانية: يسلّم المتدرب واجبه بنفسه (نص أو رابط) بحالة «بانتظار التصحيح» بلا درجة،
         // ويصحّحه المشرف. (مع الدوال السحابية تكتبه الدالة بعد التصحيح الآلي.)
         allow create: if isOwner(uid) && freeMode()
-          && request.resource.data.keys().hasOnly(['courseId', 'lessonId', 'taskId', 'taskKey', 'type', 'answer', 'output', 'link', 'status', 'createdAt', 'name'])
+          && request.resource.data.keys().hasOnly(['courseId', 'lessonId', 'taskId', 'taskKey', 'type', 'answer', 'output', 'link', 'file', 'status', 'createdAt', 'name'])
+          && (!('file' in request.resource.data) || (request.resource.data.file is map
+              && request.resource.data.file.chunks is int && request.resource.data.file.chunks <= 6
+              && request.resource.data.file.size is int && request.resource.data.file.size <= 4194304))
           && request.resource.data.status == 'submitted'
           && request.resource.data.answer is string && request.resource.data.answer.size() <= 8000
           && (!('output' in request.resource.data) || (request.resource.data.output is string && request.resource.data.output.size() <= 8000))
           && (!('link' in request.resource.data) || (request.resource.data.link is string && request.resource.data.link.size() <= 1000));
         allow update: if isAdmin();
         allow delete: if false;
+
+        // ملف PDF مقسّماً إلى أجزاء (الخطة المجانية بلا Storage): يكتبه صاحبه مرة واحدة، ويقرؤه هو والمشرف
+        match /chunks/{chunkId} {
+          allow read: if isOwner(uid) || isAdmin();
+          allow create: if isOwner(uid) && freeMode()
+            && request.resource.data.keys().hasOnly(['i', 'data'])
+            && request.resource.data.data is string && request.resource.data.data.size() <= 950000;
+          allow update, delete: if false;
+        }
       }
 
       // سجل المحاولات: إضافة وقراءة فقط.
