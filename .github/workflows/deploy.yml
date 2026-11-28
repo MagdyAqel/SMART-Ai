@@ -57,10 +57,11 @@ jobs:
 
       - name: تجهيز الصور الجديدة للموقع
         if: steps.check.outputs.ready == 'true'
+        continue-on-error: true
         timeout-minutes: 8
         run: |
           # تثبيت ffmpeg بحدّ زمني حتى لا يعلّق النشر إن تأخر مستودع الحزم
-          command -v ffmpeg > /dev/null || timeout 240 sudo apt-get install -y -qq ffmpeg > /dev/null 2>&1 || true
+          command -v ffmpeg > /dev/null || (timeout 120 sudo apt-get update -qq && timeout 240 sudo apt-get install -y -qq ffmpeg) > /dev/null 2>&1 || true
           node content/tools/sync-media.mjs
 
       - name: حفظ مفتاح Claude في خزنة الأسرار

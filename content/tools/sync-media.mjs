@@ -9,13 +9,34 @@ import { fileURLToPath } from "node:url";
 
 const ROOT = resolve(fileURLToPath(new URL(".", import.meta.url)), "../..");
 const out = (...p) => join(ROOT, "web/public/media", ...p);
-const newer = (src, dst) => !existsSync(dst) || statSync(src).mtimeMs > statSync(dst).mtimeMs;
+// في GitHub Actions تأخذ كل الملفات وقت السحب نفسه، فلا معنى لمقارنة أوقات التعديل هناك:
+// نحوّل فقط الصور التي لا نسخة لها في الموقع، أما النسخ المحفوظة في المستودع فتُستخدم كما هي.
+const CI = Boolean(process.env.CI);
+const newer = (src, dst) => !existsSync(dst) || (!CI && statSync(src).mtimeMs > statSync(dst).mtimeMs);
+let hasFfmpeg = true;
+try {
+  execFileSync("ffmpeg", ["-version"], { stdio: "ignore" });
+} catch {
+  hasFfmpeg = false;
+}
 let n = 0;
+let skipped = 0;
 function convert(src, dst, width) {
   if (!newer(src, dst)) return;
+  if (!hasFfmpeg) {
+    // لا ffmpeg: لا نوقف النشر؛ الصورة الجديدة تُضاف في النشر التالي حين يتوفر
+    console.warn(`::warning::لم تُحوَّل ${src.replace(ROOT + "/", "")} لعدم توفر ffmpeg`);
+    skipped++;
+    return;
+  }
   mkdirSync(join(dst, ".."), { recursive: true });
-  execFileSync("ffmpeg", ["-v", "error", "-y", "-i", src, "-vf", `scale='min(${width},iw)':-2`, "-q:v", "3", dst]);
-  n++;
+  try {
+    execFileSync("ffmpeg", ["-v", "error", "-y", "-i", src, "-vf", `scale='min(${width},iw)':-2`, "-q:v", "3", dst]);
+    n++;
+  } catch (err) {
+    console.warn(`::warning::تعذّر تحويل ${src.replace(ROOT + "/", "")}: ${err.message}`);
+    skipped++;
+  }
 }
 for (const dir of readdirSync(join(ROOT, "content"))) {
   if (!/^skill-\d+$/.test(dir)) continue;
@@ -28,4 +49,4 @@ for (const dir of readdirSync(join(ROOT, "content"))) {
 }
 const covers = join(ROOT, "content/images/covers");
 if (existsSync(covers)) for (const f of readdirSync(covers)) if (/\.(jpe?g|png|webp)$/i.test(f)) convert(join(covers, f), out("covers", f.replace(/\.\w+$/, ".jpg")), 1200);
-console.log(`تمت مزامنة ${n} صورة.`);
+console.log(`تمت مزامنة ${n} صورة${skipped ? `، وتُركت ${skipped}` : ""}.`);
