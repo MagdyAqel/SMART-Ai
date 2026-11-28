@@ -926,3 +926,19 @@ input[type="search"] { padding: 0.45rem 0.7rem; border: 1px solid var(--border);
 .sub-list { list-style: none; padding: 0; margin: 0; display: grid; gap: 0.6rem; }
 .sub-list li { border-bottom: 1px solid var(--border); padding-bottom: 0.5rem; }
 .tabs-row { margin-bottom: 0.75rem; }
+
+/* مهمة الدرس: بطاقة بارزة وشريط يشير إليها أعلى الدرس */
+.task-banner { font: inherit; width: 100%; text-align: start; cursor: pointer; display: flex; gap: 0.4rem; align-items: center; flex-wrap: wrap; margin: 0.25rem 0 1rem; padding: 0.6rem 0.9rem;
+  border-radius: 12px; background: var(--primary-soft); color: var(--text); text-decoration: none; border: 1px solid var(--primary); }
+.task-banner:hover { filter: brightness(0.97); }
+.task-card { border: 2px solid var(--primary); background: linear-gradient(0deg, var(--surface), var(--surface)) padding-box;
+  box-shadow: 0 6px 22px rgb(15 118 110 / 0.12); scroll-margin-top: 80px; }
+.task-card.done { border-color: var(--ok, #16a34a); }
+.task-head { display: flex; gap: 0.75rem; align-items: center; margin-bottom: 0.5rem; }
+.task-icon { font-size: 1.8rem; line-height: 1; width: 2.6rem; height: 2.6rem; display: grid; place-items: center;
+  border-radius: 12px; background: var(--primary-soft); }
+.task-kicker { margin: 0; color: var(--primary); font-weight: 700; font-size: 0.9rem; }
+.task-card h2 { margin: 0.1rem 0 0; font-size: 1.3rem; }
+.task-deliver { background: var(--surface-2); border-radius: 10px; padding: 0.55rem 0.8rem; }
+.task-foot { margin-top: 0.8rem; align-items: center; }
+.task-go { font-size: 1.05rem; padding: 0.65rem 1.3rem; }

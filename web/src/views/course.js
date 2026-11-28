@@ -94,9 +94,9 @@ export async function render(el, { courseId }) {
           const tasks = (l.tasks || [])
             .map((t) => {
               const r = p.tasks?.[taskKey(skill.id, l.id, t.id)];
-              return `<a class="task-chip ${r?.passed ? "ok" : ""}" href="#/task/${esc(skill.id)}/${esc(l.id)}/${esc(t.id)}">${
-                t.type === "prompt" ? "💬" : "📝"
-              } ${esc(t.title)}${r ? ` · ${ar(r.best)}%` : ""}</a>`;
+              return `<a class="task-chip ${r?.passed ? "ok" : ""}" href="#/task/${esc(skill.id)}/${esc(l.id)}/${esc(t.id)}">📌 مهمة: ${esc(t.title)}${
+                r ? ` · ${r.passed ? "✓ " : ""}${ar(r.best)} / ١٠٠` : ""
+              }</a>`;
             })
             .join("");
           return `<li class="${d ? "done" : ""}">

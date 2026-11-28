@@ -22,6 +22,7 @@ export async function render(el, { courseId, lessonId }) {
     <article class="card lesson">
       <p class="muted">الدرس ${ar(idx + 1)} من ${ar(course.lessons.length)}</p>
       <h1>${esc(lesson.title)}</h1>
+      ${tasks.length ? `<button type="button" class="task-banner" id="to-task">📌 لهذا الدرس مهمة: <b>${esc(tasks[0].title)}</b> <span aria-hidden="true">↓</span></button>` : ""}
       ${(lesson.media || []).map(renderMedia).join("")}
       ${renderSteps(lesson.steps)}
       ${(lesson.content || []).map((para) => `<p>${esc(para)}</p>`).join("")}
@@ -32,20 +33,27 @@ export async function render(el, { courseId, lessonId }) {
     </dialog>
     ${
       tasks.length
-        ? `<section class="card">
-            <h2>📌 مهمة الدرس</h2>
-            <p class="muted">طبّق ما تعلّمته في عمل ختامي قصير، وسلّمه هنا ليصحّحه المدرّب وفق معايير واضحة.</p>
-            <ul class="task-list">${tasks
-              .map((t) => {
-                const r = results[taskKey(course.id, lesson.id, t.id)];
-                const status = r ? (r.passed ? `<span class="tag d1">✓ اجتزت · ${ar(r.best)} / ١٠٠</span>` : `<span class="tag d3">أفضل نتيجة ${ar(r.best)} / ١٠٠</span>`) : "";
-                const kind = { written: "📝 تقرير مكتوب", prompt: "💬 أمر ونتيجته", image: "🖼️ تصميم صورة", video: "🎬 فيديو قصير", file: "📎 ملف" }[t.type] || "📝 مهمة";
-                return `<li><div><b>${esc(t.title)}</b> ${status}<p class="muted small">${kind}${t.deliver ? ` · ${esc(t.deliver)}` : ""}</p></div><a class="btn ${r?.passed ? "" : "primary"} small" href="#/task/${esc(course.id)}/${esc(lesson.id)}/${esc(t.id)}">${
-                  r ? "حاول مجدداً" : "ابدأ المهمة"
-                }</a></li>`;
-              })
-              .join("")}</ul>
-          </section>`
+        ? tasks
+            .map((t) => {
+              const r = results[taskKey(course.id, lesson.id, t.id)];
+              const kind = { written: "📝 تقرير مكتوب", prompt: "💬 أمر ونتيجته", image: "🖼️ تصميم صورة", video: "🎬 فيديو قصير", file: "📎 ملف" }[t.type] || "📝 مهمة";
+              const status = r
+                ? r.passed
+                  ? `<span class="tag d1">✓ اجتزت · ${ar(r.best)} / ١٠٠</span>`
+                  : `<span class="tag d3">أفضل نتيجة ${ar(r.best)} / ١٠٠</span>`
+                : `<span class="tag">لم تُسلَّم بعد</span>`;
+              return `<section class="card task-card ${r?.passed ? "done" : ""}" id="lesson-task">
+                <div class="task-head"><span class="task-icon" aria-hidden="true">📌</span>
+                  <div><p class="task-kicker">مهمة الدرس · ${kind}</p><h2>${esc(t.title)}</h2></div></div>
+                <p>${esc(t.instructions)}</p>
+                ${t.deliver ? `<p class="task-deliver"><b>ما تسلّمه:</b> ${esc(t.deliver)}</p>` : ""}
+                <div class="row wrap between task-foot">${status}
+                  <a class="btn ${r?.passed ? "" : "primary"} task-go" href="#/task/${esc(course.id)}/${esc(lesson.id)}/${esc(t.id)}">${
+                    r ? "افتح المهمة" : "ابدأ المهمة ←"
+                  }</a></div>
+              </section>`;
+            })
+            .join("")
         : ""
     }
     <div class="actions">
@@ -64,6 +72,9 @@ export async function render(el, { courseId, lessonId }) {
     }),
   );
   viewer.addEventListener("click", () => viewer.close());
+  el.querySelector("#to-task")?.addEventListener("click", () =>
+    el.querySelector("#lesson-task")?.scrollIntoView({ behavior: "smooth", block: "start" }),
+  );
   el.querySelector("#quiz")?.addEventListener("click", () => startLessonQuiz(course, lesson));
   el.querySelector("#ask")?.addEventListener("click", () => {
     state.tutorPrefill = null;
