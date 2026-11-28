@@ -1403,7 +1403,7 @@ SPECS = {
     "storybook": ("skill-03", STORYBOOK_L),
     "gemini": ("skill-04", GEMINI_L),
     "notebooklm": ("skill-04", NOTEBOOK_L),
-    "forms-classroom": ("skill-04", FORMS_L),
+    # درس Google Forms وClassroom حُذف (نوفمبر 2026): لا يعدّهما صاحب المشروع أدوات ذكاء اصطناعي
     "notebook-sources": ("skill-12", NB_SOURCES),
     "audio-video": ("skill-12", NB_AUDIO),
     "mindmap-reports": ("skill-12", NB_MINDMAP),

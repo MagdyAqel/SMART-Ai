@@ -2,7 +2,7 @@
   "badge": "المهارة 4",
   "skillName": "أدوات الذكاء الاصطناعي من Google",
   "title": "أدوات Google <em>في خدمة صفّك</em>",
-  "definition": "<b>أدوات Google الذكية:</b> Gemini لصياغة الخطط والأنشطة، وNotebookLM للإجابة من مصادرك أنت، والنماذج والصفوف الرقمية لبناء الاختبارات وتحليل نتائجها.",
+  "definition": "<b>أدوات Google الذكية:</b> Gemini لصياغة الخطط والأنشطة، وGemini Notebook (NotebookLM) للإجابة من مصادرك أنت وتوليد أسئلة التقويم منها.",
   "pillarsTitle": "سير عمل الاختبار الذكي",
   "pillars": [
     {
@@ -77,11 +77,6 @@
       "name": "NotebookLM",
       "text": "ملخصات وأسئلة من مصادرك.",
       "icon": "book-open"
-    },
-    {
-      "name": "النماذج",
-      "text": "اختبارات تُصحَّح تلقائياً.",
-      "icon": "list-checks"
     }
   ],
   "checkTitle": "قبل أن تعتمد المُخرَج",
