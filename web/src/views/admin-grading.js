@@ -5,7 +5,7 @@ import { FREE_PLAN, db } from "../firebase.js";
 import { loadCourses, state } from "../store.js";
 import { ar, errorMessage, esc, spinner, toast } from "../ui.js";
 import { loadPdfBase64, pdfUrl } from "../pdf-store.js";
-import { DEFAULT_MODEL, geminiKey, geminiModel, gradeWithGemini, saveGemini } from "../gemini-grade.js";
+import { DEFAULT_MODEL, geminiKey, geminiModel, geminiUsage, gradeWithGemini, resetTimeLabel, saveGemini, setDailyLimit } from "../gemini-grade.js";
 
 const TASK_XP = 30;
 const KIND = { written: "📝 تقرير", prompt: "💬 أمر ونتيجته", image: "🖼️ صورة", video: "🎬 فيديو", file: "📎 ملف" };
@@ -33,6 +33,9 @@ export async function render(el, _params, qs) {
       <a class="btn ${tab === "pending" ? "primary" : ""} small" href="#/admin/grading">بانتظار التصحيح (${ar(pending.length)})</a>
       <a class="btn ${tab === "graded" ? "primary" : ""} small" href="#/admin/grading?tab=graded">المصحّحة (${ar(graded.length)})</a>
     </nav>
+    ${geminiKey() ? `<section class="card ai-quota" aria-live="polite"><div class="quota-row"><span>🤖 رصيد التصحيح الآلي اليوم</span><b class="q-num">…</b></div>
+      <div class="bar" role="progressbar" aria-label="الرصيد المتبقي" aria-valuemin="0" aria-valuemax="100"><span class="q-bar" style="width:0%"></span></div>
+      <p class="muted small q-note"></p></section>` : ""}
     <details class="card ai-key" ${geminiKey() ? "" : "open"}>
       <summary><b>🤖 التصحيح الآلي المجاني (Gemini)</b> <span class="tag ${geminiKey() ? "d1" : ""}">${geminiKey() ? "مفعّل في هذا المتصفح" : "غير مفعّل"}</span></summary>
       <ol class="small">
@@ -45,6 +48,10 @@ export async function render(el, _params, qs) {
         <button class="btn primary small" type="submit">حفظ</button>
         ${geminiKey() ? `<button class="btn ghost small" type="button" id="key-clear">حذف المفتاح</button>` : ""}
       </form>
+      <form class="row wrap" id="limit-form"><label class="small">الحدّ اليومي للتصحيحات
+        <input type="number" name="limit" min="1" max="100000" style="width:110px" /></label>
+        <button class="btn small" type="submit">حفظ الحدّ</button>
+        <a class="small" href="https://aistudio.google.com/usage" target="_blank" rel="noopener noreferrer">عرض الحدّ الفعلي في Google AI Studio ↗</a></form>
       <p class="muted small">يُرسل إلى Gemini نص المهمة ومعاييرها وإجابة المتعلم فقط، دون اسمه أو بريده. والدرجة المقترحة تراجعها ثم تحفظها بنفسك. في الخطة المجانية حدّ يومي للطلبات، وقد تستخدم Google المحتوى لتحسين خدماتها.</p>
     </details>
     ${tab === "pending" && pending.length > 1 && geminiKey() ? `<p><button class="btn" id="grade-all">🤖 صحّح الكل آلياً (${ar(pending.length)})</button> <span class="muted small" id="all-status"></span></p>` : ""}
@@ -89,6 +96,37 @@ export async function render(el, _params, qs) {
             .join("")
         : `<div class="card"><p class="muted">${tab === "graded" ? "لا مهام مصحّحة بعد." : "لا مهام بانتظار التصحيح. 🎉"}</p></div>`
     }`;
+
+  // رصيد اليوم: يُعدّ كل تصحيح آلي ناجح، ويتجدد يومياً مع تجدد حدّ Google
+  const paintQuota = async () => {
+    const box = el.querySelector(".ai-quota");
+    const lf = el.querySelector("#limit-form");
+    const u = await geminiUsage();
+    if (lf && !lf.limit.value) lf.limit.value = u.limit;
+    if (!box) return;
+    const pct = u.limit ? Math.round((u.remaining / u.limit) * 100) : 0;
+    box.querySelector(".q-num").textContent = u.exhausted ? "نفد لليوم" : `${ar(u.remaining)} من ${ar(u.limit)}`;
+    const bar = box.querySelector(".q-bar");
+    bar.style.width = `${pct}%`;
+    bar.parentElement.setAttribute("aria-valuenow", String(pct));
+    box.classList.toggle("low", pct <= 15);
+    box.querySelector(".q-note").textContent = `استُخدم اليوم ${ar(u.used)} تصحيحاً · يتجدد الرصيد الساعة ${resetTimeLabel()} بتوقيتك.${
+      u.exhausted ? " أبلغت Google أن الحدّ اليومي نفد؛ صحّح يدوياً حتى يتجدد." : ""
+    } الرقم تقديري يحسبه هذا الموقع، والحدّ الفعلي في AI Studio.`;
+  };
+  paintQuota();
+  const onUsage = () => el.isConnected && paintQuota();
+  window.addEventListener("ai-usage-changed", onUsage);
+  el.querySelector("#limit-form")?.addEventListener("submit", async (e) => {
+    e.preventDefault();
+    try {
+      await setDailyLimit(Number(e.currentTarget.limit.value) || 250);
+      toast("حُفظ الحدّ اليومي.", "success");
+      paintQuota();
+    } catch (er) {
+      toast(errorMessage(er));
+    }
+  });
 
   const keyForm = el.querySelector("#key-form");
   keyForm.addEventListener("submit", (e) => {
@@ -208,4 +246,5 @@ export async function render(el, _params, qs) {
     st.textContent = `اقتُرحت درجات ${ar(ok)} من ${ar(autos.length)}. راجع كل بطاقة واضغط «حفظ الدرجة».`;
     btn.disabled = false;
   });
+  return () => window.removeEventListener("ai-usage-changed", onUsage);
 }

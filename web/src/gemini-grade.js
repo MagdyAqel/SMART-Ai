@@ -1,6 +1,9 @@
 // تصحيح آلي مجاني بمفتاح Gemini (Google AI Studio) من متصفح المدرّب نفسه:
 // المفتاح يُحفظ في هذا المتصفح فقط (localStorage)، ولا يُرفع إلى المستودع ولا يصل إلى المتعلمين.
 // يُرسل نص المهمة ومعاييرها وإجابة المتعلم فقط، دون اسمه أو بريده. والدرجة اقتراح يراجعه المدرّب ويحفظه.
+import { doc, getDoc, increment, setDoc } from "firebase/firestore";
+import { db } from "./firebase.js";
+
 const KEY = "smart-ai:gemini-key";
 const MODEL = "smart-ai:gemini-model";
 export const DEFAULT_MODEL = "gemini-flash-latest";
@@ -23,6 +26,44 @@ export const saveGemini = (key, model) => {
   write(KEY, key.trim());
   write(MODEL, model.trim() && model.trim() !== DEFAULT_MODEL ? model.trim() : "");
 };
+
+// ---------- رصيد التصحيح الآلي اليومي
+// لا تتيح Google معرفة الرصيد المتبقي للمفتاح المجاني برمجياً، فنعدّ التصحيحات بأنفسنا في
+// settings/aiUsage (مشتركة بين أجهزة المدرّب)، ويتجدد العدّ يومياً منتصف الليل بتوقيت المحيط الهادئ
+// كما يتجدد حدّ Google. والحدّ اليومي قابل للتعديل لأن Google تغيّره من وقت لآخر.
+export const DEFAULT_DAILY = 250;
+const usageRef = () => doc(db, "settings", "aiUsage");
+export const quotaDay = () => new Date().toLocaleDateString("en-CA", { timeZone: "America/Los_Angeles" });
+
+/** { used, limit, remaining, exhausted, resetAt } لليوم الحالي. */
+export async function geminiUsage() {
+  const d = (await getDoc(usageRef()).catch(() => null))?.data() || {};
+  const limit = Number(d.limit) || DEFAULT_DAILY;
+  const today = d.day === quotaDay();
+  const used = today ? Number(d.used) || 0 : 0;
+  const exhausted = today && Boolean(d.exhausted);
+  return { used, limit, remaining: exhausted ? 0 : Math.max(0, limit - used), exhausted };
+}
+export async function setDailyLimit(limit) {
+  await setDoc(usageRef(), { limit: Math.max(1, Math.round(limit)) }, { merge: true });
+}
+async function recordUse({ exhausted = false } = {}) {
+  const day = quotaDay();
+  const d = (await getDoc(usageRef()).catch(() => null))?.data() || {};
+  const fresh = d.day !== day;
+  await setDoc(usageRef(), fresh ? { day, used: exhausted ? 0 : 1, exhausted } : exhausted ? { exhausted: true } : { used: increment(1) }, { merge: true }).catch(() => {});
+  window.dispatchEvent(new Event("ai-usage-changed"));
+}
+/** متى يتجدد الرصيد: منتصف الليل بتوقيت المحيط الهادئ، معروضاً بتوقيت المدرّب. */
+export function resetTimeLabel() {
+  const now = new Date();
+  for (let h = 1; h <= 25; h++) {
+    const t = new Date(Math.ceil(now.getTime() / 3_600_000) * 3_600_000 + (h - 1) * 3_600_000);
+    const hourLA = Number(t.toLocaleString("en-US", { timeZone: "America/Los_Angeles", hour: "numeric", hour12: false }));
+    if (hourLA === 0 || hourLA === 24) return t.toLocaleTimeString("ar-EG", { hour: "numeric", minute: "2-digit" });
+  }
+  return "";
+}
 
 const KIND = { written: "تقرير مكتوب", prompt: "أمر كتبه المتعلم ونتيجة الأداة", image: "تصميم صورة (رابط + وصف)", video: "فيديو (رابط + وصف)", file: "ملف (رابط + وصف)" };
 
@@ -83,7 +124,10 @@ export async function gradeWithGemini(task, sub, pdfBase64 = null) {
   const data = await res.json().catch(() => ({}));
   if (!res.ok) {
     const msg = data?.error?.message || "";
-    if (res.status === 429) throw new Error("تجاوزت حدّ الاستخدام المجاني لهذه الدقيقة أو هذا اليوم. انتظر قليلاً ثم حاول، أو صحّح يدوياً.");
+    if (res.status === 429) {
+      if (/per day|daily|PerDay/i.test(msg)) await recordUse({ exhausted: true });
+      throw new Error("تجاوزت حدّ الاستخدام المجاني لهذه الدقيقة أو هذا اليوم. انتظر قليلاً ثم حاول، أو صحّح يدوياً.");
+    }
     if (res.status === 400 && /API key/i.test(msg)) throw new Error("مفتاح Gemini غير صالح. انسخه من جديد من Google AI Studio.");
     if (res.status === 404) throw new Error(`النموذج «${geminiModel()}» غير متاح. اكتب اسم نموذج آخر في الإعدادات.`);
     throw new Error(`تعذّر التصحيح الآلي (${res.status}). ${msg}`.trim());
@@ -97,5 +141,6 @@ export async function gradeWithGemini(task, sub, pdfBase64 = null) {
   }
   const scores = (task.rubric || []).map((r, i) => Math.max(0, Math.min(Number(r.points), Math.round(Number(out.scores?.[i]) || 0))));
   if (!n) throw new Error("لا معايير لهذه المهمة.");
+  await recordUse();
   return { scores, feedback: String(out.feedback || "").slice(0, 2000) };
 }
