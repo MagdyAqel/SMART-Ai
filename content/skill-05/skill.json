@@ -183,7 +183,7 @@
           "type": "file",
           "title": "من المستند إلى العرض",
           "instructions": "حوّل مستنداً من درسك إلى عرض تقديمي قصير (5–7 شرائح) بمساعدة Copilot أو أي أداة ذكاء اصطناعي، ثم راجعه وعدّله.",
-          "deliver": "رابط العرض، والأمر الذي استخدمته، وأهم تعديلاتك.",
+          "deliver": "العرض بصيغة PDF، والأمر الذي استخدمته، وأهم تعديلاتك.",
           "passScore": 70,
           "runPrompt": false,
           "material": "",
@@ -353,7 +353,7 @@
           "type": "file",
           "title": "شارة من Microsoft Learn",
           "instructions": "سجّل في مسار «AI for educators» (أو مسار ذكاء اصطناعي للمعلمين) على Microsoft Learn، وأكمل وحدة واحدة على الأقل.",
-          "deliver": "رابط صفحة إنجازك أو صورة الشارة، وثلاث أفكار تعلّمتها.",
+          "deliver": "صورة الشارة أو صفحة إنجازك (ارفعها)، وثلاث أفكار تعلّمتها.",
           "passScore": 70,
           "runPrompt": false,
           "material": "",
@@ -560,5 +560,5 @@
       "title": "Microsoft Learn: تعلّم منظّم وشارات مجانية للمعلمين"
     }
   ],
-  "contentVersion": 1
+  "contentVersion": 2
 }

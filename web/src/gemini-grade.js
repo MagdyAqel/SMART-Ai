@@ -67,7 +67,7 @@ export function resetTimeLabel() {
 
 const KIND = { written: "تقرير مكتوب", prompt: "أمر كتبه المتعلم ونتيجة الأداة", image: "تصميم صورة (رابط + وصف)", video: "فيديو (رابط + وصف)", file: "ملف (رابط + وصف)" };
 
-// روابط YouTube يشاهدها Gemini مباشرة (الفيديوهات العامة)؛ أما روابط Drive وOneDrive فلا يفتحها
+// روابط YouTube يشاهدها Gemini مباشرة (الفيديوهات العامة)؛ أما روابط المشاركة الأخرى فلا يفتحها
 export const youtubeUrl = (link) => {
   const m = String(link || "").match(/^https:\/\/(?:www\.|m\.)?(?:youtube\.com\/(?:watch\?v=|shorts\/|live\/)|youtu\.be\/)([\w-]{6,})/);
   return m ? `https://www.youtube.com/watch?v=${m[1]}` : null;
@@ -95,7 +95,7 @@ ${rubric}
 ${linkNote}
 
 <تسليم_المتعلم>
-${hasPdf ? "سلّم المتعلم عمله في ملف PDF المرفق أعلاه؛ قيّم محتوى الملف.\nملاحظة المتعلم: " : ""}${sub.type === "prompt" ? "الأمر:\n" : ""}${sub.answer || (hasPdf ? "(لا ملاحظة)" : "(فارغ)")}
+${hasPdf ? "سلّم المتعلم عمله في الملف المرفق أعلاه (PDF أو صورة)؛ قيّم محتواه وتصميمه.\nملاحظة المتعلم: " : ""}${sub.type === "prompt" ? "الأمر:\n" : ""}${sub.answer || (hasPdf ? "(لا ملاحظة)" : "(فارغ)")}
 ${sub.output ? `\nنتيجة الأداة:\n${sub.output}` : ""}
 </تسليم_المتعلم>
 
@@ -103,7 +103,7 @@ ${sub.output ? `\nنتيجة الأداة:\n${sub.output}` : ""}
 }
 
 /** يعيد { scores, feedback } مقترحاً من Gemini. */
-export async function gradeWithGemini(task, sub, pdfBase64 = null) {
+export async function gradeWithGemini(task, sub, pdfBase64 = null, fileType = "application/pdf") {
   const key = geminiKey();
   if (!key) throw new Error("أضف مفتاح Gemini أولاً.");
   const n = (task.rubric || []).length;
@@ -115,7 +115,7 @@ export async function gradeWithGemini(task, sub, pdfBase64 = null) {
       contents: [{
         role: "user",
         parts: [
-          ...(pdfBase64 ? [{ inline_data: { mime_type: "application/pdf", data: pdfBase64 } }] : []),
+          ...(pdfBase64 ? [{ inline_data: { mime_type: fileType || "application/pdf", data: pdfBase64 } }] : []),
           ...(video ? [{ file_data: { file_uri: video } }] : []),
           { text: prompt(task, sub, Boolean(pdfBase64), Boolean(video)) },
         ],

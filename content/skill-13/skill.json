@@ -328,7 +328,7 @@
           "type": "file",
           "title": "أول Skill في Claude",
           "instructions": "اكتب ملف SKILL.md لمهارة تعليمية (مثل: ورقة عمل بأسلوبك)، فيه وصف واضح وخطوات ومثال، وجرّبه في Claude إن أمكن.",
-          "deliver": "نص الملف (أو رابطه)، ونتيجة تجربة واحدة إن جرّبته.",
+          "deliver": "ملف SKILL.md محفوظاً بصيغة PDF، ونتيجة تجربة واحدة إن جرّبته.",
           "passScore": 70,
           "runPrompt": false,
           "material": "",
@@ -496,5 +496,5 @@
     "captions": "/media/skill-13/tutorial-video.ar.vtt",
     "title": "شرح تطبيقي خطوة بخطوة: صمّم مساعدك المخصص وأول Skill"
   },
-  "contentVersion": 3
+  "contentVersion": 4
 }

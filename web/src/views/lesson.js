@@ -47,7 +47,7 @@ export async function render(el, { courseId, lessonId }) {
                   <div><p class="task-kicker">مهمة الدرس · ${kind}</p><h2>${esc(t.title)}</h2></div></div>
                 <p>${esc(t.instructions)}</p>
                 ${t.deliver ? `<p class="task-deliver"><b>ما تسلّمه:</b> ${esc(t.deliver)}</p>` : ""}
-                ${["image", "video", "file"].includes(t.type) ? `<p class="alert-important small-alert">⚠️ <b>تنبيه هام:</b> عند التسليم برابط اجعل الوصول <b>«أي شخص لديه الرابط»</b>، وإلا فلن يستطيع المدرّب فتح عملك.</p>` : ""}
+                ${["video", "file"].includes(t.type) ? `<p class="alert-important small-alert">⚠️ <b>تنبيه هام:</b> عند التسليم برابط (${t.type === "video" ? "YouTube" : "رابط مشاركة من الأداة"}) اجعله <b>عاماً لمن يملكه</b> وجرّبه في نافذة خاصة، وإلا فلن يستطيع المدرّب فتح عملك.</p>` : ""}
                 <div class="row wrap between task-foot">${status}
                   <a class="btn ${r?.passed ? "" : "primary"} task-go" href="#/task/${esc(course.id)}/${esc(lesson.id)}/${esc(t.id)}">${
                     r ? "افتح المهمة" : "ابدأ المهمة ←"

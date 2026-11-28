@@ -80,7 +80,7 @@ export async function render(el, _params, qs) {
                 <h2>${KIND[s.type] || ""} ${esc(t?.title || "مهمة")}</h2>
                 <details><summary>المطلوب من المتدرب</summary><p>${esc(t?.instructions || "")}</p>${t?.deliver ? `<p class="muted">يسلّم: ${esc(t.deliver)}</p>` : ""}</details>
                 ${s.file?.removed ? `<p class="muted small">📄 ${esc(s.file.name)} (حُذف الملف لتوفير المساحة)</p>` : ""}
-                ${s.file && !s.file.removed ? `<p><button class="btn small open-pdf" type="button">📄 عرض ملف PDF: ${esc(s.file.name)}</button> <span class="muted small">${ar(Math.max(1, Math.round(s.file.size / 1024)))} ك.ب</span></p>` : ""}
+                ${s.file && !s.file.removed ? `<p><button class="btn small open-pdf" type="button">${isImg(s) ? "🖼️ عرض الصورة" : "📄 عرض ملف PDF"}: ${esc(s.file.name)}</button> <span class="muted small">${ar(Math.max(1, Math.round(s.file.size / 1024)))} ك.ب</span></p>` : ""}
                 ${s.link ? `<p>🔗 <a href="${esc(s.link)}" target="_blank" rel="noopener noreferrer" dir="ltr">${esc(s.link)}</a></p>` : ""}
                 ${s.answer ? `<div class="sub-answer"><b>${s.type === "prompt" ? "الأمر" : s.link ? "الوصف" : s.file ? "ملاحظة المتعلم" : "الإجابة"}:</b><p>${esc(s.answer).replace(/\n/g, "<br>")}</p></div>` : ""}
                 ${s.output ? `<div class="sub-answer"><b>نتيجة الأداة:</b><p>${esc(s.output).replace(/\n/g, "<br>")}</p></div>` : ""}
@@ -175,14 +175,14 @@ export async function render(el, _params, qs) {
       status.textContent = "يصحّح Gemini…";
       try {
         const pdf = s.file && !s.file.removed ? await loadPdfBase64(s.ref) : null;
-        const { scores, feedback } = await gradeWithGemini(t, s, pdf);
+        const { scores, feedback } = await gradeWithGemini(t, s, pdf, s.file?.type);
         scores.forEach((v, k) => (form[`c${k}`].value = v));
         if (!form.feedback.value.trim()) form.feedback.value = feedback;
         calc();
         status.textContent = youtubeUrl(s.link)
           ? "✓ شاهد Gemini الفيديو واقترح الدرجة؛ راجعها ثم احفظ."
           : s.link
-          ? "✓ درجة مقترحة من الوصف فقط (لا يفتح Gemini روابط Drive)؛ افتح الرابط وراجع ثم احفظ."
+          ? "✓ درجة مقترحة من الوصف فقط (لا يفتح Gemini هذا الرابط)؛ افتح الرابط وراجع ثم احفظ."
           : "✓ درجة مقترحة؛ راجعها ثم احفظ.";
         return true;
       } catch (er) {
@@ -207,11 +207,11 @@ export async function render(el, _params, qs) {
     openBtn?.addEventListener("click", async () => {
       openBtn.disabled = true;
       try {
-        const url = await pdfUrl(s.ref);
+        const url = await pdfUrl(s.ref, s.file.type || "application/pdf");
         openBtn.insertAdjacentHTML("afterend", `<span class="pdf-view">
           <a class="btn small" href="${url}" download="${esc(s.file.name)}">⬇️ تنزيل</a>
           <a class="btn small" href="${url}" target="_blank" rel="noopener">↗ فتح في نافذة</a>
-          <iframe src="${url}" title="${esc(s.file.name)}"></iframe></span>`);
+          ${isImg(s) ? `<img src="${url}" alt="${esc(s.file.name)}" />` : `<iframe src="${url}" title="${esc(s.file.name)}"></iframe>`}</span>`);
         openBtn.remove();
       } catch (er) {
         toast(errorMessage(er));
@@ -322,3 +322,5 @@ function mb(all) {
   const bytes = all.filter((x) => x.file && !x.file.removed).reduce((a, x) => a + (x.file.size || 0), 0);
   return (bytes / 1048576).toLocaleString("ar-EG", { maximumFractionDigits: 1 });
 }
+
+const isImg = (s) => /^image\//.test(s.file?.type || "");

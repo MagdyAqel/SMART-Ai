@@ -37,44 +37,58 @@ export async function render(el, { courseId, lessonId, taskId }) {
   const KIND = { written: "📝 تقرير مكتوب", prompt: "💬 أمر ونتيجته", image: "🖼️ تصميم صورة", video: "🎬 فيديو قصير", file: "📎 ملف" };
   // الخطة المجانية (أو واجب برابط): يُحفظ التسليم بانتظار تصحيح المدرّب
   const manual = FREE_PLAN || isLink;
-  // التقرير المكتوب يُسلَّم نصاً في المنصة أو ملف PDF، والملف رابطاً أو PDF
-  const allowPdf = task.type === "written" || task.type === "file" || !task.type;
-  /** نموذج التسليم حسب نوع الواجب: تقرير، أو أمر ونتيجته، أو رابط ووصف قصير. */
+  // طرق التسليم حسب النوع (بلا Google Drive):
+  //   written: كتابة أو PDF · prompt: كتابة · image: رفع صورة · file: رفع PDF أو صورة، أو رابط مشاركة من الأداة · video: رابط YouTube
+  const T = task.type || "written";
+  const upAllow = T === "image" ? ["image"] : T === "file" ? ["pdf", "image"] : T === "written" ? ["pdf"] : [];
+  const modes = T === "image" ? ["up"] : T === "video" ? ["link"] : T === "file" ? ["up", "link"] : T === "written" ? ["text", "up"] : ["text"];
+  const upLabel = T === "image" ? "🖼️ أرفع الصورة" : T === "file" ? "📎 أرفع ملف PDF أو صورة" : "📄 أرفع ملف PDF";
+  const LABEL = { text: "✍️ أكتب هنا", up: upLabel, link: T === "video" ? "▶️ رابط YouTube" : "🔗 رابط مشاركة" };
+  /** نموذج التسليم حسب نوع المهمة. */
   const manualForm = () => `<form class="card form" id="manual-form" novalidate>
       <h2>📤 سلّم مهمتك</h2>
       ${
-        allowPdf
-          ? `<div class="seg-toggle" role="radiogroup" aria-label="طريقة التسليم">
-              <label><input type="radio" name="how" value="${isLink ? "link" : "text"}" checked /> ${isLink ? "🔗 أضع رابطاً" : "✍️ أكتب هنا"}</label>
-              <label><input type="radio" name="how" value="pdf" /> 📄 أرفع ملف PDF</label>
+        modes.length > 1
+          ? `<div class="seg-toggle" role="radiogroup" aria-label="طريقة التسليم">${modes
+              .map((m, i) => `<label><input type="radio" name="how" value="${m}" ${i ? "" : "checked"} /> ${LABEL[m]}</label>`)
+              .join("")}</div>`
+          : ""
+      }
+      ${
+        modes.includes("up")
+          ? `<div data-how="up" hidden>
+              <label class="drop">
+                <input type="file" name="pdf" accept="${upAllow.map((k) => (k === "pdf" ? "application/pdf,.pdf" : "image/*")).join(",")}" />
+                <span class="drop-icon" aria-hidden="true">${T === "image" ? "🖼️" : "📄"}</span>
+                <span class="drop-text">${T === "image" ? "اختر الصورة" : upAllow.length > 1 ? "اختر ملف PDF أو صورة" : "اختر ملف PDF"}</span>
+                <span class="muted small">${upAllow.includes("pdf") ? `PDF حتى ${ar(PDF_MAX_MB)} ميغابايت` : ""}${upAllow.length > 1 ? " · " : ""}${upAllow.includes("image") ? "الصورة تُصغَّر تلقائياً" : ""}</span>
+              </label>
+              ${T === "file" ? `<p class="muted small">عرض تقديمي أو مستند؟ احفظه بصيغة PDF (ملف ← حفظ باسم ← PDF) ثم ارفعه.</p>` : ""}
+              <div class="file-chip" hidden></div>
+              <label class="field">${T === "image" ? "وصف قصير لعملك" : "ملاحظة للمدرّب (اختيارية)"}
+                <textarea name="note" rows="3" maxlength="2000" placeholder="${T === "image" ? "ماذا صمّمت؟ وبأي أداة؟ وما الذي عدّلته؟" : "مثلاً: الصف الذي طبّقت فيه"}"></textarea>
+              </label>
             </div>`
           : ""
       }
-      <div data-how="pdf" hidden>
-        <label class="drop">
-          <input type="file" name="pdf" accept="application/pdf,.pdf" />
-          <span class="drop-icon" aria-hidden="true">📄</span>
-          <span class="drop-text">اختر ملف PDF</span>
-          <span class="muted small">حتى ${ar(PDF_MAX_MB)} ميغابايت</span>
-        </label>
-        <div class="file-chip" hidden></div>
-        <label class="field">ملاحظة للمدرّب (اختيارية)
-          <textarea name="note" rows="3" maxlength="2000" placeholder="مثلاً: الصف الذي طبّقت فيه"></textarea>
-        </label>
-      </div>
       ${
-        isLink
-          ? `<div data-how="link"><label class="field">رابط ${task.type === "image" ? "الصورة" : task.type === "video" ? "الفيديو" : "الملف"}
-              <input name="link" type="url" dir="ltr" inputmode="url" placeholder="https://drive.google.com/..." />
+        modes.includes("link")
+          ? `<div data-how="link" hidden><label class="field">${T === "video" ? "رابط الفيديو على YouTube" : "رابط المشاركة"}
+              <input name="link" type="url" dir="ltr" inputmode="url" placeholder="${T === "video" ? "https://youtu.be/..." : "https://..."}" />
             </label>
-            ${accessWarning(task.type)}
+            ${accessWarning(T)}
             <label class="field">وصف قصير لعملك
-              <textarea name="answer" rows="4" maxlength="2000" placeholder="ماذا صمّمت؟ وبأي أداة؟ وما الذي عدّلته؟"></textarea>
+              <textarea name="answer" rows="4" maxlength="2000" placeholder="ماذا صنعت؟ وبأي أداة؟ وما الذي عدّلته؟"></textarea>
             </label></div>`
-          : `<div data-how="text"><label class="field">${isPrompt ? "الأمر الذي كتبته" : "إجابتك (التقرير)"}
+          : ""
+      }
+      ${
+        modes.includes("text")
+          ? `<div data-how="text" hidden><label class="field">${isPrompt ? "الأمر الذي كتبته" : "إجابتك (التقرير)"}
               <textarea name="answer" rows="${isPrompt ? 7 : 12}" maxlength="8000"></textarea>
             </label>
             ${isPrompt ? `<label class="field">نتيجة الأداة (الصقها كما ظهرت)<textarea name="output" rows="8" maxlength="8000"></textarea></label>` : ""}</div>`
+          : ""
       }
       <p class="form-error" role="alert"></p>
       <button class="btn primary" type="submit">تسليم المهمة</button>
@@ -151,32 +165,35 @@ export async function render(el, { courseId, lessonId, taskId }) {
   };
   showMine();
   const mForm = el.querySelector("#manual-form");
-  const how = () => mForm?.querySelector("input[name=how]:checked")?.value || (isLink ? "link" : "text");
+  const how = () => mForm?.querySelector("input[name=how]:checked")?.value || modes[0];
   const applyHow = () => mForm?.querySelectorAll("[data-how]").forEach((n) => (n.hidden = n.dataset.how !== how()));
   mForm?.querySelectorAll("input[name=how]").forEach((r) => r.addEventListener("change", applyHow));
   applyHow();
   mForm?.pdf?.addEventListener("change", () => {
     const f = mForm.pdf.files[0];
     const chip = mForm.querySelector(".file-chip");
-    const problem = checkPdf(f);
+    const problem = checkPdf(f, upAllow);
     mForm.querySelector(".form-error").textContent = f ? problem : "";
     chip.hidden = !f;
-    if (f) chip.textContent = `📄 ${f.name} · ${ar(Math.max(1, Math.round(f.size / 1024)))} ك.ب`;
+    if (f) chip.textContent = `${/^image\//.test(f.type) ? "🖼️" : "📄"} ${f.name} · ${ar(Math.max(1, Math.round(f.size / 1024)))} ك.ب`;
   });
   mForm?.addEventListener("submit", async (e) => {
     e.preventDefault();
     const err = mForm.querySelector(".form-error");
     err.textContent = "";
     const mode = how();
-    const pdf = mode === "pdf" ? mForm.pdf.files[0] : null;
-    const answer = (mode === "pdf" ? mForm.note.value : mForm.answer?.value || "").trim();
+    const pdf = mode === "up" ? mForm.pdf.files[0] : null;
+    const answer = (mode === "up" ? mForm.note.value : mForm.querySelector(`[data-how=${mode}] [name=answer]`)?.value || "").trim();
     const output = (mForm.output?.value || "").trim();
     const link = (mForm.link?.value || "").trim();
-    if (mode === "pdf") {
-      const problem = checkPdf(pdf);
+    if (mode === "up") {
+      const problem = checkPdf(pdf, upAllow);
       if (problem) return (err.textContent = problem);
-    } else if (isLink) {
+    } else if (mode === "link") {
       if (!/^https:\/\/\S+$/.test(link)) return (err.textContent = "ضع رابطاً صحيحاً يبدأ بـ https://");
+      if (/drive\.google\.com|docs\.google\.com|onedrive|1drv\.ms|sharepoint/i.test(link))
+        return (err.textContent = T === "video" ? "ارفع الفيديو إلى YouTube وضع رابطه." : "لا تُقبل روابط Google Drive أو OneDrive. ارفع الملف بصيغة PDF أو صورة بدلاً من ذلك.");
+      if (T === "video" && !/youtube\.com|youtu\.be/i.test(link)) return (err.textContent = "ضع رابط الفيديو على YouTube.");
     } else {
       if (answer.length < 30) return (err.textContent = "الإجابة قصيرة جداً، اكتب 30 حرفاً على الأقل.");
       if (isPrompt && output.length < 10) return (err.textContent = "الصق نتيجة الأداة كذلك.");
@@ -187,7 +204,7 @@ export async function render(el, { courseId, lessonId, taskId }) {
     try {
       const data = {
         courseId, lessonId, taskId, taskKey: key, type: task.type || "written",
-        answer, ...(isPrompt && mode !== "pdf" ? { output } : {}), ...(isLink && mode === "link" ? { link } : {}),
+        answer, ...(isPrompt && mode === "text" ? { output } : {}), ...(mode === "link" ? { link } : {}),
         name: String(state.progress.name || "").slice(0, 60),
         status: "submitted", createdAt: serverTimestamp(),
       };
@@ -301,8 +318,11 @@ export function accessWarning(type) {
   return `<div class="alert-important" role="note">
     <b>⚠️ تنبيه هام: اجعل الرابط مفتوحاً قبل التسليم</b>
     <ul>
-      <li><b>Google Drive أو OneDrive:</b> اضغط «مشاركة» ← غيّر الوصول العام إلى <b>«أي شخص لديه الرابط»</b> بصلاحية «عارض»، ثم انسخ الرابط.</li>
-      ${type === "video" ? `<li><b>YouTube:</b> اجعل الفيديو <b>«عام»</b> ليصحّحه المدرّب الآلي بمشاهدته، أو «غير مدرج» ليصحّحه المدرّب بنفسه.</li>` : ""}
+      ${
+        type === "video"
+          ? `<li><b>YouTube:</b> اجعل الفيديو <b>«عام»</b> ليشاهده المصحّح الآلي، أو «غير مدرج» ليصحّحه المدرّب بنفسه. لا تجعله «خاصاً».</li>`
+          : `<li><b>رابط المشاركة:</b> استخدم زر «مشاركة» في الأداة نفسها (مثل Gemini Storybook أو Gemini Notebook)، واختر أن يكون الرابط <b>عاماً لمن يملكه</b>.</li>`
+      }
       <li>جرّب الرابط في نافذة خاصة (Incognito): إن طلب تسجيل دخول أو إذناً، فلن يستطيع المدرّب فتحه.</li>
     </ul>
     <p>الرابط الذي لا يُفتح يُعدّ عملاً غير مسلَّم، وقد تُعاد لك المهمة.</p>
