@@ -119,7 +119,11 @@ export async function gradeWithGemini(task, sub, pdfBase64 = null, fileType = "a
   if (!key) throw new Error("أضف مفتاح Gemini أولاً.");
   const n = (task.rubric || []).length;
   const video = youtubeUrl(sub.link);
+  // مهلة قصوى: لا يبقى التسليم معلّقاً إن تأخر Gemini أو انقطع الاتصال
+  const ctl = new AbortController();
+  const timer = setTimeout(() => ctl.abort(), 60_000);
   const res = await fetch(`https://generativelanguage.googleapis.com/v1beta/models/${encodeURIComponent(geminiModel())}:generateContent`, {
+    signal: ctl.signal,
     method: "POST",
     headers: { "Content-Type": "application/json", "x-goog-api-key": key },
     body: JSON.stringify({
@@ -145,7 +149,9 @@ export async function gradeWithGemini(task, sub, pdfBase64 = null, fileType = "a
         },
       },
     }),
-  });
+  }).catch((err) => {
+    throw err?.name === "AbortError" ? new Error("تأخر Gemini أكثر من دقيقة. حاول مرة أخرى بعد قليل.") : new Error("تعذّر الاتصال بـ Gemini. تحقق من الإنترنت.");
+  }).finally(() => clearTimeout(timer));
   const data = await res.json().catch(() => ({}));
   if (!res.ok) {
     const msg = data?.error?.message || "";
