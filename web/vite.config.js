@@ -1,6 +1,14 @@
+import { execSync } from "node:child_process";
 import { defineConfig } from "vite";
 
+// رقم الإصدار ووقت البناء: يظهران في لوحة التحكم لمعرفة النسخة المنشورة فعلاً
+let sha = (process.env.GITHUB_SHA || "").slice(0, 7);
+try {
+  sha ||= execSync("git rev-parse --short HEAD").toString().trim();
+} catch {}
+
 export default defineConfig({
+  define: { __BUILD__: JSON.stringify({ sha: sha || "dev", at: new Date().toISOString() }) },
   server: { port: 5173 },
   build: {
     outDir: "dist",

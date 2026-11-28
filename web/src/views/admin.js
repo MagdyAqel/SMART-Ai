@@ -9,6 +9,7 @@ export async function render(el) {
   const [courses, settings] = await Promise.all([loadCourses(true), loadSettings(true)]);
   el.innerHTML = `
     <h1 class="page-title">🛠️ لوحة التحكم</h1>
+    <p class="muted small">إصدار المنصة المنشور: <b dir="ltr">${esc(__BUILD__.sha)}</b> · بُني في ${esc(new Date(__BUILD__.at).toLocaleString("ar-EG", { dateStyle: "medium", timeStyle: "short" }))}</p>
     <nav class="row wrap admin-links" aria-label="أقسام الإدارة">
       <a class="btn primary" href="#/admin/users">👥 المستخدمون وخيارات الدخول</a>
       <a class="btn" href="#/admin/reports">📊 التقارير</a>
