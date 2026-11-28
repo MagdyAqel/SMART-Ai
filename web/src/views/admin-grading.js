@@ -5,7 +5,7 @@ import { FREE_PLAN, db } from "../firebase.js";
 import { loadCourses, state } from "../store.js";
 import { ar, errorMessage, esc, spinner, toast } from "../ui.js";
 import { deletePdfChunks, loadPdfBase64, pdfUrl } from "../pdf-store.js";
-import { DEFAULT_MODEL, geminiKey, geminiModel, geminiUsage, gradeWithGemini, resetTimeLabel, saveGemini, setDailyLimit } from "../gemini-grade.js";
+import { DEFAULT_MODEL, youtubeUrl, geminiKey, geminiModel, geminiUsage, gradeWithGemini, resetTimeLabel, saveGemini, setDailyLimit } from "../gemini-grade.js";
 
 const TASK_XP = 30;
 const KIND = { written: "📝 تقرير", prompt: "💬 أمر ونتيجته", image: "🖼️ صورة", video: "🎬 فيديو", file: "📎 ملف" };
@@ -179,7 +179,11 @@ export async function render(el, _params, qs) {
         scores.forEach((v, k) => (form[`c${k}`].value = v));
         if (!form.feedback.value.trim()) form.feedback.value = feedback;
         calc();
-        status.textContent = s.link ? "✓ درجة مقترحة من الوصف فقط؛ افتح الرابط وراجع ثم احفظ." : "✓ درجة مقترحة؛ راجعها ثم احفظ.";
+        status.textContent = youtubeUrl(s.link)
+          ? "✓ شاهد Gemini الفيديو واقترح الدرجة؛ راجعها ثم احفظ."
+          : s.link
+          ? "✓ درجة مقترحة من الوصف فقط (لا يفتح Gemini روابط Drive)؛ افتح الرابط وراجع ثم احفظ."
+          : "✓ درجة مقترحة؛ راجعها ثم احفظ.";
         return true;
       } catch (er) {
         status.textContent = errorMessage(er);

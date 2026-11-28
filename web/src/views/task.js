@@ -67,7 +67,7 @@ export async function render(el, { courseId, lessonId, taskId }) {
           ? `<div data-how="link"><label class="field">رابط ${task.type === "image" ? "الصورة" : task.type === "video" ? "الفيديو" : "الملف"}
               <input name="link" type="url" dir="ltr" inputmode="url" placeholder="https://drive.google.com/..." />
             </label>
-            <p class="muted small">ارفع عملك إلى Google Drive أو OneDrive${task.type === "video" ? " أو YouTube (غير مدرج)" : ""}، واجعل المشاركة «أي شخص لديه الرابط»، ثم الصق الرابط هنا.</p>
+            ${accessWarning(task.type)}
             <label class="field">وصف قصير لعملك
               <textarea name="answer" rows="4" maxlength="2000" placeholder="ماذا صمّمت؟ وبأي أداة؟ وما الذي عدّلته؟"></textarea>
             </label></div>`
@@ -294,4 +294,17 @@ export async function render(el, { courseId, lessonId, taskId }) {
       }
     }
   });
+}
+
+/** تنبيه هام لمهام الروابط: بلا صلاحية وصول لا يستطيع المدرّب فتح العمل، فيُعدّ غير مسلَّم. */
+export function accessWarning(type) {
+  return `<div class="alert-important" role="note">
+    <b>⚠️ تنبيه هام: اجعل الرابط مفتوحاً قبل التسليم</b>
+    <ul>
+      <li><b>Google Drive أو OneDrive:</b> اضغط «مشاركة» ← غيّر الوصول العام إلى <b>«أي شخص لديه الرابط»</b> بصلاحية «عارض»، ثم انسخ الرابط.</li>
+      ${type === "video" ? `<li><b>YouTube:</b> اجعل الفيديو <b>«عام»</b> ليصحّحه المدرّب الآلي بمشاهدته، أو «غير مدرج» ليصحّحه المدرّب بنفسه.</li>` : ""}
+      <li>جرّب الرابط في نافذة خاصة (Incognito): إن طلب تسجيل دخول أو إذناً، فلن يستطيع المدرّب فتحه.</li>
+    </ul>
+    <p>الرابط الذي لا يُفتح يُعدّ عملاً غير مسلَّم، وقد تُعاد لك المهمة.</p>
+  </div>`;
 }

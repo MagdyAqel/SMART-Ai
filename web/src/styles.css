@@ -950,3 +950,8 @@ input[type="search"] { padding: 0.45rem 0.7rem; border: 1px solid var(--border);
 .ai-quota .bar span { background: var(--chart-1, #0d9488); }
 .ai-quota.low .bar span { background: var(--accent, #f59e0b); }
 .ai-quota .q-note { margin: 0.4rem 0 0; }
+.alert-important { border: 2px solid var(--accent, #f59e0b); background: rgb(245 158 11 / 0.12); border-radius: 12px; padding: 0.75rem 0.95rem; margin: 0.6rem 0; }
+.alert-important ul { margin: 0.4rem 0; padding-inline-start: 1.2rem; }
+.alert-important li { margin: 0.25rem 0; }
+.alert-important p { margin: 0.3rem 0 0; font-weight: 600; }
+.alert-important.small-alert { padding: 0.5rem 0.8rem; font-weight: 400; }

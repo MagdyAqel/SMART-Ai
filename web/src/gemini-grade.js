@@ -67,12 +67,20 @@ export function resetTimeLabel() {
 
 const KIND = { written: "تقرير مكتوب", prompt: "أمر كتبه المتعلم ونتيجة الأداة", image: "تصميم صورة (رابط + وصف)", video: "فيديو (رابط + وصف)", file: "ملف (رابط + وصف)" };
 
-function prompt(task, sub, hasPdf = false) {
+// روابط YouTube يشاهدها Gemini مباشرة (الفيديوهات العامة)؛ أما روابط Drive وOneDrive فلا يفتحها
+export const youtubeUrl = (link) => {
+  const m = String(link || "").match(/^https:\/\/(?:www\.|m\.)?(?:youtube\.com\/(?:watch\?v=|shorts\/|live\/)|youtu\.be\/)([\w-]{6,})/);
+  return m ? `https://www.youtube.com/watch?v=${m[1]}` : null;
+};
+
+function prompt(task, sub, hasPdf = false, hasVideo = false) {
   const rubric = (task.rubric || [])
     .map((r, i) => `${i + 1}. ${r.criterion} (من ${r.points} درجة)${r.description ? `: ${r.description}` : ""}`)
     .join("\n");
   const linkNote =
-    sub.link
+    hasVideo
+      ? "\nسلّم المتعلم فيديو على YouTube مرفقاً أعلاه؛ شاهده وقيّم محتواه وصوته وصورته وفق المعايير."
+      : sub.link
       ? `\nملاحظة: التسليم رابط لا تستطيع فتحه (${sub.link}). قيّم من وصف المتعلم فقط، وكن متحفظاً في المعايير التي تحتاج رؤية العمل، واذكر في الملاحظات أن المدرّب سيراجع العمل نفسه.`
       : "";
   return `أنت مدرّب يصحّح مهمة تطبيقية لمعلم متدرّب في برنامج «توظيف الذكاء الاصطناعي في التعليم».
@@ -99,6 +107,7 @@ export async function gradeWithGemini(task, sub, pdfBase64 = null) {
   const key = geminiKey();
   if (!key) throw new Error("أضف مفتاح Gemini أولاً.");
   const n = (task.rubric || []).length;
+  const video = youtubeUrl(sub.link);
   const res = await fetch(`https://generativelanguage.googleapis.com/v1beta/models/${encodeURIComponent(geminiModel())}:generateContent`, {
     method: "POST",
     headers: { "Content-Type": "application/json", "x-goog-api-key": key },
@@ -107,7 +116,8 @@ export async function gradeWithGemini(task, sub, pdfBase64 = null) {
         role: "user",
         parts: [
           ...(pdfBase64 ? [{ inline_data: { mime_type: "application/pdf", data: pdfBase64 } }] : []),
-          { text: prompt(task, sub, Boolean(pdfBase64)) },
+          ...(video ? [{ file_data: { file_uri: video } }] : []),
+          { text: prompt(task, sub, Boolean(pdfBase64), Boolean(video)) },
         ],
       }],
       generationConfig: {
@@ -129,6 +139,7 @@ export async function gradeWithGemini(task, sub, pdfBase64 = null) {
       throw new Error("تجاوزت حدّ الاستخدام المجاني لهذه الدقيقة أو هذا اليوم. انتظر قليلاً ثم حاول، أو صحّح يدوياً.");
     }
     if (res.status === 400 && /API key/i.test(msg)) throw new Error("مفتاح Gemini غير صالح. انسخه من جديد من Google AI Studio.");
+    if (video && res.status === 400) throw new Error("تعذّر على Gemini مشاهدة الفيديو. تأكد أنه «عام» على YouTube، أو صحّحه يدوياً.");
     if (res.status === 404) throw new Error(`النموذج «${geminiModel()}» غير متاح. اكتب اسم نموذج آخر في الإعدادات.`);
     throw new Error(`تعذّر التصحيح الآلي (${res.status}). ${msg}`.trim());
   }
