@@ -5,6 +5,7 @@ import { FREE_PLAN, auth, isConfigured } from "./firebase.js";
 import { dueReviews } from "./engine.js";
 import { loadProgress, state } from "./store.js";
 import { startActivity, stopActivity } from "./activity.js";
+import { startAutoGrader, stopAutoGrader } from "./grading.js";
 import { errorMessage, esc, go } from "./ui.js";
 import * as authView from "./views/auth.js";
 import * as dashboard from "./views/dashboard.js";
@@ -152,6 +153,7 @@ if (!isConfigured) {
     state.settings = null;
     if (!user) {
       stopActivity();
+      stopAutoGrader();
       state.isAdmin = false;
       cleanup = await authView.render(root);
       return;
@@ -165,12 +167,14 @@ if (!isConfigured) {
       if (state.progress.theme) applyTheme(state.progress.theme);
     } catch (err) {
       root.innerHTML = `<main class="center"><div class="card error narrow">${
-        err?.code === "app/not-invited" ? "" : "تعذّر تحميل حسابك: "
+        String(err?.code || "").startsWith("app/") ? "" : "تعذّر تحميل حسابك: "
       }${esc(errorMessage(err))}<p><button class="btn" id="out">خروج</button></p></div></main>`;
       root.querySelector("#out").addEventListener("click", () => signOut(auth));
       return;
     }
     startActivity(user.uid);
+    // المصحّح الآلي الخلفي: يعمل في متصفح المدرّب (إن أضاف مفتاح Gemini) ما دامت المنصة مفتوحة
+    if (state.isAdmin) startAutoGrader();
     const enter = () => {
       shell();
       route();

@@ -4,6 +4,7 @@ import { addDoc, collection, getDocs, query, serverTimestamp, where } from "fire
 import { db } from "../firebase.js";
 import { findLesson, saveProgress, state, taskKey } from "../store.js";
 import { PDF_MAX_MB, checkPdf, submitWithPdf } from "../pdf-store.js";
+import { scoresTable } from "../score-table.js";
 import { ar, errorMessage, esc, spinner, toast } from "../ui.js";
 import { bindCopy, gradeResultHtml } from "./grade-result.js";
 
@@ -40,10 +41,10 @@ export async function render(el, { courseId, lessonId, taskId }) {
   // طرق التسليم حسب النوع (بلا Google Drive):
   //   written: كتابة أو PDF · prompt: كتابة · image: رفع صورة · file: رفع PDF أو صورة، أو رابط مشاركة من الأداة · video: رابط YouTube
   const T = task.type || "written";
-  const upAllow = T === "image" ? ["image"] : T === "file" ? ["pdf", "image"] : T === "written" ? ["pdf"] : [];
+  const upAllow = T === "image" ? ["image"] : T === "file" ? ["pdf", "image", "audio"] : T === "written" ? ["pdf"] : [];
   const modes = T === "image" ? ["up"] : T === "video" ? ["link"] : T === "file" ? ["up", "link"] : T === "written" ? ["text", "up"] : ["text"];
-  const upLabel = T === "image" ? "🖼️ أرفع الصورة" : T === "file" ? "📎 أرفع ملف PDF أو صورة" : "📄 أرفع ملف PDF";
-  const LABEL = { text: "✍️ أكتب هنا", up: upLabel, link: T === "video" ? "▶️ رابط YouTube" : "🔗 رابط مشاركة" };
+  const upLabel = T === "image" ? "🖼️ أرفع الصورة" : T === "file" ? "📎 أرفع الملف مباشرة" : "📄 أرفع ملف PDF";
+  const LABEL = { text: "✍️ أكتب هنا", up: upLabel, link: "▶️ رابط YouTube عام" };
   /** نموذج التسليم حسب نوع المهمة. */
   const manualForm = () => `<form class="card form" id="manual-form" novalidate>
       <h2>📤 سلّم مهمتك</h2>
@@ -58,10 +59,14 @@ export async function render(el, { courseId, lessonId, taskId }) {
         modes.includes("up")
           ? `<div data-how="up" hidden>
               <label class="drop">
-                <input type="file" name="pdf" accept="${upAllow.map((k) => (k === "pdf" ? "application/pdf,.pdf" : "image/*")).join(",")}" />
+                <input type="file" name="pdf" accept="${upAllow.map((k) => ({ pdf: "application/pdf,.pdf", image: "image/*", audio: "audio/mpeg,.mp3,audio/wav,.wav" })[k]).join(",")}" />
                 <span class="drop-icon" aria-hidden="true">${T === "image" ? "🖼️" : "📄"}</span>
-                <span class="drop-text">${T === "image" ? "اختر الصورة" : upAllow.length > 1 ? "اختر ملف PDF أو صورة" : "اختر ملف PDF"}</span>
-                <span class="muted small">${upAllow.includes("pdf") ? `PDF حتى ${ar(PDF_MAX_MB)} ميغابايت` : ""}${upAllow.length > 1 ? " · " : ""}${upAllow.includes("image") ? "الصورة تُصغَّر تلقائياً" : ""}</span>
+                <span class="drop-text">${T === "image" ? "اختر الصورة" : upAllow.length > 1 ? "اختر ملف PDF أو صورة أو ملفاً صوتياً" : "اختر ملف PDF"}</span>
+                <span class="muted small">${[
+                  upAllow.includes("pdf") ? `PDF حتى ${ar(PDF_MAX_MB)} ميغابايت` : "",
+                  upAllow.includes("audio") ? `صوت MP3 حتى ${ar(PDF_MAX_MB)} ميغابايت` : "",
+                  upAllow.includes("image") ? "الصورة تُصغَّر تلقائياً" : "",
+                ].filter(Boolean).join(" · ")}</span>
               </label>
               ${T === "file" ? `<p class="muted small">عرض تقديمي أو مستند؟ احفظه بصيغة PDF (ملف ← حفظ باسم ← PDF) ثم ارفعه.</p>` : ""}
               <div class="file-chip" hidden></div>
@@ -73,8 +78,8 @@ export async function render(el, { courseId, lessonId, taskId }) {
       }
       ${
         modes.includes("link")
-          ? `<div data-how="link" hidden><label class="field">${T === "video" ? "رابط الفيديو على YouTube" : "رابط المشاركة"}
-              <input name="link" type="url" dir="ltr" inputmode="url" placeholder="${T === "video" ? "https://youtu.be/..." : "https://..."}" />
+          ? `<div data-how="link" hidden><label class="field">رابط الفيديو على YouTube
+              <input name="link" type="url" dir="ltr" inputmode="url" placeholder="https://youtu.be/..." />
             </label>
             ${accessWarning(T)}
             <label class="field">وصف قصير لعملك
@@ -92,7 +97,7 @@ export async function render(el, { courseId, lessonId, taskId }) {
       }
       <p class="form-error" role="alert"></p>
       <button class="btn primary" type="submit">تسليم المهمة</button>
-      <p class="muted small">يصحّح المدرّب مهمتك وفق المعايير أعلاه، وتظهر الدرجة والملاحظات هنا.${FREE_PLAN ? "" : " "}</p>
+      <p class="muted small">يصحّح المصحّح الآلي مهمتك وفق المعايير أعلاه بدقة وصرامة، وتظهر هنا درجة كل معيار من 100 وملاحظاته. وقد يستغرق ذلك بعض الوقت.</p>
     </form>`;
 
   el.innerHTML = `
@@ -154,9 +159,11 @@ export async function render(el, { courseId, lessonId, taskId }) {
         ? `<div class="card"><h2>تسليماتك</h2><ul class="sub-list">${list
             .map(
               (x) => `<li><span class="tag ${x.status === "graded" ? (x.passed ? "d1" : "d3") : ""}">${
-                x.status === "graded" ? `${ar(x.pct)} / ١٠٠ ${x.passed ? "✓ ناجح" : "· أعد المحاولة"}` : "⏳ بانتظار التصحيح"
+                x.status === "graded" ? `${ar(x.pct)} / ١٠٠ ${x.passed ? "✓ ناجح" : "· أعد المحاولة"}` : "⏳ بانتظار التصحيح الآلي"
               }</span> <span class="muted small">${x.createdAt?.toDate ? x.createdAt.toDate().toLocaleDateString("ar-EG") : ""}${x.file ? ` · 📄 ${esc(x.file.name)}` : ""}</span>${
-                x.feedback ? `<p><b>ملاحظات المدرّب:</b> ${esc(x.feedback).replace(/\n/g, "<br>")}</p>` : ""
+                x.status === "graded" ? scoresTable(task.rubric, x) : ""
+              }${
+                x.feedback ? `<p><b>${x.gradedBy === "ai" ? "🤖 ملاحظات المصحّح الآلي" : "ملاحظات المدرّب"}:</b> ${esc(x.feedback).replace(/\n/g, "<br>")}</p>` : ""
               }</li>`,
             )
             .join("")}</ul></div>`
@@ -191,9 +198,9 @@ export async function render(el, { courseId, lessonId, taskId }) {
       if (problem) return (err.textContent = problem);
     } else if (mode === "link") {
       if (!/^https:\/\/\S+$/.test(link)) return (err.textContent = "ضع رابطاً صحيحاً يبدأ بـ https://");
-      if (/drive\.google\.com|docs\.google\.com|onedrive|1drv\.ms|sharepoint/i.test(link))
-        return (err.textContent = T === "video" ? "ارفع الفيديو إلى YouTube وضع رابطه." : "لا تُقبل روابط Google Drive أو OneDrive. ارفع الملف بصيغة PDF أو صورة بدلاً من ذلك.");
-      if (T === "video" && !/youtube\.com|youtu\.be/i.test(link)) return (err.textContent = "ضع رابط الفيديو على YouTube.");
+      // التسليم إما رفع مباشر وإما فيديو عام على YouTube؛ لا روابط أخرى
+      if (!/^https:\/\/((www|m)\.)?(youtube\.com|youtu\.be)\//i.test(link))
+        return (err.textContent = "يُقبل رابط YouTube فقط. غير ذلك: ارفع الملف مباشرة (PDF أو صورة أو صوت).");
     } else {
       if (answer.length < 30) return (err.textContent = "الإجابة قصيرة جداً، اكتب 30 حرفاً على الأقل.");
       if (isPrompt && output.length < 10) return (err.textContent = "الصق نتيجة الأداة كذلك.");
@@ -212,7 +219,7 @@ export async function render(el, { courseId, lessonId, taskId }) {
       else await addDoc(collection(db, "users", state.user.uid, "submissions"), data);
       drafts.delete(key);
       mForm.reset();
-      toast("سُلّمت المهمة، وسيصحّحها المدرّب.", "success");
+      toast("سُلّمت المهمة، وسيصحّحها المصحّح الآلي.", "success");
       showMine();
     } catch (er) {
       err.textContent = errorMessage(er);
@@ -314,17 +321,13 @@ export async function render(el, { courseId, lessonId, taskId }) {
 }
 
 /** تنبيه هام لمهام الروابط: بلا صلاحية وصول لا يستطيع المدرّب فتح العمل، فيُعدّ غير مسلَّم. */
-export function accessWarning(type) {
+export function accessWarning() {
   return `<div class="alert-important" role="note">
-    <b>⚠️ تنبيه هام: اجعل الرابط مفتوحاً قبل التسليم</b>
+    <b>⚠️ تنبيه هام: اجعل الفيديو «عاماً» على YouTube قبل التسليم</b>
     <ul>
-      ${
-        type === "video"
-          ? `<li><b>YouTube:</b> اجعل الفيديو <b>«عام»</b> ليشاهده المصحّح الآلي، أو «غير مدرج» ليصحّحه المدرّب بنفسه. لا تجعله «خاصاً».</li>`
-          : `<li><b>رابط المشاركة:</b> استخدم زر «مشاركة» في الأداة نفسها (مثل Gemini Storybook أو Gemini Notebook)، واختر أن يكون الرابط <b>عاماً لمن يملكه</b>.</li>`
-      }
-      <li>جرّب الرابط في نافذة خاصة (Incognito): إن طلب تسجيل دخول أو إذناً، فلن يستطيع المدرّب فتحه.</li>
+      <li>في YouTube Studio ← الفيديو ← «مستوى الظهور» اختر <b>«عام»</b>. الفيديو «الخاص» أو «غير المدرج» لا يستطيع المصحّح الآلي مشاهدته.</li>
+      <li>جرّب الرابط في نافذة خاصة (Incognito) قبل التسليم.</li>
     </ul>
-    <p>الرابط الذي لا يُفتح يُعدّ عملاً غير مسلَّم، وقد تُعاد لك المهمة.</p>
+    <p>الفيديو الذي لا يُفتح يُعدّ عملاً غير مسلَّم.</p>
   </div>`;
 }

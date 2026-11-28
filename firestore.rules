@@ -27,6 +27,12 @@ service cloud.firestore {
         || get(/databases/$(database)/documents/settings/public).data.get('auth', {}).get('signup', true) == true;
     }
 
+    // الحساب الموقوف (حظره المشرف): لا يكتب شيئاً في المنصة
+    function notBanned(uid) {
+      return !exists(/databases/$(database)/documents/users/$(uid))
+        || get(/databases/$(database)/documents/users/$(uid)).data.get('banned', false) != true;
+    }
+
     // محتوى الدورات: يقرؤه كل مستخدم مسجّل، ويكتبه المشرف فقط
     // (الدوال السحابية تكتب عبر Admin SDK فتتجاوز هذه القواعد).
     match /courses/{courseId} {
@@ -55,11 +61,14 @@ service cloud.firestore {
       // نتائج المهام (tasks) والاختبارات البعدية (postTests) يكتبها الخادم فقط.
       allow create: if isOwner(uid)
         && signupOpen()
+        && !('banned' in request.resource.data)
         && request.resource.data.xp is int
         && request.resource.data.xp >= 0
         && !('tasks' in request.resource.data)
         && !('postTests' in request.resource.data);
       allow update: if isOwner(uid)
+        && resource.data.get('banned', false) != true
+        && !request.resource.data.diff(resource.data).affectedKeys().hasAny(['banned', 'deleted'])
         && request.resource.data.xp is int
         && request.resource.data.xp >= 0
         && !request.resource.data.diff(resource.data).affectedKeys().hasAny(['tasks'])
@@ -77,7 +86,7 @@ service cloud.firestore {
         allow read: if isOwner(uid) || isAdmin();
         // الخطة المجانية: يسلّم المتدرب واجبه بنفسه (نص أو رابط) بحالة «بانتظار التصحيح» بلا درجة،
         // ويصحّحه المشرف. (مع الدوال السحابية تكتبه الدالة بعد التصحيح الآلي.)
-        allow create: if isOwner(uid) && freeMode()
+        allow create: if isOwner(uid) && freeMode() && notBanned(uid)
           && request.resource.data.keys().hasOnly(['courseId', 'lessonId', 'taskId', 'taskKey', 'type', 'answer', 'output', 'link', 'file', 'status', 'createdAt', 'name'])
           && (!('file' in request.resource.data) || (request.resource.data.file is map
               && request.resource.data.file.chunks is int && request.resource.data.file.chunks <= 6
@@ -93,7 +102,7 @@ service cloud.firestore {
         // ملف PDF مقسّماً إلى أجزاء (الخطة المجانية بلا Storage): يكتبه صاحبه مرة واحدة، ويقرؤه هو والمشرف
         match /chunks/{chunkId} {
           allow read: if isOwner(uid) || isAdmin();
-          allow create: if isOwner(uid) && freeMode()
+          allow create: if isOwner(uid) && freeMode() && notBanned(uid)
             && request.resource.data.keys().hasOnly(['i', 'data'])
             && request.resource.data.data is string && request.resource.data.data.size() <= 950000;
           allow update: if false;
@@ -103,8 +112,10 @@ service cloud.firestore {
 
       // سجل المحاولات: إضافة وقراءة فقط.
       match /attempts/{attemptId} {
-        allow read, create: if isOwner(uid);
-        allow update, delete: if false;
+        allow read: if isOwner(uid) || isAdmin();
+        allow create: if isOwner(uid);
+        allow update: if false;
+        allow delete: if isAdmin();
       }
 
       // الاختبارات المولّدة بالذكاء الاصطناعي: تكتبها الدوال السحابية فقط.
@@ -122,13 +133,13 @@ service cloud.firestore {
     // لوحة الصدارة: يقرؤها الجميع، وكل متدرب يحدّث سطره فقط.
     match /leaderboard/{uid} {
       allow read: if signedIn();
-      allow create, update: if isOwner(uid)
+      allow create, update: if isOwner(uid) && notBanned(uid)
         && request.resource.data.keys().hasOnly(['name', 'xp', 'level', 'updatedAt'])
         && request.resource.data.name is string
         && request.resource.data.name.size() <= 60
         && request.resource.data.xp is int
         && request.resource.data.level is int;
-      allow delete: if isOwner(uid);
+      allow delete: if isOwner(uid) || isAdmin();
     }
 
     // عدّاد استهلاك الذكاء الاصطناعي: للخادم فقط.

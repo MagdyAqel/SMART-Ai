@@ -956,3 +956,6 @@ input[type="search"] { padding: 0.45rem 0.7rem; border: 1px solid var(--border);
 .alert-important p { margin: 0.3rem 0 0; font-weight: 600; }
 .alert-important.small-alert { padding: 0.5rem 0.8rem; font-weight: 400; }
 .pdf-view img { display: block; max-width: 100%; height: auto; margin-top: 0.5rem; border: 1px solid var(--border); border-radius: 10px; }
+.seg-toggle { flex-wrap: wrap; }
+.seg-toggle label { white-space: nowrap; }
+#manual-form { width: 100%; }

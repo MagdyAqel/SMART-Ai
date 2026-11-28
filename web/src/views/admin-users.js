@@ -11,11 +11,11 @@ import {
   signOut,
   updateProfile,
 } from "firebase/auth";
-import { doc, serverTimestamp, setDoc } from "firebase/firestore";
+import { doc, serverTimestamp, setDoc, updateDoc } from "firebase/firestore";
 import { app, auth, db, useEmulators } from "../firebase.js";
 import { emptyProgress } from "../engine.js";
-import { AUTH_DEFAULTS, loadCourses, loadPublicSettings } from "../store.js";
-import { duration, loadAllUsers, summarize } from "../admin-data.js";
+import { AUTH_DEFAULTS, loadCourses, loadPublicSettings, state } from "../store.js";
+import { deleteTrainee, duration, loadAllUsers, summarize } from "../admin-data.js";
 import { ar, errorMessage, esc, spinner, toast } from "../ui.js";
 
 const EMAIL_RE = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
@@ -240,7 +240,9 @@ export async function render(el) {
       ? list
           .map(
             (r) => `<tr>
-        <td><b>${esc(r.name)}</b><div class="muted small" dir="ltr">${esc(r.email)}</div>${r.mustChangePassword ? '<span class="tag">لم يدخل بعد</span>' : ""}</td>
+        <td><b>${esc(r.name)}</b><div class="muted small" dir="ltr">${esc(r.email)}</div>${r.mustChangePassword ? '<span class="tag">لم يدخل بعد</span>' : ""}${
+          r.banned ? '<span class="tag d3">🚫 محظور</span>' : ""
+        }</td>
         <td><div class="bar small" role="progressbar" aria-valuenow="${r.progress}" aria-valuemin="0" aria-valuemax="100"><span style="width:${r.progress}%"></span></div>
           <span class="small">${ar(r.progress)}% · ${ar(r.lessonsDone)}/${ar(r.totalLessons)} درس</span></td>
         <td>${ar(r.skillsPassed)} / ${ar(r.totalSkills)}</td>
@@ -248,7 +250,12 @@ export async function render(el) {
         <td>${ar(r.visits)}</td>
         <td>${duration(r.activeSeconds)}</td>
         <td class="small">${dateStr(r.lastSeen)}</td>
-        <td>${r.email ? `<button class="btn ghost small reset" data-email="${esc(r.email)}" title="إرسال رابط تغيير كلمة المرور">🔑</button>` : ""}</td>
+        <td class="nowrap">${r.email ? `<button class="btn ghost small reset" data-email="${esc(r.email)}" title="إرسال رابط تغيير كلمة المرور">🔑</button>` : ""}${
+          r.uid === state.user.uid
+            ? ""
+            : `<button class="btn ghost small ban" data-uid="${esc(r.uid)}" title="${r.banned ? "رفع الحظر" : "حظر"}">${r.banned ? "✓ رفع الحظر" : "🚫 حظر"}</button>
+               <button class="btn ghost small del-user" data-uid="${esc(r.uid)}" title="حذف المتدرب وبياناته">🗑️</button>`
+        }</td>
       </tr>`,
           )
           .join("")
@@ -257,6 +264,40 @@ export async function render(el) {
   paint();
   el.querySelector("#q").addEventListener("input", paint);
   tbody.addEventListener("click", async (e) => {
+    // حظر أو رفع الحظر
+    const ban = e.target.closest(".ban");
+    if (ban) {
+      const r = rows.find((x) => x.uid === ban.dataset.uid);
+      const to = !r.banned;
+      if (!confirm(to ? `حظر ${r.name}؟ لن يستطيع استخدام المنصة حتى ترفع الحظر.` : `رفع الحظر عن ${r.name}؟`)) return;
+      try {
+        await updateDoc(doc(db, "users", r.uid), { banned: to, bannedAt: to ? serverTimestamp() : null });
+        r.banned = to;
+        paint();
+        toast(to ? `حُظر ${r.name}.` : `رُفع الحظر عن ${r.name}.`, "success");
+      } catch (err) {
+        toast(errorMessage(err));
+      }
+      return;
+    }
+    // حذف المتدرب وبياناته
+    const del = e.target.closest(".del-user");
+    if (del) {
+      const r = rows.find((x) => x.uid === del.dataset.uid);
+      const typed = prompt(`حذف ${r.name} نهائياً مع تقدّمه وتسليماته؟ لا يمكن التراجع.\nللتأكيد اكتب: حذف`);
+      if (typed?.trim() !== "حذف") return;
+      del.disabled = true;
+      try {
+        await deleteTrainee(r.uid, r);
+        rows = rows.filter((x) => x.uid !== r.uid);
+        paint();
+        toast(`حُذف ${r.name}. لحذف حساب الدخول نفسه: Firebase Console ← Authentication ← Users.`, "success");
+      } catch (err) {
+        toast(errorMessage(err));
+        del.disabled = false;
+      }
+      return;
+    }
     const b = e.target.closest(".reset");
     if (!b || !confirm(`إرسال رابط تغيير كلمة المرور إلى ${b.dataset.email}؟`)) return;
     try {

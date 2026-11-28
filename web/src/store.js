@@ -32,6 +32,8 @@ export async function loadProgress(user) {
   const snap = await getDoc(ref);
   const email = (user.email || "").toLowerCase();
   if (snap.exists()) {
+    // حساب أوقفه المشرف أو حذفه
+    if (snap.data().banned) throw { code: snap.data().deleted ? "app/deleted" : "app/banned" };
     state.progress = { ...emptyProgress(), ...snap.data() };
     // البريد يُحفظ في الملف ليظهر في تقارير المشرف وملف Excel
     if (email && state.progress.email !== email) {

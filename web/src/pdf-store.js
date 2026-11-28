@@ -15,13 +15,15 @@ const toBase64 = (file) =>
   });
 
 const isPdf = (f) => f?.type === "application/pdf" || /\.pdf$/i.test(f?.name || "");
+const isAudio = (f) => /^audio\/(mpeg|mp3|wav|x-wav|aac|ogg)$/i.test(f?.type || "") || /\.(mp3|wav|aac|ogg)$/i.test(f?.name || "");
 const isImage = (f) => /^image\/(png|jpe?g|webp|gif|heic|heif)$/i.test(f?.type || "") || /\.(png|jpe?g|webp|gif|heic)$/i.test(f?.name || "");
 
 /** يتحقق من الملف حسب المسموح ("pdf" و/أو "image")، ويعيد رسالة خطأ عربية أو "". */
 export function checkPdf(file, allow = ["pdf"]) {
-  const what = allow.length > 1 ? "ملف PDF أو صورة" : allow[0] === "image" ? "صورة" : "ملف PDF";
+  const names = { pdf: "ملف PDF", image: "صورة", audio: "ملف صوتي MP3" };
+  const what = allow.map((k) => names[k]).join(" أو ");
   if (!file) return `اختر ${what} أولاً.`;
-  const okType = (allow.includes("pdf") && isPdf(file)) || (allow.includes("image") && isImage(file));
+  const okType = (allow.includes("pdf") && isPdf(file)) || (allow.includes("image") && isImage(file)) || (allow.includes("audio") && isAudio(file));
   if (!okType) return `الملف يجب أن يكون ${what}.`;
   // الصور تُصغَّر تلقائياً قبل الرفع، فلا نرفضها بسبب الحجم إلا إن كانت ضخمة جداً
   const limit = isImage(file) ? 25 : PDF_MAX_MB;
@@ -60,7 +62,10 @@ export async function submitWithPdf(uid, data, original) {
   const batch = writeBatch(db);
   batch.set(subRef, {
     ...data,
-    file: { name: file.name.slice(0, 120), size: file.size, type: isPdf(file) ? "application/pdf" : "image/jpeg", chunks: parts.length },
+    file: {
+      name: file.name.slice(0, 120), size: file.size, chunks: parts.length,
+      type: isPdf(file) ? "application/pdf" : isAudio(file) ? (/wav/i.test(file.type + file.name) ? "audio/wav" : /ogg/i.test(file.type + file.name) ? "audio/ogg" : /aac/i.test(file.type + file.name) ? "audio/aac" : "audio/mpeg") : "image/jpeg",
+    },
   });
   parts.forEach((p, i) => batch.set(doc(subRef, "chunks", String(i).padStart(2, "0")), { i, data: p }));
   await batch.commit();

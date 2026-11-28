@@ -3,9 +3,10 @@ import { collection, getDocs } from "firebase/firestore";
 import { db } from "./firebase.js";
 import { lessonKey } from "./engine.js";
 
+/** المتدربون (عدا المحذوفين؛ المحذوف يبقى أثره فقط ليمنع إعادة إنشاء ملفه). */
 export async function loadAllUsers() {
   const snap = await getDocs(collection(db, "users"));
-  return snap.docs.map((d) => ({ ...d.data(), uid: d.id }));
+  return snap.docs.map((d) => ({ ...d.data(), uid: d.id })).filter((u) => !u.deleted);
 }
 
 const toDate = (t) => (t?.toDate ? t.toDate() : t ? new Date(t) : null);
@@ -42,6 +43,7 @@ export function summarize(u, courses) {
     lastSeen: toDate(stats.lastSeen) || toDate(u.updatedAt),
     createdAt: toDate(u.createdAt),
     mustChangePassword: Boolean(u.mustChangePassword),
+    banned: Boolean(u.banned),
   };
 }
 
@@ -50,4 +52,27 @@ export function duration(secs) {
   const m = Math.round((secs || 0) / 60);
   if (m < 60) return `${m.toLocaleString("ar-EG")} د`;
   return `${Math.floor(m / 60).toLocaleString("ar-EG")} س ${(m % 60).toLocaleString("ar-EG")} د`;
+}
+
+/** يحذف بيانات المتدرب كلها (التسليمات وملفاتها، والمحاولات، ولوحة الصدارة)، ويترك أثراً موقوفاً
+ *  يمنع إعادة إنشاء ملفه. حساب الدخول نفسه يُحذف من Firebase Console (يحتاج خادماً لحذفه من هنا). */
+export async function deleteTrainee(uid, { name, email }) {
+  const { deleteDoc, doc, getDocs: gd, collection: col, setDoc, serverTimestamp, writeBatch } = await import("firebase/firestore");
+  const userRef = doc(db, "users", uid);
+  const subs = await gd(col(userRef, "submissions"));
+  for (const sd of subs.docs) {
+    const chunks = await gd(col(sd.ref, "chunks"));
+    const b = writeBatch(db);
+    chunks.docs.forEach((c) => b.delete(c.ref));
+    b.delete(sd.ref);
+    await b.commit();
+  }
+  const attempts = await gd(col(userRef, "attempts"));
+  for (let i = 0; i < attempts.docs.length; i += 400) {
+    const b = writeBatch(db);
+    attempts.docs.slice(i, i + 400).forEach((a) => b.delete(a.ref));
+    await b.commit();
+  }
+  await deleteDoc(doc(db, "leaderboard", uid)).catch(() => {});
+  await setDoc(userRef, { name: name || "", email: email || "", xp: 0, banned: true, deleted: true, deletedAt: serverTimestamp() });
 }
