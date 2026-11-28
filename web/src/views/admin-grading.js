@@ -56,7 +56,7 @@ export async function render(el, _params, qs) {
               return `<form class="card form grade-card" data-i="${i}">
                 <div class="row wrap between">
                   <div><b>${esc(s.name || "متدرب")}</b> <span class="muted small">· ${esc(s.createdAt?.toDate ? s.createdAt.toDate().toLocaleString("ar-EG", { dateStyle: "medium", timeStyle: "short" }) : "")}</span></div>
-                  ${s.status === "graded" ? `<span class="tag ${s.passed ? "d1" : "d3"}">${ar(s.pct)}%</span>` : `<span class="tag">⏳ جديد</span>`}
+                  ${s.status === "graded" ? `<span class="tag ${s.passed ? "d1" : "d3"}">${ar(s.pct)} / ١٠٠</span>` : `<span class="tag">⏳ جديد</span>`}
                 </div>
                 <p class="muted small">${esc(c?.title || s.courseId)} ← ${esc(l?.title || s.lessonId)}</p>
                 <h2>${KIND[s.type] || ""} ${esc(t?.title || "مهمة")}</h2>
@@ -72,7 +72,7 @@ export async function render(el, _params, qs) {
                     )
                     .join("")}
                 </tbody></table>
-                <p class="total muted">المجموع: <b class="sum">—</b> · النجاح من ${ar(t?.passScore || 70)}%</p>
+                <p class="total muted">المجموع: <b class="sum">—</b> من ١٠٠ · النجاح من ${ar(t?.passScore || 70)}</p>
                 <label class="field">ملاحظات للمتدرب
                   <textarea name="feedback" rows="3" maxlength="2000" placeholder="ما أحسنه، وما يحسّنه بخطوة واضحة">${esc(s.feedback || "")}</textarea>
                 </label>
@@ -110,7 +110,7 @@ export async function render(el, _params, qs) {
     const calc = () => {
       const scores = rubric.map((r, k) => Math.max(0, Math.min(Number(r.points), Number(form[`c${k}`].value) || 0)));
       const pct = Math.round((scores.reduce((a, b) => a + b, 0) / max) * 100);
-      sumEl.textContent = `${ar(pct)}%`;
+      sumEl.textContent = ar(pct);
       return { scores, pct };
     };
     form.addEventListener("input", calc);
@@ -164,9 +164,9 @@ export async function render(el, _params, qs) {
           },
           ...(firstPass ? { xp: increment(TASK_XP) } : {}),
         });
-        toast(`حُفظت الدرجة: ${pct}%`, "success");
+        toast(`حُفظت الدرجة: ${pct} من 100`, "success");
         // نُبقي بقية البطاقات كما هي (قد تحمل درجات مقترحة لم تُحفظ بعد)
-        form.innerHTML = `<p>✓ حُفظت درجة ${esc(s.name || "المتدرب")}: <b>${ar(pct)}%</b> ${passed ? "· ناجح" : "· لم يجتز"}</p>`;
+        form.innerHTML = `<p>✓ حُفظت درجة ${esc(s.name || "المتدرب")}: <b>${ar(pct)} / ١٠٠</b> ${passed ? "· ناجح" : "· لم يجتز"}</p>`;
       } catch (er) {
         err.textContent = errorMessage(er);
         btn.disabled = false;

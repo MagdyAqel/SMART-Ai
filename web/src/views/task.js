@@ -117,7 +117,7 @@ export async function render(el, { courseId, lessonId, taskId }) {
         ? `<div class="card"><h2>تسليماتك</h2><ul class="sub-list">${list
             .map(
               (x) => `<li><span class="tag ${x.status === "graded" ? (x.passed ? "d1" : "d3") : ""}">${
-                x.status === "graded" ? `${ar(x.pct)}% ${x.passed ? "✓ ناجح" : "· أعد المحاولة"}` : "⏳ بانتظار التصحيح"
+                x.status === "graded" ? `${ar(x.pct)} / ١٠٠ ${x.passed ? "✓ ناجح" : "· أعد المحاولة"}` : "⏳ بانتظار التصحيح"
               }</span> <span class="muted small">${x.createdAt?.toDate ? x.createdAt.toDate().toLocaleDateString("ar-EG") : ""}</span>${
                 x.feedback ? `<p><b>ملاحظات المدرّب:</b> ${esc(x.feedback).replace(/\n/g, "<br>")}</p>` : ""
               }</li>`,

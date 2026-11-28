@@ -38,7 +38,7 @@ export async function render(el, { courseId, lessonId }) {
             <ul class="task-list">${tasks
               .map((t) => {
                 const r = results[taskKey(course.id, lesson.id, t.id)];
-                const status = r ? (r.passed ? `<span class="tag d1">✓ اجتزت · ${ar(r.best)}%</span>` : `<span class="tag d3">أفضل نتيجة ${ar(r.best)}%</span>`) : "";
+                const status = r ? (r.passed ? `<span class="tag d1">✓ اجتزت · ${ar(r.best)} / ١٠٠</span>` : `<span class="tag d3">أفضل نتيجة ${ar(r.best)} / ١٠٠</span>`) : "";
                 const kind = { written: "📝 تقرير مكتوب", prompt: "💬 أمر ونتيجته", image: "🖼️ تصميم صورة", video: "🎬 فيديو قصير", file: "📎 ملف" }[t.type] || "📝 مهمة";
                 return `<li><div><b>${esc(t.title)}</b> ${status}<p class="muted small">${kind}${t.deliver ? ` · ${esc(t.deliver)}` : ""}</p></div><a class="btn ${r?.passed ? "" : "primary"} small" href="#/task/${esc(course.id)}/${esc(lesson.id)}/${esc(t.id)}">${
                   r ? "حاول مجدداً" : "ابدأ المهمة"
