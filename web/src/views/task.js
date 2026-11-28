@@ -38,7 +38,7 @@ export async function render(el, { courseId, lessonId, taskId }) {
   const manual = FREE_PLAN || isLink;
   /** نموذج التسليم حسب نوع الواجب: تقرير، أو أمر ونتيجته، أو رابط ووصف قصير. */
   const manualForm = () => `<form class="card form" id="manual-form" novalidate>
-      <h2>📤 سلّم واجبك</h2>
+      <h2>📤 سلّم مهمتك</h2>
       ${
         isLink
           ? `<label class="field">رابط ${task.type === "image" ? "الصورة" : task.type === "video" ? "الفيديو" : "الملف"}
@@ -54,14 +54,14 @@ export async function render(el, { courseId, lessonId, taskId }) {
             ${isPrompt ? `<label class="field">نتيجة الأداة (الصقها كما ظهرت)<textarea name="output" rows="8" maxlength="8000" required></textarea></label>` : ""}`
       }
       <p class="form-error" role="alert"></p>
-      <button class="btn primary" type="submit">تسليم الواجب</button>
-      <p class="muted small">يصحّح المدرّب واجبك وفق المعايير أعلاه، وتظهر الدرجة والملاحظات هنا.${FREE_PLAN ? "" : " "}</p>
+      <button class="btn primary" type="submit">تسليم المهمة</button>
+      <p class="muted small">يصحّح المدرّب مهمتك وفق المعايير أعلاه، وتظهر الدرجة والملاحظات هنا.${FREE_PLAN ? "" : " "}</p>
     </form>`;
 
   el.innerHTML = `
     <a class="back" href="#/lesson/${esc(courseId)}/${esc(lessonId)}">→ ${esc(lesson.title)}</a>
     <section class="card">
-      <p class="muted">واجب الدرس · ${KIND[task.type] || "📝 مهمة"} · ${esc(course.title)}</p>
+      <p class="muted">مهمة الدرس · ${KIND[task.type] || "📝 مهمة"} · ${esc(course.title)}</p>
       <h1>${esc(task.title)}</h1>
       <h2 class="small-h">المطلوب</h2>
       <p>${esc(task.instructions).replace(/\n/g, "<br>")}</p>
@@ -80,13 +80,13 @@ export async function render(el, { courseId, lessonId, taskId }) {
           ? ""
           : `<div class="seg-toggle" role="radiogroup" aria-label="طريقة التسليم">
               <label><input type="radio" name="mode" value="text" checked /> ✍️ أكتب الإجابة هنا</label>
-              <label><input type="radio" name="mode" value="file" /> 📎 أرفع ملف الواجب</label>
+              <label><input type="radio" name="mode" value="file" /> 📎 أرفع ملف المهمة</label>
             </div>
             <div class="upload-box" data-mode="file" hidden>
               <label class="drop">
                 <input type="file" name="file" accept=".pdf,.docx,.png,.jpg,.jpeg,.webp,.txt,.md" />
                 <span class="drop-icon" aria-hidden="true">📄</span>
-                <span class="drop-text">اختر ملف الواجب أو اسحبه هنا</span>
+                <span class="drop-text">اختر ملف المهمة أو اسحبه هنا</span>
                 <span class="muted small">PDF أو Word أو صورة أو نص · حتى ${ar(MAX_MB)} ميغابايت</span>
               </label>
               <div class="file-chip" hidden></div>
@@ -149,7 +149,7 @@ export async function render(el, { courseId, lessonId, taskId }) {
       });
       drafts.delete(key);
       mForm.reset();
-      toast("سُلّم الواجب، وسيصحّحه المدرّب.", "success");
+      toast("سُلّمت المهمة، وسيصحّحها المدرّب.", "success");
       showMine();
     } catch (er) {
       err.textContent = errorMessage(er);
@@ -210,7 +210,7 @@ export async function render(el, { courseId, lessonId, taskId }) {
     const useFile = mode() === "file";
     const f = useFile ? fileInput.files[0] : null;
     const answer = useFile ? form.note.value.trim() : area.value.trim();
-    if (useFile && !f) return (errorEl.textContent = "اختر ملف الواجب أولاً.");
+    if (useFile && !f) return (errorEl.textContent = "اختر ملف المهمة أولاً.");
     if (useFile && (!ACCEPT[f.type] || f.size > MAX_MB * 1024 * 1024)) return (errorEl.textContent = "تحقق من نوع الملف وحجمه.");
     if (!useFile && answer.length < 20) {
       errorEl.textContent = "الإجابة قصيرة جداً، اكتب 20 حرفاً على الأقل.";

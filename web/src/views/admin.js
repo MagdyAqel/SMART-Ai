@@ -12,7 +12,7 @@ export async function render(el) {
     <p class="muted small">إصدار المنصة المنشور: <b dir="ltr">${esc(__BUILD__.sha)}</b> · بُني في ${esc(new Date(__BUILD__.at).toLocaleString("ar-EG", { dateStyle: "medium", timeStyle: "short" }))}</p>
     <nav class="row wrap admin-links" aria-label="أقسام الإدارة">
       <a class="btn primary" href="#/admin/users">👥 المستخدمون وخيارات الدخول</a>
-      <a class="btn" href="#/admin/grading">✅ تصحيح الواجبات</a>
+      <a class="btn" href="#/admin/grading">✅ تصحيح المهام</a>
       <a class="btn" href="#/admin/reports">📊 التقارير</a>
     </nav>
     <form class="card form" id="settings-form">

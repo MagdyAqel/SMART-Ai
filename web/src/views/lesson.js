@@ -33,7 +33,7 @@ export async function render(el, { courseId, lessonId }) {
     ${
       tasks.length
         ? `<section class="card">
-            <h2>📌 واجب الدرس</h2>
+            <h2>📌 مهمة الدرس</h2>
             <p class="muted">طبّق ما تعلّمته في عمل ختامي قصير، وسلّمه هنا ليصحّحه المدرّب وفق معايير واضحة.</p>
             <ul class="task-list">${tasks
               .map((t) => {
@@ -41,7 +41,7 @@ export async function render(el, { courseId, lessonId }) {
                 const status = r ? (r.passed ? `<span class="tag d1">✓ اجتزت · ${ar(r.best)}%</span>` : `<span class="tag d3">أفضل نتيجة ${ar(r.best)}%</span>`) : "";
                 const kind = { written: "📝 تقرير مكتوب", prompt: "💬 أمر ونتيجته", image: "🖼️ تصميم صورة", video: "🎬 فيديو قصير", file: "📎 ملف" }[t.type] || "📝 مهمة";
                 return `<li><div><b>${esc(t.title)}</b> ${status}<p class="muted small">${kind}${t.deliver ? ` · ${esc(t.deliver)}` : ""}</p></div><a class="btn ${r?.passed ? "" : "primary"} small" href="#/task/${esc(course.id)}/${esc(lesson.id)}/${esc(t.id)}">${
-                  r ? "حاول مجدداً" : "ابدأ الواجب"
+                  r ? "حاول مجدداً" : "ابدأ المهمة"
                 }</a></li>`;
               })
               .join("")}</ul>

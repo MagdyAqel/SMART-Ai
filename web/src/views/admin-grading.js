@@ -1,4 +1,4 @@
-// تصحيح الواجبات: يستعرض المدرّب تسليمات المتدربين، ويقيّم كل معيار، ويكتب ملاحظاته،
+// تصحيح المهام: يستعرض المدرّب تسليمات المتدربين، ويقيّم كل معيار، ويكتب ملاحظاته،
 // فتظهر الدرجة للمتدرب ويُحتسب الواجب في تقدّمه. (التصحيح الآلي بالذكاء الاصطناعي يعمل بعد تفعيل Blaze.)
 import { collectionGroup, doc, getDoc, getDocs, increment, serverTimestamp, updateDoc } from "firebase/firestore";
 import { FREE_PLAN, db } from "../firebase.js";
@@ -26,7 +26,7 @@ export async function render(el, _params, qs) {
 
   el.innerHTML = `
     <a class="back" href="#/admin">→ لوحة التحكم</a>
-    <h1 class="page-title">✅ تصحيح الواجبات</h1>
+    <h1 class="page-title">✅ تصحيح المهام</h1>
     <nav class="row wrap tabs-row" aria-label="التسليمات">
       <a class="btn ${tab === "pending" ? "primary" : ""} small" href="#/admin/grading">بانتظار التصحيح (${ar(pending.length)})</a>
       <a class="btn ${tab === "graded" ? "primary" : ""} small" href="#/admin/grading?tab=graded">المصحّحة (${ar(graded.length)})</a>
@@ -44,7 +44,7 @@ export async function render(el, _params, qs) {
                   ${s.status === "graded" ? `<span class="tag ${s.passed ? "d1" : "d3"}">${ar(s.pct)}%</span>` : `<span class="tag">⏳ جديد</span>`}
                 </div>
                 <p class="muted small">${esc(c?.title || s.courseId)} ← ${esc(l?.title || s.lessonId)}</p>
-                <h2>${KIND[s.type] || ""} ${esc(t?.title || "واجب")}</h2>
+                <h2>${KIND[s.type] || ""} ${esc(t?.title || "مهمة")}</h2>
                 <details><summary>المطلوب من المتدرب</summary><p>${esc(t?.instructions || "")}</p>${t?.deliver ? `<p class="muted">يسلّم: ${esc(t.deliver)}</p>` : ""}</details>
                 ${s.link ? `<p>🔗 <a href="${esc(s.link)}" target="_blank" rel="noopener noreferrer" dir="ltr">${esc(s.link)}</a></p>` : ""}
                 ${s.answer ? `<div class="sub-answer"><b>${s.type === "prompt" ? "الأمر" : s.link ? "الوصف" : "الإجابة"}:</b><p>${esc(s.answer).replace(/\n/g, "<br>")}</p></div>` : ""}
@@ -69,7 +69,7 @@ export async function render(el, _params, qs) {
               </form>`;
             })
             .join("")
-        : `<div class="card"><p class="muted">${tab === "graded" ? "لا واجبات مصحّحة بعد." : "لا واجبات بانتظار التصحيح. 🎉"}</p></div>`
+        : `<div class="card"><p class="muted">${tab === "graded" ? "لا مهام مصحّحة بعد." : "لا مهام بانتظار التصحيح. 🎉"}</p></div>`
     }`;
 
   el.querySelectorAll(".grade-card").forEach((form) => {
