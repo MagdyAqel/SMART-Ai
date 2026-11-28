@@ -1,9 +1,10 @@
 // تصحيح المهام: يستعرض المدرّب تسليمات المتدربين، ويقيّم كل معيار، ويكتب ملاحظاته،
-// فتظهر الدرجة للمتدرب ويُحتسب الواجب في تقدّمه. (التصحيح الآلي بالذكاء الاصطناعي يعمل بعد تفعيل Blaze.)
+// فتظهر الدرجة للمتدرب وتُحتسب المهمة في تقدّمه. والتصحيح الآلي المجاني بمفتاح Gemini في متصفح المدرّب.
 import { collectionGroup, doc, getDoc, getDocs, increment, serverTimestamp, updateDoc } from "firebase/firestore";
 import { FREE_PLAN, db } from "../firebase.js";
 import { loadCourses, state } from "../store.js";
 import { ar, errorMessage, esc, spinner, toast } from "../ui.js";
+import { DEFAULT_MODEL, geminiKey, geminiModel, gradeWithGemini, saveGemini } from "../gemini-grade.js";
 
 const TASK_XP = 30;
 const KIND = { written: "📝 تقرير", prompt: "💬 أمر ونتيجته", image: "🖼️ صورة", video: "🎬 فيديو", file: "📎 ملف" };
@@ -31,7 +32,21 @@ export async function render(el, _params, qs) {
       <a class="btn ${tab === "pending" ? "primary" : ""} small" href="#/admin/grading">بانتظار التصحيح (${ar(pending.length)})</a>
       <a class="btn ${tab === "graded" ? "primary" : ""} small" href="#/admin/grading?tab=graded">المصحّحة (${ar(graded.length)})</a>
     </nav>
-    ${FREE_PLAN ? `<p class="muted small">التصحيح الآلي بالذكاء الاصطناعي يُفعَّل بعد ترقية المنصة إلى خطة Blaze؛ حتى ذلك الحين صحّح بالمعايير أدناه.</p>` : ""}
+    <details class="card ai-key" ${geminiKey() ? "" : "open"}>
+      <summary><b>🤖 التصحيح الآلي المجاني (Gemini)</b> <span class="tag ${geminiKey() ? "d1" : ""}">${geminiKey() ? "مفعّل في هذا المتصفح" : "غير مفعّل"}</span></summary>
+      <ol class="small">
+        <li>افتح <a href="https://aistudio.google.com/apikey" target="_blank" rel="noopener noreferrer">Google AI Studio</a> بحساب Google، واضغط «Create API key». لا يطلب بطاقة دفع.</li>
+        <li>انسخ المفتاح والصقه هنا. يُحفظ في هذا المتصفح فقط، ولا يراه المتعلمون.</li>
+      </ol>
+      <form class="row wrap" id="key-form">
+        <input type="password" name="key" dir="ltr" autocomplete="off" placeholder="AIza..." value="${esc(geminiKey())}" aria-label="مفتاح Gemini" style="flex:1;min-width:220px" />
+        <input name="model" dir="ltr" value="${esc(geminiModel())}" aria-label="اسم النموذج" title="اسم النموذج (اتركه كما هو)" style="width:180px" />
+        <button class="btn primary small" type="submit">حفظ</button>
+        ${geminiKey() ? `<button class="btn ghost small" type="button" id="key-clear">حذف المفتاح</button>` : ""}
+      </form>
+      <p class="muted small">يُرسل إلى Gemini نص المهمة ومعاييرها وإجابة المتعلم فقط، دون اسمه أو بريده. والدرجة المقترحة تراجعها ثم تحفظها بنفسك. في الخطة المجانية حدّ يومي للطلبات، وقد تستخدم Google المحتوى لتحسين خدماتها.</p>
+    </details>
+    ${tab === "pending" && pending.length > 1 && geminiKey() ? `<p><button class="btn" id="grade-all">🤖 صحّح الكل آلياً (${ar(pending.length)})</button> <span class="muted small" id="all-status"></span></p>` : ""}
     ${
       list.length
         ? list
@@ -64,13 +79,27 @@ export async function render(el, _params, qs) {
                 <p class="form-error" role="alert"></p>
                 <div class="row wrap">
                   <button class="btn primary" type="submit">${s.status === "graded" ? "تحديث الدرجة" : "حفظ الدرجة"}</button>
-                  <button class="btn" type="button" disabled title="يعمل بعد تفعيل خطة Blaze">🤖 تصحيح آلي</button>
+                  <button class="btn auto" type="button" ${geminiKey() ? "" : 'disabled title="أضف مفتاح Gemini أعلى الصفحة"'}>🤖 تصحيح آلي</button>
+                  <span class="muted small ai-status" role="status"></span>
                 </div>
               </form>`;
             })
             .join("")
         : `<div class="card"><p class="muted">${tab === "graded" ? "لا مهام مصحّحة بعد." : "لا مهام بانتظار التصحيح. 🎉"}</p></div>`
     }`;
+
+  const keyForm = el.querySelector("#key-form");
+  keyForm.addEventListener("submit", (e) => {
+    e.preventDefault();
+    saveGemini(keyForm.key.value, keyForm.model.value || DEFAULT_MODEL);
+    toast(keyForm.key.value.trim() ? "حُفظ مفتاح Gemini في هذا المتصفح." : "حُذف المفتاح.", "success");
+    render(el, _params, qs);
+  });
+  el.querySelector("#key-clear")?.addEventListener("click", () => {
+    saveGemini("", "");
+    render(el, _params, qs);
+  });
+  const autos = [];
 
   el.querySelectorAll(".grade-card").forEach((form) => {
     const s = list[Number(form.dataset.i)];
@@ -86,6 +115,28 @@ export async function render(el, _params, qs) {
     };
     form.addEventListener("input", calc);
     calc();
+    // التصحيح الآلي: يملأ الدرجات والملاحظات مقترحاً، والحفظ بيد المدرّب
+    const autoBtn = form.querySelector(".auto");
+    const status = form.querySelector(".ai-status");
+    const auto = async () => {
+      autoBtn.disabled = true;
+      status.textContent = "يصحّح Gemini…";
+      try {
+        const { scores, feedback } = await gradeWithGemini(t, s);
+        scores.forEach((v, k) => (form[`c${k}`].value = v));
+        if (!form.feedback.value.trim()) form.feedback.value = feedback;
+        calc();
+        status.textContent = s.link ? "✓ درجة مقترحة من الوصف فقط؛ افتح الرابط وراجع ثم احفظ." : "✓ درجة مقترحة؛ راجعها ثم احفظ.";
+        return true;
+      } catch (er) {
+        status.textContent = errorMessage(er);
+        return false;
+      } finally {
+        autoBtn.disabled = false;
+      }
+    };
+    autoBtn.addEventListener("click", auto);
+    if (s.status !== "graded") autos.push(auto);
     form.addEventListener("submit", async (e) => {
       e.preventDefault();
       const err = form.querySelector(".form-error");
@@ -114,11 +165,28 @@ export async function render(el, _params, qs) {
           ...(firstPass ? { xp: increment(TASK_XP) } : {}),
         });
         toast(`حُفظت الدرجة: ${pct}%`, "success");
-        render(el, _params, qs);
+        // نُبقي بقية البطاقات كما هي (قد تحمل درجات مقترحة لم تُحفظ بعد)
+        form.innerHTML = `<p>✓ حُفظت درجة ${esc(s.name || "المتدرب")}: <b>${ar(pct)}%</b> ${passed ? "· ناجح" : "· لم يجتز"}</p>`;
       } catch (er) {
         err.textContent = errorMessage(er);
         btn.disabled = false;
       }
     });
+  });
+
+  // صحّح الكل: بالتتابع وبمهلة بين الطلبات احتراماً لحدّ الاستخدام المجاني
+  el.querySelector("#grade-all")?.addEventListener("click", async (e) => {
+    const btn = e.currentTarget;
+    const st = el.querySelector("#all-status");
+    btn.disabled = true;
+    let ok = 0;
+    for (const [i, run] of autos.entries()) {
+      st.textContent = `${ar(i + 1)} من ${ar(autos.length)}…`;
+      if (await run()) ok++;
+      else break; // غالباً حدّ الاستخدام: نتوقف بدل تكرار الخطأ
+      await new Promise((r) => setTimeout(r, 4500));
+    }
+    st.textContent = `اقتُرحت درجات ${ar(ok)} من ${ar(autos.length)}. راجع كل بطاقة واضغط «حفظ الدرجة».`;
+    btn.disabled = false;
   });
 }
