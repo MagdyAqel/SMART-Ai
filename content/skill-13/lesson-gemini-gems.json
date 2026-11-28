@@ -25,6 +25,12 @@
       "window": "Gemini · إدارة المهارات",
       "shot": "gemini-skills-manage.png",
       "caption": "رسالة التحويل في Gemini",
+      "focus": {
+        "x": 4,
+        "y": 5,
+        "w": 88,
+        "h": 28
+      },
       "outputAt": "ظهرت",
       "output": [
         {

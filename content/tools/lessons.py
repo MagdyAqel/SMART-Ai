@@ -852,7 +852,7 @@ IMAGE_PROMPTS = dict(
          "shots": [{"shot": "chatgpt-0-login.png", "focus": {"x": 14, "y": 1.5, "w": 14, "h": 8}, "focusAt": "نسجّل الدخول",
                     "caption": "سجّل الدخول إلى chatgpt.com"},
                    {"shot": "chatgpt-1-home.png", "at": "ونفتح محادثة جديدة", "caption": "محادثة جديدة ومربع الأمر"},
-                   {"shot": "chatgpt-card-1-prompt.png", "at": "ونكتب الأمر", "focus": {"x": 7.5, "y": 32, "w": 79, "h": 31},
+                   {"shot": "chatgpt-card-1-prompt.png", "at": "ونكتب الأمر", "focus": {"x": 11, "y": 30, "w": 73, "h": 39},
                     "caption": "الأمر: دور، وسياق، ومهمة، وصيغة، وقيود"},
                    {"shot": "chatgpt-card-2-result.png", "at": "فتأتي البطاقة", "caption": "البطاقة الناتجة"},
                    {"shot": "chatgpt-card-3-edit.png", "at": "ثم نطلب", "caption": "طلب التحسين: صحّح الكلمات وكبّر الخط"}],

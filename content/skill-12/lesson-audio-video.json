@@ -68,10 +68,10 @@
       "shot": "notebooklm-8-audio-settings.png",
       "caption": "نافذة تخصيص الملخص الصوتي",
       "focus": {
-        "x": 8,
-        "y": 58,
-        "w": 85,
-        "h": 26
+        "x": 18,
+        "y": 67,
+        "w": 65,
+        "h": 18
       },
       "focusAt": "وتكتب ما",
       "outputAt": "تختار التنسيق",
