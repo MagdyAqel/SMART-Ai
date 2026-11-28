@@ -87,7 +87,8 @@ service cloud.firestore {
           && (!('output' in request.resource.data) || (request.resource.data.output is string && request.resource.data.output.size() <= 8000))
           && (!('link' in request.resource.data) || (request.resource.data.link is string && request.resource.data.link.size() <= 1000));
         allow update: if isAdmin();
-        allow delete: if false;
+        // المشرف يحذف التسليمات القديمة لتوفير مساحة قاعدة البيانات (الدرجة تبقى في ملف المتدرب)
+        allow delete: if isAdmin();
 
         // ملف PDF مقسّماً إلى أجزاء (الخطة المجانية بلا Storage): يكتبه صاحبه مرة واحدة، ويقرؤه هو والمشرف
         match /chunks/{chunkId} {
@@ -95,7 +96,8 @@ service cloud.firestore {
           allow create: if isOwner(uid) && freeMode()
             && request.resource.data.keys().hasOnly(['i', 'data'])
             && request.resource.data.data is string && request.resource.data.data.size() <= 950000;
-          allow update, delete: if false;
+          allow update: if false;
+          allow delete: if isAdmin();
         }
       }
 

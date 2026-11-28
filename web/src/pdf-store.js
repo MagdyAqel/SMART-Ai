@@ -54,3 +54,13 @@ export async function pdfUrl(subRef) {
   const bytes = Uint8Array.from(atob(b64), (c) => c.charCodeAt(0));
   return URL.createObjectURL(new Blob([bytes], { type: "application/pdf" }));
 }
+
+/** يحذف أجزاء ملف PDF لتسليم (لتوفير المساحة). */
+export async function deletePdfChunks(subRef) {
+  const snap = await getDocs(collection(subRef, "chunks"));
+  for (let i = 0; i < snap.docs.length; i += 400) {
+    const batch = writeBatch(db);
+    snap.docs.slice(i, i + 400).forEach((d) => batch.delete(d.ref));
+    await batch.commit();
+  }
+}
