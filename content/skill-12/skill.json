@@ -108,7 +108,40 @@
           "explanation": "الإشارة طريقك للتحقق."
         }
       ],
-      "tasks": [],
+      "tasks": [
+        {
+          "id": "a1",
+          "type": "written",
+          "title": "دفتر لوحدتي",
+          "instructions": "أنشئ دفتراً في Gemini Notebook لوحدة من مادتك، وأضف إليه مصدرين موثوقين، واسأله سؤالين عن أهم مفاهيم الوحدة.",
+          "deliver": "اسم الدفتر والمصدرين، والسؤالين مع الإجابات، وملاحظة: هل كانت الإحالات دقيقة؟",
+          "passScore": 70,
+          "runPrompt": false,
+          "material": "",
+          "rubric": [
+            {
+              "criterion": "مصادر موثوقة",
+              "description": "",
+              "points": 30
+            },
+            {
+              "criterion": "أسئلة جيدة",
+              "description": "",
+              "points": 25
+            },
+            {
+              "criterion": "التحقق من الإحالات",
+              "description": "",
+              "points": 30
+            },
+            {
+              "criterion": "الوضوح",
+              "description": "",
+              "points": 15
+            }
+          ]
+        }
+      ],
       "skill": "skill-12-notebook-sources",
       "steps": [
         {
@@ -201,7 +234,40 @@
           "explanation": "قد يبسّط أو يخطئ؛ المعلم يتحقق."
         }
       ],
-      "tasks": [],
+      "tasks": [
+        {
+          "id": "a1",
+          "type": "file",
+          "title": "ملخص صوتي أو مرئي موجّه",
+          "instructions": "ولّد من دفترك ملخصاً صوتياً أو ملخصاً بالفيديو، بعد كتابة توجيه في نافذة التخصيص (الجمهور والتركيز)، واستمع إليه كاملاً.",
+          "deliver": "رابط المشاركة أو الملف، والتوجيه الذي كتبته، وملاحظة عن دقة المحتوى.",
+          "passScore": 70,
+          "runPrompt": false,
+          "material": "",
+          "rubric": [
+            {
+              "criterion": "توجيه محدد",
+              "description": "الجمهور والتركيز",
+              "points": 35
+            },
+            {
+              "criterion": "ملاءمة الناتج",
+              "description": "",
+              "points": 25
+            },
+            {
+              "criterion": "التحقق من الدقة",
+              "description": "",
+              "points": 25
+            },
+            {
+              "criterion": "التوظيف المقترح في الصف",
+              "description": "",
+              "points": 15
+            }
+          ]
+        }
+      ],
       "skill": "skill-12-audio-video",
       "steps": [
         {
@@ -274,7 +340,40 @@
           "explanation": "دليل الدراسة مع لمسة المعلم."
         }
       ],
-      "tasks": [],
+      "tasks": [
+        {
+          "id": "a1",
+          "type": "image",
+          "title": "خريطة ذهنية للوحدة",
+          "instructions": "ولّد خريطة ذهنية لوحدتك في Gemini Notebook، ثم عدّلها أو أعد رسمها بلغتك وأضف فرعاً من بيئة طلابك.",
+          "deliver": "رابط صورة الخريطة، والفرع الذي أضفته.",
+          "passScore": 70,
+          "runPrompt": false,
+          "material": "",
+          "rubric": [
+            {
+              "criterion": "شمول الخريطة",
+              "description": "",
+              "points": 30
+            },
+            {
+              "criterion": "تعديل المعلم",
+              "description": "",
+              "points": 30
+            },
+            {
+              "criterion": "صحة المفاهيم",
+              "description": "",
+              "points": 25
+            },
+            {
+              "criterion": "وضوح الصورة",
+              "description": "",
+              "points": 15
+            }
+          ]
+        }
+      ],
       "skill": "skill-12-mindmap-reports",
       "steps": [
         {
@@ -348,37 +447,33 @@
       ],
       "tasks": [
         {
-          "id": "t1",
+          "id": "a1",
           "type": "written",
-          "runPrompt": false,
+          "title": "خطة تعلّم بالدفتر",
+          "instructions": "اكتب خطة تعلّم من خمس خطوات لطلابك يراجعون بها وحدة باستخدام Gemini Notebook: المصادر، ثم الأسئلة، ثم الملخص أو الخريطة، ثم البطاقات، ثم الاختبار القصير.",
+          "deliver": "الخطة مكتوبة (150–250 كلمة).",
           "passScore": 70,
-          "title": "خطة تعلّم بـ Gemini Notebook",
-          "instructions": "اختر موضوعاً تحتاج أنت أو طلابك إلى تعلّمه (فصل من المنهج، أو دليل جديد، أو بحث). اكتب خطة تعلّم (من 150 إلى 300 كلمة) تحدد فيها: المصادر التي ستضيفها إلى الدفتر ولماذا هي موثوقة، وسؤالين تطرحهما على المصادر، والأمر الذي توجّه به الملخص الصوتي أو المرئي (اكتبه كاملاً)، وكيف تستخدم الخريطة الذهنية أو التقرير، وكيف تراجع بالبطاقات والاختبار، وكيف تتحقق من الدقة.",
+          "runPrompt": false,
           "material": "",
           "rubric": [
             {
-              "criterion": "اختيار المصادر",
-              "description": "مصادر موثوقة مناسبة للهدف مع تبرير، وبلا بيانات شخصية",
+              "criterion": "الخطوات الخمس",
+              "description": "",
+              "points": 40
+            },
+            {
+              "criterion": "التعلّم الموجّه",
+              "description": "أسئلة لا إجابات جاهزة",
+              "points": 25
+            },
+            {
+              "criterion": "واقعية الخطة",
+              "description": "",
               "points": 20
             },
             {
-              "criterion": "أسئلة المصادر",
-              "description": "سؤالان محددان يخدمان الفهم لا الحفظ",
-              "points": 15
-            },
-            {
-              "criterion": "توجيه الملخص",
-              "description": "أمر كامل يحدد الجمهور والتركيز والطول",
-              "points": 25
-            },
-            {
-              "criterion": "التنظيم والمراجعة",
-              "description": "يوظف الخريطة أو التقرير والبطاقات والاختبار في تسلسل منطقي",
-              "points": 25
-            },
-            {
-              "criterion": "التحقق",
-              "description": "يوضح كيف يتحقق من الدقة عبر الإشارات والمصادر",
+              "criterion": "الوضوح",
+              "description": "",
               "points": 15
             }
           ]
@@ -550,5 +645,6 @@
     "poster": "/media/skill-12/tutorial-poster.jpg",
     "captions": "/media/skill-12/tutorial-video.ar.vtt",
     "title": "شرح تطبيقي خطوة بخطوة: تعلّم وحدة كاملة مع Gemini Notebook"
-  }
+  },
+  "contentVersion": 1
 }

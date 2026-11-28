@@ -93,7 +93,40 @@
           "explanation": "القرار العلمي للباحث."
         }
       ],
-      "tasks": [],
+      "tasks": [
+        {
+          "id": "a1",
+          "type": "prompt",
+          "title": "سؤال بحثي قابل للقياس",
+          "instructions": "انطلق من مشكلة في صفّك، واستخدم أداة ذكاء اصطناعي لتحويلها إلى سؤال بحثي محدد وقابل للقياس، ثم حسّن الصياغة بنفسك.",
+          "deliver": "المشكلة، والأمر، والسؤال النهائي بعد تعديلك.",
+          "passScore": 70,
+          "runPrompt": false,
+          "material": "",
+          "rubric": [
+            {
+              "criterion": "سؤال محدد وقابل للقياس",
+              "description": "",
+              "points": 45
+            },
+            {
+              "criterion": "ارتباطه بالمشكلة",
+              "description": "",
+              "points": 25
+            },
+            {
+              "criterion": "تعديل الباحث",
+              "description": "",
+              "points": 20
+            },
+            {
+              "criterion": "الأمر",
+              "description": "",
+              "points": 10
+            }
+          ]
+        }
+      ],
       "skill": "skill-06-research-question"
     },
     {
@@ -157,7 +190,40 @@
           "explanation": "التلخيص من النص الأصلي."
         }
       ],
-      "tasks": [],
+      "tasks": [
+        {
+          "id": "a1",
+          "type": "written",
+          "title": "ثلاث دراسات وملخصها",
+          "instructions": "ابحث في Consensus أو Elicit عن ثلاث دراسات حول سؤالك البحثي، ولخّص كل دراسة في سطرين، وتحقق من وجودها فعلاً.",
+          "deliver": "عنوان كل دراسة ورابطها وملخصها، وكيف تحققت منها.",
+          "passScore": 70,
+          "runPrompt": false,
+          "material": "",
+          "rubric": [
+            {
+              "criterion": "دراسات حقيقية بروابط",
+              "description": "",
+              "points": 40
+            },
+            {
+              "criterion": "ملخصات دقيقة",
+              "description": "",
+              "points": 30
+            },
+            {
+              "criterion": "التحقق",
+              "description": "",
+              "points": 20
+            },
+            {
+              "criterion": "الوضوح",
+              "description": "",
+              "points": 10
+            }
+          ]
+        }
+      ],
       "skill": "skill-06-finding-sources",
       "steps": [
         {
@@ -218,37 +284,33 @@
       ],
       "tasks": [
         {
-          "id": "t1",
+          "id": "a1",
           "type": "written",
-          "runPrompt": false,
-          "passScore": 70,
           "title": "تحقّق من مراجع اقترحتها أداة ذكاء اصطناعي",
-          "instructions": "اقرأ قائمة المراجع المرفقة التي اقترحها مساعد ذكي لموضوع «التعلّم المقلوب»، واكتب تقريراً قصيراً (150–300 كلمة) يبيّن: خطوات التحقق التي ستتبعها لكل مرجع، وما الذي يثير الشك في القائمة نفسها، وكيف ستبحث عن مراجع حقيقية بديلة، وكيف ستُفصح عن استخدام الذكاء الاصطناعي في بحثك.",
-          "material": "مراجع مقترحة من مساعد ذكي:\n1) Al-Saleh, M. (2019). Flipped learning in Gulf schools: A meta-analysis of 200 studies. Journal of Arab Educational Futures, 14(3), 1-250.\n2) Bergmann, J., & Sams, A. (2012). Flip Your Classroom: Reach Every Student in Every Class Every Day. ISTE.\n3) Hassan, R., & Smith, K. (2023). The effect of flipped classrooms on creativity in all age groups worldwide. International Review of Everything, 1(1), 1-3.",
+          "instructions": "اطلب من أداة ذكاء اصطناعي خمسة مراجع لموضوع بحثك، ثم تحقّق من كل مرجع: هل هو موجود؟ وهل بياناته صحيحة؟",
+          "deliver": "جدول بالمراجع الخمسة ونتيجة التحقق من كل منها، وما تعلّمته.",
+          "passScore": 70,
+          "runPrompt": false,
+          "material": "",
           "rubric": [
             {
-              "criterion": "خطوات التحقق",
-              "description": "خطوات واضحة: الوجود، والبيانات الببليوغرافية، والمضمون",
-              "points": 30
+              "criterion": "التحقق من كل مرجع",
+              "description": "",
+              "points": 45
             },
             {
-              "criterion": "رصد مؤشرات الشك",
-              "description": "يلاحظ علامات الاختلاق المحتملة في القائمة",
+              "criterion": "توثيق الطريقة",
+              "description": "",
               "points": 25
             },
             {
-              "criterion": "البدائل الموثوقة",
-              "description": "يحدد أدوات وقواعد حقيقية للبحث عن مراجع",
+              "criterion": "استنتاج واضح",
+              "description": "",
               "points": 20
             },
             {
-              "criterion": "الإفصاح والنزاهة",
-              "description": "يوضح كيف يفصح عن الاستخدام وفق السياسات",
-              "points": 15
-            },
-            {
-              "criterion": "الوضوح والتنظيم",
-              "description": "تقرير منظم بلغة أكاديمية سليمة",
+              "criterion": "الأمانة العلمية",
+              "description": "",
               "points": 10
             }
           ]
@@ -405,5 +467,6 @@
       "captions": "/media/skill-06/research-tools-video.ar.vtt",
       "title": "أشهر مواقع البحث العلمي بالذكاء الاصطناعي: Consensus وغيره"
     }
-  ]
+  ],
+  "contentVersion": 1
 }

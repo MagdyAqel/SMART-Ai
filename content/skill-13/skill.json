@@ -107,7 +107,40 @@
           "explanation": "القرار المؤثر في الطالب يبقى للمعلم."
         }
       ],
-      "tasks": [],
+      "tasks": [
+        {
+          "id": "a1",
+          "type": "written",
+          "title": "مهمة أفوّضها لوكيل",
+          "instructions": "اختر مهمة متكررة في عملك يمكن تفويضها لوكيل ذكي، واكتب: الهدف، والخطوات التي ينفّذها، والأدوات، ونقطة التحقق التي يعود فيها القرار إليك.",
+          "deliver": "تقرير قصير (120–200 كلمة).",
+          "passScore": 70,
+          "runPrompt": false,
+          "material": "",
+          "rubric": [
+            {
+              "criterion": "مهمة مناسبة للتفويض",
+              "description": "",
+              "points": 25
+            },
+            {
+              "criterion": "خطوات وأدوات واضحة",
+              "description": "",
+              "points": 30
+            },
+            {
+              "criterion": "نقطة تحقق بشرية",
+              "description": "",
+              "points": 30
+            },
+            {
+              "criterion": "الخصوصية",
+              "description": "",
+              "points": 15
+            }
+          ]
+        }
+      ],
       "skill": "skill-13-what-agent"
     },
     {
@@ -172,38 +205,34 @@
       ],
       "tasks": [
         {
-          "id": "t1",
+          "id": "a1",
           "type": "written",
-          "runPrompt": false,
+          "title": "مساعدك المخصص في Gemini",
+          "instructions": "أنشئ مساعداً مخصصاً في Gemini (المهارات) لمهمة متكررة، واكتب تعليماته، وجرّبه بحالتين مختلفتين.",
+          "deliver": "نص التعليمات، ونتيجة التجربتين، وما عدّلته بعدهما.",
           "passScore": 70,
-          "title": "صمّم مساعداً مخصصاً لمهمة متكررة",
-          "instructions": "اختر مهمة متكررة في عملك (تصحيح أوراق عمل، صياغة رسائل أولياء الأمور، تجهيز أنشطة أسبوعية…). اكتب تعليمات كاملة لمساعد مخصص (Gem في Gemini أو Skill في Claude) من 150 إلى 350 كلمة تشمل: الاسم والوصف (متى يُستخدم)، والدور، والجمهور، وخطوات العمل، وشكل المخرج، والقيود، ونقطة تحقق يعود فيها إليك، ومثالاً قصيراً لمخرج جيد.",
+          "runPrompt": false,
           "material": "",
           "rubric": [
             {
-              "criterion": "وضوح المهمة والوصف",
-              "description": "مهمة متكررة محددة ووصف يوضح متى يُستخدم",
-              "points": 20
+              "criterion": "تعليمات واضحة",
+              "description": "الدور والخطوات والصيغة والقيود",
+              "points": 40
             },
             {
-              "criterion": "الدور والخطوات",
-              "description": "دور وجمهور وخطوات عمل مرتبة",
+              "criterion": "الاختبار بحالتين",
+              "description": "",
               "points": 25
             },
             {
-              "criterion": "شكل المخرج والمثال",
-              "description": "يحدد الصيغة ويقدم مثالاً لمخرج جيد",
+              "criterion": "التحسين بعد الاختبار",
+              "description": "",
               "points": 20
-            },
-            {
-              "criterion": "القيود والخصوصية",
-              "description": "قيود واضحة تحمي بيانات الطلاب",
-              "points": 15
             },
             {
               "criterion": "الإشراف البشري",
-              "description": "نقطة تحقق يعود فيها القرار إلى المعلم",
-              "points": 20
+              "description": "",
+              "points": 15
             }
           ]
         }
@@ -293,7 +322,40 @@
           "explanation": "المهارات المركزة تعمل معاً بشكل أفضل."
         }
       ],
-      "tasks": [],
+      "tasks": [
+        {
+          "id": "a1",
+          "type": "file",
+          "title": "أول Skill في Claude",
+          "instructions": "اكتب ملف SKILL.md لمهارة تعليمية (مثل: ورقة عمل بأسلوبك)، فيه وصف واضح وخطوات ومثال، وجرّبه في Claude إن أمكن.",
+          "deliver": "نص الملف (أو رابطه)، ونتيجة تجربة واحدة إن جرّبته.",
+          "passScore": 70,
+          "runPrompt": false,
+          "material": "",
+          "rubric": [
+            {
+              "criterion": "وصف واضح يحدد متى تُستخدم",
+              "description": "",
+              "points": 30
+            },
+            {
+              "criterion": "خطوات وصيغة",
+              "description": "",
+              "points": 35
+            },
+            {
+              "criterion": "مثال جيد",
+              "description": "",
+              "points": 20
+            },
+            {
+              "criterion": "القيود والخصوصية",
+              "description": "",
+              "points": 15
+            }
+          ]
+        }
+      ],
       "skill": "skill-13-claude-skills",
       "steps": [
         {
@@ -434,5 +496,5 @@
     "captions": "/media/skill-13/tutorial-video.ar.vtt",
     "title": "شرح تطبيقي خطوة بخطوة: صمّم مساعدك المخصص وأول Skill"
   },
-  "contentVersion": 2
+  "contentVersion": 3
 }

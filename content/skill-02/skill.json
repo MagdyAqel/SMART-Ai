@@ -106,7 +106,40 @@
           "explanation": "الأداة لا تعرف طلابك ولا تتحمل القرار."
         }
       ],
-      "tasks": [],
+      "tasks": [
+        {
+          "id": "a1",
+          "type": "written",
+          "title": "مجالات التوظيف في مدرستي",
+          "instructions": "اختر ثلاثة مجالات لتوظيف الذكاء الاصطناعي في التعليم (مثل: التخطيط، والتقويم، ودعم الطلاب)، واكتب لكل مجال مثالاً تطبيقياً واحداً يناسب مادتك وصفّك.",
+          "deliver": "تقرير مكتوب (150–250 كلمة).",
+          "passScore": 70,
+          "runPrompt": false,
+          "material": "",
+          "rubric": [
+            {
+              "criterion": "ثلاثة مجالات صحيحة",
+              "description": "",
+              "points": 30
+            },
+            {
+              "criterion": "أمثلة تطبيقية واقعية",
+              "description": "مرتبطة بالمادة والصف",
+              "points": 40
+            },
+            {
+              "criterion": "الوضوح",
+              "description": "",
+              "points": 15
+            },
+            {
+              "criterion": "لغة سليمة",
+              "description": "",
+              "points": 15
+            }
+          ]
+        }
+      ],
       "skill": "skill-02-fields"
     },
     {
@@ -169,7 +202,40 @@
           "explanation": "تصميم المهام الذكي أنجع من المنع وحده."
         }
       ],
-      "tasks": [],
+      "tasks": [
+        {
+          "id": "a1",
+          "type": "image",
+          "title": "لوحة الفرص والتحديات",
+          "instructions": "صمّم صورة بعمودين: «فرص» و«تحديات» لاستخدام الذكاء الاصطناعي في صفّك، في كل عمود ثلاث نقاط قصيرة، وأضف أسفلها إجراءً واحداً تقلّل به أكبر تحدٍّ.",
+          "deliver": "رابط الصورة، وجملة تشرح الإجراء الذي اخترته.",
+          "passScore": 70,
+          "runPrompt": false,
+          "material": "",
+          "rubric": [
+            {
+              "criterion": "ثلاث فرص واقعية",
+              "description": "",
+              "points": 25
+            },
+            {
+              "criterion": "ثلاثة تحديات صحيحة",
+              "description": "مثل الخصوصية والدقة والاعتماد الزائد",
+              "points": 30
+            },
+            {
+              "criterion": "إجراء للتقليل",
+              "description": "عملي ومناسب",
+              "points": 25
+            },
+            {
+              "criterion": "وضوح التصميم",
+              "description": "",
+              "points": 20
+            }
+          ]
+        }
+      ],
       "skill": "skill-02-opportunities-risks"
     },
     {
@@ -221,38 +287,34 @@
       ],
       "tasks": [
         {
-          "id": "t1",
+          "id": "a1",
           "type": "prompt",
-          "runPrompt": true,
-          "passScore": 70,
           "title": "أمر للتمايز بين مستويات الطلاب",
-          "instructions": "اختر نصاً قصيراً أو مفهوماً من مادتك، واكتب أمراً يطلب من أداة الذكاء الاصطناعي تقديمه بثلاثة مستويات (داعم، متوسط، متقدم) مع نشاط قصير لكل مستوى. سنشغّل أمرك ونعرض نتيجته ثم نقيّمه.",
+          "instructions": "اختر درساً من مادتك، واكتب أمراً يطلب نشاطاً واحداً بثلاثة مستويات (مبتدئ، ومتوسط، ومتقدم)، ثم جرّبه.",
+          "deliver": "الأمر، ونتيجة الأداة، وجملة: لماذا اخترت هذه الحالة؟",
+          "passScore": 70,
+          "runPrompt": false,
           "material": "",
           "rubric": [
             {
-              "criterion": "وضوح الهدف التعليمي",
-              "description": "يحدد المفهوم والهدف بوضوح",
-              "points": 20
-            },
-            {
-              "criterion": "تحديد المستويات",
-              "description": "يصف المستويات الثلاثة وما يميز كلاً منها",
+              "criterion": "وضوح الحالة والهدف",
+              "description": "",
               "points": 25
             },
             {
-              "criterion": "السياق والفئة",
-              "description": "يذكر الصف والمادة وخصائص الطلاب",
-              "points": 20
+              "criterion": "ثلاثة مستويات متدرجة",
+              "description": "",
+              "points": 35
             },
             {
-              "criterion": "صيغة المخرج",
-              "description": "يحدد شكل المخرج (جدول، أقسام، أنشطة)",
+              "criterion": "جودة النتيجة",
+              "description": "",
+              "points": 25
+            },
+            {
+              "criterion": "تبرير الاختيار",
+              "description": "",
               "points": 15
-            },
-            {
-              "criterion": "جودة المخرج الفعلي",
-              "description": "المستويات الناتجة متدرجة فعلاً ومناسبة للطلاب",
-              "points": 20
             }
           ]
         }
@@ -400,5 +462,6 @@
     "poster": "/media/skill-02/tutorial-poster.jpg",
     "captions": "/media/skill-02/tutorial-video.ar.vtt",
     "title": "شرح تطبيقي خطوة بخطوة: أعدّ درساً متمايزاً لثلاثة مستويات"
-  }
+  },
+  "contentVersion": 1
 }

@@ -24,6 +24,7 @@ import * as themes from "./views/themes.js";
 import * as changePassword from "./views/change-password.js";
 import * as adminUsers from "./views/admin-users.js";
 import * as adminReports from "./views/admin-reports.js";
+import * as adminGrading from "./views/admin-grading.js";
 
 const routes = [
   { re: /^\/$/, view: dashboard, nav: "home" },
@@ -41,6 +42,7 @@ const routes = [
   { re: /^\/admin$/, view: admin, nav: "admin", admin: true },
   { re: /^\/admin\/users$/, view: adminUsers, nav: "admin", admin: true },
   { re: /^\/admin\/reports$/, view: adminReports, nav: "admin", admin: true },
+  { re: /^\/admin\/grading$/, view: adminGrading, nav: "admin", admin: true },
   { re: /^\/admin\/course\/([\w-]+)$/, view: adminCourse, nav: "admin", admin: true, keys: ["courseId"] },
 ];
 

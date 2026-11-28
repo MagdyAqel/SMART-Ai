@@ -120,38 +120,34 @@
       ],
       "tasks": [
         {
-          "id": "t1",
-          "type": "prompt",
-          "runPrompt": false,
+          "id": "a1",
+          "type": "image",
+          "title": "صورة تعليمية بأمر دقيق",
+          "instructions": "اكتب أمر صورة تعليمية (الموضوع، والأسلوب، والتكوين، والقيود) لمفهوم من درسك، وولّد الصورة في Gemini أو ChatGPT، وحسّنها بطلب واحد على الأقل.",
+          "deliver": "رابط الصورة النهائية، والأمر الذي كتبته، وطلب التحسين.",
           "passScore": 70,
-          "title": "أمر لصورة تعليمية",
-          "instructions": "اختر مفهوماً من مادتك يحتاج صورة توضيحية، واكتب أمراً لأداة توليد صور يحدد: الموضوع، والأسلوب، والتكوين والألوان، والقيود التعليمية (بلا نصوص، خلفية بسيطة، مناسبة للفئة). سنقيّم جودة الأمر نفسه.",
+          "runPrompt": false,
           "material": "",
           "rubric": [
             {
-              "criterion": "الموضوع والعناصر",
-              "description": "يحدد بدقة ما يجب أن يظهر في الصورة",
-              "points": 25
+              "criterion": "أجزاء الأمر الأربعة",
+              "description": "موضوع وأسلوب وتكوين وقيود",
+              "points": 40
             },
             {
-              "criterion": "الأسلوب",
-              "description": "يحدد نوع الصورة وأسلوبها البصري",
-              "points": 20
+              "criterion": "مناسبة الصورة للدرس",
+              "description": "",
+              "points": 30
             },
             {
-              "criterion": "التكوين والألوان",
-              "description": "يصف الزاوية والخلفية والألوان",
-              "points": 20
+              "criterion": "التحسين بالحوار",
+              "description": "",
+              "points": 15
             },
             {
-              "criterion": "القيود التعليمية",
-              "description": "بلا نصوص، بساطة، ملاءمة للفئة العمرية",
-              "points": 25
-            },
-            {
-              "criterion": "الارتباط بالهدف",
-              "description": "الصورة تخدم هدفاً تعليمياً واضحاً",
-              "points": 10
+              "criterion": "سلامة المحتوى",
+              "description": "بلا نصوص خاطئة أو محتوى غير مناسب",
+              "points": 15
             }
           ]
         }
@@ -257,7 +253,40 @@
           "explanation": "للحشرة ست أرجل؛ الدقة العلمية أولاً."
         }
       ],
-      "tasks": [],
+      "tasks": [
+        {
+          "id": "a1",
+          "type": "file",
+          "title": "شريحة تطبّق مبادئ التصميم",
+          "instructions": "صمّم شريحة عرض واحدة لمفهوم من درسك، تطبّق فيها ثلاثة مبادئ من الدرس على الأقل (مثل: فكرة واحدة، وصورة تدعم الكلام، ونص قليل).",
+          "deliver": "رابط الشريحة (Google Slides أو PowerPoint على OneDrive)، واذكر المبادئ الثلاثة التي طبّقتها.",
+          "passScore": 70,
+          "runPrompt": false,
+          "material": "",
+          "rubric": [
+            {
+              "criterion": "تطبيق ثلاثة مبادئ",
+              "description": "",
+              "points": 45
+            },
+            {
+              "criterion": "وضوح الرسالة",
+              "description": "فكرة واحدة مفهومة",
+              "points": 25
+            },
+            {
+              "criterion": "جودة الصورة والنص",
+              "description": "",
+              "points": 20
+            },
+            {
+              "criterion": "تسمية المبادئ",
+              "description": "",
+              "points": 10
+            }
+          ]
+        }
+      ],
       "skill": "skill-03-design-principles"
     },
     {
@@ -307,7 +336,40 @@
           "explanation": "التخطيط يسبق الإنتاج."
         }
       ],
-      "tasks": [],
+      "tasks": [
+        {
+          "id": "a1",
+          "type": "video",
+          "title": "فيديو تعليمي قصير",
+          "instructions": "خطّط لفيديو من دقيقة إلى دقيقتين لمفهوم واحد: اكتب النص، وقسّمه مشاهد، ثم أنتجه بأي أداة (مثل Clipchamp أو Canva أو أداة ذكاء اصطناعي).",
+          "deliver": "رابط الفيديو، ونص الخطة (المشاهد وما يقال في كل مشهد).",
+          "passScore": 70,
+          "runPrompt": false,
+          "material": "",
+          "rubric": [
+            {
+              "criterion": "فكرة واحدة وبداية مشوّقة",
+              "description": "",
+              "points": 25
+            },
+            {
+              "criterion": "خطة مشاهد واضحة",
+              "description": "",
+              "points": 25
+            },
+            {
+              "criterion": "جودة الصوت والصورة",
+              "description": "",
+              "points": 25
+            },
+            {
+              "criterion": "دقة المحتوى",
+              "description": "",
+              "points": 25
+            }
+          ]
+        }
+      ],
       "skill": "skill-03-video",
       "steps": [
         {
@@ -379,7 +441,40 @@
           "explanation": "شرط العمر وإعدادات المدرسة."
         }
       ],
-      "tasks": [],
+      "tasks": [
+        {
+          "id": "a1",
+          "type": "file",
+          "title": "قصة مصوّرة لدرسك",
+          "instructions": "اصنع قصة مصوّرة قصيرة في Gemini Storybook (أو أداة مشابهة) تشرح مفهوماً من درسك لطلابك، وراجعها: صحة المعلومة، وسلامة اللغة، وملاءمة الصور.",
+          "deliver": "رابط القصة (زر المشاركة في Storybook)، وجملتان: ماذا عدّلت بعد المراجعة؟",
+          "passScore": 70,
+          "runPrompt": false,
+          "material": "",
+          "rubric": [
+            {
+              "criterion": "ارتباط القصة بالمفهوم",
+              "description": "",
+              "points": 30
+            },
+            {
+              "criterion": "أمر القصة",
+              "description": "شخصية وأسلوب وبيئة",
+              "points": 25
+            },
+            {
+              "criterion": "مراجعة المعلم",
+              "description": "تعديل واضح بعد المراجعة",
+              "points": 25
+            },
+            {
+              "criterion": "مناسبة الفئة العمرية",
+              "description": "",
+              "points": 20
+            }
+          ]
+        }
+      ],
       "skill": "skill-03-storybook",
       "steps": [
         {
@@ -467,33 +562,34 @@
       ],
       "tasks": [
         {
-          "id": "t1",
-          "type": "written",
-          "runPrompt": false,
+          "id": "a1",
+          "type": "file",
+          "title": "أنشودة تعليمية",
+          "instructions": "أنشئ أنشودة قصيرة في Gemini («إنشاء موسيقى») تساعد طلابك على حفظ معلومة من درسك، واكتب كلماتها بنفسك أو راجعها.",
+          "deliver": "رابط المقطع، والأمر الذي استخدمته، وكلمات الأنشودة.",
           "passScore": 70,
-          "title": "قصة مصوّرة أو أنشودة لدرسك",
-          "instructions": "اختر درساً من مادتك، واكتب (من 120 إلى 280 كلمة): الهدف التعليمي، ثم أمراً كاملاً لقصة مصوّرة في Gemini Storybook أو لمقطع موسيقي في Gemini (اكتبه كاملاً)، ثم كيف ستستخدمه في الحصة، وما الذي ستراجعه قبل عرضه على الطلاب.",
+          "runPrompt": false,
           "material": "",
           "rubric": [
             {
-              "criterion": "الهدف التعليمي",
-              "description": "هدف واضح يخدمه المنتج",
-              "points": 20
-            },
-            {
-              "criterion": "جودة الأمر",
-              "description": "يحدد الفئة والشخصيات أو المزاج والأسلوب واللغة والطول",
+              "criterion": "ارتباط الكلمات بالمعلومة",
+              "description": "",
               "points": 35
             },
             {
-              "criterion": "التوظيف في الحصة",
-              "description": "متى وكيف يُستخدم ولماذا",
-              "points": 20
+              "criterion": "أمر واضح",
+              "description": "المزاج والإيقاع والمدة",
+              "points": 25
             },
             {
-              "criterion": "المراجعة والشفافية",
-              "description": "يراجع الدقة والملاءمة الثقافية ويفصح عن التوليد",
+              "criterion": "صحة الكلمات ولغتها",
+              "description": "",
               "points": 25
+            },
+            {
+              "criterion": "مناسبة للطلاب",
+              "description": "",
+              "points": 15
             }
           ]
         }
@@ -678,5 +774,6 @@
       "captions": "/media/skill-03/addie-video.ar.vtt",
       "title": "التصميم التعليمي للوسائط وفق نموذج ADDIE (مع مثال)"
     }
-  ]
+  ],
+  "contentVersion": 1
 }

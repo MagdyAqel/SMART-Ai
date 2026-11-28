@@ -75,7 +75,16 @@ service cloud.firestore {
       // تسليمات المهام ودرجاتها: يكتبها الخادم، ويقرؤها صاحبها.
       match /submissions/{submissionId} {
         allow read: if isOwner(uid) || isAdmin();
-        allow write: if false;
+        // الخطة المجانية: يسلّم المتدرب واجبه بنفسه (نص أو رابط) بحالة «بانتظار التصحيح» بلا درجة،
+        // ويصحّحه المشرف. (مع الدوال السحابية تكتبه الدالة بعد التصحيح الآلي.)
+        allow create: if isOwner(uid) && freeMode()
+          && request.resource.data.keys().hasOnly(['courseId', 'lessonId', 'taskId', 'taskKey', 'type', 'answer', 'output', 'link', 'status', 'createdAt', 'name'])
+          && request.resource.data.status == 'submitted'
+          && request.resource.data.answer is string && request.resource.data.answer.size() <= 8000
+          && (!('output' in request.resource.data) || (request.resource.data.output is string && request.resource.data.output.size() <= 8000))
+          && (!('link' in request.resource.data) || (request.resource.data.link is string && request.resource.data.link.size() <= 1000));
+        allow update: if isAdmin();
+        allow delete: if false;
       }
 
       // سجل المحاولات: إضافة وقراءة فقط.
@@ -89,6 +98,11 @@ service cloud.firestore {
         allow read: if isOwner(uid);
         allow write: if false;
       }
+    }
+
+    // المشرف يستعرض تسليمات كل المتدربين (استعلام collectionGroup) لتصحيحها
+    match /{path=**}/submissions/{submissionId} {
+      allow read: if isAdmin();
     }
 
     // لوحة الصدارة: يقرؤها الجميع، وكل متدرب يحدّث سطره فقط.

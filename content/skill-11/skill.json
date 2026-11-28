@@ -93,7 +93,35 @@
           "explanation": "الوصف العام كافٍ."
         }
       ],
-      "tasks": [],
+      "tasks": [
+        {
+          "id": "a1",
+          "type": "written",
+          "title": "فحص الخصوصية",
+          "instructions": "اختر استخداماً واحداً للذكاء الاصطناعي في عملك، وافحصه: ما البيانات التي تدخلها؟ وهل فيها بيانات طلاب؟ وكيف تجعلها آمنة؟",
+          "deliver": "تقرير قصير (120–200 كلمة).",
+          "passScore": 70,
+          "runPrompt": false,
+          "material": "",
+          "rubric": [
+            {
+              "criterion": "تحديد البيانات",
+              "description": "",
+              "points": 30
+            },
+            {
+              "criterion": "تمييز البيانات الحساسة",
+              "description": "",
+              "points": 35
+            },
+            {
+              "criterion": "إجراءات آمنة",
+              "description": "",
+              "points": 35
+            }
+          ]
+        }
+      ],
       "skill": "skill-11-privacy"
     },
     {
@@ -156,7 +184,35 @@
           "explanation": "معالجة التحيز في الأمر والمراجعة."
         }
       ],
-      "tasks": [],
+      "tasks": [
+        {
+          "id": "a1",
+          "type": "written",
+          "title": "كشف التحيز",
+          "instructions": "اطلب من أداة ذكاء اصطناعي وصفاً أو صورة لـ«عالِم» أو «معلم» مثلاً، ثم حلّل النتيجة: هل فيها تحيّز؟ وكيف تعدّل الأمر لتقليله؟",
+          "deliver": "الأمر الأول ونتيجته، وتحليلك، والأمر المعدّل.",
+          "passScore": 70,
+          "runPrompt": false,
+          "material": "",
+          "rubric": [
+            {
+              "criterion": "تحليل التحيز",
+              "description": "",
+              "points": 40
+            },
+            {
+              "criterion": "أمر معدّل يقلّله",
+              "description": "",
+              "points": 35
+            },
+            {
+              "criterion": "الوعي بالنزاهة",
+              "description": "",
+              "points": 25
+            }
+          ]
+        }
+      ],
       "skill": "skill-11-integrity-bias"
     },
     {
@@ -208,33 +264,34 @@
       ],
       "tasks": [
         {
-          "id": "t1",
-          "type": "written",
-          "runPrompt": false,
+          "id": "a1",
+          "type": "file",
+          "title": "سياسة استخدام الذكاء الاصطناعي لصفّي",
+          "instructions": "اكتب سياسة من صفحة واحدة لاستخدام الذكاء الاصطناعي في صفّك: ما المسموح، وما الممنوع، والإفصاح، والخصوصية، وما يحدث عند المخالفة.",
+          "deliver": "رابط الوثيقة أو نصها.",
           "passScore": 70,
-          "title": "صمّم سياسة استخدام الذكاء الاصطناعي لصفّك",
-          "instructions": "اكتب سياسة مختصرة (بين 150 و300 كلمة) لاستخدام طلابك أدوات الذكاء الاصطناعي في مادتك، تصلح لعرضها على الطلاب وأولياء الأمور: الاستخدامات المسموحة والممنوعة، وطريقة الإفصاح، وما يُعدّ غشاً، وحماية الخصوصية، والتحقق من المعلومات.",
+          "runPrompt": false,
           "material": "",
           "rubric": [
             {
-              "criterion": "المسموح والممنوع",
-              "description": "حالات واضحة مع أمثلة",
+              "criterion": "شمول البنود",
+              "description": "",
+              "points": 35
+            },
+            {
+              "criterion": "الوضوح للطلاب وأولياء الأمور",
+              "description": "",
               "points": 25
             },
             {
-              "criterion": "الإفصاح والنزاهة",
-              "description": "طريقة الإفصاح وتعريف الغش",
+              "criterion": "الخصوصية والإفصاح",
+              "description": "",
               "points": 25
             },
             {
-              "criterion": "الخصوصية والتحقق",
-              "description": "حماية البيانات والتحقق من المعلومات",
-              "points": 25
-            },
-            {
-              "criterion": "الوضوح والملاءمة",
-              "description": "لغة واضحة مناسبة للطلاب وأولياء الأمور",
-              "points": 25
+              "criterion": "العدالة",
+              "description": "",
+              "points": 15
             }
           ]
         }
@@ -382,5 +439,6 @@
     "poster": "/media/skill-11/tutorial-poster.jpg",
     "captions": "/media/skill-11/tutorial-video.ar.vtt",
     "title": "شرح تطبيقي خطوة بخطوة: اتخذ القرار الأخلاقي في موقف حقيقي"
-  }
+  },
+  "contentVersion": 1
 }

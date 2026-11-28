@@ -94,7 +94,40 @@
           "explanation": "يحدد العدد والفئة والبنية والملاحظات."
         }
       ],
-      "tasks": [],
+      "tasks": [
+        {
+          "id": "a1",
+          "type": "prompt",
+          "title": "Copilot في عملي",
+          "instructions": "استخدم Copilot (في Word أو Outlook أو copilot.microsoft.com) لإنجاز مهمة من عملك، مثل رسالة لأولياء الأمور أو ورقة عمل.",
+          "deliver": "الأمر، ونتيجة Copilot، وما عدّلته قبل الاعتماد.",
+          "passScore": 70,
+          "runPrompt": false,
+          "material": "",
+          "rubric": [
+            {
+              "criterion": "مهمة حقيقية",
+              "description": "",
+              "points": 25
+            },
+            {
+              "criterion": "أمر واضح",
+              "description": "",
+              "points": 30
+            },
+            {
+              "criterion": "مراجعة وتعديل",
+              "description": "",
+              "points": 30
+            },
+            {
+              "criterion": "الخصوصية",
+              "description": "",
+              "points": 15
+            }
+          ]
+        }
+      ],
       "skill": "skill-05-copilot"
     },
     {
@@ -146,38 +179,34 @@
       ],
       "tasks": [
         {
-          "id": "t1",
-          "type": "prompt",
-          "runPrompt": true,
+          "id": "a1",
+          "type": "file",
+          "title": "من المستند إلى العرض",
+          "instructions": "حوّل مستنداً من درسك إلى عرض تقديمي قصير (5–7 شرائح) بمساعدة Copilot أو أي أداة ذكاء اصطناعي، ثم راجعه وعدّله.",
+          "deliver": "رابط العرض، والأمر الذي استخدمته، وأهم تعديلاتك.",
           "passScore": 70,
-          "title": "أمر لعرض تقديمي تعليمي",
-          "instructions": "اكتب أمراً لـ Copilot في PowerPoint يطلب عرضاً تقديمياً لدرس من مادتك: حدّد الفئة، وعدد الشرائح، وبنية كل شريحة، وعناصر التفاعل، وملاحظات المعلم. سنشغّل أمرك ونقيّم الأمر ومخرجه.",
+          "runPrompt": false,
           "material": "",
           "rubric": [
             {
-              "criterion": "السياق والفئة",
-              "description": "المادة والصف والهدف التعليمي",
-              "points": 20
+              "criterion": "تحويل صحيح للمحتوى",
+              "description": "",
+              "points": 30
             },
             {
-              "criterion": "بنية العرض",
-              "description": "عدد الشرائح وما تحتويه كل شريحة",
+              "criterion": "بناء الشرائح",
+              "description": "فكرة لكل شريحة",
               "points": 25
             },
             {
-              "criterion": "التفاعل",
-              "description": "أسئلة أو أنشطة داخل العرض",
-              "points": 20
+              "criterion": "مراجعة المعلم",
+              "description": "",
+              "points": 30
             },
             {
-              "criterion": "ملاحظات المعلم والقيود",
-              "description": "ملاحظات أسفل الشرائح، وقيود على كمية النص",
+              "criterion": "الأمر المستخدم",
+              "description": "",
               "points": 15
-            },
-            {
-              "criterion": "جودة المخرج الفعلي",
-              "description": "المخطط الناتج منطقي ومناسب للطلاب",
-              "points": 20
             }
           ]
         }
@@ -231,7 +260,40 @@
           "explanation": "تخصيص التدريب لاحتياج كل طالب."
         }
       ],
-      "tasks": [],
+      "tasks": [
+        {
+          "id": "a1",
+          "type": "written",
+          "title": "خطة لدعم القراءة",
+          "instructions": "اكتب خطة قصيرة لدعم طالب يحتاج تحسين القراءة باستخدام أداة من أدوات الدرس: الأداة، والنشاط، وكيف تتابع التقدّم.",
+          "deliver": "الخطة مكتوبة (120–200 كلمة).",
+          "passScore": 70,
+          "runPrompt": false,
+          "material": "",
+          "rubric": [
+            {
+              "criterion": "اختيار الأداة المناسبة",
+              "description": "",
+              "points": 30
+            },
+            {
+              "criterion": "نشاط واضح",
+              "description": "",
+              "points": 30
+            },
+            {
+              "criterion": "متابعة التقدّم",
+              "description": "",
+              "points": 25
+            },
+            {
+              "criterion": "الخصوصية",
+              "description": "",
+              "points": 15
+            }
+          ]
+        }
+      ],
       "skill": "skill-05-reading"
     },
     {
@@ -285,7 +347,35 @@
           "explanation": "الشارات توثّق ما أنجزته."
         }
       ],
-      "tasks": [],
+      "tasks": [
+        {
+          "id": "a1",
+          "type": "file",
+          "title": "شارة من Microsoft Learn",
+          "instructions": "سجّل في مسار «AI for educators» (أو مسار ذكاء اصطناعي للمعلمين) على Microsoft Learn، وأكمل وحدة واحدة على الأقل.",
+          "deliver": "رابط صفحة إنجازك أو صورة الشارة، وثلاث أفكار تعلّمتها.",
+          "passScore": 70,
+          "runPrompt": false,
+          "material": "",
+          "rubric": [
+            {
+              "criterion": "إكمال وحدة",
+              "description": "دليل واضح",
+              "points": 50
+            },
+            {
+              "criterion": "ثلاث أفكار",
+              "description": "",
+              "points": 35
+            },
+            {
+              "criterion": "ربطها بعملك",
+              "description": "",
+              "points": 15
+            }
+          ]
+        }
+      ],
       "skill": "skill-05-ms-learn",
       "media": [
         {
@@ -469,5 +559,6 @@
       "captions": "/media/skill-05/mslearn-video.ar.vtt",
       "title": "Microsoft Learn: تعلّم منظّم وشارات مجانية للمعلمين"
     }
-  ]
+  ],
+  "contentVersion": 1
 }

@@ -93,7 +93,35 @@
           "explanation": "التنويع يرفع جودة التعلّم."
         }
       ],
-      "tasks": [],
+      "tasks": [
+        {
+          "id": "a1",
+          "type": "prompt",
+          "title": "أهداف قابلة للقياس",
+          "instructions": "اطلب من أداة ذكاء اصطناعي ثلاثة أهداف لدرس من مادتك بمستويات تفكير مختلفة، ثم راجع صياغتها لتكون قابلة للقياس.",
+          "deliver": "الأمر، والأهداف الثلاثة بعد مراجعتك.",
+          "passScore": 70,
+          "runPrompt": false,
+          "material": "",
+          "rubric": [
+            {
+              "criterion": "أهداف قابلة للقياس",
+              "description": "",
+              "points": 45
+            },
+            {
+              "criterion": "تنوع المستويات",
+              "description": "",
+              "points": 30
+            },
+            {
+              "criterion": "مراجعة المعلم",
+              "description": "",
+              "points": 25
+            }
+          ]
+        }
+      ],
       "skill": "skill-08-objectives"
     },
     {
@@ -156,7 +184,35 @@
           "explanation": "المواءمة جوهر التصميم العكسي."
         }
       ],
-      "tasks": [],
+      "tasks": [
+        {
+          "id": "a1",
+          "type": "file",
+          "title": "مخطط وحدة بالتصميم العكسي",
+          "instructions": "صمّم مخطط وحدة بالمراحل الثلاث (النتائج، والأدلة، وخبرات التعلّم) بمساعدة الذكاء الاصطناعي، وراجعه.",
+          "deliver": "رابط المستند أو المخطط مكتوباً، والأمر الذي استخدمته.",
+          "passScore": 70,
+          "runPrompt": false,
+          "material": "",
+          "rubric": [
+            {
+              "criterion": "المراحل الثلاث بالترتيب",
+              "description": "",
+              "points": 45
+            },
+            {
+              "criterion": "اتساق الأدلة مع النتائج",
+              "description": "",
+              "points": 30
+            },
+            {
+              "criterion": "مراجعة المعلم",
+              "description": "",
+              "points": 25
+            }
+          ]
+        }
+      ],
       "skill": "skill-08-backward-design"
     },
     {
@@ -208,37 +264,33 @@
       ],
       "tasks": [
         {
-          "id": "t1",
-          "type": "prompt",
-          "runPrompt": true,
+          "id": "a1",
+          "type": "file",
+          "title": "خطة درس يومية",
+          "instructions": "أعدّ خطة درس يومية كاملة (الأهداف، والتمهيد، والأنشطة، والتقويم، والزمن) بمساعدة الذكاء الاصطناعي، وعدّلها لتناسب صفّك.",
+          "deliver": "رابط الخطة أو نصها، وأهم تعديلاتك.",
           "passScore": 70,
-          "title": "أمر لخطة وحدة بالتصميم العكسي",
-          "instructions": "اختر وحدة من منهجك، واكتب أمراً يطلب خطة وحدة بالتصميم العكسي: الأهداف القابلة للقياس، ثم أدوات التقويم، ثم تسلسل الدروس والأنشطة والتوزيع الزمني، مع السياق الحقيقي (عدد الحصص، والمستوى، والموارد). سنشغّل أمرك ونقيّم الأمر ومخرجه.",
+          "runPrompt": false,
           "material": "",
           "rubric": [
             {
-              "criterion": "السياق الحقيقي",
-              "description": "يذكر الصف والمادة وعدد الحصص والموارد",
-              "points": 20
+              "criterion": "اكتمال عناصر الخطة",
+              "description": "",
+              "points": 35
             },
             {
-              "criterion": "بنية التصميم العكسي",
-              "description": "يطلب الأهداف ثم التقويم ثم الأنشطة بالترتيب",
-              "points": 25
+              "criterion": "اتساق الأنشطة مع الأهداف",
+              "description": "",
+              "points": 30
             },
             {
-              "criterion": "قابلية القياس",
-              "description": "يطلب أهدافاً بأفعال سلوكية وتقويماً يقيسها",
-              "points": 20
-            },
-            {
-              "criterion": "الصيغة والتوزيع الزمني",
-              "description": "يحدد شكل المخرج وتوزيعه على الحصص",
+              "criterion": "واقعية الزمن",
+              "description": "",
               "points": 15
             },
             {
-              "criterion": "جودة المخرج الفعلي",
-              "description": "الخطة الناتجة متوائمة وواقعية",
+              "criterion": "تعديل المعلم",
+              "description": "",
               "points": 20
             }
           ]
@@ -387,5 +439,6 @@
     "poster": "/media/skill-08/tutorial-poster.jpg",
     "captions": "/media/skill-08/tutorial-video.ar.vtt",
     "title": "شرح تطبيقي خطوة بخطوة: خطّط وحدة دراسية بالتصميم العكسي"
-  }
+  },
+  "contentVersion": 1
 }

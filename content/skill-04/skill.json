@@ -92,7 +92,40 @@
           "explanation": "التحسين بالحوار."
         }
       ],
-      "tasks": [],
+      "tasks": [
+        {
+          "id": "a1",
+          "type": "prompt",
+          "title": "نشاط صفي من Gemini",
+          "instructions": "اطلب من Gemini نشاطاً صفياً من ثلاث خطوات قصيرة لدرس من مادتك، بأمر يحدد الصف والزمن والهدف، ثم عدّل النتيجة لتناسب طلابك.",
+          "deliver": "الأمر، ونتيجة Gemini، والنسخة بعد تعديلك (أو ما عدّلته).",
+          "passScore": 70,
+          "runPrompt": false,
+          "material": "",
+          "rubric": [
+            {
+              "criterion": "أمر محدد",
+              "description": "الصف والزمن والهدف",
+              "points": 30
+            },
+            {
+              "criterion": "نشاط مناسب",
+              "description": "",
+              "points": 30
+            },
+            {
+              "criterion": "تعديل المعلم",
+              "description": "تعديل واضح ومبرر",
+              "points": 25
+            },
+            {
+              "criterion": "الخصوصية",
+              "description": "",
+              "points": 15
+            }
+          ]
+        }
+      ],
       "skill": "skill-04-gemini",
       "steps": [
         {
@@ -167,37 +200,33 @@
       ],
       "tasks": [
         {
-          "id": "t1",
+          "id": "a1",
           "type": "written",
-          "runPrompt": false,
+          "title": "أسئلة تقويم من مصدرك",
+          "instructions": "ارفع مصدراً من درسك إلى Gemini Notebook، واطلب خمسة أسئلة متنوعة مبنية عليه فقط مع الإجابات، ثم راجعها بالرجوع إلى أرقام الإحالة.",
+          "deliver": "الأمر، والأسئلة الخمسة، وما صحّحته أو حذفته بعد المراجعة.",
           "passScore": 70,
-          "title": "سير عمل لبناء أسئلة تقويم بالذكاء الاصطناعي",
-          "instructions": "صِف سير عمل كاملاً (من 150 إلى 300 كلمة) لبناء أسئلة تقويم قصيرة لدرس من مادتك باستخدام Gemini أو Gemini Notebook: ما المصدر الذي ترفعه، وما الأمر الذي تكتبه لتوليد الأسئلة (اكتبه كاملاً)، وكيف تراجع الأسئلة، وكيف تقدّمها لطلابك، وكيف تستخدم نتائجهم.",
+          "runPrompt": false,
           "material": "",
           "rubric": [
             {
-              "criterion": "وضوح سير العمل",
-              "description": "خطوات مرتبة من المصدر إلى تحليل النتائج",
-              "points": 25
+              "criterion": "أسئلة مبنية على المصدر",
+              "description": "",
+              "points": 35
             },
             {
-              "criterion": "جودة الأمر المكتوب",
-              "description": "أمر كامل بالأركان الخمسة يطلب أسئلة مبنية على المصدر",
-              "points": 25
-            },
-            {
-              "criterion": "مراجعة المعلم",
-              "description": "يحدد ما يراجعه في الأسئلة قبل النشر",
+              "criterion": "تنوع المستويات",
+              "description": "",
               "points": 20
             },
             {
-              "criterion": "توظيف النتائج",
-              "description": "يوضح كيف يستخدم النتائج في قرار تعليمي",
-              "points": 15
+              "criterion": "مراجعة بالإحالات",
+              "description": "",
+              "points": 30
             },
             {
-              "criterion": "الخصوصية والمصادر",
-              "description": "يراعي حماية بيانات الطلاب وموثوقية المصدر",
+              "criterion": "وضوح الصياغة",
+              "description": "",
               "points": 15
             }
           ]
@@ -356,5 +385,5 @@
     "captions": "/media/skill-04/tutorial-video.ar.vtt",
     "title": "شرح تطبيقي خطوة بخطوة: ابنِ اختباراً ذكياً من مصدرك"
   },
-  "contentVersion": 2
+  "contentVersion": 3
 }

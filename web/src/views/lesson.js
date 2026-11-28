@@ -33,16 +33,15 @@ export async function render(el, { courseId, lessonId }) {
     ${
       tasks.length
         ? `<section class="card">
-            <h2>🛠️ مهام تطبيقية</h2>
-            <p class="muted">طبّق ما تعلّمته، وسيصحّح المدرّب الذكي عملك فوراً وفق معايير واضحة.</p>
+            <h2>📌 واجب الدرس</h2>
+            <p class="muted">طبّق ما تعلّمته في عمل ختامي قصير، وسلّمه هنا ليصحّحه المدرّب وفق معايير واضحة.</p>
             <ul class="task-list">${tasks
               .map((t) => {
                 const r = results[taskKey(course.id, lesson.id, t.id)];
                 const status = r ? (r.passed ? `<span class="tag d1">✓ اجتزت · ${ar(r.best)}%</span>` : `<span class="tag d3">أفضل نتيجة ${ar(r.best)}%</span>`) : "";
-                return `<li><div><b>${t.type === "prompt" ? "💬" : "📝"} ${esc(t.title)}</b> ${status}<p class="muted small">${
-                  t.type === "prompt" ? "اختبار برومبت · سنشغّل برومبتك ونقيّم نتيجته" : "مهمة كتابية"
-                }</p></div><a class="btn ${r?.passed ? "" : "primary"} small" href="#/task/${esc(course.id)}/${esc(lesson.id)}/${esc(t.id)}">${
-                  r ? "حاول مجدداً" : "ابدأ المهمة"
+                const kind = { written: "📝 تقرير مكتوب", prompt: "💬 أمر ونتيجته", image: "🖼️ تصميم صورة", video: "🎬 فيديو قصير", file: "📎 ملف" }[t.type] || "📝 مهمة";
+                return `<li><div><b>${esc(t.title)}</b> ${status}<p class="muted small">${kind}${t.deliver ? ` · ${esc(t.deliver)}` : ""}</p></div><a class="btn ${r?.passed ? "" : "primary"} small" href="#/task/${esc(course.id)}/${esc(lesson.id)}/${esc(t.id)}">${
+                  r ? "حاول مجدداً" : "ابدأ الواجب"
                 }</a></li>`;
               })
               .join("")}</ul>

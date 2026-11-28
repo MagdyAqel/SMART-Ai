@@ -95,38 +95,34 @@
       ],
       "tasks": [
         {
-          "id": "t1",
+          "id": "a1",
           "type": "prompt",
-          "runPrompt": true,
+          "title": "نشاط تعلّم نشط",
+          "instructions": "اطلب من أداة ذكاء اصطناعي نشاط تعلّم نشط (تعاوني أو لعب أدوار أو محطات) لدرس من مادتك، بزمن ومواد وأدوار واضحة.",
+          "deliver": "الأمر، والنشاط بعد تعديلك.",
           "passScore": 70,
-          "title": "أمر لنشاط تعلّم نشط",
-          "instructions": "اختر درساً من مادتك واكتب أمراً يطلب نشاط تعلّم نشط باستراتيجية محددة تذكرها بالاسم، مع: الزمن، وتوزيع الأدوار، والتعليمات للطلاب، والمواد المتوفرة، والمنتج المتوقع، ونسخة مكيّفة للطلاب المتعثرين. سنشغّل أمرك ونقيّم الأمر ومخرجه.",
+          "runPrompt": false,
           "material": "",
           "rubric": [
             {
-              "criterion": "الاستراتيجية والهدف",
-              "description": "يحدد استراتيجية بالاسم وهدفاً واضحاً",
+              "criterion": "نشاط نشط حقيقي",
+              "description": "",
+              "points": 35
+            },
+            {
+              "criterion": "وضوح الخطوات والأدوار",
+              "description": "",
+              "points": 30
+            },
+            {
+              "criterion": "مناسبة الزمن والمواد",
+              "description": "",
               "points": 20
             },
             {
-              "criterion": "التفاصيل التنفيذية",
-              "description": "الزمن والأدوار والتعليمات والمواد",
-              "points": 25
-            },
-            {
-              "criterion": "المنتج المتوقع",
-              "description": "يحدد ما تنتجه المجموعات ومعيار نجاحه",
+              "criterion": "تعديل المعلم",
+              "description": "",
               "points": 15
-            },
-            {
-              "criterion": "التكييف",
-              "description": "يطلب نسخة مكيّفة للمتعثرين أو ذوي الاحتياجات",
-              "points": 20
-            },
-            {
-              "criterion": "جودة المخرج الفعلي",
-              "description": "النشاط الناتج نشط فعلاً وقابل للتنفيذ",
-              "points": 20
             }
           ]
         }
@@ -180,7 +176,35 @@
           "explanation": "الوصف العام يحقق الغرض ويحمي الخصوصية."
         }
       ],
-      "tasks": [],
+      "tasks": [
+        {
+          "id": "a1",
+          "type": "written",
+          "title": "نشاط بثلاثة مستويات",
+          "instructions": "خذ نشاطاً واحداً وكيّفه لثلاث فئات: طالب يحتاج دعماً، وطالب متوسط، وطالب متفوق، بمساعدة الذكاء الاصطناعي.",
+          "deliver": "النسخ الثلاث من النشاط، وجملة لكل نسخة: لماذا تناسب الفئة؟",
+          "passScore": 70,
+          "runPrompt": false,
+          "material": "",
+          "rubric": [
+            {
+              "criterion": "ثلاث نسخ متمايزة",
+              "description": "",
+              "points": 45
+            },
+            {
+              "criterion": "الهدف نفسه للجميع",
+              "description": "",
+              "points": 25
+            },
+            {
+              "criterion": "تبرير التكييف",
+              "description": "",
+              "points": 30
+            }
+          ]
+        }
+      ],
       "skill": "skill-09-adapting"
     },
     {
@@ -230,7 +254,40 @@
           "explanation": "الأعمار والشروط والقواعد."
         }
       ],
-      "tasks": [],
+      "tasks": [
+        {
+          "id": "a1",
+          "type": "written",
+          "title": "قواعد استخدام الطلاب",
+          "instructions": "اكتب لطلابك ورقة إرشاد من خمس قواعد لاستخدام الذكاء الاصطناعي في واجب محدد، مع مثال لاستخدام مسموح وآخر ممنوع.",
+          "deliver": "الورقة مكتوبة.",
+          "passScore": 70,
+          "runPrompt": false,
+          "material": "",
+          "rubric": [
+            {
+              "criterion": "قواعد واضحة",
+              "description": "",
+              "points": 35
+            },
+            {
+              "criterion": "أمثلة مسموح وممنوع",
+              "description": "",
+              "points": 30
+            },
+            {
+              "criterion": "مناسبة لعمر الطلاب",
+              "description": "",
+              "points": 20
+            },
+            {
+              "criterion": "النزاهة",
+              "description": "",
+              "points": 15
+            }
+          ]
+        }
+      ],
       "skill": "skill-09-students-use"
     }
   ],
@@ -374,5 +431,6 @@
     "poster": "/media/skill-09/tutorial-poster.jpg",
     "captions": "/media/skill-09/tutorial-video.ar.vtt",
     "title": "شرح تطبيقي خطوة بخطوة: صمّم نشاط محطات وكيّفه لكل مستوى"
-  }
+  },
+  "contentVersion": 1
 }

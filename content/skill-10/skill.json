@@ -93,7 +93,35 @@
           "explanation": "يوظّف المفهوم في موقف."
         }
       ],
-      "tasks": [],
+      "tasks": [
+        {
+          "id": "a1",
+          "type": "prompt",
+          "title": "أسئلة متنوعة المستويات",
+          "instructions": "اطلب ستة أسئلة لدرس من مادتك بمستويات تفكير مختلفة (تذكّر، وفهم، وتطبيق، وتحليل) مع الإجابات، ثم راجعها.",
+          "deliver": "الأمر، والأسئلة بعد مراجعتك، وأي سؤال حذفته ولماذا.",
+          "passScore": 70,
+          "runPrompt": false,
+          "material": "",
+          "rubric": [
+            {
+              "criterion": "تنوع المستويات",
+              "description": "",
+              "points": 35
+            },
+            {
+              "criterion": "صحة الأسئلة والإجابات",
+              "description": "",
+              "points": 35
+            },
+            {
+              "criterion": "مراجعة المعلم",
+              "description": "",
+              "points": 30
+            }
+          ]
+        }
+      ],
       "skill": "skill-10-questions"
     },
     {
@@ -158,38 +186,29 @@
       ],
       "tasks": [
         {
-          "id": "t1",
+          "id": "a1",
           "type": "prompt",
-          "runPrompt": true,
+          "title": "روبريك لمهمة أداء",
+          "instructions": "اطلب روبريكاً لمهمة أداء من مادتك: أربعة معايير بثلاثة مستويات أداء، بوصف قابل للملاحظة.",
+          "deliver": "الأمر، والروبريك بعد تعديلك.",
           "passScore": 70,
-          "title": "ابنِ روبريك لمهمة أداء",
-          "instructions": "اختر مهمة أداء من مادتك (مشروع، أو تقرير، أو عرض)، واكتب أمراً يطلب روبريك: عدد المعايير ومستويات الأداء، ووصفاً سلوكياً لكل مستوى، ومجموع الدرجات، مع ملاحظة عن مشاركته مع الطلاب. سنشغّل أمرك ونقيّم الأمر ومخرجه.",
+          "runPrompt": false,
           "material": "",
           "rubric": [
             {
-              "criterion": "وصف المهمة والفئة",
-              "description": "يحدد المهمة والصف والهدف",
-              "points": 20
+              "criterion": "معايير مرتبطة بالمهمة",
+              "description": "",
+              "points": 35
             },
             {
-              "criterion": "بنية الروبريك",
-              "description": "عدد المعايير والمستويات والدرجات",
-              "points": 25
+              "criterion": "مستويات قابلة للملاحظة",
+              "description": "",
+              "points": 35
             },
             {
-              "criterion": "أوصاف سلوكية",
-              "description": "يطلب أوصافاً قابلة للملاحظة لكل مستوى",
-              "points": 20
-            },
-            {
-              "criterion": "الوضوح للطالب",
-              "description": "يطلب صياغة مفهومة للطلاب",
-              "points": 15
-            },
-            {
-              "criterion": "جودة المخرج الفعلي",
-              "description": "الروبريك الناتج واضح ومتدرج ومتسق",
-              "points": 20
+              "criterion": "تعديل المعلم",
+              "description": "",
+              "points": 30
             }
           ]
         }
@@ -243,7 +262,40 @@
           "explanation": "الحكم المصيري يحتاج مراجعة بشرية."
         }
       ],
-      "tasks": [],
+      "tasks": [
+        {
+          "id": "a1",
+          "type": "written",
+          "title": "تغذية راجعة لعمل طالب",
+          "instructions": "اكتب (أو استخدم نموذجاً وهمياً) إجابة طالب، واطلب من أداة ذكاء اصطناعي تغذية راجعة عليها، ثم عدّلها لتكون محددة ومشجعة واحكم أنت بالدرجة.",
+          "deliver": "إجابة الطالب الوهمية، والتغذية الراجعة النهائية، والدرجة مع مبررها.",
+          "passScore": 70,
+          "runPrompt": false,
+          "material": "",
+          "rubric": [
+            {
+              "criterion": "تغذية محددة وقابلة للتنفيذ",
+              "description": "",
+              "points": 40
+            },
+            {
+              "criterion": "نبرة مشجعة",
+              "description": "",
+              "points": 20
+            },
+            {
+              "criterion": "حكم المعلم ومبرره",
+              "description": "",
+              "points": 30
+            },
+            {
+              "criterion": "الخصوصية",
+              "description": "",
+              "points": 10
+            }
+          ]
+        }
+      ],
       "skill": "skill-10-feedback"
     }
   ],
@@ -387,5 +439,6 @@
     "poster": "/media/skill-10/tutorial-poster.jpg",
     "captions": "/media/skill-10/tutorial-video.ar.vtt",
     "title": "شرح تطبيقي خطوة بخطوة: ابنِ روبريك وقدّم تغذية راجعة"
-  }
+  },
+  "contentVersion": 1
 }

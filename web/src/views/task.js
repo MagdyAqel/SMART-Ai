@@ -1,5 +1,7 @@
 import { ref, uploadBytesResumable } from "firebase/storage";
 import { FREE_PLAN, auth, callGradeSubmission, storage } from "../firebase.js";
+import { addDoc, collection, getDocs, query, serverTimestamp, where } from "firebase/firestore";
+import { db } from "../firebase.js";
 import { findLesson, saveProgress, state, taskKey } from "../store.js";
 import { ar, errorMessage, esc, spinner, toast } from "../ui.js";
 import { bindCopy, gradeResultHtml } from "./grade-result.js";
@@ -29,21 +31,50 @@ export async function render(el, { courseId, lessonId, taskId }) {
   const key = taskKey(courseId, lessonId, taskId);
   const prev = state.progress.tasks?.[key];
   const isPrompt = task.type === "prompt";
+  // واجبات تُسلَّم برابط (تصميم صورة، فيديو، ملف) تصحّحها لوحة المدرّب
+  const isLink = ["image", "video", "file"].includes(task.type);
+  const KIND = { written: "📝 تقرير مكتوب", prompt: "💬 أمر ونتيجته", image: "🖼️ تصميم صورة", video: "🎬 فيديو قصير", file: "📎 ملف" };
+  // الخطة المجانية (أو واجب برابط): يُحفظ التسليم بانتظار تصحيح المدرّب
+  const manual = FREE_PLAN || isLink;
+  /** نموذج التسليم حسب نوع الواجب: تقرير، أو أمر ونتيجته، أو رابط ووصف قصير. */
+  const manualForm = () => `<form class="card form" id="manual-form" novalidate>
+      <h2>📤 سلّم واجبك</h2>
+      ${
+        isLink
+          ? `<label class="field">رابط ${task.type === "image" ? "الصورة" : task.type === "video" ? "الفيديو" : "الملف"}
+              <input name="link" type="url" dir="ltr" inputmode="url" placeholder="https://drive.google.com/..." required />
+            </label>
+            <p class="muted small">ارفع عملك إلى Google Drive أو OneDrive${task.type === "video" ? " أو YouTube (غير مدرج)" : ""}، واجعل المشاركة «أي شخص لديه الرابط»، ثم الصق الرابط هنا.</p>
+            <label class="field">وصف قصير لعملك
+              <textarea name="answer" rows="4" maxlength="2000" placeholder="ماذا صمّمت؟ وبأي أداة؟ وما الذي عدّلته؟"></textarea>
+            </label>`
+          : `<label class="field">${isPrompt ? "الأمر الذي كتبته" : "إجابتك (التقرير)"}
+              <textarea name="answer" rows="${isPrompt ? 7 : 12}" maxlength="8000" required></textarea>
+            </label>
+            ${isPrompt ? `<label class="field">نتيجة الأداة (الصقها كما ظهرت)<textarea name="output" rows="8" maxlength="8000" required></textarea></label>` : ""}`
+      }
+      <p class="form-error" role="alert"></p>
+      <button class="btn primary" type="submit">تسليم الواجب</button>
+      <p class="muted small">يصحّح المدرّب واجبك وفق المعايير أعلاه، وتظهر الدرجة والملاحظات هنا.${FREE_PLAN ? "" : " "}</p>
+    </form>`;
 
   el.innerHTML = `
     <a class="back" href="#/lesson/${esc(courseId)}/${esc(lessonId)}">→ ${esc(lesson.title)}</a>
     <section class="card">
-      <p class="muted">${isPrompt ? "💬 اختبار برومبت" : "📝 مهمة كتابية"} · ${esc(course.title)}</p>
+      <p class="muted">واجب الدرس · ${KIND[task.type] || "📝 مهمة"} · ${esc(course.title)}</p>
       <h1>${esc(task.title)}</h1>
+      <h2 class="small-h">المطلوب</h2>
       <p>${esc(task.instructions).replace(/\n/g, "<br>")}</p>
+      ${task.deliver ? `<h2 class="small-h">ما تسلّمه</h2><p>${esc(task.deliver)}</p>` : ""}
       ${task.material ? `<details class="material" open><summary>المادة المرفقة</summary><p>${esc(task.material).replace(/\n/g, "<br>")}</p></details>` : ""}
       <details class="rubric"><summary>معايير التقييم (${ar(task.rubric.length)}) · النجاح من ${ar(task.passScore || 70)}%</summary>
         <ul>${task.rubric.map((c) => `<li><b>${esc(c.criterion)}</b> — ${ar(c.points)} درجة${c.description ? `<br><span class="muted">${esc(c.description)}</span>` : ""}</li>`).join("")}</ul>
       </details>
       ${prev ? `<p class="muted">محاولاتك: ${ar(prev.attempts)} · أفضل نتيجة ${ar(prev.best)}%${prev.passed ? " · ✓ اجتزت" : ""}</p>` : ""}
     </section>
-    ${FREE_PLAN ? `<div class="card notice-card">🛠️ نفّذ المهمة وقيّم عملك بنفسك وفق المعايير أعلاه. التصحيح التلقائي بالذكاء الاصطناعي يُفعَّل عند ترقية المنصة.</div>` : ""}
-    <form class="card" id="submit-form" ${FREE_PLAN ? "hidden" : ""}>
+    <section id="mine"></section>
+    ${manual ? manualForm() : ""}
+    <form class="card" id="submit-form" ${manual ? "hidden" : ""}>
       ${
         isPrompt
           ? ""
@@ -75,6 +106,57 @@ export async function render(el, { courseId, lessonId, taskId }) {
       <button class="btn primary" type="submit">${isPrompt ? "شغّل البرومبت وصحّحه" : "صحّح إجابتي"}</button>
     </form>
     <div id="result"></div>`;
+
+  // ---------- التسليم للتصحيح من المدرّب
+  const mine = el.querySelector("#mine");
+  const showMine = async () => {
+    try {
+      const snap = await getDocs(query(collection(db, "users", state.user.uid, "submissions"), where("taskKey", "==", key)));
+      const list = snap.docs.map((d) => d.data()).sort((a, b) => (b.createdAt?.seconds || 0) - (a.createdAt?.seconds || 0));
+      mine.innerHTML = list.length
+        ? `<div class="card"><h2>تسليماتك</h2><ul class="sub-list">${list
+            .map(
+              (x) => `<li><span class="tag ${x.status === "graded" ? (x.passed ? "d1" : "d3") : ""}">${
+                x.status === "graded" ? `${ar(x.pct)}% ${x.passed ? "✓ ناجح" : "· أعد المحاولة"}` : "⏳ بانتظار التصحيح"
+              }</span> <span class="muted small">${x.createdAt?.toDate ? x.createdAt.toDate().toLocaleDateString("ar-EG") : ""}</span>${
+                x.feedback ? `<p><b>ملاحظات المدرّب:</b> ${esc(x.feedback).replace(/\n/g, "<br>")}</p>` : ""
+              }</li>`,
+            )
+            .join("")}</ul></div>`
+        : "";
+    } catch {}
+  };
+  showMine();
+  const mForm = el.querySelector("#manual-form");
+  mForm?.addEventListener("submit", async (e) => {
+    e.preventDefault();
+    const err = mForm.querySelector(".form-error");
+    err.textContent = "";
+    const answer = (mForm.answer?.value || "").trim();
+    const output = (mForm.output?.value || "").trim();
+    const link = (mForm.link?.value || "").trim();
+    if (isLink && !/^https:\/\/\S+$/.test(link)) return (err.textContent = "ضع رابطاً صحيحاً يبدأ بـ https://");
+    if (!isLink && answer.length < 30) return (err.textContent = "الإجابة قصيرة جداً، اكتب 30 حرفاً على الأقل.");
+    if (isPrompt && output.length < 10) return (err.textContent = "الصق نتيجة الأداة كذلك.");
+    const btn = mForm.querySelector("[type=submit]");
+    btn.disabled = true;
+    try {
+      await addDoc(collection(db, "users", state.user.uid, "submissions"), {
+        courseId, lessonId, taskId, taskKey: key, type: task.type || "written",
+        answer, ...(isPrompt ? { output } : {}), ...(isLink ? { link } : {}),
+        name: String(state.progress.name || "").slice(0, 60),
+        status: "submitted", createdAt: serverTimestamp(),
+      });
+      drafts.delete(key);
+      mForm.reset();
+      toast("سُلّم الواجب، وسيصحّحه المدرّب.", "success");
+      showMine();
+    } catch (er) {
+      err.textContent = errorMessage(er);
+    } finally {
+      btn.disabled = false;
+    }
+  });
 
   const form = el.querySelector("#submit-form");
   const area = form.answer;
