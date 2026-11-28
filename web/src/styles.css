@@ -870,7 +870,8 @@ a.skill-card:hover { border-color: var(--primary); transform: translateY(-2px); 
 .shot-viewer { border: 0; padding: 0.75rem; border-radius: 12px; max-width: min(96vw, 1400px); max-height: 94vh;
   background: #111; color: #fff; }
 .shot-viewer::backdrop { background: rgb(0 0 0 / 0.75); }
-.shot-viewer img { display: block; width: min(92vw, 1100px); max-height: 80vh; height: auto; object-fit: contain; margin: 0 auto;
+.shot-viewer { overflow: auto; }
+.shot-viewer img { display: block; width: auto; max-width: 100%; height: auto; margin: 0 auto;
   image-rendering: auto; }
 .shot-viewer .cap { margin: 0.5rem 0 0; text-align: center; }
 .shot-viewer .close { position: absolute; inset-inline-start: 0.5rem; top: 0.5rem; color: #fff; }

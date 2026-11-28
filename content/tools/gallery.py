@@ -10,6 +10,7 @@ import sys
 
 from lessons import SPECS
 
+FORCE = "--force" in sys.argv
 ROOT = os.path.join(os.path.dirname(__file__), "..")
 PUBLIC = os.path.join(ROOT, "..", "web", "public")
 
@@ -30,8 +31,9 @@ def webp(sid, name):
     os.makedirs(out_dir, exist_ok=True)
     base = os.path.splitext(name)[0] + ".webp"
     out = os.path.join(out_dir, base)
-    if not os.path.exists(out) or os.path.getmtime(out) < os.path.getmtime(src):
-        subprocess.run(["ffmpeg", "-v", "error", "-y", "-i", src, "-c:v", "libwebp", "-lossless", "0", "-quality", "92",
+    # بلا فقد: الضغط المفقود يشوّه الحروف الصغيرة (خصوصاً العربية) في لقطات الشاشة
+    if FORCE or not os.path.exists(out) or os.path.getmtime(out) < os.path.getmtime(src):
+        subprocess.run(["ffmpeg", "-v", "error", "-y", "-i", src, "-c:v", "libwebp", "-lossless", "1", "-quality", "100",
                         "-compression_level", "6", out], check=True)
     w, h = subprocess.run(["ffprobe", "-v", "error", "-show_entries", "stream=width,height", "-of", "csv=p=0", src],
                           capture_output=True, text=True).stdout.strip().split(",")
@@ -82,5 +84,5 @@ def build(key):
 
 
 if __name__ == "__main__":
-    for k in sys.argv[1:] or [*SPECS, *EXTRA]:
+    for k in [a for a in sys.argv[1:] if a != "--force"] or [*SPECS, *EXTRA]:
         build(k)
