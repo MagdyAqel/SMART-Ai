@@ -1,5 +1,5 @@
-import { loadSubmission, loadSubmissions } from "../store.js";
-import { ar, esc, progressBar, spinner } from "../ui.js";
+import { loadCourses, loadSettings, loadSubmission, loadSubmissions, resultView } from "../store.js";
+import { ar, esc, go, progressBar, spinner } from "../ui.js";
 import { bindCopy, gradeResultHtml } from "./grade-result.js";
 
 const fmtDate = (ts) => (ts?.toDate ? ts.toDate().toLocaleDateString("ar", { day: "numeric", month: "short" }) : "");
@@ -10,10 +10,23 @@ export async function render(el, _params, query) {
   if (one) return renderOne(el, one);
 
   el.innerHTML = spinner();
-  const subs = await loadSubmissions(100);
+  const [all, courses, settings] = await Promise.all([loadSubmissions(100), loadCourses(), loadSettings()]);
+  const v = resultView(settings);
+  // التسليمات المصحّحة فقط، بصيغة موحّدة: المعايير من معايير المهمة ودرجات المصحّح الآلي
+  const subs = all
+    .filter((x) => x.status === "graded" || (x.status == null && typeof x.pct === "number"))
+    .map((x) => {
+      const c = courses.find((k) => k.id === x.courseId);
+      const l = c?.lessons?.find((k) => k.id === x.lessonId);
+      const t = l?.tasks?.find((k) => k.id === x.taskId);
+      const criteria = Array.isArray(x.criteria)
+        ? x.criteria
+        : (t?.rubric || []).map((r, i) => ({ criterion: r.criterion, points: Number(r.points) || 1, score: Number(x.scores?.[i]) || 0 }));
+      return { ...x, pct: Number(x.pct) || 0, criteria, taskTitle: x.taskTitle || t?.title || "مهمة", link: `#/task/${x.courseId}/${x.lessonId}/${x.taskId}` };
+    });
   if (!subs.length) {
     el.innerHTML = `<h1 class="page-title">📈 أدائي</h1>
-      <div class="card"><p>لم تسلّم أي مهمة بعد. افتح درساً وابدأ أول مهمة تطبيقية، وسيظهر تقرير أدائك هنا.</p>
+      <div class="card"><p>${all.length ? "تسليماتك بانتظار التصحيح الآلي، وسيظهر تقرير أدائك هنا بعد تصحيحها." : "لم تسلّم أي مهمة بعد. افتح درساً وابدأ أول مهمة تطبيقية، وسيظهر تقرير أدائك هنا."}</p>
       <a class="btn primary" href="#/courses">الدورات</a></div>`;
     return;
   }
@@ -49,7 +62,7 @@ export async function render(el, _params, query) {
     <h1 class="page-title">📈 أدائي</h1>
     <section class="stats">
       <div class="stat"><span class="stat-label">التسليمات</span><span class="stat-value">${ar(subs.length)}</span></div>
-      <div class="stat"><span class="stat-label">متوسط الدرجات</span><span class="stat-value">${ar(avg)}%</span></div>
+      ${v.total ? `<div class="stat"><span class="stat-label">متوسط الدرجات</span><span class="stat-value">${ar(avg)}%</span></div>` : ""}
       <div class="stat"><span class="stat-label">مهام مجتازة</span><span class="stat-value">${ar(passedCount)} / ${ar(tasks.size)}</span></div>
     </section>
     <div class="grid-2">
@@ -59,21 +72,21 @@ export async function render(el, _params, query) {
           .map((s) => `<span style="height:${Math.max(4, s.pct)}%" class="${s.passed ? "ok" : ""}" title="${esc(s.taskTitle)}: ${s.pct}%"></span>`)
           .join("")}</div>
       </section>
-      <section class="card">
+      ${v.criteria ? `<section class="card">
         <h2>ركّز على</h2>
         ${
           weakest.length
             ? `<ul>${weakest.map((c) => `<li><b>${esc(c.name)}</b> — متوسطك ${ar(c.pct)}%</li>`).join("")}</ul>`
             : `<p>أداؤك فوق 70% في جميع المعايير 🎉</p>`
         }
-      </section>
+      </section>` : ""}
     </div>
-    <section class="card">
+    ${v.criteria ? `<section class="card">
       <h2>الأداء حسب المعيار</h2>
       <ul class="skills">${critRows
         .map((c) => `<li><span>${esc(c.name)}</span>${progressBar(c.pct, c.name)}<b>${ar(c.pct)}%</b></li>`)
         .join("")}</ul>
-    </section>
+    </section>` : ""}
     <section class="card">
       <h2>التقدّم في المهام</h2>
       <ul class="review-list">${[...tasks.values()]
@@ -84,7 +97,7 @@ export async function render(el, _params, query) {
       <h2>كل التسليمات</h2>
       <ul class="review-list">${subs
         .map(
-          (s) => `<li><a href="#/performance?id=${esc(s.id)}">${esc(s.taskTitle)}</a><span class="muted">${fmtDate(s.createdAt)} · ${ar(s.pct)}% ${
+          (s) => `<li><a href="${esc(s.link)}">${esc(s.taskTitle)}</a><span class="muted">${fmtDate(s.createdAt)}${v.total ? ` · ${ar(s.pct)}%` : ""} ${
             s.passed ? "✓" : ""
           }</span></li>`,
         )
@@ -95,6 +108,8 @@ export async function render(el, _params, query) {
 async function renderOne(el, id) {
   el.innerHTML = spinner();
   const s = await loadSubmission(id);
+  // التسليمات الحالية تُعرض بدرجاتها وملاحظاتها في صفحة المهمة نفسها
+  if (s && !Array.isArray(s.criteria)) return go(`/task/${s.courseId}/${s.lessonId}/${s.taskId}`);
   if (!s) {
     el.innerHTML = `<div class="card">لم نجد هذا التسليم. <a href="#/performance">عودة</a></div>`;
     return;
