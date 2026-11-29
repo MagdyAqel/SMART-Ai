@@ -7,6 +7,7 @@ import { db } from "./firebase.js";
 const KEY = "smart-ai:gemini-key";
 const MODEL = "smart-ai:gemini-model";
 export const DEFAULT_MODEL = "gemini-flash-latest";
+const FALLBACK_MODEL = "gemini-flash-lite-latest"; // أخف وأقل ازدحاماً حين يكون النموذج الأساسي مضغوطاً
 
 const read = (k) => {
   try {
@@ -119,14 +120,7 @@ export async function gradeWithGemini(task, sub, pdfBase64 = null, fileType = "a
   if (!key) throw new Error("أضف مفتاح Gemini أولاً.");
   const n = (task.rubric || []).length;
   const video = youtubeUrl(sub.link);
-  // مهلة قصوى: لا يبقى التسليم معلّقاً إن تأخر Gemini أو انقطع الاتصال
-  const ctl = new AbortController();
-  const timer = setTimeout(() => ctl.abort(), 60_000);
-  const res = await fetch(`https://generativelanguage.googleapis.com/v1beta/models/${encodeURIComponent(geminiModel())}:generateContent`, {
-    signal: ctl.signal,
-    method: "POST",
-    headers: { "Content-Type": "application/json", "x-goog-api-key": key },
-    body: JSON.stringify({
+  const payload = JSON.stringify({
       contents: [{
         role: "user",
         parts: [
@@ -148,10 +142,29 @@ export async function gradeWithGemini(task, sub, pdfBase64 = null, fileType = "a
           required: ["scores", "reasons", "feedback"],
         },
       },
-    }),
-  }).catch((err) => {
-    throw err?.name === "AbortError" ? new Error("تأخر Gemini أكثر من دقيقة. حاول مرة أخرى بعد قليل.") : new Error("تعذّر الاتصال بـ Gemini. تحقق من الإنترنت.");
-  }).finally(() => clearTimeout(timer));
+    });
+  // ضغط مؤقت على Gemini (500/502/503/504): نعيد المحاولة بمهلة متزايدة، ثم نجرّب نموذجاً أخف
+  const models = [geminiModel(), ...(geminiModel() === FALLBACK_MODEL ? [] : [FALLBACK_MODEL])];
+  let res;
+  attempts: for (const model of models) {
+    for (const wait of [0, 4000, 10000]) {
+      if (wait) await new Promise((r) => setTimeout(r, wait));
+      // مهلة قصوى: لا يبقى التسليم معلّقاً إن تأخر Gemini أو انقطع الاتصال
+      const ctl = new AbortController();
+      const timer = setTimeout(() => ctl.abort(), 60_000);
+      res = await fetch(`https://generativelanguage.googleapis.com/v1beta/models/${encodeURIComponent(model)}:generateContent`, {
+        signal: ctl.signal,
+        method: "POST",
+        headers: { "Content-Type": "application/json", "x-goog-api-key": key },
+        body: payload,
+      })
+        .catch((err) => {
+          throw err?.name === "AbortError" ? new Error("تأخر Gemini أكثر من دقيقة. حاول مرة أخرى بعد قليل.") : new Error("تعذّر الاتصال بـ Gemini. تحقق من الإنترنت.");
+        })
+        .finally(() => clearTimeout(timer));
+      if (![500, 502, 503, 504].includes(res.status)) break attempts;
+    }
+  }
   const data = await res.json().catch(() => ({}));
   if (!res.ok) {
     const msg = data?.error?.message || "";
@@ -162,6 +175,7 @@ export async function gradeWithGemini(task, sub, pdfBase64 = null, fileType = "a
     if (res.status === 400 && /API key/i.test(msg)) throw new Error("مفتاح Gemini غير صالح. انسخه من جديد من Google AI Studio.");
     if (video && res.status === 400) throw new Error("تعذّر على Gemini مشاهدة الفيديو. تأكد أنه «عام» على YouTube، أو صحّحه يدوياً.");
     if (res.status === 404) throw new Error(`النموذج «${geminiModel()}» غير متاح. اكتب اسم نموذج آخر في الإعدادات.`);
+    if (res.status >= 500) throw new Error("Gemini مشغول الآن (ضغط مؤقت لدى Google). سيُعاد التصحيح تلقائياً بعد قليل.");
     throw new Error(`تعذّر التصحيح الآلي (${res.status}). ${msg}`.trim());
   }
   const text = data?.candidates?.[0]?.content?.parts?.map((p) => p.text || "").join("") || "";
