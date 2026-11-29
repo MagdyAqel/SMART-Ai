@@ -94,9 +94,16 @@ export function mountPlaylist(root, videos, { onWatched } = {}) {
     nextBox.hidden = true;
   };
 
+  // آخر فيديو فتحه المتدرب في هذه القائمة: يعود إليه عند الرجوع (مع موضعه داخل الفيديو)
+  const curKey = `smart-ai:pl-cur:${videos[0]?.url?.split("?")[0] || ""}`;
   const load = (i, play = true) => {
     cancelAuto();
     cur = (i + videos.length) % videos.length;
+    try {
+      localStorage.setItem(curKey, String(cur));
+    } catch {
+      /* لا تخزين */
+    }
     const v = videos[cur];
     video.pause();
     video.innerHTML = `<source src="${esc(v.url)}" type="video/mp4" />${
@@ -170,4 +177,13 @@ export function mountPlaylist(root, videos, { onWatched } = {}) {
       probe.load();
     });
   });
+
+  // العودة إلى آخر فيديو فتحه المتدرب في هذه القائمة (دون تشغيل تلقائي)
+  let saved = 0;
+  try {
+    saved = Number(localStorage.getItem(curKey)) || 0;
+  } catch {
+    saved = 0;
+  }
+  if (saved > 0 && saved < videos.length) load(saved, false);
 }
