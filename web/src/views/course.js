@@ -1,7 +1,7 @@
 // صفحة المهارة: التعريف والأهداف ← الفيديو ← الإنفوجرافيك ← أمثلة واقعية ← الدروس والتطبيق ← الاختبار البعدي.
 // ترتيب العرض (مسار رأسي، بطاقات، تبويبات) يحدده قالب العرض الذي اختاره المتدرب.
 import { lessonKey } from "../engine.js";
-import { loadCourses, loadSettings, markStep, skillPassScore, skillStatuses, state, taskKey } from "../store.js";
+import { loadCourses, loadSettings, markStep, resultView, skillPassScore, skillStatuses, state, taskKey } from "../store.js";
 import { mountPlaylist, playlistHtml, skillVideos } from "../playlist.js";
 import { ar, esc, progressBar, spinner } from "../ui.js";
 
@@ -95,7 +95,7 @@ export async function render(el, { courseId }) {
             .map((t) => {
               const r = p.tasks?.[taskKey(skill.id, l.id, t.id)];
               return `<a class="task-chip ${r?.passed ? "ok" : ""}" href="#/task/${esc(skill.id)}/${esc(l.id)}/${esc(t.id)}">📌 مهمة: ${esc(t.title)}${
-                r ? ` · ${r.passed ? "✓ " : ""}${ar(r.best)} / ١٠٠` : ""
+                r ? ` · ${resultView(state.settings).pass && r.passed ? "✓ " : ""}${resultView(state.settings).total ? `${ar(r.best)} / ١٠٠` : "صُحّحت"}` : ""
               }</a>`;
             })
             .join("");

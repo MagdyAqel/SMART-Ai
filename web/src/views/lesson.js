@@ -1,6 +1,6 @@
 import { FREE_PLAN } from "../firebase.js";
 import { renderMedia } from "../media.js";
-import { findLesson, loadCourses, loadSettings, skillStatuses, state, taskKey } from "../store.js";
+import { findLesson, loadCourses, loadSettings, resultView, skillStatuses, state, taskKey } from "../store.js";
 import { ar, esc, go, spinner } from "../ui.js";
 import { startLessonQuiz } from "./quiz.js";
 
@@ -11,7 +11,8 @@ export async function render(el, { courseId, lessonId }) {
     el.innerHTML = `<div class="card">لم نجد هذا الدرس. <a href="#/courses">عودة للدورات</a></div>`;
     return;
   }
-  const st = skillStatuses(await loadCourses(), state.progress, await loadSettings(), state.isAdmin).get(course.id);
+  const settings = await loadSettings();
+  const st = skillStatuses(await loadCourses(), state.progress, settings, state.isAdmin).get(course.id);
   if (st?.status === "locked" || st?.status === "soon") return go(`/course/${course.id}`);
   const idx = course.lessons.indexOf(lesson);
   const next = course.lessons[idx + 1];
@@ -37,10 +38,14 @@ export async function render(el, { courseId, lessonId }) {
             .map((t) => {
               const r = results[taskKey(course.id, lesson.id, t.id)];
               const kind = { written: "📝 تقرير مكتوب", prompt: "💬 أمر ونتيجته", image: "🖼️ تصميم صورة", video: "🎬 فيديو قصير", file: "📎 ملف" }[t.type] || "📝 مهمة";
+              const v = resultView(settings);
+              const num = v.total ? ` · ${ar(r?.best ?? 0)} / ١٠٠` : "";
               const status = r
-                ? r.passed
-                  ? `<span class="tag d1">✓ اجتزت · ${ar(r.best)} / ١٠٠</span>`
-                  : `<span class="tag d3">أفضل نتيجة ${ar(r.best)} / ١٠٠</span>`
+                ? !v.pass
+                  ? `<span class="tag">✓ صُحّحت${num}</span>`
+                  : r.passed
+                  ? `<span class="tag d1">✓ اجتزت${num}</span>`
+                  : `<span class="tag d3">لم تجتز بعد${num}</span>`
                 : `<span class="tag">لم تُسلَّم بعد</span>`;
               return `<section class="card task-card ${r?.passed ? "done" : ""}" id="lesson-task">
                 <div class="task-head"><span class="task-icon" aria-hidden="true">📌</span>

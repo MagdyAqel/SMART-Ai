@@ -1,7 +1,7 @@
 import { callGenerateCourse } from "../firebase.js";
 import { doc, setDoc } from "firebase/firestore";
 import { FREE_PLAN, db } from "../firebase.js";
-import { loadCourses, loadSettings } from "../store.js";
+import { loadCourses, loadSettings, resultView } from "../store.js";
 import { ar, errorMessage, esc, go, spinner, toast } from "../ui.js";
 import { STRICTNESS } from "../gemini-grade.js";
 
@@ -32,6 +32,19 @@ export async function render(el) {
           .join("")}</div>
         <p class="muted small" id="strict-hint">${esc((STRICTNESS[settings.strictness] || STRICTNESS.hard).hint)}</p>
         <p class="muted small">يطبّقه المصحّح الآلي على كل تصحيح جديد. التسليمات المصحّحة سابقاً تبقى بدرجاتها، ويمكن إعادة تصحيحها من صفحة «تصحيح المهام».</p>
+      </fieldset>
+      <fieldset class="strictness" id="results-view">
+        <legend><b>👁️ ما يراه المتعلم من نتيجة تصحيح مهامه</b></legend>
+        ${[
+          ["total", "الدرجة الكلية من 100"],
+          ["pass", "حالة النجاح («✓ ناجح» أو «أعد المحاولة»)"],
+          ["criteria", "درجة كل معيار"],
+          ["reasons", "سبب درجة كل معيار"],
+          ["feedback", "ملاحظات المصحّح (التغذية الراجعة)"],
+        ]
+          .map(([k, label]) => `<label class="check"><input type="checkbox" name="rv-${k}" ${resultView(settings)[k] ? "checked" : ""} /> ${label}</label>`)
+          .join("")}
+        <p class="muted small">ما تُخفيه هنا لا يظهر في صفحات المتعلم. وتبقى النتائج كاملة عندك في «تصحيح المهام» والتقارير وملف Excel.</p>
       </fieldset>
       <button class="btn primary" type="submit">حفظ الإعدادات</button>
     </form>
@@ -68,6 +81,13 @@ export async function render(el) {
     </form>`;
 
   const sForm = el.querySelector("#settings-form");
+  // سبب كل معيار يظهر داخل جدول المعايير، فلا معنى له إن أُخفي الجدول
+  const syncReasons = () => {
+    sForm["rv-reasons"].disabled = !sForm["rv-criteria"].checked;
+    if (!sForm["rv-criteria"].checked) sForm["rv-reasons"].checked = false;
+  };
+  sForm["rv-criteria"].addEventListener("change", syncReasons);
+  syncReasons();
   sForm.querySelectorAll("input[name=strictness]").forEach((r) =>
     r.addEventListener("change", () => (el.querySelector("#strict-hint").textContent = STRICTNESS[r.value].hint)),
   );
@@ -75,7 +95,12 @@ export async function render(el) {
     e.preventDefault();
     const passScore = Math.min(100, Math.max(1, Number(sForm.passScore.value) || 70));
     try {
-      await setDoc(doc(db, "settings", "platform"), { passScore, sequential: sForm.sequential.checked, strictness: sForm.strictness.value || "hard" }, { merge: true });
+      const results = Object.fromEntries(["total", "pass", "criteria", "reasons", "feedback"].map((k) => [k, sForm[`rv-${k}`].checked]));
+      await setDoc(
+        doc(db, "settings", "platform"),
+        { passScore, sequential: sForm.sequential.checked, strictness: sForm.strictness.value || "hard", results },
+        { merge: true },
+      );
       await loadSettings(true);
       toast(`حُفظت الإعدادات: نسبة النجاح ${ar(passScore)}%`, "success");
     } catch (err) {

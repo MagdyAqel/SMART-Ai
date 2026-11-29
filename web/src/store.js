@@ -178,6 +178,10 @@ export async function loadSettings(force = false) {
   return state.settings;
 }
 
+/** ما يراه المتعلم من نتيجة تصحيح مهامه (يضبطه المشرف). الافتراضي: كل شيء ظاهر. */
+export const RESULT_DEFAULTS = { total: true, pass: true, criteria: true, reasons: true, feedback: true };
+export const resultView = (settings) => ({ ...RESULT_DEFAULTS, ...(settings?.results || {}) });
+
 export const skillPassScore = (skill, settings) => skill?.postTest?.passScore ?? settings?.passScore ?? 70;
 
 /**

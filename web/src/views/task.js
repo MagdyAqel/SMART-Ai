@@ -2,7 +2,7 @@ import { ref, uploadBytesResumable } from "firebase/storage";
 import { FREE_PLAN, auth, callGradeSubmission, storage } from "../firebase.js";
 import { addDoc, collection, getDocs, query, serverTimestamp, where } from "firebase/firestore";
 import { db } from "../firebase.js";
-import { findLesson, loadPublicSettings, saveProgress, state, taskKey } from "../store.js";
+import { findLesson, loadPublicSettings, loadSettings, resultView, saveProgress, state, taskKey } from "../store.js";
 import { PDF_MAX_MB, checkPdf, submitWithPdf } from "../pdf-store.js";
 import { scoresTable } from "../score-table.js";
 import { ar, errorMessage, esc, spinner, toast } from "../ui.js";
@@ -155,15 +155,19 @@ export async function render(el, { courseId, lessonId, taskId }) {
     try {
       const snap = await getDocs(query(collection(db, "users", state.user.uid, "submissions"), where("taskKey", "==", key)));
       const list = snap.docs.map((d) => d.data()).sort((a, b) => (b.createdAt?.seconds || 0) - (a.createdAt?.seconds || 0));
+      // ما سمح المشرف بإظهاره من النتيجة
+      const v = resultView(await loadSettings());
+      const head = (x) =>
+        x.status !== "graded"
+          ? "⏳ بانتظار التصحيح الآلي"
+          : [v.total ? `${ar(x.pct)} / ١٠٠` : "", v.pass ? (x.passed ? "✓ ناجح" : "· أعد المحاولة") : "✓ صُحّحت"].filter(Boolean).join(" ");
       mine.innerHTML = list.length
         ? `<div class="card"><h2>تسليماتك</h2><ul class="sub-list">${list
             .map(
-              (x) => `<li><span class="tag ${x.status === "graded" ? (x.passed ? "d1" : "d3") : ""}">${
-                x.status === "graded" ? `${ar(x.pct)} / ١٠٠ ${x.passed ? "✓ ناجح" : "· أعد المحاولة"}` : "⏳ بانتظار التصحيح الآلي"
-              }</span> <span class="muted small">${x.createdAt?.toDate ? x.createdAt.toDate().toLocaleDateString("ar-EG") : ""}${x.file ? ` · 📄 ${esc(x.file.name)}` : ""}</span>${
-                x.status === "graded" ? scoresTable(task.rubric, x) : ""
+              (x) => `<li><span class="tag ${x.status === "graded" && v.pass ? (x.passed ? "d1" : "d3") : ""}">${head(x)}</span> <span class="muted small">${x.createdAt?.toDate ? x.createdAt.toDate().toLocaleDateString("ar-EG") : ""}${x.file ? ` · 📄 ${esc(x.file.name)}` : ""}</span>${
+                x.status === "graded" ? scoresTable(task.rubric, x, v) : ""
               }${
-                x.feedback ? `<p><b>${x.gradedBy === "ai" ? "🤖 ملاحظات المصحّح الآلي" : "ملاحظات المدرّب"}:</b> ${esc(x.feedback).replace(/\n/g, "<br>")}</p>` : ""
+                v.feedback && x.feedback ? `<p><b>${x.gradedBy === "ai" ? "🤖 ملاحظات المصحّح الآلي" : "ملاحظات المدرّب"}:</b> ${esc(x.feedback).replace(/\n/g, "<br>")}</p>` : ""
               }</li>`,
             )
             .join("")}</ul></div>`
@@ -181,7 +185,8 @@ export async function render(el, { courseId, lessonId, taskId }) {
       const r = await fetch(url, { method: "POST", body: JSON.stringify({ idToken, path: ref.path }) });
       const d = await r.json().catch(() => ({}));
       if (d.ok && typeof d.pct === "number") {
-        toast(`صُحّحت مهمتك: ${d.pct} من 100${d.passed ? " · ناجح" : ""}`, d.passed ? "success" : undefined);
+        const v = resultView(await loadSettings());
+        toast(`صُحّحت مهمتك${v.total ? `: ${d.pct} من 100` : ""}${v.pass && d.passed ? " · ناجح" : ""}`, v.pass && d.passed ? "success" : undefined);
         if (d.passed) {
           const tasks = { ...(state.progress.tasks || {}) };
           tasks[key] = { ...(tasks[key] || {}), best: Math.max(tasks[key]?.best ?? 0, d.pct), passed: true };
