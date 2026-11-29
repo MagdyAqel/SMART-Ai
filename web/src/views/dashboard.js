@@ -111,7 +111,7 @@ export async function render(el) {
       box.innerHTML = rows.length
         ? `<ol class="leaders">${rows
             .map(
-              (r, i) => `<li class="${r.uid === state.user.uid ? "me" : ""}"><span class="rank">${ar(i + 1)}</span><span>${esc(
+              (r, i) => `<li class="${r.uid === (state.viewAs?.uid || state.user.uid) ? "me" : ""}"><span class="rank">${ar(i + 1)}</span><span>${esc(
                 r.name,
               )}</span><span class="muted">مستوى ${ar(r.level)}</span><b>${ar(r.xp)}</b></li>`,
             )

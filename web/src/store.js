@@ -24,8 +24,12 @@ export const state = {
   quiz: null, // جلسة الاختبار الجارية
   tutorPrefill: null, // سؤال جاهز يُرسل عند فتح المدرب
   pendingName: null, // الاسم المكتوب عند إنشاء الحساب
+  viewAs: null, // وضع «المشاهدة كمتعلم» للمدرّب: { uid, name, adminProgress } (قراءة فقط)
   settings: null, // إعدادات المنصة (نسبة النجاح…)
 };
+
+/** صاحب البيانات المعروضة: المتعلم في وضع المشاهدة، وإلا المستخدم نفسه. */
+export const viewUid = () => state.viewAs?.uid || state.user?.uid;
 
 export async function loadProgress(user) {
   const ref = doc(db, "users", user.uid);
@@ -67,6 +71,8 @@ let saveChain = Promise.resolve();
 /** يحفظ التقدّم وسطر لوحة الصدارة. الحفظ متسلسل حتى لا تتداخل الكتابات. */
 export function saveProgress(progress) {
   state.progress = progress;
+  // وضع المشاهدة قراءة فقط: لا يُكتب شيء في حساب المتعلم ولا في حساب المدرّب
+  if (state.viewAs) return Promise.resolve();
   window.dispatchEvent(new Event("progress-changed"));
   const uid = state.user.uid;
   // tasks وpostTests يكتبها الخادم فقط، فلا نرسلها من المتصفح.
@@ -92,6 +98,7 @@ export function saveProgress(progress) {
 }
 
 export function logAttempt(attempt) {
+  if (state.viewAs) return Promise.resolve();
   return addDoc(collection(db, "users", state.user.uid, "attempts"), {
     ...attempt,
     at: serverTimestamp(),
@@ -146,7 +153,7 @@ export async function skillLabels() {
 
 export async function loadMyQuizzes() {
   const snap = await getDocs(
-    query(collection(db, "users", state.user.uid, "quizzes"), orderBy("createdAt", "desc"), limit(20)),
+    query(collection(db, "users", viewUid(), "quizzes"), orderBy("createdAt", "desc"), limit(20)),
   );
   return snap.docs.map((d) => ({ ...d.data(), id: d.id }));
 }
@@ -158,13 +165,13 @@ export async function loadLeaderboard() {
 
 export async function loadSubmissions(max = 50) {
   const snap = await getDocs(
-    query(collection(db, "users", state.user.uid, "submissions"), orderBy("createdAt", "desc"), limit(max)),
+    query(collection(db, "users", viewUid(), "submissions"), orderBy("createdAt", "desc"), limit(max)),
   );
   return snap.docs.map((d) => ({ ...d.data(), id: d.id }));
 }
 
 export async function loadSubmission(id) {
-  const snap = await getDoc(doc(db, "users", state.user.uid, "submissions", id));
+  const snap = await getDoc(doc(db, "users", viewUid(), "submissions", id));
   return snap.exists() ? { ...snap.data(), id: snap.id } : null;
 }
 

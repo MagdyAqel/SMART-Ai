@@ -1,6 +1,7 @@
 // إدارة المستخدمين: طرق الدخول، وإضافة متدرب بكلمة مرور مؤقتة، والاستيراد والتصدير بملفات Excel.
 // الإنشاء من المتصفح (الخطة المجانية): نسخة ثانية من Firebase Auth في الذاكرة تنشئ الحساب،
 // فلا تتأثر جلسة المشرف. ويُكتب ملف المتدرب مع mustChangePassword فيغيّر كلمة المرور في أول دخول.
+import { startViewAs } from "../viewas.js";
 import { deleteApp, initializeApp } from "firebase/app";
 import {
   connectAuthEmulator,
@@ -253,7 +254,8 @@ export async function render(el) {
         <td class="nowrap">${r.email ? `<button class="btn ghost small reset" data-email="${esc(r.email)}" title="إرسال رابط تغيير كلمة المرور">🔑</button>` : ""}${
           r.uid === state.user.uid
             ? ""
-            : `<button class="btn ghost small ban" data-uid="${esc(r.uid)}" title="${r.banned ? "رفع الحظر" : "حظر"}">${r.banned ? "✓ رفع الحظر" : "🚫 حظر"}</button>
+            : `<button class="btn ghost small view-as" data-uid="${esc(r.uid)}" title="شاهد المنصة كما يراها هذا المتدرب (قراءة فقط)">👁️</button>
+               <button class="btn ghost small ban" data-uid="${esc(r.uid)}" title="${r.banned ? "رفع الحظر" : "حظر"}">${r.banned ? "✓ رفع الحظر" : "🚫 حظر"}</button>
                <button class="btn ghost small del-user" data-uid="${esc(r.uid)}" title="حذف المتدرب وبياناته">🗑️</button>`
         }</td>
       </tr>`,
@@ -265,6 +267,17 @@ export async function render(el) {
   el.querySelector("#q").addEventListener("input", paint);
   tbody.addEventListener("click", async (e) => {
     // حظر أو رفع الحظر
+    const viewBtn = e.target.closest(".view-as");
+    if (viewBtn) {
+      viewBtn.disabled = true;
+      try {
+        await startViewAs(viewBtn.dataset.uid);
+      } catch (er) {
+        viewBtn.disabled = false;
+        toast(errorMessage(er));
+      }
+      return;
+    }
     const ban = e.target.closest(".ban");
     if (ban) {
       const r = rows.find((x) => x.uid === ban.dataset.uid);

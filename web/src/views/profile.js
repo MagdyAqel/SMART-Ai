@@ -3,6 +3,7 @@ import { updateProfile } from "firebase/auth";
 import { auth } from "../firebase.js";
 import { saveProgress, state } from "../store.js";
 import { esc, toast } from "../ui.js";
+import { blockedInViewAs } from "../viewas.js";
 
 // حروف عربية وحركات ومسافات فقط
 const ARABIC = /^[ء-غـ-ْٰٱ-ۓ\s]+$/;
@@ -34,6 +35,7 @@ export async function render(el) {
   form.addEventListener("submit", async (e) => {
     e.preventDefault();
     const name = form.name.value.trim().replace(/\s+/g, " ");
+    if (blockedInViewAs(err)) return;
     const msg = nameError(name);
     err.textContent = msg;
     if (msg) return form.name.focus();

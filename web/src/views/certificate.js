@@ -1,6 +1,6 @@
 // «شهادتي»: حين يجتاز المتدرب كل مهام الدروس والاختبارات البعدية للمهارات المطلوبة، يطبع شهادة إنجاز
 // بأسماء المهارات ودرجة كل منها وتقديرها، والتقدير العام. قبل ذلك تعرض الصفحة ما بقي عليه.
-import { lessonTasks, loadCourses, loadSettings, resultView, state, taskKey } from "../store.js";
+import { lessonTasks, viewUid, loadCourses, loadSettings, resultView, state, taskKey } from "../store.js";
 import { esc, spinner } from "../ui.js";
 
 const ar = (n) => Number(n).toLocaleString("ar-EG");
@@ -63,7 +63,7 @@ export async function render(el) {
     return;
   }
 
-  const code = `SA-${String(state.user?.uid || "").slice(0, 8).toUpperCase()}`;
+  const code = `SA-${String(viewUid() || "").slice(0, 8).toUpperCase()}`;
   const date = new Date(completedAt).toLocaleDateString("ar-EG", { year: "numeric", month: "long", day: "numeric" });
   el.innerHTML = `
     <div class="no-print cert-tools">

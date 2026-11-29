@@ -1012,3 +1012,9 @@ input[type="search"] { padding: 0.45rem 0.7rem; border: 1px solid var(--border);
   .cert-foot { margin-top: 2px; }
   * { -webkit-print-color-adjust: exact; print-color-adjust: exact; }
 }
+
+/* وضع «المشاهدة كمتعلم» للمدرّب */
+.viewas-bar { position: sticky; top: 0; z-index: 60; display: flex; flex-wrap: wrap; align-items: center; justify-content: center; gap: 8px 16px;
+  padding: 8px max(16px, env(safe-area-inset-right, 0px)) 8px max(16px, env(safe-area-inset-left, 0px));
+  background: var(--accent); color: #fff; font-size: 0.92rem; }
+.viewas-bar .btn { background: #fff; color: var(--accent); border-color: #fff; }

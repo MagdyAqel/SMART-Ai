@@ -27,6 +27,7 @@ import * as adminUsers from "./views/admin-users.js";
 import * as adminReports from "./views/admin-reports.js";
 import * as adminGrading from "./views/admin-grading.js";
 import * as profile from "./views/profile.js";
+import { paintViewBar } from "./viewas.js";
 import * as tasksView from "./views/tasks.js";
 import * as adminTasks from "./views/admin-tasks.js";
 import * as certificate from "./views/certificate.js";
@@ -157,6 +158,8 @@ if (!isConfigured) {
     if (typeof cleanup === "function") cleanup();
     cleanup = null;
     state.user = user;
+    state.viewAs = null;
+    paintViewBar();
     state.progress = null;
     state.courses = null;
     state.quiz = null;
@@ -187,6 +190,7 @@ if (!isConfigured) {
     if (state.isAdmin) startAutoGrader();
     const enter = () => {
       shell();
+      paintViewBar();
       route();
     };
     // حساب أنشأه المشرف بكلمة مرور مؤقتة: يغيّرها أولاً

@@ -2,6 +2,7 @@
 import { FREE_PLAN, auth, callSubmitPostTest } from "../firebase.js";
 import { loadCourses, loadPublicSettings, loadSettings, loadSkillKeys, saveProgress, skillPassScore, skillStatuses, state } from "../store.js";
 import { ar, errorMessage, esc, go, spinner, toast } from "../ui.js";
+import { blockedInViewAs } from "../viewas.js";
 
 const LETTERS = ["أ", "ب", "ج", "د", "هـ", "و"];
 const POSTTEST_XP = 50;
@@ -73,6 +74,7 @@ export async function render(el, { courseId }) {
   form.addEventListener("submit", async (e) => {
     e.preventDefault();
     const errorEl = form.querySelector(".form-error");
+    if (blockedInViewAs(errorEl)) return;
     const missing = questions.length - Object.keys(answers).length;
     if (missing > 0 && !confirm(`لم تُجب عن ${ar(missing)} أسئلة، وستُحسب خطأ. هل تريد التسليم؟`)) return;
     const btn = form.querySelector("[type=submit]");

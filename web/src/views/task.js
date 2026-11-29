@@ -2,7 +2,8 @@ import { ref, uploadBytesResumable } from "firebase/storage";
 import { FREE_PLAN, auth, callGradeSubmission, storage } from "../firebase.js";
 import { addDoc, collection, getDocs, query, serverTimestamp, where } from "firebase/firestore";
 import { db } from "../firebase.js";
-import { findLesson, loadPublicSettings, taskHidden, loadSettings, resultView, saveProgress, state, taskKey } from "../store.js";
+import { findLesson, loadPublicSettings, taskHidden, viewUid, loadSettings, resultView, saveProgress, state, taskKey } from "../store.js";
+import { blockedInViewAs } from "../viewas.js";
 import { PDF_MAX_MB, checkPdf, submitWithPdf } from "../pdf-store.js";
 import { scoresTable } from "../score-table.js";
 import { ar, errorMessage, esc, spinner, toast } from "../ui.js";
@@ -154,7 +155,7 @@ export async function render(el, { courseId, lessonId, taskId }) {
   const mine = el.querySelector("#mine");
   const showMine = async () => {
     try {
-      const snap = await getDocs(query(collection(db, "users", state.user.uid, "submissions"), where("taskKey", "==", key)));
+      const snap = await getDocs(query(collection(db, "users", viewUid(), "submissions"), where("taskKey", "==", key)));
       const list = snap.docs.map((d) => d.data()).sort((a, b) => (b.createdAt?.seconds || 0) - (a.createdAt?.seconds || 0));
       // ما سمح المشرف بإظهاره من النتيجة
       const v = resultView(await loadSettings());
@@ -216,6 +217,7 @@ export async function render(el, { courseId, lessonId, taskId }) {
     e.preventDefault();
     const err = mForm.querySelector(".form-error");
     err.textContent = "";
+    if (blockedInViewAs(err)) return;
     const mode = how();
     const pdf = mode === "up" ? mForm.pdf.files[0] : null;
     const answer = (mode === "up" ? mForm.note.value : mForm.querySelector(`[data-how=${mode}] [name=answer]`)?.value || "").trim();
@@ -306,6 +308,7 @@ export async function render(el, { courseId, lessonId, taskId }) {
   form.addEventListener("submit", async (e) => {
     e.preventDefault();
     errorEl.textContent = "";
+    if (blockedInViewAs(errorEl)) return;
     const useFile = mode() === "file";
     const f = useFile ? fileInput.files[0] : null;
     const answer = useFile ? form.note.value.trim() : area.value.trim();
