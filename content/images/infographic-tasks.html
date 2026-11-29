@@ -1,0 +1,182 @@
+<title>رحلة مهمة الدرس</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+Arabic:wght@400;500;700&family=Readex+Pro:wght@500;700&display=swap">
+<style>
+/* Layout: one vertical track of six numbered stations (the real order of a submission),
+   then a band of safety nets, then a legend of the four states a learner can see. */
+:root {
+  --bg: #f6f7f5; --surface: #ffffff; --text: #1b2421; --muted: #5e6b66; --line: #dfe4e0;
+  --primary: #0f766e; --primary-soft: #d9f2ee; --accent: #b45309; --accent-soft: #fdf0e1;
+  --ok: #15803d; --ok-soft: #dcfce7; --bad: #b91c1c; --bad-soft: #fee2e2; --wait: #475569; --wait-soft: #e8ecef;
+  --display: "Readex Pro", "IBM Plex Sans Arabic", Tahoma, sans-serif;
+  --body: "IBM Plex Sans Arabic", Tahoma, "Segoe UI", sans-serif;
+}
+@media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) {
+  --bg: #0f1413; --surface: #171e1c; --text: #e6ece9; --muted: #9aa8a2; --line: #2a3431;
+  --primary: #2dd4bf; --primary-soft: #123a35; --accent: #f59e0b; --accent-soft: #3a2a12;
+  --ok: #4ade80; --ok-soft: #14321f; --bad: #f87171; --bad-soft: #3b1717; --wait: #a5b4c3; --wait-soft: #232c33; color-scheme: dark } }
+:root[data-theme="dark"] {
+  --bg: #0f1413; --surface: #171e1c; --text: #e6ece9; --muted: #9aa8a2; --line: #2a3431;
+  --primary: #2dd4bf; --primary-soft: #123a35; --accent: #f59e0b; --accent-soft: #3a2a12;
+  --ok: #4ade80; --ok-soft: #14321f; --bad: #f87171; --bad-soft: #3b1717; --wait: #a5b4c3; --wait-soft: #232c33; color-scheme: dark }
+
+body { background: var(--bg); color: var(--text); font-family: var(--body); font-size: 15px; line-height: 1.75; }
+.wrap { max-width: 920px; margin-inline: auto; padding-block: 32px 48px;
+  padding-left: max(16px, env(safe-area-inset-left, 0px)); padding-right: max(16px, env(safe-area-inset-right, 0px));
+  display: grid; gap: 36px; }
+h1, h2, h3 { font-family: var(--display); text-wrap: balance; margin: 0; line-height: 1.35; }
+h1 { font-size: clamp(1.7rem, 4.5vw, 2.4rem); }
+h2 { font-size: 1.3rem; }
+h3 { font-size: 1.05rem; }
+p { margin: 0; }
+.muted { color: var(--muted); }
+.lede { font-size: 1.05rem; max-width: 62ch; }
+header { display: grid; gap: 10px; }
+.eyebrow { color: var(--primary); font-weight: 700; letter-spacing: .02em; font-size: .9rem; }
+
+/* المسار */
+.track { list-style: none; margin: 0; padding: 0; display: grid; gap: 0; position: relative; }
+.station { display: grid; grid-template-columns: 56px 1fr; gap: 16px; position: relative; padding-bottom: 22px; }
+.station:last-child { padding-bottom: 0; }
+.station::before { content: ""; position: absolute; inset-inline-start: 27px; top: 56px; bottom: 0; width: 2px; background: var(--line); }
+.station:last-child::before { display: none; }
+.num { width: 56px; height: 56px; border-radius: 50%; display: grid; place-items: center;
+  background: var(--primary); color: var(--surface); font-family: var(--display); font-weight: 700; font-size: 1.35rem; }
+.who { font-size: .8rem; font-weight: 700; color: var(--muted); }
+.body { min-width: 0; background: var(--surface); border: 1px solid var(--line); border-radius: 14px; padding: 16px 18px; display: grid; gap: 8px; }
+.station.server .num { background: var(--accent); }
+.chips { display: flex; flex-wrap: wrap; gap: 6px; }
+.chip { font-size: .85rem; padding: 2px 10px; border-radius: 999px; background: var(--primary-soft); color: var(--text); white-space: nowrap; }
+.chip.no { background: var(--bad-soft); color: var(--bad); text-decoration: line-through; }
+.note { font-size: .88rem; color: var(--muted); }
+.scale { display: grid; grid-template-columns: repeat(4, 1fr); gap: 6px; }
+.scale span { text-align: center; font-size: .82rem; padding: 4px 2px; border-radius: 8px; background: var(--wait-soft); }
+.scale span:nth-child(4) { background: var(--accent-soft); font-weight: 700; }
+.bar { height: 10px; border-radius: 6px; background: linear-gradient(to left, var(--bad-soft) 0 70%, var(--ok-soft) 70% 100%); position: relative; border: 1px solid var(--line); }
+.bar i { position: absolute; inset-inline-start: 70%; top: -5px; bottom: -5px; width: 2px; background: var(--text); }
+.bar-l { display: flex; justify-content: space-between; font-size: .8rem; color: var(--muted); font-variant-numeric: tabular-nums; }
+
+/* شبكات الأمان */
+.nets { display: grid; grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); gap: 14px; }
+.net { min-width: 0; border: 1px dashed var(--primary); border-radius: 14px; padding: 16px; display: grid; gap: 6px; align-content: start; }
+.net b { font-family: var(--display); }
+.loop { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; font-size: .85rem; }
+.loop span { padding: 2px 8px; border-radius: 8px; background: var(--wait-soft); }
+.loop span.z { background: var(--bad-soft); color: var(--bad); font-weight: 700; }
+
+/* الحالات */
+.states { display: grid; grid-template-columns: repeat(auto-fit, minmax(190px, 1fr)); gap: 10px; }
+.state { display: grid; gap: 4px; padding: 12px 14px; border-radius: 12px; background: var(--surface); border: 1px solid var(--line); }
+.pill { justify-self: start; font-weight: 700; font-size: .88rem; padding: 2px 10px; border-radius: 999px; }
+.p-wait { background: var(--wait-soft); color: var(--wait); }
+.p-ok { background: var(--ok-soft); color: var(--ok); }
+.p-retry { background: var(--accent-soft); color: var(--accent); }
+.p-zero { background: var(--bad-soft); color: var(--bad); }
+section { display: grid; gap: 14px; }
+footer { font-size: .85rem; color: var(--muted); border-top: 1px solid var(--line); padding-top: 14px; }
+a { color: var(--primary); }
+@media (max-width: 480px) { .station { grid-template-columns: 44px 1fr; gap: 12px; } .num { width: 44px; height: 44px; font-size: 1.1rem; } .station::before { inset-inline-start: 21px; top: 44px; } .scale { grid-template-columns: repeat(2, 1fr); } }
+</style>
+
+<div class="wrap" dir="rtl" lang="ar">
+  <header>
+    <span class="eyebrow">منصة التدريب الذكي</span>
+    <h1>رحلة مهمة الدرس: من التسليم إلى الدرجة</h1>
+    <p class="lede muted">لكل درس مهمة واحدة. يسلّمها المتعلم، ويصحّحها المصحّح الآلي وفق معايير المهمة خلال ثوانٍ، فتظهر الدرجة والملاحظات في صفحة المهمة.</p>
+  </header>
+
+  <ol class="track" aria-label="مراحل تسليم المهمة وتصحيحها">
+    <li class="station">
+      <div class="num" aria-hidden="true">١</div>
+      <div class="body">
+        <span class="who">المتعلم</span>
+        <h3>يقرأ بطاقة «مهمة الدرس»</h3>
+        <p>في آخر كل درس: المطلوب بدقة، وما يُسلَّم، ومعايير التقييم بمجموع ١٠٠ درجة.</p>
+      </div>
+    </li>
+    <li class="station">
+      <div class="num" aria-hidden="true">٢</div>
+      <div class="body">
+        <span class="who">المتعلم</span>
+        <h3>يسلّم العمل بإحدى الطرق المسموحة</h3>
+        <div class="chips">
+          <span class="chip">✍️ نص يكتبه في المنصة</span>
+          <span class="chip">📄 PDF</span>
+          <span class="chip">🖼️ صورة</span>
+          <span class="chip">🎵 MP3</span>
+          <span class="chip">▶️ رابط YouTube عام أو غير مدرج</span>
+          <span class="chip no">Google Drive</span>
+        </div>
+        <p class="note">الملفات تُرفع مباشرة بحد أقصى ٣ ميجابايت، والصور تُضغط تلقائياً. أي رابط غير YouTube يُرفض عند التسليم.</p>
+      </div>
+    </li>
+    <li class="station server">
+      <div class="num" aria-hidden="true">٣</div>
+      <div class="body">
+        <span class="who">خادم التصحيح الفوري (Google Apps Script)</span>
+        <h3>يستلم التسليم خلال ثوانٍ</h3>
+        <p>يتحقق من هوية المتعلم، ثم يرسل إلى Gemini <b>العمل ومعايير المهمة فقط</b>، دون اسم المتعلم أو بريده.</p>
+      </div>
+    </li>
+    <li class="station server">
+      <div class="num" aria-hidden="true">٤</div>
+      <div class="body">
+        <span class="who">Gemini</span>
+        <h3>يقيّم كل معيار على حدة</h3>
+        <p>يقرأ النص أو الملف، أو يشاهد الفيديو، ويعطي درجة وسبباً لكل معيار، بحسب مقدار التشديد الذي يختاره المدرّب:</p>
+        <div class="scale" aria-label="مستويات التشديد"><span>سهل</span><span>متوسط</span><span>صعب</span><span>صعب جداً</span></div>
+      </div>
+    </li>
+    <li class="station">
+      <div class="num" aria-hidden="true">٥</div>
+      <div class="body">
+        <span class="who">المنصة</span>
+        <h3>تحفظ النتيجة وترصدها</h3>
+        <p>الدرجة من ١٠٠، وأسباب كل معيار، وملاحظات للتحسين. النجاح من ٧٠ فأكثر، ويكسب المتعلم ٣٠ نقطة خبرة عند أول نجاح.</p>
+        <div class="bar" role="img" aria-label="حدّ النجاح ٧٠ من ١٠٠"><i></i></div>
+        <div class="bar-l"><span>٠</span><span>حدّ النجاح ٧٠</span><span>١٠٠</span></div>
+      </div>
+    </li>
+    <li class="station">
+      <div class="num" aria-hidden="true">٦</div>
+      <div class="body">
+        <span class="who">المتعلم</span>
+        <h3>يرى نتيجته ويحسّن عمله</h3>
+        <p>تظهر النتيجة في صفحة المهمة بما يسمح به المدرّب: المجموع، والنجاح، والمعايير وأسبابها، والملاحظات. ويستطيع إعادة التسليم، وتُحفظ له أعلى درجة.</p>
+      </div>
+    </li>
+  </ol>
+
+  <section aria-labelledby="nets-h">
+    <h2 id="nets-h">ضمانات ألا تبقى مهمة بلا تصحيح</h2>
+    <div class="nets">
+      <div class="net">
+        <b>المصحّح الاحتياطي</b>
+        <p>يعمل في متصفح المدرّب كل خمس دقائق ما دامت المنصة مفتوحة عنده، ويصحّح ما فات الخادم. وزر «صحّح الآن» يشغّله فوراً.</p>
+      </div>
+      <div class="net">
+        <b>إعادة المحاولة</b>
+        <p>إن تعثّر تصحيح تسليم، يُعاد كل ربع ساعة:</p>
+        <div class="loop"><span>محاولة ١</span>←<span>محاولة ٢</span>←<span>محاولة ٣</span>←<span class="z">صفر مع السبب</span></div>
+        <p class="note">ويُرصد صفراً فوراً إن كان السبب نهائياً، مثل رابط ليس على YouTube.</p>
+      </div>
+      <div class="net">
+        <b>نفاد الرصيد اليومي</b>
+        <p>رصيد Gemini المجاني يتجدّد يومياً نحو الساعة ١١ صباحاً بتوقيت مكة. التسليمات تنتظر ثم تُصحَّح تلقائياً، ولا تُحسب محاولةً فاشلة.</p>
+      </div>
+    </div>
+  </section>
+
+  <section aria-labelledby="states-h">
+    <h2 id="states-h">حالات التسليم كما يراها المتعلم</h2>
+    <div class="states">
+      <div class="state"><span class="pill p-wait">⏳ بانتظار التصحيح الآلي</span><p class="note">وصل التسليم، والتصحيح جارٍ أو ينتظر الرصيد.</p></div>
+      <div class="state"><span class="pill p-ok">✓ ناجح</span><p class="note">٧٠ فأكثر، وتُحتسب المهمة منجزة.</p></div>
+      <div class="state"><span class="pill p-retry">أعد المحاولة</span><p class="note">أقل من ٧٠. الملاحظات تبيّن ما ينقص.</p></div>
+      <div class="state"><span class="pill p-zero">صفر: تعذّر التصحيح</span><p class="note">يظهر السبب دائماً، ويعيد المتعلم التسليم بعد معالجته.</p></div>
+    </div>
+  </section>
+
+  <footer>منصة التدريب الذكي · <span dir="ltr">smart-ai-training.web.app</span></footer>
+</div>

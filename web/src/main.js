@@ -26,6 +26,7 @@ import * as changePassword from "./views/change-password.js";
 import * as adminUsers from "./views/admin-users.js";
 import * as adminReports from "./views/admin-reports.js";
 import * as adminGrading from "./views/admin-grading.js";
+import * as profile from "./views/profile.js";
 
 const routes = [
   { re: /^\/$/, view: dashboard, nav: "home" },
@@ -40,6 +41,7 @@ const routes = [
   { re: /^\/performance$/, view: performance, nav: "performance" },
   { re: /^\/posttest\/([\w-]+)$/, view: posttest, nav: "courses", keys: ["courseId"] },
   { re: /^\/themes$/, view: themes, nav: null },
+  { re: /^\/profile$/, view: profile, nav: null },
   { re: /^\/admin$/, view: admin, nav: "admin", admin: true },
   { re: /^\/admin\/users$/, view: adminUsers, nav: "admin", admin: true },
   { re: /^\/admin\/reports$/, view: adminReports, nav: "admin", admin: true },
@@ -75,7 +77,7 @@ function shell() {
     <header class="topbar">
       <a class="brand" href="#/"><span class="logo" aria-hidden="true">◆</span> منصة التدريب الذكي</a>
       <div class="user">
-        <span class="user-name">${esc(state.progress?.name || "")}</span>
+        <a class="btn ghost small" href="#/profile" title="ملفي الشخصي: تعديل الاسم">👤 <span class="user-name">${esc(state.progress?.name || "")}</span></a>
         <a class="btn ghost small" href="#/themes" title="قالب العرض">🎨 القالب</a>
         <button class="btn ghost small" id="sign-out">خروج</button>
       </div>
