@@ -108,7 +108,7 @@ export async function gradePending(onProgress = () => {}, { retryErrors = false 
           continue;
         }
         if (s.link && !youtubeUrl(s.link)) {
-          await failAndSave(s, task, "الرابط المرسل ليس فيديو على YouTube؛ ارفع الملف مباشرة أو انشر الفيديو على YouTube بوضع «عام» أو «غير مدرج».");
+          await failAndSave(s, task, "الرابط المرسل ليس فيديو على YouTube؛ ارفع الملف مباشرة أو انشر الفيديو على YouTube بوضع «عام».");
           done++;
           continue;
         }

@@ -961,3 +961,16 @@ input[type="search"] { padding: 0.45rem 0.7rem; border: 1px solid var(--border);
 #manual-form { width: 100%; }
 .strictness { border: 1px solid var(--border); border-radius: 12px; padding: 0.7rem 0.9rem; margin: 0.8rem 0; }
 .strictness legend { padding: 0 0.3rem; }
+
+/* «مهامي» وإدارة المهام */
+.task-summary { display: grid; grid-template-columns: repeat(auto-fit, minmax(140px, 1fr)); gap: 12px; margin-block: 12px; }
+.task-summary .card { display: grid; gap: 2px; text-align: center; padding: 14px; }
+.task-summary b { font-size: 1.6rem; color: var(--primary); }
+.task-filters { gap: 8px; margin-block: 8px 14px; }
+.task-group h2 { font-size: 1.1rem; margin: 0 0 6px; }
+.task-list { list-style: none; margin: 0; padding: 0; display: grid; }
+.task-row { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 12px; padding: 10px 0; border-top: 1px solid var(--border); }
+.task-row:first-child { border-top: 0; }
+.task-row .grow { flex: 1 1 220px; min-width: 0; }
+.task-row p { margin: 2px 0 0; }
+.task-row.is-off .grow { opacity: .6; }

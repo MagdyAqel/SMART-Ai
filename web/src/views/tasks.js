@@ -1,0 +1,85 @@
+// «مهامي»: كل مهام الدروس في مكان واحد، مع حالة كل منها: مطلوبة، أو بانتظار التصحيح، أو منجزة، أو مقفلة.
+import { lessonTasks, loadCourses, loadSettings, loadSubmissions, resultView, skillStatuses, state, taskKey } from "../store.js";
+import { ar, esc, spinner } from "../ui.js";
+
+const KIND = { written: "📝 تقرير مكتوب", prompt: "💬 أمر ونتيجته", image: "🖼️ تصميم صورة", video: "🎬 فيديو", file: "📎 ملف" };
+const FILTERS = [
+  { id: "all", label: "الكل" },
+  { id: "todo", label: "المطلوبة" },
+  { id: "wait", label: "بانتظار التصحيح" },
+  { id: "done", label: "المنجزة" },
+  { id: "locked", label: "المقفلة" },
+];
+
+export async function render(el) {
+  el.innerHTML = spinner();
+  const [skills, settings, subs] = await Promise.all([loadCourses(), loadSettings(), loadSubmissions(300).catch(() => [])]);
+  const v = resultView(settings);
+  const statuses = skillStatuses(skills, state.progress, settings, state.isAdmin);
+  const results = state.progress?.tasks || {};
+  const waiting = new Set(subs.filter((s) => s.status === "submitted").map((s) => s.taskKey));
+  const groups = [];
+  const count = { todo: 0, wait: 0, done: 0, locked: 0 };
+  for (const skill of [...skills].sort((a, b) => (a.order ?? 0) - (b.order ?? 0))) {
+    const st = statuses.get(skill.id);
+    if (st?.status === "soon") continue;
+    const locked = st?.status === "locked";
+    const rows = [];
+    for (const l of skill.lessons || []) {
+      for (const t of lessonTasks(settings, skill.id, l)) {
+        const key = taskKey(skill.id, l.id, t.id);
+        const r = results[key];
+        const state_ = locked ? "locked" : waiting.has(key) ? "wait" : r && (r.passed || !v.pass) ? "done" : "todo";
+        count[state_]++;
+        const num = v.total && r ? ` · ${ar(r.best)} / ١٠٠` : "";
+        const pill = {
+          locked: `<span class="tag">🔒 مقفلة</span>`,
+          wait: `<span class="tag">⏳ بانتظار التصحيح</span>`,
+          done: v.pass ? `<span class="tag d1">✓ ناجحة${num}</span>` : `<span class="tag d1">✓ صُحّحت${num}</span>`,
+          todo: r ? `<span class="tag d3">أعد المحاولة${num}</span>` : `<span class="tag d2">مطلوبة</span>`,
+        }[state_];
+        const href = `#/task/${esc(skill.id)}/${esc(l.id)}/${esc(t.id)}`;
+        rows.push(`<li class="task-row" data-state="${state_}">
+          <div class="grow">
+            <b>${locked ? esc(t.title) : `<a href="${href}">${esc(t.title)}</a>`}</b>
+            <p class="muted small">الدرس: ${esc(l.title)} · ${KIND[t.type] || "📝 مهمة"}</p>
+          </div>
+          ${pill}
+          ${locked ? "" : `<a class="btn small ${state_ === "todo" ? "primary" : ""}" href="${href}">${state_ === "todo" && !r ? "ابدأ" : "افتح"}</a>`}
+        </li>`);
+      }
+    }
+    if (!rows.length) continue;
+    groups.push(`<section class="card task-group">
+      <h2>${esc(skill.title)}</h2>
+      ${locked ? `<p class="muted small">تُفتح مهام هذه المهارة بعد اجتياز الاختبار البعدي لمهارة «${esc(st.requires?.title || "")}».</p>` : ""}
+      <ul class="task-list">${rows.join("")}</ul></section>`);
+  }
+  const total = count.todo + count.wait + count.done + count.locked;
+  el.innerHTML = `
+    <h1 class="page-title">📌 مهامي</h1>
+    <p class="lead">لكل درس مهمة واحدة. هنا كل مهامك وحالة كل منها. المتاحة الآن هي مهام المهارات المفتوحة لك.</p>
+    <div class="task-summary">
+      <div class="card"><b>${ar(count.todo)}</b><span>مطلوبة الآن</span></div>
+      <div class="card"><b>${ar(count.wait)}</b><span>بانتظار التصحيح</span></div>
+      <div class="card"><b>${ar(count.done)}</b><span>منجزة من ${ar(total)}</span></div>
+      <div class="card"><b>${ar(count.locked)}</b><span>مقفلة</span></div>
+    </div>
+    <div class="row wrap task-filters" role="group" aria-label="تصفية المهام">${FILTERS.map(
+      (f) => `<button type="button" class="btn small ${f.id === "all" ? "primary" : ""}" data-f="${f.id}" aria-pressed="${f.id === "all"}">${f.label}</button>`,
+    ).join("")}</div>
+    ${groups.join("") || `<div class="card">لا توجد مهام بعد.</div>`}
+    <p class="muted small empty-filter" hidden>لا توجد مهام بهذه الحالة.</p>`;
+  el.querySelector(".task-filters").addEventListener("click", (e) => {
+    const b = e.target.closest("[data-f]");
+    if (!b) return;
+    const f = b.dataset.f;
+    el.querySelectorAll("[data-f]").forEach((x) => {
+      x.classList.toggle("primary", x === b);
+      x.setAttribute("aria-pressed", String(x === b));
+    });
+    el.querySelectorAll(".task-row").forEach((r) => (r.hidden = f !== "all" && r.dataset.state !== f));
+    el.querySelectorAll(".task-group").forEach((g) => (g.hidden = !g.querySelector(".task-row:not([hidden])")));
+    el.querySelector(".empty-filter").hidden = Boolean(el.querySelector(".task-row:not([hidden])"));
+  });
+}

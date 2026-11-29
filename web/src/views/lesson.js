@@ -1,6 +1,6 @@
 import { FREE_PLAN } from "../firebase.js";
 import { renderMedia } from "../media.js";
-import { findLesson, loadCourses, loadSettings, resultView, skillStatuses, state, taskKey } from "../store.js";
+import { findLesson, lessonTasks, loadCourses, loadSettings, resultView, skillStatuses, state, taskKey } from "../store.js";
 import { ar, esc, go, spinner } from "../ui.js";
 import { startLessonQuiz } from "./quiz.js";
 
@@ -16,7 +16,7 @@ export async function render(el, { courseId, lessonId }) {
   if (st?.status === "locked" || st?.status === "soon") return go(`/course/${course.id}`);
   const idx = course.lessons.indexOf(lesson);
   const next = course.lessons[idx + 1];
-  const tasks = lesson.tasks || [];
+  const tasks = lessonTasks(settings, course.id, lesson);
   const results = state.progress.tasks || {};
   el.innerHTML = `
     <a class="back" href="#/course/${esc(course.id)}">→ المهارة: ${esc(course.title)}</a>

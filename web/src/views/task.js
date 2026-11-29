@@ -2,7 +2,7 @@ import { ref, uploadBytesResumable } from "firebase/storage";
 import { FREE_PLAN, auth, callGradeSubmission, storage } from "../firebase.js";
 import { addDoc, collection, getDocs, query, serverTimestamp, where } from "firebase/firestore";
 import { db } from "../firebase.js";
-import { findLesson, loadPublicSettings, loadSettings, resultView, saveProgress, state, taskKey } from "../store.js";
+import { findLesson, loadPublicSettings, taskHidden, loadSettings, resultView, saveProgress, state, taskKey } from "../store.js";
 import { PDF_MAX_MB, checkPdf, submitWithPdf } from "../pdf-store.js";
 import { scoresTable } from "../score-table.js";
 import { ar, errorMessage, esc, spinner, toast } from "../ui.js";
@@ -25,9 +25,10 @@ const drafts = new Map(); // مسودات المتدرب طوال الجلسة
 export async function render(el, { courseId, lessonId, taskId }) {
   el.innerHTML = spinner();
   const { course, lesson } = await findLesson(courseId, lessonId);
+  const settings = await loadSettings();
   const task = lesson?.tasks?.find((t) => t.id === taskId);
-  if (!task) {
-    el.innerHTML = `<div class="card">لم نجد هذه المهمة. <a href="#/courses">عودة للدورات</a></div>`;
+  if (!task || (!state.isAdmin && taskHidden(settings, taskKey(courseId, lessonId, taskId)))) {
+    el.innerHTML = `<div class="card">لم نجد هذه المهمة. <a href="#/tasks">عودة إلى «مهامي»</a></div>`;
     return;
   }
   const key = taskKey(courseId, lessonId, taskId);

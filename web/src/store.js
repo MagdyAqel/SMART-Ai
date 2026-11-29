@@ -169,6 +169,11 @@ export async function loadSubmission(id) {
 
 export const taskKey = (courseId, lessonId, taskId) => `${courseId}__${lessonId}__${taskId}`;
 
+/** المهام التي حذفها المشرف (settings/platform.hiddenTasks): لا تظهر للمتعلمين، ويمكن استرجاعها. */
+export const taskHidden = (settings, key) => (settings?.hiddenTasks || []).includes(key);
+export const lessonTasks = (settings, courseId, lesson) =>
+  (lesson?.tasks || []).filter((t) => !taskHidden(settings, taskKey(courseId, lesson.id, t.id)));
+
 // ---------- المهارات والانتقال بينها ----------
 
 export async function loadSettings(force = false) {
