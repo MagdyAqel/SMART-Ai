@@ -35,7 +35,7 @@ export async function gradeAndSave(s, task) {
   const regrade = s.status === "graded";
   await updateDoc(s.ref, {
     status: "graded", scores, reasons, pct, passed, feedback,
-    gradedAt: serverTimestamp(), gradedBy: "ai", gradeError: null, strictness: level,
+    gradedAt: serverTimestamp(), gradedBy: "ai", gradeError: null, gradeFailed: false, gradeTries: 0, strictness: level,
   });
   const userRef = doc(db, "users", s.uid);
   const old = (await getDoc(userRef)).data()?.tasks?.[s.taskKey];
@@ -52,6 +52,25 @@ export async function gradeAndSave(s, task) {
   window.dispatchEvent(new Event("grading-changed"));
   return { pct, passed };
 }
+
+/** حين يتعذّر التصحيح نهائياً: تُرصد الدرجة صفراً مع السبب، فلا تبقى مهمة بلا تصحيح، ويستطيع المتعلم إعادة التسليم. */
+export async function failAndSave(s, task, reason) {
+  const n = task?.rubric?.length || 0;
+  await updateDoc(s.ref, {
+    status: "graded", scores: Array(n).fill(0), reasons: Array(n).fill(""), pct: 0, passed: false,
+    feedback: `تعذّر تصحيح تسليمك آلياً: ${reason}\nأعد تسليم المهمة بعد معالجة السبب ليُصحَّح من جديد.`,
+    gradedAt: serverTimestamp(), gradedBy: "ai", gradeFailed: true, gradeError: String(reason).slice(0, 300),
+  });
+  const userRef = doc(db, "users", s.uid);
+  const old = (await getDoc(userRef)).data()?.tasks?.[s.taskKey];
+  await updateDoc(userRef, {
+    [`tasks.${s.taskKey}`]: { best: old?.best ?? 0, passed: Boolean(old?.passed), attempts: (old?.attempts ?? 0) + 1, lastAt: Date.now() },
+  });
+  window.dispatchEvent(new Event("grading-changed"));
+}
+
+const MAX_TRIES = 3; // بعد ثلاث محاولات فاشلة يُرصد التسليم صفراً مع السبب
+const RETRY_AFTER = 15 * 60_000; // مهلة بين محاولات التسليم المتعثّر
 
 /** حالة المصحّح (تعرضها صفحة التصحيح): هل يعمل الآن، وإلى أين وصل، وآخر خطأ أوقفه. */
 export const grader = { running: false, startedAt: 0, done: 0, total: 0, lastError: null, lastRunAt: 0 };
@@ -71,18 +90,29 @@ export async function gradePending(onProgress = () => {}, { retryErrors = false 
   let pending = [];
   try {
     const [courses, all] = await Promise.all([loadCourses(), loadSubmissions()]);
-    // الأقدم أولاً، والفيديوهات التي ليست على YouTube لا تُصحَّح آلياً
-    // التسليم الذي فشل تصحيحه لسبب يخصه (gradeError) لا يُعاد آلياً، بل من زره في بطاقته
-    // الأخطاء المؤقتة (ضغط Gemini 5xx) تُعاد تلقائياً؛ الأخطاء الخاصة بالتسليم تنتظر زرها
+    // الأقدم أولاً. لا تبقى مهمة بلا تصحيح: التسليم المتعثّر يُعاد تلقائياً (كل ربع ساعة)،
+    // وبعد ثلاث محاولات فاشلة، أو إن كان سبب التعذّر نهائياً (رابط ليس YouTube أو مهمة محذوفة)، يُرصد صفراً مع السبب.
     const transient = (e) => /مشغول|تأخر|50\d|high demand|overloaded/i.test(String(e || ""));
-    pending = all.filter((s) => s.status === "submitted" && (!s.gradeError || retryErrors || transient(s.gradeError)) && (!s.link || youtubeUrl(s.link))).reverse();
+    const due = (s) => !s.gradeError || retryErrors || transient(s.gradeError) || Date.now() - (s.gradeErrorAt || 0) > RETRY_AFTER;
+    pending = all.filter((s) => s.status === "submitted" && due(s)).reverse();
     grader.total = pending.length;
     for (const s of pending) {
       onProgress(done, pending.length);
       grader.done = done;
       announce();
+      const task = taskOf(courses, s).t;
       try {
-        await gradeAndSave(s, taskOf(courses, s).t);
+        if (!task) {
+          await failAndSave(s, task, "المهمة الخاصة بهذا التسليم لم تعد موجودة في الدرس.");
+          done++;
+          continue;
+        }
+        if (s.link && !youtubeUrl(s.link)) {
+          await failAndSave(s, task, "الرابط المرسل ليس فيديو على YouTube؛ ارفع الملف مباشرة أو انشر الفيديو على YouTube بوضع «عام» أو «غير مدرج».");
+          done++;
+          continue;
+        }
+        await gradeAndSave(s, task);
         done++;
       } catch (err) {
         // حدّ الاستخدام أو الاتصال أو المفتاح: نتوقف ونعيد لاحقاً. غير ذلك يخص هذا التسليم: نسجّله ونكمل
@@ -92,7 +122,12 @@ export async function gradePending(onProgress = () => {}, { retryErrors = false 
           error = err;
           break;
         }
-        await updateDoc(s.ref, { gradeError: msg.slice(0, 300) }).catch(() => {});
+        const tries = (s.gradeTries || 0) + 1;
+        if (tries >= MAX_TRIES) {
+          await failAndSave(s, task, msg).then(() => done++).catch(() => {});
+        } else {
+          await updateDoc(s.ref, { gradeError: msg.slice(0, 300), gradeTries: tries, gradeErrorAt: Date.now() }).catch(() => {});
+        }
       }
       await new Promise((r) => setTimeout(r, GAP));
     }

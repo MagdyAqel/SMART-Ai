@@ -167,7 +167,7 @@ export async function render(el, { courseId, lessonId, taskId }) {
               (x) => `<li><span class="tag ${x.status === "graded" && v.pass ? (x.passed ? "d1" : "d3") : ""}">${head(x)}</span> <span class="muted small">${x.createdAt?.toDate ? x.createdAt.toDate().toLocaleDateString("ar-EG") : ""}${x.file ? ` · 📄 ${esc(x.file.name)}` : ""}</span>${
                 x.status === "graded" ? scoresTable(task.rubric, x, v) : ""
               }${
-                v.feedback && x.feedback ? `<p><b>${x.gradedBy === "ai" ? "🤖 ملاحظات المصحّح الآلي" : "ملاحظات المدرّب"}:</b> ${esc(x.feedback).replace(/\n/g, "<br>")}</p>` : ""
+                (v.feedback || x.gradeFailed) && x.feedback ? `<p><b>${x.gradedBy === "ai" ? "🤖 ملاحظات المصحّح الآلي" : "ملاحظات المدرّب"}:</b> ${esc(x.feedback).replace(/\n/g, "<br>")}</p>` : ""
               }</li>`,
             )
             .join("")}</ul></div>`

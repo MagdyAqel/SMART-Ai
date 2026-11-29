@@ -94,7 +94,9 @@ service cloud.firestore {
           && request.resource.data.status == 'submitted'
           && request.resource.data.answer is string && request.resource.data.answer.size() <= 8000
           && (!('output' in request.resource.data) || (request.resource.data.output is string && request.resource.data.output.size() <= 8000))
-          && (!('link' in request.resource.data) || (request.resource.data.link is string && request.resource.data.link.size() <= 1000));
+          && (!('link' in request.resource.data) || (request.resource.data.link is string && request.resource.data.link.size() <= 1000
+              // روابط YouTube فقط (لا Google Drive ولا غيره)
+              && request.resource.data.link.matches('https://((www|m)[.])?(youtube[.]com|youtu[.]be)/.*')));
         allow update: if isAdmin();
         // المشرف يحذف التسليمات القديمة لتوفير مساحة قاعدة البيانات (الدرجة تبقى في ملف المتدرب)
         allow delete: if isAdmin();

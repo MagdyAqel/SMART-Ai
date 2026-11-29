@@ -329,7 +329,7 @@ function card(s, i, { c, l, t }, key) {
     ${s.link ? `<p>▶️ <a href="${esc(s.link)}" target="_blank" rel="noopener noreferrer" dir="ltr">${esc(s.link)}</a></p>` : ""}
     ${s.answer ? `<div class="sub-answer"><b>${s.type === "prompt" ? "الأمر" : s.link || s.file ? "ملاحظة المتعلم" : "الإجابة"}:</b><p>${esc(s.answer).replace(/\n/g, "<br>")}</p></div>` : ""}
     ${s.output ? `<div class="sub-answer"><b>نتيجة الأداة:</b><p>${esc(s.output).replace(/\n/g, "<br>")}</p></div>` : ""}
-    ${s.gradeError && s.status !== "graded" ? `<p class="alert-important small-alert">⚠️ تعذّر تصحيحه آلياً: ${esc(s.gradeError)}</p>` : ""}
+    ${s.gradeError && s.status !== "graded" ? `<p class="alert-important small-alert">⚠️ تعذّر تصحيحه آلياً (المحاولة ${ar(s.gradeTries || 1)} من ٣، يُعاد تلقائياً): ${esc(s.gradeError)}</p>` : ""}${s.gradeFailed && s.status === "graded" ? `<p class="alert-important small-alert">⚠️ رُصد صفراً لتعذّر تصحيحه آلياً: ${esc(s.gradeError || "")}</p>` : ""}
     ${s.status === "graded" ? scoresTable(rubric, s) : ""}
     ${s.feedback ? `<div class="sub-answer"><b>🤖 ملاحظات المصحّح الآلي:</b><p>${esc(s.feedback).replace(/\n/g, "<br>")}</p></div>` : ""}
     <div class="row wrap">
