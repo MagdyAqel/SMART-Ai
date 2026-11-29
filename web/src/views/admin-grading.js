@@ -28,7 +28,9 @@ export async function render(el, _params, qs) {
   const list = { graded, flagged, sample, pending }[tab];
   const key = geminiKey();
   const graderUrl = (await loadPublicSettings()).graderUrl || "";
-  const level = (await loadSettings(true)).strictness || "hard";
+  const platform = await loadSettings(true);
+  const level = platform.strictness || "hard";
+  const secure = Boolean(platform.secureTests);
 
   el.innerHTML = `
     <a class="back" href="#/admin">→ لوحة التحكم</a>
@@ -53,7 +55,7 @@ export async function render(el, _params, qs) {
           </section>`
         : `<div class="alert-important"><b>⚠️ التصحيح الآلي غير مفعّل في هذا المتصفح.</b><p>أضف مفتاح Gemini أدناه ليبدأ تصحيح المهام.</p></div>`
     }
-    <details class="card instant" ${graderUrl ? "" : "open"}>
+    <details class="card instant" ${graderUrl && secure ? "" : "open"}>
       <summary><b>⚡ التصحيح الفوري لحظة التسليم (Google Apps Script)</b> <span class="tag ${graderUrl ? "d1" : ""}">${graderUrl ? "مفعّل" : "غير مفعّل"}</span></summary>
       <p class="small">خادم مجاني بحساب Google: يصحّح كل مهمة خلال ثوانٍ من تسليمها، حتى لو كانت المنصة مغلقة عندك. اتبع دليل الإعداد مرة واحدة، ثم الصق رابط النشر هنا.</p>
       <form class="row wrap" id="grader-form">
@@ -63,6 +65,11 @@ export async function render(el, _params, qs) {
       </form>
       <p class="muted small" id="grader-status" role="status"></p>
       <p class="muted small">يبقى المصحّح الاحتياطي في متصفحك يعمل أيضاً: يصحّح ما فات الخادمَ (مثلاً عند ضغط Gemini).</p>
+      <hr />
+      <label class="check"><input type="checkbox" id="secure-tests" ${secure ? "checked" : ""} ${graderUrl ? "" : "disabled"} />
+        <b>🔒 صحّح الاختبارات البعدية في الخادم أيضاً</b> <span class="tag ${secure ? "d1" : "d3"}">${secure ? "مفعّل" : "غير مفعّل"}</span></label>
+      <p class="small">موصى به لحماية الشهادة: يصحّح الخادم الاختبار ويحفظ نتيجته وحده، ولا تصل مفاتيح الإجابات إلى متصفح المتعلم، فلا يمكن تزوير الدرجة. يحتاج إلى النسخة الأحدث من <code dir="ltr">Code.gs</code>.</p>
+      <p class="muted small" id="secure-status" role="status"></p>
     </details>
     <details class="card ai-key" ${key ? "" : "open"}>
       <summary><b>🔑 إعدادات Gemini</b> <span class="tag ${key ? "d1" : ""}">${key ? "مفعّل في هذا المتصفح" : "غير مفعّل"}</span></summary>
@@ -114,6 +121,8 @@ export async function render(el, _params, qs) {
     try {
       if (url) await testGrader(url);
       await setDoc(doc(db, "settings", "public"), { graderUrl: url }, { merge: true });
+      // بلا خادم لا يمكن تصحيح الاختبارات فيه: نعيدها إلى المتصفح حتى لا تتعطل
+      if (!url && secure) await setDoc(doc(db, "settings", "platform"), { secureTests: false }, { merge: true });
       toast(url ? "فُعّل التصحيح الفوري." : "أُوقف التصحيح الفوري.", "success");
       render(el, _params, qs);
     } catch (er) {
@@ -128,6 +137,30 @@ export async function render(el, _params, qs) {
       gStatus.textContent = "✓ الخادم يعمل.";
     } catch (er) {
       gStatus.textContent = `✗ ${errorMessage(er)}`;
+    }
+  });
+
+  // ---- تصحيح الاختبارات البعدية في الخادم
+  el.querySelector("#secure-tests")?.addEventListener("change", async (e) => {
+    const box = e.currentTarget;
+    const on = box.checked;
+    const st = el.querySelector("#secure-status");
+    box.disabled = true;
+    st.textContent = on ? "يتحقق من أن الخادم يدعم تصحيح الاختبارات…" : "";
+    try {
+      if (on) {
+        const d = await (await fetch(graderUrl, { method: "GET" })).json();
+        if (!(d.features || []).includes("posttest"))
+          throw new Error("الخادم يعمل بنسخة قديمة من Code.gs. الصق النسخة الجديدة في Apps Script وانشر إصداراً جديداً، ثم أعد المحاولة.");
+      }
+      await setDoc(doc(db, "settings", "platform"), { secureTests: on }, { merge: true });
+      await loadSettings(true);
+      toast(on ? "صارت الاختبارات البعدية تُصحَّح في الخادم." : "عادت الاختبارات البعدية تُصحَّح في المتصفح.", "success");
+      render(el, _params, qs);
+    } catch (er) {
+      box.checked = !on;
+      box.disabled = false;
+      st.textContent = `✗ ${errorMessage(er)}`;
     }
   });
 

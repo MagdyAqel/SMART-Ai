@@ -14,6 +14,7 @@
  */
 
 const TASK_XP = 30;
+const POSTTEST_XP = 50;
 
 function props_() {
   const p = PropertiesService.getScriptProperties();
@@ -32,15 +33,20 @@ function props_() {
 
 /** فحص سريع من المتصفح: يفتح الرابط فيظهر أن الخادم يعمل. */
 function doGet() {
-  return json_({ ok: true, service: "smart-ai-grader" });
+  return json_({ ok: true, service: "smart-ai-grader", features: ["tasks", "posttest"] });
 }
 
-/** نقطة الدخول: { idToken, path: "users/{uid}/submissions/{id}" } */
+/**
+ * نقطة الدخول:
+ *   تصحيح مهمة:        { idToken, path: "users/{uid}/submissions/{id}" }
+ *   تصحيح اختبار بعدي: { idToken, action: "posttest", courseId, answers: { questionId: optionIndex } }
+ */
 function doPost(e) {
   try {
     const body = JSON.parse(e.postData.contents || "{}");
     const cfg = props_();
     const uid = verifyUser_(body.idToken, cfg);
+    if (body.action === "posttest") return json_(Object.assign({ ok: true }, postTest_(cfg, uid, String(body.courseId || ""), body.answers || {})));
     const m = String(body.path || "").match(/^users\/([^/]+)\/submissions\/([^/]+)$/);
     if (!m || m[1] !== uid) return json_({ ok: false, error: "تسليم لا يخص هذا المستخدم." });
     const result = grade_(cfg, uid, m[2]);
@@ -91,6 +97,17 @@ function listDocs_(cfg, path) {
   do {
     const d = fs_(cfg, "get", base_(cfg) + path + "?pageSize=100" + (token ? "&pageToken=" + token : "")) || {};
     (d.documents || []).forEach((x) => out.push(fromFields_(x.fields || {})));
+    token = d.nextPageToken || "";
+  } while (token);
+  return out;
+}
+/** مثل listDocs_ مع معرّف كل مستند في الحقل id. */
+function listDocsWithId_(cfg, path) {
+  const out = [];
+  let token = "";
+  do {
+    const d = fs_(cfg, "get", base_(cfg) + path + "?pageSize=100" + (token ? "&pageToken=" + token : "")) || {};
+    (d.documents || []).forEach((x) => out.push(Object.assign(fromFields_(x.fields || {}), { id: x.name.split("/").pop() })));
     token = d.nextPageToken || "";
   } while (token);
   return out;
@@ -186,6 +203,66 @@ function grade_(cfg, uid, sid) {
   fs_(cfg, "post", base_(cfg).replace(/documents\/$/, "documents:commit"), { writes: writes });
   countUse_(cfg);
   return { pct: pct, passed: passed };
+}
+
+// ---------------------------------------------------------------- الاختبار البعدي
+// يُصحَّح هنا لا في متصفح المتعلم: مفاتيح الإجابات لا تصل إلى المتعلم، والنتيجة يكتبها الخادم وحده،
+// فلا يستطيع أحد تزوير درجة الاختبار التي تعتمد عليها الشهادة.
+function postTest_(cfg, uid, courseId, answers) {
+  if (!/^[\w-]+$/.test(courseId)) throw new Error("مهارة غير صحيحة.");
+  const user = getDoc_(cfg, "users/" + uid);
+  if (!user) throw new Error("لم نجد ملف المتعلم.");
+  if (user.banned || user.deleted) throw new Error("هذا الحساب موقوف.");
+  const settings = getDoc_(cfg, "settings/platform") || {};
+  const skills = listDocsWithId_(cfg, "courses").sort((a, b) => (a.order || 0) - (b.order || 0));
+  const skill = skills.filter((s) => s.id === courseId)[0];
+  if (!skill || skill.comingSoon) throw new Error("المهارة غير متاحة.");
+  const tests = user.postTests || {};
+  // المهارة مفتوحة إن اجتاز المتعلم الاختبار البعدي للمهارة السابقة (إلا إن ألغى المشرف التسلسل)
+  if (settings.sequential !== false) {
+    const open = skills.filter((s) => !s.comingSoon);
+    const i = open.map((s) => s.id).indexOf(courseId);
+    if (i > 0 && !(tests[open[i - 1].id] || {}).passed) throw new Error("هذه المهارة مقفلة: اجتز اختبار المهارة السابقة أولاً.");
+  }
+  const keys = ((getDoc_(cfg, "courseKeys/" + courseId) || {}).postTest) || {};
+  const questions = (skill.postTest && skill.postTest.questions) || [];
+  if (!questions.length) throw new Error("لا أسئلة لهذا الاختبار.");
+  const results = questions.map((q) => {
+    const key = keys[q.id];
+    const raw = answers[q.id];
+    const chosen = raw === null || raw === undefined || raw === "" ? null : Number(raw);
+    return { id: q.id, chosen: chosen, correct: Boolean(key) && chosen === key.answer, answer: key ? key.answer : null, explanation: key ? key.explanation || "" : "" };
+  });
+  const score = results.filter((r) => r.correct).length;
+  const total = results.length;
+  const pct = Math.round((score / total) * 100);
+  const passScore = (skill.postTest && skill.postTest.passScore) || settings.passScore || 70;
+  const passed = pct >= passScore;
+  const old = tests[courseId] || {};
+  const firstPass = passed && !old.passed;
+  const now = new Date().toISOString();
+  const doc = (p) => "projects/" + cfg.project + "/databases/(default)/documents/" + p;
+  fs_(cfg, "post", base_(cfg).replace(/documents\/$/, "documents:commit"), { writes: [
+    {
+      update: { name: doc("users/" + uid), fields: { postTests: toValue_({ [courseId]: {
+        best: Math.max(old.best || 0, pct), passed: Boolean(old.passed) || passed,
+        attempts: (old.attempts || 0) + 1, lastAt: Date.now(),
+      } }) } },
+      updateMask: { fieldPaths: ["postTests." + quote_(courseId)] },
+      updateTransforms: firstPass ? [{ fieldPath: "xp", increment: { integerValue: String(POSTTEST_XP) } }] : [],
+    },
+    {
+      update: { name: doc("users/" + uid + "/postTestAttempts/" + Utilities.getUuid()), fields: {
+        courseId: toValue_(courseId), score: toValue_(score), total: toValue_(total), pct: toValue_(pct), passed: toValue_(passed),
+        answers: toValue_(results.map((r) => ({ id: r.id, chosen: r.chosen, correct: r.correct }))), at: { timestampValue: now },
+      } },
+    },
+  ] });
+  // الإجابات الصحيحة والشرح لا تُعرض إلا لمن اجتاز
+  return {
+    score: score, total: total, pct: pct, passScore: passScore, passed: passed, firstPass: firstPass,
+    results: passed ? results : results.map((r) => ({ id: r.id, chosen: r.chosen, correct: r.correct })),
+  };
 }
 
 /** عدّاد الرصيد اليومي نفسه الذي تعرضه صفحة المدرّب (يتجدد مع حدّ Google بتوقيت المحيط الهادئ). */

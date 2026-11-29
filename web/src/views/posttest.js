@@ -1,6 +1,6 @@
 // الاختبار البعدي: يُصحَّح في الخادم، ويفتح المهارة التالية عند الاجتياز.
-import { FREE_PLAN, callSubmitPostTest } from "../firebase.js";
-import { loadCourses, loadSettings, loadSkillKeys, saveProgress, skillPassScore, skillStatuses, state } from "../store.js";
+import { FREE_PLAN, auth, callSubmitPostTest } from "../firebase.js";
+import { loadCourses, loadPublicSettings, loadSettings, loadSkillKeys, saveProgress, skillPassScore, skillStatuses, state } from "../store.js";
 import { ar, errorMessage, esc, go, spinner, toast } from "../ui.js";
 
 const LETTERS = ["أ", "ب", "ج", "د", "هـ", "و"];
@@ -17,7 +17,7 @@ function shuffle(list) {
 
 export async function render(el, { courseId }) {
   el.innerHTML = spinner();
-  const [skills, settings] = await Promise.all([loadCourses(), loadSettings()]);
+  const [skills, settings] = await Promise.all([loadCourses(), loadSettings(true)]);
   const skill = skills.find((s) => s.id === courseId);
   const st = skill && skillStatuses(skills, state.progress, settings, state.isAdmin).get(courseId);
   if (!skill || !st || st.status === "locked" || st.status === "soon") return go(`/course/${courseId}`);
@@ -79,7 +79,11 @@ export async function render(el, { courseId }) {
     btn.disabled = true;
     btn.textContent = "نصحّح…";
     try {
-      const data = FREE_PLAN ? await gradeInBrowser(skill, passScore, answers) : (await callSubmitPostTest({ courseId, answers })).data;
+      const data = !FREE_PLAN
+        ? (await callSubmitPostTest({ courseId, answers })).data
+        : settings.secureTests
+        ? await gradeOnServer(courseId, answers)
+        : await gradeInBrowser(skill, passScore, answers);
       // نحدّث النسخة المحلية بنتيجة الخادم
       const tests = { ...(state.progress.postTests || {}) };
       const prev = tests[courseId];
@@ -92,6 +96,22 @@ export async function render(el, { courseId }) {
       btn.textContent = "سلّم الاختبار";
     }
   });
+}
+
+/** التصحيح في خادم Apps Script: الخادم يقرأ المفاتيح ويحفظ النتيجة، والمتصفح يعرضها فقط. */
+async function gradeOnServer(courseId, answers) {
+  const url = (await loadPublicSettings()).graderUrl;
+  if (!url) throw new Error("خادم التصحيح غير مضبوط. أبلغ المدرّب.");
+  const idToken = await auth.currentUser.getIdToken();
+  let d;
+  try {
+    const r = await fetch(url, { method: "POST", body: JSON.stringify({ idToken, action: "posttest", courseId, answers }) });
+    d = await r.json();
+  } catch {
+    throw new Error("تعذّر الاتصال بخادم التصحيح. تحقّق من الإنترنت وأعد المحاولة؛ إجاباتك ما زالت في الصفحة.");
+  }
+  if (!d?.ok) throw new Error(d?.error || "تعذّر تصحيح الاختبار. أعد المحاولة.");
+  return d;
 }
 
 /**

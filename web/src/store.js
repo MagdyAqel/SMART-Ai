@@ -73,7 +73,8 @@ export function saveProgress(progress) {
   // stats يكتبها قياس النشاط بزيادات، وmustChangePassword تُغيَّر عند تغيير كلمة المرور فقط
   const { createdAt, updatedAt, tasks, postTests, stats, mustChangePassword, ...rest } = progress;
   // في الخطة المجانية يحفظ المتصفح نتيجة الاختبار البعدي (لا خادم يصحّحها)
-  const data = FREE_PLAN && postTests ? { ...rest, postTests } : rest;
+  // إلا إذا صار الخادم يصحّحه (secureTests): عندها يكتب الخادم النتيجة وحده
+  const data = FREE_PLAN && postTests && !state.settings?.secureTests ? { ...rest, postTests } : rest;
   saveChain = saveChain
     .then(() =>
       Promise.all([

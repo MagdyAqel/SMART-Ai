@@ -20,6 +20,12 @@ service cloud.firestore {
       return get(/databases/$(database)/documents/settings/platform).data.get('freeMode', false) == true;
     }
 
+    // الاختبار البعدي يُصحَّح في خادم Apps Script (يفعّله المشرف): لا يرى المتعلم مفاتيح الإجابات
+    // ولا يكتب نتيجته بنفسه، فلا يمكن تزوير الدرجة التي تعتمد عليها الشهادة.
+    function secureTests() {
+      return get(/databases/$(database)/documents/settings/platform).data.get('secureTests', false) == true;
+    }
+
     // التسجيل الذاتي (حساب جديد من صفحة الدخول): يغلقه المشرف من لوحة التحكم،
     // فلا يُنشئ ملفاً في المنصة إلا من أضافه المشرف.
     function signupOpen() {
@@ -42,7 +48,7 @@ service cloud.firestore {
 
     // مفاتيح إجابات الاختبار البعدي: لا يقرؤها المتدرب، ويصحّح بها الخادم.
     match /courseKeys/{courseId} {
-      allow read: if isAdmin() || (signedIn() && freeMode());
+      allow read: if isAdmin() || (signedIn() && freeMode() && !secureTests());
       allow write: if isAdmin();
     }
 
@@ -72,7 +78,7 @@ service cloud.firestore {
         && request.resource.data.xp is int
         && request.resource.data.xp >= 0
         && !request.resource.data.diff(resource.data).affectedKeys().hasAny(['tasks'])
-        && (freeMode() || !request.resource.data.diff(resource.data).affectedKeys().hasAny(['postTests']));
+        && ((freeMode() && !secureTests()) || !request.resource.data.diff(resource.data).affectedKeys().hasAny(['postTests']));
       allow delete: if false;
 
       // محاولات الاختبار البعدي: يكتبها الخادم، ويقرؤها صاحبها.
