@@ -1042,3 +1042,6 @@ input[type="search"] { padding: 0.45rem 0.7rem; border: 1px solid var(--border);
 .tour-video figcaption { font-size: 0.85rem; color: var(--muted); }
 .tour-card { margin-bottom: 14px; }
 .tour-card summary { cursor: pointer; display: flex; flex-wrap: wrap; gap: 6px 10px; align-items: baseline; }
+
+/* بعد نتيجة المهمة: الانتقال إلى المهمة التالية */
+.next-task { margin-top: 14px; padding-top: 12px; border-top: 1px solid var(--border); gap: 10px; align-items: center; }

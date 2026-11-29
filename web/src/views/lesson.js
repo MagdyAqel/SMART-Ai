@@ -1,6 +1,6 @@
 import { FREE_PLAN } from "../firebase.js";
 import { renderMedia } from "../media.js";
-import { findLesson, lessonTasks, loadCourses, loadSettings, resultView, skillStatuses, state, taskKey } from "../store.js";
+import { findLesson, lessonTasks, loadCourses, loadSettings, loadSubmissions, resultView, skillStatuses, state, taskKey } from "../store.js";
 import { ar, esc, go, spinner } from "../ui.js";
 import { startLessonQuiz } from "./quiz.js";
 
@@ -18,6 +18,10 @@ export async function render(el, { courseId, lessonId }) {
   const next = course.lessons[idx + 1];
   const tasks = lessonTasks(settings, course.id, lesson);
   const results = state.progress.tasks || {};
+  // التسليمات التي تنتظر التصحيح (لم تصدر نتيجتها بعد): تظهر «سُلّمت» بدل «لم تُسلَّم بعد»
+  const waiting = new Set(
+    tasks.length ? (await loadSubmissions(100).catch(() => [])).filter((x) => x.status === "submitted").map((x) => x.taskKey) : [],
+  );
   el.innerHTML = `
     <a class="back" href="#/course/${esc(course.id)}">→ المهارة: ${esc(course.title)}</a>
     <article class="card lesson">
@@ -46,6 +50,8 @@ export async function render(el, { courseId, lessonId }) {
                   : r.passed
                   ? `<span class="tag d1">✓ اجتزت${num}</span>`
                   : `<span class="tag d3">لم تجتز بعد${num}</span>`
+                : waiting.has(taskKey(course.id, lesson.id, t.id))
+                ? `<span class="tag d2">⏳ سُلّمت · بانتظار التصحيح</span>`
                 : `<span class="tag">لم تُسلَّم بعد</span>`;
               return `<section class="card task-card ${r?.passed ? "done" : ""}" id="lesson-task">
                 <div class="task-head"><span class="task-icon" aria-hidden="true">📌</span>
@@ -55,7 +61,7 @@ export async function render(el, { courseId, lessonId }) {
                 ${["video", "file"].includes(t.type) ? `<p class="alert-important small-alert">⚠️ <b>تنبيه هام:</b> سلّم برفع الملف مباشرة${t.type === "video" ? "، أو بفيديو <b>«عام»</b> على YouTube" : "، أو بفيديو «عام» على YouTube"}. الفيديو الخاص أو غير المدرج لا يستطيع المصحّح الآلي مشاهدته.</p>` : ""}
                 <div class="row wrap between task-foot">${status}
                   <a class="btn ${r?.passed ? "" : "primary"} task-go" href="#/task/${esc(course.id)}/${esc(lesson.id)}/${esc(t.id)}">${
-                    r ? "افتح المهمة" : "ابدأ المهمة ←"
+                    r || waiting.has(taskKey(course.id, lesson.id, t.id)) ? "افتح المهمة" : "ابدأ المهمة ←"
                   }</a></div>
               </section>`;
             })

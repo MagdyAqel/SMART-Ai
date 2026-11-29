@@ -2,8 +2,9 @@ import { ref, uploadBytesResumable } from "firebase/storage";
 import { FREE_PLAN, auth, callGradeSubmission, storage } from "../firebase.js";
 import { addDoc, collection, getDocs, query, serverTimestamp, where } from "firebase/firestore";
 import { db } from "../firebase.js";
-import { findLesson, loadPublicSettings, taskHidden, viewUid, loadSettings, resultView, saveProgress, state, taskKey } from "../store.js";
+import { findLesson, lessonTasks, loadPublicSettings, taskHidden, viewUid, loadSettings, resultView, saveProgress, state, taskKey } from "../store.js";
 import { blockedInViewAs } from "../viewas.js";
+import { clearDraft, enableTablePaste, loadDraft, saveDraft } from "../task-helpers.js";
 import { PDF_MAX_MB, checkPdf, submitWithPdf } from "../pdf-store.js";
 import { scoresTable } from "../score-table.js";
 import { ar, errorMessage, esc, spinner, toast } from "../ui.js";
@@ -43,9 +44,10 @@ export async function render(el, { courseId, lessonId, taskId }) {
   // طرق التسليم حسب النوع (بلا Google Drive):
   //   written: كتابة أو PDF · prompt: كتابة · image: رفع صورة · file: رفع PDF أو صورة، أو رابط مشاركة من الأداة · video: رابط YouTube
   const T = task.type || "written";
-  const upAllow = T === "image" ? ["image"] : T === "file" ? ["pdf", "image", "audio"] : T === "written" ? ["pdf"] : [];
-  const modes = T === "image" ? ["up"] : T === "video" ? ["link"] : T === "file" ? ["up", "link"] : T === "written" ? ["text", "up"] : ["text"];
-  const upLabel = T === "image" ? "🖼️ أرفع الصورة" : T === "file" ? "📎 أرفع الملف مباشرة" : "📄 أرفع ملف PDF";
+  // الأمر ونتيجته (مثل خطة درس بجدول): يمكن أيضاً رفع النتيجة PDF أو صورة، لأن الجداول لا تُنسخ جيداً
+  const upAllow = T === "image" ? ["image"] : T === "file" ? ["pdf", "image", "audio"] : T === "written" ? ["pdf"] : T === "prompt" ? ["pdf", "image"] : [];
+  const modes = T === "image" ? ["up"] : T === "video" ? ["link"] : T === "file" ? ["up", "link"] : T === "written" || T === "prompt" ? ["text", "up"] : ["text"];
+  const upLabel = T === "image" ? "🖼️ أرفع الصورة" : T === "file" ? "📎 أرفع الملف مباشرة" : T === "prompt" ? "📄 أرفع النتيجة PDF أو صورة" : "📄 أرفع ملف PDF";
   const LABEL = { text: "✍️ أكتب هنا", up: upLabel, link: "▶️ رابط YouTube عام" };
   /** نموذج التسليم حسب نوع المهمة. */
   const manualForm = () => `<form class="card form" id="manual-form" novalidate>
@@ -63,7 +65,7 @@ export async function render(el, { courseId, lessonId, taskId }) {
               <label class="drop">
                 <input type="file" name="pdf" accept="${upAllow.map((k) => ({ pdf: "application/pdf,.pdf", image: "image/*", audio: "audio/mpeg,.mp3,audio/wav,.wav" })[k]).join(",")}" />
                 <span class="drop-icon" aria-hidden="true">${T === "image" ? "🖼️" : "📄"}</span>
-                <span class="drop-text">${T === "image" ? "اختر الصورة" : upAllow.length > 1 ? "اختر ملف PDF أو صورة أو ملفاً صوتياً" : "اختر ملف PDF"}</span>
+                <span class="drop-text">${T === "image" ? "اختر الصورة" : T === "prompt" ? "اختر ملف PDF أو صورة لنتيجة الأداة" : upAllow.length > 1 ? "اختر ملف PDF أو صورة أو ملفاً صوتياً" : "اختر ملف PDF"}</span>
                 <span class="muted small">${[
                   upAllow.includes("pdf") ? `PDF حتى ${ar(PDF_MAX_MB)} ميغابايت` : "",
                   upAllow.includes("audio") ? `صوت MP3 حتى ${ar(PDF_MAX_MB)} ميغابايت` : "",
@@ -71,9 +73,10 @@ export async function render(el, { courseId, lessonId, taskId }) {
                 ].filter(Boolean).join(" · ")}</span>
               </label>
               ${T === "file" ? `<p class="muted small">عرض تقديمي أو مستند؟ احفظه بصيغة PDF (ملف ← حفظ باسم ← PDF) ثم ارفعه.</p>` : ""}
+              ${T === "prompt" ? `<p class="muted small">نتيجة فيها جدول؟ من ChatGPT أو Gemini: انسخها إلى مستند Word أو Google Docs ثم احفظه PDF، أو التقط صورة للشاشة.</p>` : ""}
               <div class="file-chip" hidden></div>
-              <label class="field">${T === "image" ? "وصف قصير لعملك" : "ملاحظة للمدرّب (اختيارية)"}
-                <textarea name="note" rows="3" maxlength="2000" placeholder="${T === "image" ? "ماذا صمّمت؟ وبأي أداة؟ وما الذي عدّلته؟" : "مثلاً: الصف الذي طبّقت فيه"}"></textarea>
+              <label class="field">${T === "image" ? "وصف قصير لعملك" : T === "prompt" ? "الأمر الذي كتبته للأداة" : "ملاحظة للمدرّب (اختيارية)"}
+                <textarea name="note" rows="${T === "prompt" ? 6 : 3}" maxlength="${T === "prompt" ? 8000 : 2000}" placeholder="${T === "image" ? "ماذا صمّمت؟ وبأي أداة؟ وما الذي عدّلته؟" : T === "prompt" ? "الصق هنا الأمر الذي كتبته، والملف أعلاه فيه نتيجة الأداة" : "مثلاً: الصف الذي طبّقت فيه"}"></textarea>
               </label>
             </div>`
           : ""
@@ -172,9 +175,22 @@ export async function render(el, { courseId, lessonId, taskId }) {
                 (v.feedback || x.gradeFailed) && x.feedback ? `<p><b>${x.gradedBy === "ai" ? "🤖 ملاحظات المصحّح الآلي" : "ملاحظات المدرّب"}:</b> ${esc(x.feedback).replace(/\n/g, "<br>")}</p>` : ""
               }</li>`,
             )
-            .join("")}</ul></div>`
+            .join("")}</ul>${list.some((x) => x.status === "graded") ? await nextTaskHtml() : ""}</div>`
         : "";
     } catch {}
+  };
+  // بعد صدور النتيجة: زر الانتقال إلى مهمة الدرس التالي (أو الاختبار البعدي بعد آخر مهمة في المهارة)
+  const nextTaskHtml = async () => {
+    const settings = await loadSettings();
+    const all = (course.lessons || []).flatMap((l) => lessonTasks(settings, course.id, l).map((t) => ({ l, t })));
+    const i = all.findIndex((x) => x.l.id === lessonId && x.t.id === taskId);
+    const nx = all[i + 1];
+    return nx
+      ? `<div class="next-task row wrap between"><span class="muted">المهمة التالية: <b>${esc(nx.t.title)}</b> · ${esc(nx.l.title)}</span>
+          <span class="row wrap"><a class="btn" href="#/lesson/${esc(course.id)}/${esc(nx.l.id)}">ادرس الدرس التالي</a>
+          <a class="btn primary" href="#/task/${esc(course.id)}/${esc(nx.l.id)}/${esc(nx.t.id)}">المهمة التالية ←</a></span></div>`
+      : `<div class="next-task row wrap between"><span class="muted">هذه آخر مهمة في المهارة. تابع مهامك أو انتقل إلى الاختبار البعدي.</span>
+          <span class="row wrap"><a class="btn" href="#/tasks">📌 مهامي</a><a class="btn primary" href="#/course/${esc(course.id)}">المهارة والاختبار البعدي ←</a></span></div>`;
   };
   showMine();
   // التصحيح الفوري (خادم Google Apps Script إن فعّله المشرف): تظهر الدرجة خلال ثوانٍ
@@ -204,6 +220,31 @@ export async function render(el, { courseId, lessonId, taskId }) {
   const how = () => mForm?.querySelector("input[name=how]:checked")?.value || modes[0];
   const applyHow = () => mForm?.querySelectorAll("[data-how]").forEach((n) => (n.hidden = n.dataset.how !== how()));
   mForm?.querySelectorAll("input[name=how]").forEach((r) => r.addEventListener("change", applyHow));
+  // المسودة: تُستعاد عند العودة، وتُحفظ مع كل تعديل (لا تضيع بالانتقال إلى ChatGPT ثم الرجوع)
+  const FIELDS = ["answer", "output", "note", "link"];
+  const fieldsOf = () => {
+    const d = { how: how() };
+    mForm.querySelectorAll("textarea, input[name=link]").forEach((f) => {
+      const k = f.closest("[data-how]")?.dataset.how;
+      if (FIELDS.includes(f.name)) d[`${k}:${f.name}`] = f.value;
+    });
+    return d;
+  };
+  if (mForm && !state.viewAs) {
+    const d = loadDraft(state.user.uid, key);
+    if (d) {
+      const r = mForm.querySelector(`input[name=how][value="${d.how}"]`);
+      if (r) r.checked = true;
+      mForm.querySelectorAll("textarea, input[name=link]").forEach((f) => {
+        const v = d[`${f.closest("[data-how]")?.dataset.how}:${f.name}`];
+        if (v) f.value = v;
+      });
+      if (Object.entries(d).some(([k, v]) => k.includes(":") && v)) mForm.querySelector("h2").insertAdjacentHTML("afterend", `<p class="muted small draft-note">💾 استعدنا ما كتبته سابقاً في هذه المهمة.</p>`);
+    }
+    mForm.addEventListener("input", () => saveDraft(state.user.uid, key, fieldsOf()));
+    mForm.addEventListener("change", () => saveDraft(state.user.uid, key, fieldsOf()));
+    mForm.querySelectorAll("textarea").forEach(enableTablePaste);
+  }
   applyHow();
   mForm?.pdf?.addEventListener("change", () => {
     const f = mForm.pdf.files[0];
@@ -226,6 +267,7 @@ export async function render(el, { courseId, lessonId, taskId }) {
     if (mode === "up") {
       const problem = checkPdf(pdf, upAllow);
       if (problem) return (err.textContent = problem);
+      if (isPrompt && answer.length < 10) return (err.textContent = "اكتب الأمر الذي استخدمته في الخانة تحت الملف.");
     } else if (mode === "link") {
       if (!/^https:\/\/\S+$/.test(link)) return (err.textContent = "ضع رابطاً صحيحاً يبدأ بـ https://");
       // التسليم إما رفع مباشر وإما فيديو عام على YouTube؛ لا روابط أخرى
@@ -247,6 +289,8 @@ export async function render(el, { courseId, lessonId, taskId }) {
       };
       const ref = pdf ? await submitWithPdf(state.user.uid, data, pdf) : await addDoc(collection(db, "users", state.user.uid, "submissions"), data);
       drafts.delete(key);
+      clearDraft(state.user.uid, key);
+      mForm.querySelector(".draft-note")?.remove();
       instantGrade(ref);
       mForm.reset();
       toast("سُلّمت المهمة، وسيصحّحها المصحّح الآلي.", "success");
