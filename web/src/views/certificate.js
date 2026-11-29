@@ -1,0 +1,97 @@
+// «شهادتي»: حين يجتاز المتدرب كل مهام الدروس والاختبارات البعدية للمهارات المطلوبة، يطبع شهادة إنجاز
+// بأسماء المهارات ودرجة كل منها وتقديرها، والتقدير العام. قبل ذلك تعرض الصفحة ما بقي عليه.
+import { lessonTasks, loadCourses, loadSettings, resultView, state, taskKey } from "../store.js";
+import { esc, spinner } from "../ui.js";
+
+const ar = (n) => Number(n).toLocaleString("ar-EG");
+
+/** التقدير من الدرجة (الاجتياز من ٧٠). */
+export function gradeLabel(pct) {
+  return pct >= 90 ? "ممتاز" : pct >= 80 ? "جيد جداً" : "جيد";
+}
+
+/** درجة المهارة = متوسط درجة اختبارها البعدي ومتوسط درجات مهامها. */
+export function certificateData(skills, progress, settings) {
+  const tests = progress?.postTests || {};
+  const results = progress?.tasks || {};
+  const rows = [];
+  for (const s of [...skills].sort((a, b) => (a.order ?? 0) - (b.order ?? 0))) {
+    if (s.comingSoon) continue;
+    const tasks = (s.lessons || []).flatMap((l) => lessonTasks(settings, s.id, l).map((t) => ({ t, l, r: results[taskKey(s.id, l.id, t.id)] })));
+    const test = tests[s.id];
+    const missingTasks = tasks.filter((x) => !x.r?.passed);
+    const testScore = test?.best ?? 0;
+    const taskAvg = tasks.length ? Math.round(tasks.reduce((a, x) => a + (x.r?.best ?? 0), 0) / tasks.length) : null;
+    const pct = Math.round(taskAvg == null ? testScore : (testScore + taskAvg) / 2);
+    rows.push({ skill: s, test, testScore, taskAvg, tasksTotal: tasks.length, missingTasks, done: Boolean(test?.passed) && !missingTasks.length, pct });
+  }
+  const done = rows.length > 0 && rows.every((r) => r.done);
+  const pct = rows.length ? Math.round(rows.reduce((a, r) => a + r.pct, 0) / rows.length) : 0;
+  const times = Object.values(tests).map((x) => x.lastAt || 0).concat(Object.values(results).map((x) => x.lastAt || 0));
+  return { rows, done, pct, completedAt: Math.max(0, ...times) || Date.now() };
+}
+
+export async function render(el) {
+  el.innerHTML = spinner();
+  const [skills, settings] = await Promise.all([loadCourses(), loadSettings()]);
+  const v = resultView(settings);
+  const p = state.progress || {};
+  const { rows, done, pct, completedAt } = certificateData(skills, p, settings);
+  const doneCount = rows.filter((r) => r.done).length;
+
+  if (!done) {
+    el.innerHTML = `
+      <h1 class="page-title">🎓 شهادتي</h1>
+      <p class="lead">تُتاح شهادة الإنجاز حين تجتاز <b>كل مهام الدروس</b> و<b>الاختبار البعدي لكل مهارة</b>. أنجزت حتى الآن ${ar(doneCount)} من ${ar(rows.length)} مهارة.</p>
+      <div class="card"><div class="bar" role="progressbar" aria-valuemin="0" aria-valuemax="100" aria-valuenow="${Math.round((doneCount / (rows.length || 1)) * 100)}" aria-label="المهارات المنجزة"><span style="width:${(doneCount / (rows.length || 1)) * 100}%"></span></div></div>
+      <section class="card"><h2>ما بقي عليك</h2><ul class="task-list">${rows
+        .map(
+          (r) => `<li class="task-row"><div class="grow"><b>${esc(r.skill.title)}</b>
+            <p class="muted small">${
+              r.done
+                ? "✓ مكتملة"
+                : [
+                    r.test?.passed ? "" : "الاختبار البعدي لم يُجتز بعد",
+                    r.missingTasks.length ? `${ar(r.missingTasks.length)} من ${ar(r.tasksTotal)} مهام لم تُجتز بعد` : "",
+                  ].filter(Boolean).join(" · ")
+            }</p></div>
+            <span class="tag ${r.done ? "d1" : ""}">${r.done ? "✓ منجزة" : "لم تكتمل"}</span>
+            ${r.done ? "" : `<a class="btn small" href="#/course/${esc(r.skill.id)}">افتح المهارة</a>`}</li>`,
+        )
+        .join("")}</ul>
+        <p class="small"><a href="#/tasks">📌 افتح «مهامي»</a> لترى المهام المطلوبة.</p></section>`;
+    return;
+  }
+
+  const code = `SA-${String(state.user?.uid || "").slice(0, 8).toUpperCase()}`;
+  const date = new Date(completedAt).toLocaleDateString("ar-EG", { year: "numeric", month: "long", day: "numeric" });
+  el.innerHTML = `
+    <div class="no-print cert-tools">
+      <h1 class="page-title">🎓 شهادتي</h1>
+      <p class="lead">مبارك! أنجزت كل المهارات المطلوبة. تأكّد أن اسمك مكتوب بالعربية كما تريده في الشهادة، ثم اطبعها أو احفظها PDF من نافذة الطباعة.</p>
+      <div class="row wrap"><button class="btn primary" id="print-cert" type="button">🖨️ طباعة الشهادة</button>
+        <a class="btn" href="#/profile">✏️ تعديل الاسم</a></div>
+    </div>
+    <article class="certificate" aria-label="شهادة الإنجاز">
+      <div class="cert-frame">
+        <p class="cert-org">◆ منصة التدريب الذكي</p>
+        <h2 class="cert-title">شهادة إنجاز</h2>
+        <p class="cert-line">تشهد منصة التدريب الذكي بإتمام</p>
+        <p class="cert-name">${esc(p.name || "")}</p>
+        <p class="cert-line">بنجاح جميع المهارات المطلوبة، باجتياز مهام الدروس والاختبارات البعدية، بتقدير عام <b>«${gradeLabel(pct)}»</b>${v.total ? ` ونسبة <b>${ar(pct)}٪</b>` : ""}.</p>
+        <table class="cert-table">
+          <thead><tr><th>المهارة</th>${v.total ? "<th>الدرجة</th>" : ""}<th>التقدير</th></tr></thead>
+          <tbody>${rows
+            .map((r) => `<tr><td>${esc(r.skill.title)}</td>${v.total ? `<td>${ar(r.pct)}٪</td>` : ""}<td>${gradeLabel(r.pct)}</td></tr>`)
+            .join("")}</tbody>
+        </table>
+        <div class="cert-foot">
+          <div><span class="muted">تاريخ الإنجاز</span><b>${date}</b></div>
+          <div class="cert-sign"><span class="muted">إدارة المنصة</span><b>منصة التدريب الذكي</b></div>
+          <div><span class="muted">رقم الشهادة</span><b dir="ltr">${esc(code)}</b></div>
+        </div>
+        <p class="cert-note muted">درجة كل مهارة متوسط درجة اختبارها البعدي ومتوسط درجات مهامها · التقدير: ممتاز ٩٠ فأكثر، جيد جداً ٨٠ فأكثر، جيد ٧٠ فأكثر.</p>
+      </div>
+    </article>`;
+  el.querySelector("#print-cert").addEventListener("click", () => window.print());
+}

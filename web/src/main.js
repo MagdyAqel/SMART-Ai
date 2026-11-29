@@ -29,6 +29,7 @@ import * as adminGrading from "./views/admin-grading.js";
 import * as profile from "./views/profile.js";
 import * as tasksView from "./views/tasks.js";
 import * as adminTasks from "./views/admin-tasks.js";
+import * as certificate from "./views/certificate.js";
 
 const routes = [
   { re: /^\/$/, view: dashboard, nav: "home" },
@@ -45,6 +46,7 @@ const routes = [
   { re: /^\/themes$/, view: themes, nav: null },
   { re: /^\/profile$/, view: profile, nav: null },
   { re: /^\/tasks$/, view: tasksView, nav: "tasks" },
+  { re: /^\/certificate$/, view: certificate, nav: "certificate" },
   { re: /^\/admin\/tasks$/, view: adminTasks, nav: "admin", admin: true },
   { re: /^\/admin$/, view: admin, nav: "admin", admin: true },
   { re: /^\/admin\/users$/, view: adminUsers, nav: "admin", admin: true },
@@ -59,6 +61,7 @@ const NAV = [
   { id: "tasks", href: "/tasks", icon: "📌", label: "مهامي" },
   { id: "review", href: "/review", icon: "🔁", label: "المراجعة" },
   { id: "performance", href: "/performance", icon: "📈", label: "أدائي" },
+  { id: "certificate", href: "/certificate", icon: "🎓", label: "شهادتي" },
   { id: "generate", href: "/generate", icon: "✨", label: "اختبار ذكي", ai: true },
   { id: "tutor", href: "/tutor", icon: "🤖", label: "المدرّب", ai: true },
   { id: "admin", href: "/admin", icon: "🛠️", label: "الإدارة", admin: true },
