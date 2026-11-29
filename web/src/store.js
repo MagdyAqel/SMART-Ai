@@ -205,24 +205,54 @@ export function skillStatuses(skills, progress, settings, isAdmin = false) {
   const tests = progress?.postTests || {};
   const ordered = [...skills].sort((a, b) => (a.order ?? 0) - (b.order ?? 0));
   const out = new Map();
-  let prevPassed = true;
+  let prevDone = true;
   let prevSkill = null;
+  let prevNeed = null;
   for (const s of ordered) {
     if (s.comingSoon) {
       out.set(s.id, { status: "soon" });
       continue;
     }
     const passed = Boolean(tests[s.id]?.passed);
-    const open = isAdmin || settings?.sequential === false || prevPassed;
+    const open = isAdmin || settings?.sequential === false || prevDone;
     out.set(s.id, {
       status: passed ? "passed" : open ? "open" : "locked",
       result: tests[s.id] || null,
       requires: open ? null : prevSkill,
+      need: open ? null : prevNeed,
     });
-    prevPassed = passed;
+    // فتح المهارة التالية: اجتياز الاختبار البعدي، ومعه (حسب إعداد المشرف) إنجاز مهام هذه المهارة
+    const missing = missingTasks(s, progress, settings);
+    prevDone = passed && missing === 0;
+    prevNeed = { test: !passed, tasks: missing, mode: requireTasksMode(settings) };
     prevSkill = s;
   }
   return out;
+}
+
+/** شرط المهام لفتح المهارة التالية: off (لا شرط) · graded (تسليم كل المهام وتصحيحها) · passed (اجتيازها كلها). */
+export const requireTasksMode = (settings) => settings?.requireTasks || "graded";
+
+/** عدد مهام المهارة التي لم يحقق فيها المتعلم شرط الانتقال بعد. */
+export function missingTasks(skill, progress, settings) {
+  const mode = requireTasksMode(settings);
+  if (mode === "off") return 0;
+  const res = progress?.tasks || {};
+  return (skill.lessons || [])
+    .flatMap((l) => lessonTasks(settings, skill.id, l).map((t) => res[taskKey(skill.id, l.id, t.id)]))
+    .filter((r) => !r || (mode === "passed" && !r.passed)).length;
+}
+
+/** سبب قفل المهارة بالعربية، لبطاقات المهارات وصفحتها و«مهامي». */
+export function lockReason(st, settings) {
+  const prev = st.requires;
+  if (!prev) return "";
+  const n = st.need || {};
+  const num = (x) => Number(x).toLocaleString("ar-EG");
+  const parts = [];
+  if (n.test !== false) parts.push(`اجتياز الاختبار البعدي بنسبة ${num(skillPassScore(prev, settings))}% أو أكثر`);
+  if (n.tasks) parts.push(`${n.mode === "passed" ? "اجتياز" : "تسليم"} ${n.tasks === 1 ? "المهمة الباقية" : `${num(n.tasks)} مهام باقية`}`);
+  return `تُفتح هذه المهارة بعد ${parts.join("، و")} في مهارة «${prev.title}».`;
 }
 
 export async function loadSkillKeys(courseId) {

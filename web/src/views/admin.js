@@ -26,6 +26,17 @@ export async function render(el) {
         </label>
         <label class="check"><input type="checkbox" name="sequential" ${settings.sequential !== false ? "checked" : ""} /> الانتقال متسلسل: لا تُفتح المهارة إلا بعد اجتياز السابقة</label>
       </div>
+      <fieldset class="strictness">
+        <legend><b>📌 شرط المهام لفتح المهارة التالية</b> (مع اجتياز الاختبار البعدي)</legend>
+        <div class="seg-toggle" role="radiogroup" aria-label="شرط المهام">${[
+          ["off", "لا شرط"],
+          ["graded", "تسليم كل مهام المهارة"],
+          ["passed", "اجتياز كل مهام المهارة (٧٠+)"],
+        ]
+          .map(([k, label]) => `<label><input type="radio" name="requireTasks" value="${k}" ${(settings.requireTasks || "graded") === k ? "checked" : ""} /> ${label}</label>`)
+          .join("")}</div>
+        <p class="muted small">«تسليم» يعني أن المهمة سُلّمت وصُحّحت (يحدث خلال ثوانٍ مع التصحيح الفوري). المهام التي حذفتها من «إدارة المهام» لا تُحسب.</p>
+      </fieldset>
       <p class="muted small">تنطبق على كل المهارات، إلا مهارة حدّدت لها نسبة خاصة من محرّرها.</p>
       <fieldset class="strictness">
         <legend><b>🎚️ مقدار التشديد في تصحيح المهام</b></legend>
@@ -100,7 +111,7 @@ export async function render(el) {
       const results = Object.fromEntries(["total", "pass", "criteria", "reasons", "feedback"].map((k) => [k, sForm[`rv-${k}`].checked]));
       await setDoc(
         doc(db, "settings", "platform"),
-        { passScore, sequential: sForm.sequential.checked, strictness: sForm.strictness.value || "hard", results },
+        { passScore, sequential: sForm.sequential.checked, requireTasks: sForm.requireTasks.value || "graded", strictness: sForm.strictness.value || "hard", results },
         { merge: true },
       );
       await loadSettings(true);

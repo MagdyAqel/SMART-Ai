@@ -222,7 +222,24 @@ function postTest_(cfg, uid, courseId, answers) {
   if (settings.sequential !== false) {
     const open = skills.filter((s) => !s.comingSoon);
     const i = open.map((s) => s.id).indexOf(courseId);
-    if (i > 0 && !(tests[open[i - 1].id] || {}).passed) throw new Error("هذه المهارة مقفلة: اجتز اختبار المهارة السابقة أولاً.");
+    if (i > 0) {
+      const prev = open[i - 1];
+      if (!(tests[prev.id] || {}).passed) throw new Error("هذه المهارة مقفلة: اجتز اختبار المهارة السابقة أولاً.");
+      // شرط المهام (يضبطه المشرف): تسليم كل مهام المهارة السابقة أو اجتيازها
+      const mode = settings.requireTasks || "graded";
+      if (mode !== "off") {
+        const hidden = settings.hiddenTasks || [];
+        const res = user.tasks || {};
+        const missing = [];
+        (prev.lessons || []).forEach((l) => (l.tasks || []).forEach((t) => {
+          const key = prev.id + "__" + l.id + "__" + t.id;
+          if (hidden.indexOf(key) >= 0) return;
+          const r = res[key];
+          if (!r || (mode === "passed" && !r.passed)) missing.push(key);
+        }));
+        if (missing.length) throw new Error("هذه المهارة مقفلة: أنجز مهام المهارة السابقة أولاً (" + missing.length + " باقية).");
+      }
+    }
   }
   const keys = ((getDoc_(cfg, "courseKeys/" + courseId) || {}).postTest) || {};
   const questions = (skill.postTest && skill.postTest.questions) || [];

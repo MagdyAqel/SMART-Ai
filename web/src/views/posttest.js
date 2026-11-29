@@ -1,6 +1,6 @@
 // الاختبار البعدي: يُصحَّح في الخادم، ويفتح المهارة التالية عند الاجتياز.
 import { FREE_PLAN, auth, callSubmitPostTest } from "../firebase.js";
-import { loadCourses, loadPublicSettings, loadSettings, loadSkillKeys, saveProgress, skillPassScore, skillStatuses, state } from "../store.js";
+import { loadCourses, loadPublicSettings, loadSettings, loadSkillKeys, missingTasks, saveProgress, skillPassScore, skillStatuses, state } from "../store.js";
 import { ar, errorMessage, esc, go, spinner, toast } from "../ui.js";
 import { blockedInViewAs } from "../viewas.js";
 
@@ -173,11 +173,13 @@ function showResult(el, skill, skills, r) {
     <p>${ar(r.score)} إجابات صحيحة من ${ar(r.total)} · نسبة الاجتياز ${ar(r.passScore)}%</p>
     ${
       r.passed
-        ? `<p>أصبحت المهارة التالية متاحة لك. راجع الشرح تحت كل سؤال.</p>`
+        ? missingTasks(skill, state.progress, state.settings) && state.settings?.sequential !== false
+          ? `<p>اجتزت الاختبار. لتُفتح المهارة التالية أنجز مهام هذه المهارة الباقية (${ar(missingTasks(skill, state.progress, state.settings))}) من <a href="#/tasks">«مهامي»</a>. راجع الشرح تحت كل سؤال.</p>`
+          : `<p>أصبحت المهارة التالية متاحة لك. راجع الشرح تحت كل سؤال.</p>`
         : `<p>أخطأت في ${ar(wrong)} أسئلة (مُعلّمة باللون الأحمر). راجع الدروس والإنفوجرافيك، ثم أعد المحاولة؛ تتغيّر ترتيب الأسئلة في كل محاولة.</p>`
     }
     <div class="actions center">
-      ${r.passed && next ? `<a class="btn primary" href="#/course/${esc(next.id)}">المهارة التالية: ${esc(next.title)} ←</a>` : ""}
+      ${r.passed && next && !(missingTasks(skill, state.progress, state.settings) && state.settings?.sequential !== false) ? `<a class="btn primary" href="#/course/${esc(next.id)}">المهارة التالية: ${esc(next.title)} ←</a>` : ""}
       ${r.passed ? "" : `<a class="btn primary" href="#/course/${esc(skill.id)}">راجع المهارة</a><a class="btn" href="#/posttest/${esc(skill.id)}" id="retry">أعد الاختبار</a>`}
     </div>
   </section>`;

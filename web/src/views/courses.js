@@ -1,5 +1,5 @@
 // خريطة المهارات: كل المهارات ظاهرة دائماً، والانتقال يكون بعد اجتياز الاختبار البعدي للسابقة.
-import { loadCourses, loadSettings, skillPassScore, skillStatuses, state } from "../store.js";
+import { loadCourses, loadSettings, lockReason, skillPassScore, skillStatuses, state } from "../store.js";
 import { ar, esc, progressBar, spinner } from "../ui.js";
 
 const LABEL = {
@@ -38,7 +38,7 @@ export async function render(el) {
         const href = clickable ? `href="#/course/${esc(s.id)}"` : "";
         const note =
           st.status === "locked"
-            ? `اجتز اختبار «${esc(st.requires?.title || "المهارة السابقة")}» بنسبة ${ar(skillPassScore(st.requires, settings))}% لفتحها`
+            ? esc(lockReason(st, settings))
             : st.status === "soon"
               ? "يُضاف محتواها قريباً"
               : st.status === "passed"

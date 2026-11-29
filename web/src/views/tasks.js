@@ -1,5 +1,5 @@
 // «مهامي»: كل مهام الدروس في مكان واحد، مع حالة كل منها: مطلوبة، أو بانتظار التصحيح، أو منجزة، أو مقفلة.
-import { lessonTasks, loadCourses, loadSettings, loadSubmissions, resultView, skillStatuses, state, taskKey } from "../store.js";
+import { lessonTasks, lockReason, loadCourses, loadSettings, loadSubmissions, resultView, skillStatuses, state, taskKey } from "../store.js";
 import { ar, esc, spinner } from "../ui.js";
 
 const KIND = { written: "📝 تقرير مكتوب", prompt: "💬 أمر ونتيجته", image: "🖼️ تصميم صورة", video: "🎬 فيديو", file: "📎 ملف" };
@@ -52,7 +52,7 @@ export async function render(el) {
     if (!rows.length) continue;
     groups.push(`<section class="card task-group">
       <h2>${esc(skill.title)}</h2>
-      ${locked ? `<p class="muted small">تُفتح مهام هذه المهارة بعد اجتياز الاختبار البعدي لمهارة «${esc(st.requires?.title || "")}».</p>` : ""}
+      ${locked ? `<p class="muted small">${esc(lockReason(st, settings))}</p>` : ""}
       <ul class="task-list">${rows.join("")}</ul></section>`);
   }
   const total = count.todo + count.wait + count.done + count.locked;

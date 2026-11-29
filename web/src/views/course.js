@@ -1,7 +1,7 @@
 // صفحة المهارة: التعريف والأهداف ← الفيديو ← الإنفوجرافيك ← أمثلة واقعية ← الدروس والتطبيق ← الاختبار البعدي.
 // ترتيب العرض (مسار رأسي، بطاقات، تبويبات) يحدده قالب العرض الذي اختاره المتدرب.
 import { lessonKey } from "../engine.js";
-import { lessonTasks, loadCourses, loadSettings, markStep, resultView, skillPassScore, skillStatuses, state, taskKey } from "../store.js";
+import { lessonTasks, lockReason, missingTasks, requireTasksMode, loadCourses, loadSettings, markStep, resultView, skillPassScore, skillStatuses, state, taskKey } from "../store.js";
 import { mountPlaylist, playlistHtml, skillVideos } from "../playlist.js";
 import { ar, esc, progressBar, spinner } from "../ui.js";
 
@@ -30,7 +30,7 @@ export async function render(el, { courseId }) {
         <p>${
           st.status === "soon"
             ? "يُضاف محتوى هذه المهارة قريباً."
-            : `تُفتح هذه المهارة عندما تجتاز الاختبار البعدي لمهارة «${esc(st.requires?.title)}» بنسبة ${ar(skillPassScore(st.requires, settings))}% أو أكثر.`
+            : esc(lockReason(st, settings))
         }</p>
         ${st.requires ? `<a class="btn primary" href="#/course/${esc(st.requires.id)}">اذهب إلى المهارة المطلوبة</a>` : ""}
       </section>`;
@@ -120,7 +120,11 @@ export async function render(el, { courseId }) {
         </div>
         ${
           test?.passed
-            ? `<div class="passed-box">✅ اجتزت هذه المهارة${next ? `<a class="btn primary" href="#/course/${esc(next.id)}">المهارة التالية ←</a>` : ""}</div>`
+            ? missingTasks(skill, p, settings) && settings.sequential !== false
+              ? `<div class="alert-important small-alert">✅ اجتزت الاختبار البعدي. بقي ${ar(missingTasks(skill, p, settings))} من مهام هذه المهارة ${
+                  requireTasksMode(settings) === "passed" ? "لم تجتزها" : "لم تسلّمها"
+                } بعد؛ أنجزها لتُفتح المهارة التالية. <a href="#/tasks">📌 افتح «مهامي»</a></div>`
+              : `<div class="passed-box">✅ اجتزت هذه المهارة${next ? `<a class="btn primary" href="#/course/${esc(next.id)}">المهارة التالية ←</a>` : ""}</div>`
             : skill.postTest?.questions?.length
               ? `<a class="btn primary" href="#/posttest/${esc(skill.id)}">${test ? "أعد الاختبار" : "ابدأ الاختبار البعدي"}</a>`
               : `<p class="muted">سيُضاف الاختبار قريباً.</p>`
