@@ -18,10 +18,14 @@ const isAudio = (s) => /^audio\//.test(s.file?.type || "");
 export async function render(el, _params, qs) {
   el.innerHTML = spinner();
   const [courses, all] = await Promise.all([loadCourses(true), loadSubmissions()]);
-  const tab = qs?.get("tab") === "graded" ? "graded" : "pending";
+  const tab = ["graded", "flagged", "sample"].includes(qs?.get("tab")) ? qs.get("tab") : "pending";
   const pending = all.filter((s) => s.status === "submitted");
   const graded = all.filter((s) => s.status === "graded");
-  const list = tab === "graded" ? graded : pending;
+  // المعلَّمة: محاولة تلاعب أو عبارة مريبة لم يراجعها المدرّب بعد
+  const flagged = all.filter((s) => s.flagged && !s.reviewed);
+  // عيّنة عشوائية من التصحيحات التي لم يراجعها المدرّب، لضبط جودة المصحّح الآلي
+  const sample = graded.filter((s) => !s.reviewed).sort(() => Math.random() - 0.5).slice(0, 5);
+  const list = { graded, flagged, sample, pending }[tab];
   const key = geminiKey();
   const graderUrl = (await loadPublicSettings()).graderUrl || "";
   const level = (await loadSettings(true)).strictness || "hard";
@@ -32,6 +36,8 @@ export async function render(el, _params, qs) {
     <nav class="row wrap tabs-row" aria-label="التسليمات">
       <a class="btn ${tab === "pending" ? "primary" : ""} small" href="#/admin/grading">بانتظار التصحيح (${ar(pending.length)})</a>
       <a class="btn ${tab === "graded" ? "primary" : ""} small" href="#/admin/grading?tab=graded">المصحّحة (${ar(graded.length)})</a>
+      <a class="btn ${tab === "flagged" ? "primary" : ""} small ${flagged.length ? "danger" : ""}" href="#/admin/grading?tab=flagged">🚩 للمراجعة (${ar(flagged.length)})</a>
+      <a class="btn ${tab === "sample" ? "primary" : ""} small" href="#/admin/grading?tab=sample&r=${Date.now()}" title="خمسة تصحيحات عشوائية لم تراجعها بعد">🎲 عيّنة عشوائية</a>
     </nav>
     ${
       key
@@ -89,7 +95,7 @@ export async function render(el, _params, qs) {
     ${
       list.length
         ? list.map((s, i) => card(s, i, taskOf(courses, s), key)).join("")
-        : `<div class="card"><p class="muted">${tab === "graded" ? "لا مهام مصحّحة بعد." : "لا مهام بانتظار التصحيح. 🎉"}</p></div>`
+        : `<div class="card"><p class="muted">${{ graded: "لا مهام مصحّحة بعد.", flagged: "لا تسليمات معلَّمة للمراجعة. ✓", sample: "راجعتَ كل التصحيحات. ✓", pending: "لا مهام بانتظار التصحيح. 🎉" }[tab]}</p></div>`
     }`;
 
   // ---- خادم التصحيح الفوري
@@ -226,6 +232,18 @@ export async function render(el, _params, qs) {
         b.disabled = false;
       }
     });
+    node.querySelector(".reviewed")?.addEventListener("click", async (e) => {
+      const btn = e.currentTarget;
+      btn.disabled = true;
+      try {
+        await updateDoc(s.ref, { reviewed: true });
+        s.reviewed = true;
+        btn.replaceWith(Object.assign(document.createElement("span"), { className: "muted small", textContent: "✓ راجعتَه" }));
+      } catch (er) {
+        btn.disabled = false;
+        toast(errorMessage(er));
+      }
+    });
     node.querySelector(".del").addEventListener("click", async () => {
       if (!confirm(`حذف تسليم ${s.name || "المتدرب"} نهائياً؟${s.status === "graded" ? " الدرجة المحفوظة في ملفه تبقى." : " لم يُصحَّح بعد، وسيحتاج المتدرب إلى إعادة التسليم."}`)) return;
       try {
@@ -330,10 +348,18 @@ function card(s, i, { c, l, t }, key) {
     ${s.answer ? `<div class="sub-answer"><b>${s.type === "prompt" ? "الأمر" : s.link || s.file ? "ملاحظة المتعلم" : "الإجابة"}:</b><p>${esc(s.answer).replace(/\n/g, "<br>")}</p></div>` : ""}
     ${s.output ? `<div class="sub-answer"><b>نتيجة الأداة:</b><p>${esc(s.output).replace(/\n/g, "<br>")}</p></div>` : ""}
     ${s.gradeError && s.status !== "graded" ? `<p class="alert-important small-alert">⚠️ تعذّر تصحيحه آلياً (المحاولة ${ar(s.gradeTries || 1)} من ٣، يُعاد تلقائياً): ${esc(s.gradeError)}</p>` : ""}${s.gradeFailed && s.status === "graded" ? `<p class="alert-important small-alert">⚠️ رُصد صفراً لتعذّر تصحيحه آلياً: ${esc(s.gradeError || "")}</p>` : ""}
+    ${
+      s.flagged === "manipulation"
+        ? `<p class="alert-important small-alert">🚩 <b>محاولة تلاعب بالمصحّح:</b> رُصد صفراً${s.flagNote ? `. العبارة: «${esc(s.flagNote)}»` : ""}. راجع العمل؛ إن رأيته سليماً فاضغط «إعادة التصحيح».</p>`
+        : s.flagged === "suspect"
+        ? `<p class="alert-important small-alert">🚩 في التسليم عبارة قد تكون موجّهة إلى المصحّح، ولم يعدّها تلاعباً. تحقّق من الدرجة.</p>`
+        : ""
+    }${s.reviewed ? `<p class="muted small">✓ راجعتَ هذا التصحيح.</p>` : ""}
     ${s.status === "graded" ? scoresTable(rubric, s) : ""}
     ${s.feedback ? `<div class="sub-answer"><b>🤖 ملاحظات المصحّح الآلي:</b><p>${esc(s.feedback).replace(/\n/g, "<br>")}</p></div>` : ""}
     <div class="row wrap">
       <button class="btn small regrade" type="button" ${key && (!s.link || youtubeUrl(s.link)) ? "" : "disabled"}>🤖 ${s.status === "graded" ? "إعادة التصحيح" : "صحّح الآن"}</button>
+      ${s.status === "graded" && !s.reviewed ? `<button class="btn small reviewed" type="button">✓ راجعتُه</button>` : ""}
       <button class="btn ghost small del" type="button">🗑️ حذف</button>
       <span class="muted small ai-status" role="status"></span>
     </div>

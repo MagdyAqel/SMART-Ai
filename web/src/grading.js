@@ -28,14 +28,14 @@ export async function gradeAndSave(s, task) {
   if (!task) throw new Error("لم نجد المهمة الخاصة بهذا التسليم (ربما حُذفت).");
   const file = s.file && !s.file.removed ? await loadPdfBase64(s.ref) : null;
   const level = (await loadSettings(true)).strictness || "hard";
-  const { scores, reasons, feedback } = await gradeWithGemini(task, s, file, s.file?.type, level);
+  const { scores, reasons, feedback, flagged = null, flagNote = "" } = await gradeWithGemini(task, s, file, s.file?.type, level);
   const max = task.rubric.reduce((a, r) => a + Number(r.points), 0) || 100;
   const pct = Math.round((scores.reduce((a, b) => a + b, 0) / max) * 100);
   const passed = pct >= (task.passScore || 70);
   const regrade = s.status === "graded";
   await updateDoc(s.ref, {
     status: "graded", scores, reasons, pct, passed, feedback,
-    gradedAt: serverTimestamp(), gradedBy: "ai", gradeError: null, gradeFailed: false, gradeTries: 0, strictness: level,
+    gradedAt: serverTimestamp(), gradedBy: "ai", gradeError: null, gradeFailed: false, gradeTries: 0, strictness: level, flagged, flagNote, reviewed: false,
   });
   const userRef = doc(db, "users", s.uid);
   const old = (await getDoc(userRef)).data()?.tasks?.[s.taskKey];
