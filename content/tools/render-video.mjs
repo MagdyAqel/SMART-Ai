@@ -148,6 +148,7 @@ const templates = {
         <div class="kicker in" ${at(s.start + 0.5)}>${esc(s.kicker)}</div>
         <h1 class="in" ${at(s.start + 0.9)}>${esc(s.title)}</h1>
         <p class="in" ${at(cue(s, s.subtitleAt, 0.75))}>${esc(s.subtitle)}</p>
+        ${s.credit ? `<div class="credit in" ${at(cue(s, s.creditAt, 0.85))}>${s.logo ? `<img src="${img(s.logo)}" alt="" />` : ""}<span>${esc(s.credit)}</span></div>` : ""}
       </div>`;
   },
   definition(s) {
@@ -370,6 +371,7 @@ const templates = {
             <div class="step pop" ${at(cue(s, st.at, 0.5 + i * 0.12))}><i>${icon(st.icon)}</i><span>${esc(st.label)}</span></div>`,
           )
           .join("")}</div>
+        ${s.credit ? `<div class="credit end in" ${at(cue(s, s.creditAt, 0.7))}>${s.logo ? `<img src="${img(s.logo)}" alt="" />` : ""}<span>${esc(s.credit)}</span></div>` : ""}
         <div class="brand-end in" ${at(TOTAL - 2.6)}><span class="logo">◆</span> منصة التدريب الذكي</div>
       </div>`;
   },
@@ -410,6 +412,10 @@ html,body{width:${W}px;height:${H}px;overflow:hidden;background:var(--bg1);font-
 .center{position:absolute;inset:120px 140px 110px;display:flex;align-items:center;justify-content:center}
 .col{flex-direction:column;gap:34px;text-align:center}
 svg{display:block}
+/* إعداد (اسم المؤلف مع الشعار) */
+.credit{display:inline-flex;align-items:center;gap:22px;margin-top:34px;padding:16px 30px 16px 26px;border-radius:24px;background:rgba(255,255,255,.1);border:1.5px solid rgba(255,255,255,.25);font-size:40px;font-weight:700;color:#fff}
+.credit img{height:78px;width:auto;background:#fff;border-radius:16px;padding:6px}
+.credit.end{margin-top:10px;font-size:44px}
 /* hook */
 .hook{position:absolute;right:150px;top:50%;transform:translateY(-50%);width:880px}
 .kicker{display:inline-block;color:var(--bg1);background:var(--teal);font-weight:700;font-size:30px;padding:8px 26px;border-radius:99px;margin-bottom:28px}

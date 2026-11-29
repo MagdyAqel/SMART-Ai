@@ -1035,3 +1035,10 @@ input[type="search"] { padding: 0.45rem 0.7rem; border: 1px solid var(--border);
 .resume-note { position: absolute; top: 10px; inset-inline-start: 10px; z-index: 5; display: flex; align-items: center; gap: 8px;
   background: rgb(0 0 0 / 0.72); color: #fff; font-size: 0.85rem; padding: 6px 10px; border-radius: 10px; }
 .resume-note button { background: transparent; color: #fff; border: 1px solid rgb(255 255 255 / 0.6); border-radius: 8px; padding: 2px 8px; font: inherit; cursor: pointer; }
+
+/* فيديو الجولة في المنصة */
+.tour-video { margin: 12px 0 0; display: grid; gap: 6px; }
+.tour-video video { width: 100%; max-width: 100%; aspect-ratio: 16 / 9; border-radius: 12px; background: #0b1f1c; }
+.tour-video figcaption { font-size: 0.85rem; color: var(--muted); }
+.tour-card { margin-bottom: 14px; }
+.tour-card summary { cursor: pointer; display: flex; flex-wrap: wrap; gap: 6px 10px; align-items: baseline; }

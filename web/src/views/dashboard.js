@@ -1,3 +1,4 @@
+import { tourVideoHtml } from "../tour-video.js";
 import { courseCompletion, dueReviews, levelProgress, mastery, recommendNext } from "../engine.js";
 import { loadCourses, loadLeaderboard, loadSettings, skillLabels, skillStatuses, state } from "../store.js";
 import { ar, esc, progressBar, spinner } from "../ui.js";
@@ -28,6 +29,7 @@ export async function render(el) {
 
   el.innerHTML = `
     <h1 class="page-title">أهلاً ${esc(firstName)} 👋</h1>
+    ${tourVideoHtml()}
     <section class="stats" aria-label="إحصاءاتك">
       <div class="stat">
         <span class="stat-label">المستوى</span>

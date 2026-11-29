@@ -1,3 +1,4 @@
+import { tourVideoHtml } from "../tour-video.js";
 import {
   GoogleAuthProvider,
   createUserWithEmailAndPassword,
@@ -29,6 +30,7 @@ export async function render(root) {
             : `<li><b>🤖 مدرّب شخصي</b> اسأله عن أي درس، ويصحّح أعمالك التطبيقية فوراً.</li>`
         }
       </ul>
+      ${tourVideoHtml({ open: true })}
     </section>
     <section class="card auth-card">
       <div class="tabs" role="tablist" ${opts.signup && opts.email ? "" : "hidden"}>
