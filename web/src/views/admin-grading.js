@@ -187,13 +187,13 @@ export async function render(el, _params, qs) {
     const btn = e.currentTarget;
     const st = el.querySelector("#now-status");
     btn.disabled = true;
-    const r = await gradePending((d, n) => (st.textContent = n ? `صُحّح ${ar(d)} من ${ar(n)}…` : ""));
+    const r = await gradePending((d, n) => (st.textContent = n ? `صُحّح ${ar(d)} من ${ar(n)}…` : ""), { retryErrors: true });
     if (r.busy) return paintGrader();
     st.textContent = r.error
       ? `توقف بعد ${ar(r.done)} من ${ar(r.total)}.`
       : r.total
         ? `صُحّح ${ar(r.done)} من ${ar(r.total)}.`
-        : `لا شيء ينتظر التصحيح الآلي. التسليمات الباقية (${ar(pending.length)}) تعذّر تصحيحها آلياً؛ سبب كل منها في بطاقتها أدناه.`;
+        : `لا شيء ينتظر التصحيح الآلي.`;
     paintGrader();
     if (r.done) setTimeout(() => el.isConnected && render(el, _params, qs), 1500);
     else btn.disabled = false;

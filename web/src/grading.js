@@ -59,7 +59,7 @@ const announce = () => window.dispatchEvent(new Event("grader-status"));
 
 /** يصحّح كل التسليمات المنتظرة بالتتابع. يتوقف عند أول خطأ (غالباً حدّ الاستخدام) ويحفظه في grader.lastError. */
 let running = false;
-export async function gradePending(onProgress = () => {}) {
+export async function gradePending(onProgress = () => {}, { retryErrors = false } = {}) {
   if (!geminiKey()) return { done: 0, total: 0, error: new Error("أضف مفتاح Gemini أولاً.") };
   // حماية من التعليق: تشغيل سابق تجاوز خمس دقائق يُعدّ متوقفاً
   if (running && Date.now() - grader.startedAt < 5 * 60_000) return { busy: true, done: grader.done, total: grader.total, error: null };
@@ -75,7 +75,7 @@ export async function gradePending(onProgress = () => {}) {
     // التسليم الذي فشل تصحيحه لسبب يخصه (gradeError) لا يُعاد آلياً، بل من زره في بطاقته
     // الأخطاء المؤقتة (ضغط Gemini 5xx) تُعاد تلقائياً؛ الأخطاء الخاصة بالتسليم تنتظر زرها
     const transient = (e) => /مشغول|تأخر|50\d|high demand|overloaded/i.test(String(e || ""));
-    pending = all.filter((s) => s.status === "submitted" && (!s.gradeError || transient(s.gradeError)) && (!s.link || youtubeUrl(s.link))).reverse();
+    pending = all.filter((s) => s.status === "submitted" && (!s.gradeError || retryErrors || transient(s.gradeError)) && (!s.link || youtubeUrl(s.link))).reverse();
     grader.total = pending.length;
     for (const s of pending) {
       onProgress(done, pending.length);
