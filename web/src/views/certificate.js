@@ -74,7 +74,7 @@ export async function render(el) {
     </div>
     <article class="certificate" aria-label="شهادة الإنجاز">
       <div class="cert-frame">
-        <p class="cert-org">◆ منصة التدريب الذكي</p>
+        <div class="cert-head"><img class="cert-logo" src="/cert/logo.png" alt="شعار منصة التدريب الذكي" /><p class="cert-org">منصة التدريب الذكي</p></div>
         <h2 class="cert-title">شهادة إنجاز</h2>
         <p class="cert-line">تشهد منصة التدريب الذكي بإتمام</p>
         <p class="cert-name">${esc(p.name || "")}</p>
@@ -87,11 +87,17 @@ export async function render(el) {
         </table>
         <div class="cert-foot">
           <div><span class="muted">تاريخ الإنجاز</span><b>${date}</b></div>
-          <div class="cert-sign"><span class="muted">إدارة المنصة</span><b>منصة التدريب الذكي</b></div>
+          <div class="cert-sign"><span class="muted">مدرّب البرنامج</span>
+            <img class="cert-signature" src="/cert/signature.png" alt="توقيع أ.د. مجدي سعيد عقل" />
+            <b>أ.د. مجدي سعيد عقل</b></div>
           <div><span class="muted">رقم الشهادة</span><b dir="ltr">${esc(code)}</b></div>
         </div>
         <p class="cert-note muted">درجة كل مهارة متوسط درجة اختبارها البعدي ومتوسط درجات مهامها · التقدير: ممتاز ٩٠ فأكثر، جيد جداً ٨٠ فأكثر، جيد ٧٠ فأكثر.</p>
       </div>
     </article>`;
-  el.querySelector("#print-cert").addEventListener("click", () => window.print());
+  // ننتظر تحميل الشعار والتوقيع قبل فتح نافذة الطباعة
+  el.querySelector("#print-cert").addEventListener("click", async () => {
+    await Promise.all([...el.querySelectorAll(".certificate img")].map((i) => (i.complete ? null : new Promise((r) => (i.onload = i.onerror = r)))));
+    window.print();
+  });
 }

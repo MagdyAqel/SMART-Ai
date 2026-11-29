@@ -978,7 +978,9 @@ input[type="search"] { padding: 0.45rem 0.7rem; border: 1px solid var(--border);
 /* شهادة الإنجاز: تُعرض في الصفحة، وتُطبع وحدها على ورقة A4 بالعرض */
 .certificate { background: #fffdf8; color: #1b2421; border-radius: 6px; box-shadow: var(--shadow); padding: 14px; margin-top: 16px; max-width: 1000px; }
 .cert-frame { border: 3px double #0f766e; outline: 1px solid #c9a227; outline-offset: -10px; padding: 28px 36px; display: grid; gap: 10px; text-align: center; }
-.cert-org { color: #0f766e; font-weight: 700; margin: 0; }
+.cert-head { display: grid; justify-items: center; gap: 2px; }
+.cert-logo { width: 74px; height: auto; }
+.cert-org { color: #0f2e63; font-weight: 700; margin: 0; }
 .cert-title { font-size: 2.2rem; margin: 0; color: #0f766e; letter-spacing: 0; }
 .cert-line { margin: 0; line-height: 1.9; max-width: 70ch; margin-inline: auto; }
 .cert-name { font-size: 1.9rem; font-weight: 700; margin: 4px 0; color: #8a6d12; border-bottom: 1px solid #c9a227; justify-self: center; padding: 0 24px 4px; }
@@ -988,7 +990,9 @@ input[type="search"] { padding: 0.45rem 0.7rem; border: 1px solid var(--border);
 .cert-table td:not(:first-child), .cert-table th:not(:first-child) { text-align: center; white-space: nowrap; font-variant-numeric: tabular-nums; }
 .cert-foot { display: flex; justify-content: space-between; gap: 12px; flex-wrap: wrap; margin-top: 8px; }
 .cert-foot > div { display: grid; gap: 2px; font-size: 0.9rem; }
-.cert-sign b { border-top: 1px solid #1b2421; padding-top: 4px; min-width: 160px; }
+.cert-sign { justify-items: center; }
+.cert-signature { height: 62px; width: auto; margin-block: -4px -6px; }
+.cert-sign b { border-top: 1px solid #1b2421; padding-top: 4px; min-width: 180px; }
 .cert-note { font-size: 0.75rem; margin: 0; color: #5e6b66; }
 @media (max-width: 640px) { .cert-frame { padding: 18px 14px; } .cert-title { font-size: 1.6rem; } .cert-name { font-size: 1.4rem; } .certificate { overflow-x: auto; } }
 @media print {
@@ -998,7 +1002,9 @@ input[type="search"] { padding: 0.45rem 0.7rem; border: 1px solid var(--border);
   #app, main, #view { display: block !important; padding: 0 !important; margin: 0 !important; max-width: none !important; min-height: 0 !important; }
   .certificate { margin: 0; box-shadow: none; max-width: none; padding: 0; background: #fff; break-inside: avoid; }
   .cert-frame { padding: 12px 26px; gap: 4px; }
-  .cert-title { font-size: 1.8rem; }
+  .cert-title { font-size: 1.7rem; }
+  .cert-logo { width: 54px; }
+  .cert-signature { height: 50px; }
   .cert-name { font-size: 1.6rem; margin: 0; }
   .cert-line { line-height: 1.6; }
   .cert-table { font-size: 9pt; margin-top: 2px; }
