@@ -23,6 +23,8 @@ const ACCEPT = {
 };
 const MAX_MB = 10;
 const drafts = new Map(); // مسودات المتدرب طوال الجلسة
+// قالب خطة الفيديو (يظهر في خانة الخطة)
+const PLAN_HINT = "الفكرة: ...\nالمشهد ١ (٠:٠٠–٠:١٥): ما يظهر ... · ما يُقال ...\nالمشهد ٢ (٠:١٥–٠:٤٠): ...\nالمشهد ٣ ...\nالأداة التي استخدمتها: ...";
 
 export async function render(el, { courseId, lessonId, taskId }) {
   el.innerHTML = spinner();
@@ -87,9 +89,19 @@ export async function render(el, { courseId, lessonId, taskId }) {
               <input name="link" type="url" dir="ltr" inputmode="url" placeholder="https://youtu.be/..." />
             </label>
             ${accessWarning(T)}
-            <label class="field">وصف قصير لعملك
-              <textarea name="answer" rows="4" maxlength="2000" placeholder="ماذا صنعت؟ وبأي أداة؟ وما الذي عدّلته؟"></textarea>
-            </label></div>`
+            ${
+              T === "video"
+                ? `<label class="field">📝 خطة العمل: المشاهد وما يُقال في كل مشهد
+                    <textarea name="answer" rows="9" maxlength="8000" placeholder="${esc(PLAN_HINT)}"></textarea>
+                  </label>
+                  <p class="muted small">المصحّح الآلي يشاهد الفيديو ويقرأ خطتك هنا معاً، ومعيار «خطة المشاهد» يُقيَّم من هذه الخطة. يمكنك كتابتها، أو لصقها، أو إرفاقها ملفاً:</p>
+                  <label class="drop small-drop"><input type="file" name="planfile" accept="application/pdf,.pdf,image/*" />
+                    <span class="drop-text">📎 أرفق الخطة PDF أو صورة (اختياري)</span></label>
+                  <div class="file-chip plan-chip" hidden></div>`
+                : `<label class="field">وصف قصير لعملك
+                    <textarea name="answer" rows="4" maxlength="2000" placeholder="ماذا صنعت؟ وبأي أداة؟ وما الذي عدّلته؟"></textarea>
+                  </label>`
+            }</div>`
           : ""
       }
       ${
@@ -246,6 +258,13 @@ export async function render(el, { courseId, lessonId, taskId }) {
     mForm.querySelectorAll("textarea").forEach(enableTablePaste);
   }
   applyHow();
+  mForm?.planfile?.addEventListener("change", () => {
+    const f = mForm.planfile.files[0];
+    const chip = mForm.querySelector(".plan-chip");
+    mForm.querySelector(".form-error").textContent = f ? checkPdf(f, ["pdf", "image"]) : "";
+    chip.hidden = !f;
+    if (f) chip.textContent = `${/^image\//.test(f.type) ? "🖼️" : "📄"} ${f.name} · ${ar(Math.max(1, Math.round(f.size / 1024)))} ك.ب`;
+  });
   mForm?.pdf?.addEventListener("change", () => {
     const f = mForm.pdf.files[0];
     const chip = mForm.querySelector(".file-chip");
@@ -260,7 +279,8 @@ export async function render(el, { courseId, lessonId, taskId }) {
     err.textContent = "";
     if (blockedInViewAs(err)) return;
     const mode = how();
-    const pdf = mode === "up" ? mForm.pdf.files[0] : null;
+    const planFile = mode === "link" ? mForm.planfile?.files?.[0] || null : null;
+    const pdf = mode === "up" ? mForm.pdf.files[0] : planFile;
     const answer = (mode === "up" ? mForm.note.value : mForm.querySelector(`[data-how=${mode}] [name=answer]`)?.value || "").trim();
     const output = (mForm.output?.value || "").trim();
     const link = (mForm.link?.value || "").trim();
@@ -273,6 +293,12 @@ export async function render(el, { courseId, lessonId, taskId }) {
       // التسليم إما رفع مباشر وإما فيديو عام على YouTube؛ لا روابط أخرى
       if (!/^https:\/\/((www|m)\.)?(youtube\.com|youtu\.be)\//i.test(link))
         return (err.textContent = "يُقبل رابط YouTube فقط. غير ذلك: ارفع الملف مباشرة (PDF أو صورة أو صوت).");
+      if (planFile) {
+        const problem = checkPdf(planFile, ["pdf", "image"]);
+        if (problem) return (err.textContent = problem);
+      }
+      if (T === "video" && answer.length < 60 && !planFile)
+        return (err.textContent = "اكتب خطة العمل (المشاهد وما يُقال في كل مشهد) في الخانة تحت الرابط، أو أرفقها ملفاً. معيار «خطة المشاهد» يُقيَّم منها.");
     } else {
       if (answer.length < 30) return (err.textContent = "الإجابة قصيرة جداً، اكتب 30 حرفاً على الأقل.");
       if (isPrompt && output.length < 10) return (err.textContent = "الصق نتيجة الأداة كذلك.");
