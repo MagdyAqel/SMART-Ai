@@ -34,7 +34,7 @@ export async function gradeAndSave(s, task) {
   const regrade = s.status === "graded";
   await updateDoc(s.ref, {
     status: "graded", scores, reasons, pct, passed, feedback,
-    gradedAt: serverTimestamp(), gradedBy: "ai",
+    gradedAt: serverTimestamp(), gradedBy: "ai", gradeError: null,
   });
   const userRef = doc(db, "users", s.uid);
   const old = (await getDoc(userRef)).data()?.tasks?.[s.taskKey];
@@ -52,31 +52,52 @@ export async function gradeAndSave(s, task) {
   return { pct, passed };
 }
 
-/** يصحّح كل التسليمات المنتظرة بالتتابع. يتوقف عند أول خطأ (غالباً حدّ الاستخدام). */
+/** حالة المصحّح (تعرضها صفحة التصحيح): هل يعمل الآن، وإلى أين وصل، وآخر خطأ أوقفه. */
+export const grader = { running: false, startedAt: 0, done: 0, total: 0, lastError: null, lastRunAt: 0 };
+const announce = () => window.dispatchEvent(new Event("grader-status"));
+
+/** يصحّح كل التسليمات المنتظرة بالتتابع. يتوقف عند أول خطأ (غالباً حدّ الاستخدام) ويحفظه في grader.lastError. */
 let running = false;
 export async function gradePending(onProgress = () => {}) {
-  if (running || !geminiKey()) return { done: 0, total: 0, error: null };
+  if (!geminiKey()) return { done: 0, total: 0, error: new Error("أضف مفتاح Gemini أولاً.") };
+  // حماية من التعليق: تشغيل سابق تجاوز خمس دقائق يُعدّ متوقفاً
+  if (running && Date.now() - grader.startedAt < 5 * 60_000) return { busy: true, done: grader.done, total: grader.total, error: null };
   running = true;
+  Object.assign(grader, { running: true, startedAt: Date.now(), done: 0, total: 0, lastError: null });
+  announce();
   let done = 0;
   let error = null;
   let pending = [];
   try {
     const [courses, all] = await Promise.all([loadCourses(), loadSubmissions()]);
     // الأقدم أولاً، والفيديوهات التي ليست على YouTube لا تُصحَّح آلياً
-    pending = all.filter((s) => s.status === "submitted" && (!s.link || youtubeUrl(s.link))).reverse();
+    // التسليم الذي فشل تصحيحه لسبب يخصه (gradeError) لا يُعاد آلياً، بل من زره في بطاقته
+    pending = all.filter((s) => s.status === "submitted" && !s.gradeError && (!s.link || youtubeUrl(s.link))).reverse();
+    grader.total = pending.length;
     for (const s of pending) {
       onProgress(done, pending.length);
+      grader.done = done;
+      announce();
       try {
         await gradeAndSave(s, taskOf(courses, s).t);
         done++;
       } catch (err) {
-        error = err;
-        break;
+        // حدّ الاستخدام أو الاتصال أو المفتاح: نتوقف ونعيد لاحقاً. غير ذلك يخص هذا التسليم: نسجّله ونكمل
+        const msg = String(err?.message || err);
+        if (/حدّ|الاتصال|تأخر|المفتاح|مفتاح|النموذج|Firebase|permission|صلاحية/i.test(msg)) {
+          error = err;
+          break;
+        }
+        await updateDoc(s.ref, { gradeError: msg.slice(0, 300) }).catch(() => {});
       }
       await new Promise((r) => setTimeout(r, GAP));
     }
+  } catch (err) {
+    error = err;
   } finally {
     running = false;
+    Object.assign(grader, { running: false, done, lastError: error, lastRunAt: Date.now() });
+    announce();
   }
   onProgress(done, pending.length);
   return { done, total: pending.length, error };

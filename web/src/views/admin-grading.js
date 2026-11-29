@@ -6,7 +6,7 @@ import { ar, errorMessage, esc, spinner, toast } from "../ui.js";
 import { loadCourses } from "../store.js";
 import { deletePdfChunks, pdfUrl } from "../pdf-store.js";
 import { DEFAULT_MODEL, geminiKey, geminiModel, geminiUsage, resetTimeLabel, saveGemini, setDailyLimit, youtubeUrl } from "../gemini-grade.js";
-import { gradeAndSave, gradePending, loadSubmissions, taskOf } from "../grading.js";
+import { gradeAndSave, gradePending, grader, loadSubmissions, taskOf } from "../grading.js";
 import { scoresTable } from "../score-table.js";
 
 const KIND = { written: "📝 تقرير", prompt: "💬 أمر ونتيجته", image: "🖼️ صورة", video: "🎬 فيديو", file: "📎 ملف" };
@@ -39,6 +39,7 @@ export async function render(el, _params, qs) {
             <p class="small">المصحّح الآلي يعمل تلقائياً كل خمس دقائق ما دامت المنصة مفتوحة في متصفحك، ويحفظ الدرجة فيراها المتعلم فوراً.</p>
             <p><button class="btn primary" id="grade-now" ${pending.length ? "" : "disabled"}>🤖 صحّح الآن (${ar(pending.length)})</button>
               <span class="muted small" id="now-status" role="status"></span></p>
+            <p class="grader-error alert-important" hidden></p>
           </section>`
         : `<div class="alert-important"><b>⚠️ التصحيح الآلي غير مفعّل في هذا المتصفح.</b><p>أضف مفتاح Gemini أدناه ليبدأ تصحيح المهام.</p></div>`
     }
@@ -116,14 +117,33 @@ export async function render(el, _params, qs) {
     }
   });
 
-  // ---- صحّح الآن
+  // ---- حالة المصحّح، وصحّح الآن
+  const paintGrader = () => {
+    const st = el.querySelector("#now-status");
+    const errBox = el.querySelector(".grader-error");
+    const btn = el.querySelector("#grade-now");
+    if (!st) return;
+    if (grader.running) {
+      st.textContent = `⏳ المصحّح يعمل الآن: صُحّح ${ar(grader.done)} من ${ar(grader.total)}…`;
+      if (btn) btn.disabled = true;
+    } else if (btn) btn.disabled = !pending.length;
+    if (errBox) {
+      errBox.hidden = !grader.lastError;
+      if (grader.lastError) errBox.innerHTML = `<b>⚠️ توقف المصحّح الآلي:</b> ${esc(errorMessage(grader.lastError))}`;
+    }
+  };
+  paintGrader();
+  const onGrader = () => el.isConnected && paintGrader();
+  window.addEventListener("grader-status", onGrader);
   el.querySelector("#grade-now")?.addEventListener("click", async (e) => {
     const btn = e.currentTarget;
     const st = el.querySelector("#now-status");
     btn.disabled = true;
     const r = await gradePending((d, n) => (st.textContent = n ? `صُحّح ${ar(d)} من ${ar(n)}…` : ""));
-    st.textContent = r.error ? `توقف: ${errorMessage(r.error)}` : `صُحّح ${ar(r.done)} من ${ar(r.total)}.`;
-    if (r.done) render(el, _params, qs);
+    if (r.busy) return paintGrader();
+    st.textContent = r.error ? `توقف بعد ${ar(r.done)} من ${ar(r.total)}.` : `صُحّح ${ar(r.done)} من ${ar(r.total)}.`;
+    paintGrader();
+    if (r.done) setTimeout(() => el.isConnected && render(el, _params, qs), 1500);
     else btn.disabled = false;
   });
   // تحديث الصفحة حين يُنهي المصحّح الخلفي تسليماً
@@ -226,6 +246,7 @@ export async function render(el, _params, qs) {
   });
 
   return () => {
+    window.removeEventListener("grader-status", onGrader);
     window.removeEventListener("grading-changed", onGraded);
     window.removeEventListener("ai-usage-changed", onUsage);
   };
@@ -256,6 +277,7 @@ function card(s, i, { c, l, t }, key) {
     ${s.link ? `<p>▶️ <a href="${esc(s.link)}" target="_blank" rel="noopener noreferrer" dir="ltr">${esc(s.link)}</a></p>` : ""}
     ${s.answer ? `<div class="sub-answer"><b>${s.type === "prompt" ? "الأمر" : s.link || s.file ? "ملاحظة المتعلم" : "الإجابة"}:</b><p>${esc(s.answer).replace(/\n/g, "<br>")}</p></div>` : ""}
     ${s.output ? `<div class="sub-answer"><b>نتيجة الأداة:</b><p>${esc(s.output).replace(/\n/g, "<br>")}</p></div>` : ""}
+    ${s.gradeError && s.status !== "graded" ? `<p class="alert-important small-alert">⚠️ تعذّر تصحيحه آلياً: ${esc(s.gradeError)}</p>` : ""}
     ${s.status === "graded" ? scoresTable(rubric, s) : ""}
     ${s.feedback ? `<div class="sub-answer"><b>🤖 ملاحظات المصحّح الآلي:</b><p>${esc(s.feedback).replace(/\n/g, "<br>")}</p></div>` : ""}
     <div class="row wrap">
