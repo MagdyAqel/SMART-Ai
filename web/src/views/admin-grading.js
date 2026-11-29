@@ -1,9 +1,10 @@
 // تصحيح المهام آلياً فقط: يصحّح Gemini (بمفتاح مجاني في متصفح المدرّب) كل تسليم وفق معايير مهمته،
 // ويحفظ الدرجة وملاحظاته مباشرة فيراها المتعلم. يعمل تلقائياً كل خمس دقائق ما دامت المنصة مفتوحة
 // عند المدرّب، وبزر «صحّح الآن». ويعرض المدرّب هنا النتائج، ويحذف التسليمات لتوفير المساحة.
-import { deleteDoc, updateDoc } from "firebase/firestore";
+import { deleteDoc, doc, setDoc, updateDoc } from "firebase/firestore";
+import { db } from "../firebase.js";
 import { ar, errorMessage, esc, spinner, toast } from "../ui.js";
-import { loadCourses } from "../store.js";
+import { loadCourses, loadPublicSettings } from "../store.js";
 import { deletePdfChunks, pdfUrl } from "../pdf-store.js";
 import { DEFAULT_MODEL, geminiKey, geminiModel, geminiUsage, resetTimeLabel, saveGemini, setDailyLimit, youtubeUrl } from "../gemini-grade.js";
 import { gradeAndSave, gradePending, grader, loadSubmissions, taskOf } from "../grading.js";
@@ -22,6 +23,7 @@ export async function render(el, _params, qs) {
   const graded = all.filter((s) => s.status === "graded");
   const list = tab === "graded" ? graded : pending;
   const key = geminiKey();
+  const graderUrl = (await loadPublicSettings()).graderUrl || "";
 
   el.innerHTML = `
     <a class="back" href="#/admin">→ لوحة التحكم</a>
@@ -43,6 +45,17 @@ export async function render(el, _params, qs) {
           </section>`
         : `<div class="alert-important"><b>⚠️ التصحيح الآلي غير مفعّل في هذا المتصفح.</b><p>أضف مفتاح Gemini أدناه ليبدأ تصحيح المهام.</p></div>`
     }
+    <details class="card instant" ${graderUrl ? "" : "open"}>
+      <summary><b>⚡ التصحيح الفوري لحظة التسليم (Google Apps Script)</b> <span class="tag ${graderUrl ? "d1" : ""}">${graderUrl ? "مفعّل" : "غير مفعّل"}</span></summary>
+      <p class="small">خادم مجاني بحساب Google: يصحّح كل مهمة خلال ثوانٍ من تسليمها، حتى لو كانت المنصة مغلقة عندك. اتبع دليل الإعداد مرة واحدة، ثم الصق رابط النشر هنا.</p>
+      <form class="row wrap" id="grader-form">
+        <input name="url" type="url" dir="ltr" placeholder="https://script.google.com/macros/s/.../exec" value="${esc(graderUrl)}" style="flex:1;min-width:260px" aria-label="رابط خادم التصحيح" />
+        <button class="btn primary small" type="submit">حفظ</button>
+        <button class="btn small" type="button" id="grader-test">اختبار الاتصال</button>
+      </form>
+      <p class="muted small" id="grader-status" role="status"></p>
+      <p class="muted small">يبقى المصحّح الاحتياطي في متصفحك يعمل أيضاً: يصحّح ما فات الخادمَ (مثلاً عند ضغط Gemini).</p>
+    </details>
     <details class="card ai-key" ${key ? "" : "open"}>
       <summary><b>🔑 إعدادات Gemini</b> <span class="tag ${key ? "d1" : ""}">${key ? "مفعّل في هذا المتصفح" : "غير مفعّل"}</span></summary>
       <ol class="small">
@@ -76,6 +89,39 @@ export async function render(el, _params, qs) {
         ? list.map((s, i) => card(s, i, taskOf(courses, s), key)).join("")
         : `<div class="card"><p class="muted">${tab === "graded" ? "لا مهام مصحّحة بعد." : "لا مهام بانتظار التصحيح. 🎉"}</p></div>`
     }`;
+
+  // ---- خادم التصحيح الفوري
+  const gForm = el.querySelector("#grader-form");
+  const gStatus = el.querySelector("#grader-status");
+  const testGrader = async (url) => {
+    const r = await fetch(url, { method: "GET" });
+    const d = await r.json();
+    if (!d.ok || d.service !== "smart-ai-grader") throw new Error("الرابط لا يعود إلى خادم التصحيح.");
+  };
+  gForm.addEventListener("submit", async (e) => {
+    e.preventDefault();
+    const url = gForm.url.value.trim();
+    if (url && !/^https:\/\/script\.google\.com\/macros\/s\/[\w-]+\/exec$/.test(url))
+      return (gStatus.textContent = "الرابط يجب أن يكون رابط نشر Apps Script وينتهي بـ /exec");
+    try {
+      if (url) await testGrader(url);
+      await setDoc(doc(db, "settings", "public"), { graderUrl: url }, { merge: true });
+      toast(url ? "فُعّل التصحيح الفوري." : "أُوقف التصحيح الفوري.", "success");
+      render(el, _params, qs);
+    } catch (er) {
+      gStatus.textContent = `تعذّر: ${errorMessage(er)}`;
+    }
+  });
+  el.querySelector("#grader-test").addEventListener("click", async () => {
+    const url = gForm.url.value.trim();
+    gStatus.textContent = "يختبر…";
+    try {
+      await testGrader(url);
+      gStatus.textContent = "✓ الخادم يعمل.";
+    } catch (er) {
+      gStatus.textContent = `✗ ${errorMessage(er)}`;
+    }
+  });
 
   // ---- إعدادات المفتاح والحدّ
   const keyForm = el.querySelector("#key-form");

@@ -2,7 +2,7 @@ import { ref, uploadBytesResumable } from "firebase/storage";
 import { FREE_PLAN, auth, callGradeSubmission, storage } from "../firebase.js";
 import { addDoc, collection, getDocs, query, serverTimestamp, where } from "firebase/firestore";
 import { db } from "../firebase.js";
-import { findLesson, saveProgress, state, taskKey } from "../store.js";
+import { findLesson, loadPublicSettings, saveProgress, state, taskKey } from "../store.js";
 import { PDF_MAX_MB, checkPdf, submitWithPdf } from "../pdf-store.js";
 import { scoresTable } from "../score-table.js";
 import { ar, errorMessage, esc, spinner, toast } from "../ui.js";
@@ -171,6 +171,28 @@ export async function render(el, { courseId, lessonId, taskId }) {
     } catch {}
   };
   showMine();
+  // التصحيح الفوري (خادم Google Apps Script إن فعّله المشرف): تظهر الدرجة خلال ثوانٍ
+  const instantGrade = async (ref) => {
+    const url = (await loadPublicSettings()).graderUrl;
+    if (!url) return;
+    mine.insertAdjacentHTML("afterbegin", `<p class="card notice-card" id="grading-now"><span class="spin" aria-hidden="true"></span> يصحّح المصحّح الآلي مهمتك الآن…</p>`);
+    try {
+      const idToken = await auth.currentUser.getIdToken();
+      const r = await fetch(url, { method: "POST", body: JSON.stringify({ idToken, path: ref.path }) });
+      const d = await r.json().catch(() => ({}));
+      if (d.ok && typeof d.pct === "number") {
+        toast(`صُحّحت مهمتك: ${d.pct} من 100${d.passed ? " · ناجح" : ""}`, d.passed ? "success" : undefined);
+        if (d.passed) {
+          const tasks = { ...(state.progress.tasks || {}) };
+          tasks[key] = { ...(tasks[key] || {}), best: Math.max(tasks[key]?.best ?? 0, d.pct), passed: true };
+          state.progress.tasks = tasks;
+        }
+      }
+    } catch {
+      // يبقى بانتظار التصحيح، ويصحّحه المصحّح الاحتياطي عند المدرّب
+    }
+    showMine();
+  };
   const mForm = el.querySelector("#manual-form");
   const how = () => mForm?.querySelector("input[name=how]:checked")?.value || modes[0];
   const applyHow = () => mForm?.querySelectorAll("[data-how]").forEach((n) => (n.hidden = n.dataset.how !== how()));
@@ -215,9 +237,9 @@ export async function render(el, { courseId, lessonId, taskId }) {
         name: String(state.progress.name || "").slice(0, 60),
         status: "submitted", createdAt: serverTimestamp(),
       };
-      if (pdf) await submitWithPdf(state.user.uid, data, pdf);
-      else await addDoc(collection(db, "users", state.user.uid, "submissions"), data);
+      const ref = pdf ? await submitWithPdf(state.user.uid, data, pdf) : await addDoc(collection(db, "users", state.user.uid, "submissions"), data);
       drafts.delete(key);
+      instantGrade(ref);
       mForm.reset();
       toast("سُلّمت المهمة، وسيصحّحها المصحّح الآلي.", "success");
       showMine();
