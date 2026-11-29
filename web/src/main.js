@@ -30,6 +30,7 @@ import * as profile from "./views/profile.js";
 import { paintViewBar } from "./viewas.js";
 import * as tasksView from "./views/tasks.js";
 import * as adminTasks from "./views/admin-tasks.js";
+import * as adminGrades from "./views/admin-grades.js";
 import * as certificate from "./views/certificate.js";
 
 const routes = [
@@ -49,6 +50,7 @@ const routes = [
   { re: /^\/tasks$/, view: tasksView, nav: "tasks" },
   { re: /^\/certificate$/, view: certificate, nav: "certificate" },
   { re: /^\/admin\/tasks$/, view: adminTasks, nav: "admin", admin: true },
+  { re: /^\/admin\/grades$/, view: adminGrades, nav: "admin", admin: true },
   { re: /^\/admin$/, view: admin, nav: "admin", admin: true },
   { re: /^\/admin\/users$/, view: adminUsers, nav: "admin", admin: true },
   { re: /^\/admin\/reports$/, view: adminReports, nav: "admin", admin: true },

@@ -1018,3 +1018,13 @@ input[type="search"] { padding: 0.45rem 0.7rem; border: 1px solid var(--border);
   padding: 8px max(16px, env(safe-area-inset-right, 0px)) 8px max(16px, env(safe-area-inset-left, 0px));
   background: var(--accent); color: #fff; font-size: 0.92rem; }
 .viewas-bar .btn { background: #fff; color: var(--accent); border-color: #fff; }
+
+/* تقرير درجات المهام */
+.table-wrap { overflow-x: auto; margin-block: 12px; }
+.grades-table th, .grades-table td { text-align: center; white-space: nowrap; font-variant-numeric: tabular-nums; }
+.grades-table td:first-child, .grades-table th:first-child { text-align: start; white-space: normal; min-width: 200px; }
+.grades-table .g-row { cursor: pointer; }
+.grades-table .g-row:hover, .grades-table .g-row:focus-visible { background: var(--primary-soft); outline: none; }
+.grades-table .g-ok { color: var(--ok); }
+.grades-table .g-bad { color: var(--bad); }
+.grade-detail { list-style: none; margin: 0; padding: 4px 0; display: grid; grid-template-columns: repeat(auto-fill, minmax(320px, 1fr)); gap: 6px 18px; text-align: start; white-space: normal; }

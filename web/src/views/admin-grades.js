@@ -1,0 +1,145 @@
+// تقرير درجات المهام: لكل متدرب عدد مهامه المسلّمة والمجتازة ومتوسط درجاته، ومتوسطه في كل مهارة،
+// وتفاصيل كل مهمة عند فتح سطره. ويُصدَّر إلى Excel (ملخص + جدول كامل بكل المهام).
+import { loadAllUsers } from "../admin-data.js";
+import { lessonTasks, loadCourses, loadSettings, taskKey } from "../store.js";
+import { ar, errorMessage, esc, spinner, toast } from "../ui.js";
+
+function allTasks(courses, settings) {
+  return courses
+    .filter((c) => !c.comingSoon)
+    .sort((a, b) => (a.order ?? 0) - (b.order ?? 0))
+    .flatMap((c, ci) => (c.lessons || []).flatMap((l) => lessonTasks(settings, c.id, l).map((t) => ({ c, ci, l, t, key: taskKey(c.id, l.id, t.id) }))));
+}
+
+function rowOf(u, tasks, skills) {
+  const res = u.tasks || {};
+  const done = tasks.filter((x) => res[x.key]);
+  const scores = done.map((x) => res[x.key].best ?? 0);
+  const avg = scores.length ? Math.round(scores.reduce((a, b) => a + b, 0) / scores.length) : null;
+  const perSkill = skills.map((c) => {
+    const s = tasks.filter((x) => x.c.id === c.id && res[x.key]).map((x) => res[x.key].best ?? 0);
+    return s.length ? Math.round(s.reduce((a, b) => a + b, 0) / s.length) : null;
+  });
+  return {
+    u, name: u.name || "متدرب", email: u.email || "", res,
+    submitted: done.length, passed: done.filter((x) => res[x.key].passed).length, avg, perSkill,
+    // ملاحظة للمراجعة: ثلاث مهام فأكثر وكلها ١٠٠
+    allPerfect: scores.length >= 3 && scores.every((s) => s >= 100),
+  };
+}
+
+const cls = (v) => (v == null ? "" : v >= 70 ? "g-ok" : "g-bad");
+
+export async function render(el) {
+  el.innerHTML = spinner();
+  const [courses, users, settings] = await Promise.all([loadCourses(), loadAllUsers(), loadSettings(true)]);
+  const tasks = allTasks(courses, settings);
+  const skills = courses.filter((c) => !c.comingSoon).sort((a, b) => (a.order ?? 0) - (b.order ?? 0));
+  const rows = users.filter((u) => !u.admin).map((u) => rowOf(u, tasks, skills)).sort((a, b) => b.submitted - a.submitted || a.name.localeCompare(b.name, "ar"));
+  const graded = rows.filter((r) => r.avg != null);
+  const overall = graded.length ? Math.round(graded.reduce((a, r) => a + r.avg, 0) / graded.length) : null;
+
+  el.innerHTML = `
+    <a class="back" href="#/admin">→ لوحة التحكم</a>
+    <h1 class="page-title">📋 درجات المهام</h1>
+    <p class="lead">أفضل درجة لكل متدرب في كل مهمة (من ١٠٠). عدد المهام الفعّالة: ${ar(tasks.length)}. افتح سطر المتدرب لترى درجاته مهمةً مهمة.</p>
+    <div class="task-summary">
+      <div class="card"><b>${ar(rows.length)}</b><span>متدرباً</span></div>
+      <div class="card"><b>${ar(rows.reduce((a, r) => a + r.submitted, 0))}</b><span>مهمة مصحّحة</span></div>
+      <div class="card"><b>${overall == null ? "—" : ar(overall)}</b><span>متوسط الدرجات</span></div>
+      <div class="card"><b>${ar(rows.filter((r) => r.allPerfect).length)}</b><span>كل درجاتهم ١٠٠ (راجعها)</span></div>
+    </div>
+    <div class="row wrap between">
+      <input id="g-q" type="search" placeholder="ابحث بالاسم أو البريد" aria-label="بحث" style="flex:1;min-width:220px" />
+      <button class="btn primary" id="g-export" type="button">⬇️ تصدير Excel</button>
+    </div>
+    <div class="table-wrap"><table class="data-table grades-table">
+      <thead><tr><th>المتدرب</th><th>المسلّمة</th><th>المجتازة</th><th>المتوسط</th>${skills
+        .map((c, i) => `<th title="${esc(c.title)}">م${ar(i + 1)}</th>`)
+        .join("")}</tr></thead>
+      <tbody>${rows
+        .map(
+          (r, i) => `<tr class="g-row" data-i="${i}" tabindex="0" aria-expanded="false">
+            <td><b>${esc(r.name)}</b>${r.allPerfect ? ` <span class="tag d3" title="كل درجاته ١٠٠: راجع تسليماته">⚠️ ١٠٠ دائماً</span>` : ""}<div class="muted small" dir="ltr">${esc(r.email)}</div></td>
+            <td>${ar(r.submitted)} / ${ar(tasks.length)}</td>
+            <td>${ar(r.passed)}</td>
+            <td class="${cls(r.avg)}"><b>${r.avg == null ? "—" : ar(r.avg)}</b></td>
+            ${r.perSkill.map((v) => `<td class="${cls(v)}">${v == null ? "—" : ar(v)}</td>`).join("")}
+          </tr>
+          <tr class="g-detail" data-for="${i}" hidden><td colspan="${4 + skills.length}">${detail(r, tasks)}</td></tr>`,
+        )
+        .join("")}</tbody>
+    </table></div>
+    <p class="muted small">م١، م٢… أرقام المهارات بترتيبها؛ مرّر المؤشر على الرقم لترى اسم المهارة. الأخضر ٧٠ فأكثر.</p>`;
+
+  const tbody = el.querySelector("tbody");
+  const toggle = (tr) => {
+    const d = tbody.querySelector(`.g-detail[data-for="${tr.dataset.i}"]`);
+    d.hidden = !d.hidden;
+    tr.setAttribute("aria-expanded", String(!d.hidden));
+  };
+  tbody.addEventListener("click", (e) => {
+    const tr = e.target.closest(".g-row");
+    if (tr) toggle(tr);
+  });
+  tbody.addEventListener("keydown", (e) => {
+    const tr = e.target.closest(".g-row");
+    if (tr && (e.key === "Enter" || e.key === " ")) {
+      e.preventDefault();
+      toggle(tr);
+    }
+  });
+  el.querySelector("#g-q").addEventListener("input", (e) => {
+    const q = e.target.value.trim().toLowerCase();
+    rows.forEach((r, i) => {
+      const hit = !q || r.name.toLowerCase().includes(q) || r.email.toLowerCase().includes(q);
+      tbody.querySelector(`.g-row[data-i="${i}"]`).hidden = !hit;
+      if (!hit) tbody.querySelector(`.g-detail[data-for="${i}"]`).hidden = true;
+    });
+  });
+  el.querySelector("#g-export").addEventListener("click", async (e) => {
+    e.currentTarget.disabled = true;
+    try {
+      await exportGrades(rows, tasks, skills);
+    } catch (er) {
+      toast(errorMessage(er));
+    }
+    el.querySelector("#g-export").disabled = false;
+  });
+}
+
+function detail(r, tasks) {
+  const items = tasks
+    .map((x) => {
+      const v = r.res[x.key];
+      return `<li><span class="muted small">م${ar(x.ci + 1)}</span> ${esc(x.t.title)} ${
+        v ? `<span class="tag ${v.passed ? "d1" : "d3"}">${ar(v.best ?? 0)} / ١٠٠ · ${ar(v.attempts || 1)} محاولة</span>` : `<span class="muted small">لم تُسلَّم</span>`
+      }</li>`;
+    })
+    .join("");
+  return `<ul class="grade-detail">${items}</ul>`;
+}
+
+async function exportGrades(rows, tasks, skills) {
+  const { default: writeXlsxFile } = await import("write-excel-file");
+  const H = (value) => ({ value, fontWeight: "bold", backgroundColor: "#E6F4F1" });
+  const num = (v) => (v == null ? null : { type: Number, value: v });
+  const summary = [
+    [H("الاسم"), H("البريد الإلكتروني"), H("المهام المصحّحة"), H("المجتازة"), H("المتوسط"), ...skills.map((c, i) => H(`${i + 1}. ${c.title}`))],
+    ...rows.map((r) => [{ value: r.name }, { value: r.email }, num(r.submitted), num(r.passed), num(r.avg), ...r.perSkill.map(num)]),
+  ];
+  const all = [
+    [H("الاسم"), H("البريد الإلكتروني"), ...tasks.map((x) => H(`م${x.ci + 1} · ${x.t.title}`))],
+    ...rows.map((r) => [{ value: r.name }, { value: r.email }, ...tasks.map((x) => num(r.res[x.key]?.best ?? null))]),
+  ];
+  await writeXlsxFile([summary, all], {
+    sheets: ["ملخص الدرجات", "درجات كل المهام"],
+    columns: [
+      [{ width: 26 }, { width: 32 }, { width: 14 }, { width: 12 }, { width: 12 }, ...skills.map(() => ({ width: 24 }))],
+      [{ width: 26 }, { width: 32 }, ...tasks.map(() => ({ width: 22 }))],
+    ],
+    fileName: `درجات-المهام-${new Date().toISOString().slice(0, 10)}.xlsx`,
+    rightToLeft: true,
+    stickyRowsCount: 1,
+  });
+}

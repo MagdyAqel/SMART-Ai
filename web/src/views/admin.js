@@ -15,6 +15,7 @@ export async function render(el) {
       <a class="btn primary" href="#/admin/users">👥 المستخدمون وخيارات الدخول</a>
       <a class="btn" href="#/admin/grading">✅ تصحيح المهام</a>
       <a class="btn" href="#/admin/tasks">📌 إدارة المهام</a>
+      <a class="btn" href="#/admin/grades">📋 درجات المهام</a>
       <a class="btn" href="#/admin/reports">📊 التقارير</a>
     </nav>
     <form class="card form" id="settings-form">
