@@ -26,6 +26,8 @@ export async function render(el, _params, qs) {
   // عيّنة عشوائية من التصحيحات التي لم يراجعها المدرّب، لضبط جودة المصحّح الآلي
   const sample = graded.filter((s) => !s.reviewed).sort(() => Math.random() - 0.5).slice(0, 5);
   const list = { graded, flagged, sample, pending }[tab];
+  // الدرجات الكاملة المصحّحة قبل قاعدة «لا درجة كاملة مع نقص»: تُعاد بالقواعد الجديدة
+  const perfect = graded.filter((s) => s.pct >= 100 && s.gradedBy === "ai" && !s.reviewed);
   const key = geminiKey();
   const graderUrl = (await loadPublicSettings()).graderUrl || "";
   const platform = await loadSettings(true);
@@ -40,6 +42,7 @@ export async function render(el, _params, qs) {
       <a class="btn ${tab === "graded" ? "primary" : ""} small" href="#/admin/grading?tab=graded">المصحّحة (${ar(graded.length)})</a>
       <a class="btn ${tab === "flagged" ? "primary" : ""} small ${flagged.length ? "danger" : ""}" href="#/admin/grading?tab=flagged">🚩 للمراجعة (${ar(flagged.length)})</a>
       <a class="btn ${tab === "sample" ? "primary" : ""} small" href="#/admin/grading?tab=sample&r=${Date.now()}" title="خمسة تصحيحات عشوائية لم تراجعها بعد">🎲 عيّنة عشوائية</a>
+      ${tab === "graded" && perfect.length && key ? `<button type="button" class="btn small" id="regrade-perfect" title="يعيد تصحيح كل تسليم نال ١٠٠ بالقواعد الجديدة (يستهلك من الرصيد اليومي)">🔁 أعد تصحيح الدرجات الكاملة (${ar(perfect.length)})</button> <span class="muted small" id="perfect-status" role="status"></span>` : ""}
     </nav>
     ${
       key
@@ -246,6 +249,28 @@ export async function render(el, _params, qs) {
   window.addEventListener("grading-changed", onGraded);
   const onUsage = () => el.isConnected && paintQuota();
   window.addEventListener("ai-usage-changed", onUsage);
+
+  // ---- إعادة تصحيح كل الدرجات الكاملة
+  el.querySelector("#regrade-perfect")?.addEventListener("click", async (e) => {
+    const btn = e.currentTarget;
+    const st = el.querySelector("#perfect-status");
+    btn.disabled = true;
+    let done = 0;
+    for (const s of perfect) {
+      st.textContent = `يعيد التصحيح: ${ar(done + 1)} من ${ar(perfect.length)}…`;
+      try {
+        await gradeAndSave(s, taskOf(courses, s).t);
+        done++;
+      } catch (er) {
+        st.textContent = `توقف بعد ${ar(done)} من ${ar(perfect.length)}: ${errorMessage(er)}`;
+        btn.disabled = false;
+        return;
+      }
+      await new Promise((r) => setTimeout(r, 6000));
+    }
+    st.textContent = `أُعيد تصحيح ${ar(done)} تسليمات.`;
+    setTimeout(() => el.isConnected && render(el, _params, qs), 1500);
+  });
 
   // ---- البطاقات
   el.querySelectorAll(".grade-card").forEach((node) => {
