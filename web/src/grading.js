@@ -2,7 +2,7 @@
 // ما دامت المنصة مفتوحة عنده (الخطة المجانية بلا خادم). النتيجة تُحفظ مباشرة ويراها المتعلم.
 import { collectionGroup, doc, getDoc, getDocs, increment, serverTimestamp, updateDoc } from "firebase/firestore";
 import { db } from "./firebase.js";
-import { loadCourses, state } from "./store.js";
+import { loadCourses, loadSettings, state } from "./store.js";
 import { geminiKey, gradeWithGemini, youtubeUrl } from "./gemini-grade.js";
 import { loadPdfBase64 } from "./pdf-store.js";
 
@@ -27,14 +27,15 @@ export function taskOf(courses, s) {
 export async function gradeAndSave(s, task) {
   if (!task) throw new Error("لم نجد المهمة الخاصة بهذا التسليم (ربما حُذفت).");
   const file = s.file && !s.file.removed ? await loadPdfBase64(s.ref) : null;
-  const { scores, reasons, feedback } = await gradeWithGemini(task, s, file, s.file?.type);
+  const level = (await loadSettings(true)).strictness || "hard";
+  const { scores, reasons, feedback } = await gradeWithGemini(task, s, file, s.file?.type, level);
   const max = task.rubric.reduce((a, r) => a + Number(r.points), 0) || 100;
   const pct = Math.round((scores.reduce((a, b) => a + b, 0) / max) * 100);
   const passed = pct >= (task.passScore || 70);
   const regrade = s.status === "graded";
   await updateDoc(s.ref, {
     status: "graded", scores, reasons, pct, passed, feedback,
-    gradedAt: serverTimestamp(), gradedBy: "ai", gradeError: null,
+    gradedAt: serverTimestamp(), gradedBy: "ai", gradeError: null, strictness: level,
   });
   const userRef = doc(db, "users", s.uid);
   const old = (await getDoc(userRef)).data()?.tasks?.[s.taskKey];

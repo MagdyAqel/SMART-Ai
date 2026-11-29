@@ -959,3 +959,5 @@ input[type="search"] { padding: 0.45rem 0.7rem; border: 1px solid var(--border);
 .seg-toggle { flex-wrap: wrap; }
 .seg-toggle label { white-space: nowrap; }
 #manual-form { width: 100%; }
+.strictness { border: 1px solid var(--border); border-radius: 12px; padding: 0.7rem 0.9rem; margin: 0.8rem 0; }
+.strictness legend { padding: 0 0.3rem; }

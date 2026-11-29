@@ -4,9 +4,9 @@
 import { deleteDoc, doc, setDoc, updateDoc } from "firebase/firestore";
 import { db } from "../firebase.js";
 import { ar, errorMessage, esc, spinner, toast } from "../ui.js";
-import { loadCourses, loadPublicSettings } from "../store.js";
+import { loadCourses, loadPublicSettings, loadSettings } from "../store.js";
 import { deletePdfChunks, pdfUrl } from "../pdf-store.js";
-import { DEFAULT_MODEL, geminiKey, geminiModel, geminiUsage, resetTimeLabel, saveGemini, setDailyLimit, youtubeUrl } from "../gemini-grade.js";
+import { DEFAULT_MODEL, strictnessOf, geminiKey, geminiModel, geminiUsage, resetTimeLabel, saveGemini, setDailyLimit, youtubeUrl } from "../gemini-grade.js";
 import { gradeAndSave, gradePending, grader, loadSubmissions, taskOf } from "../grading.js";
 import { scoresTable } from "../score-table.js";
 
@@ -24,6 +24,7 @@ export async function render(el, _params, qs) {
   const list = tab === "graded" ? graded : pending;
   const key = geminiKey();
   const graderUrl = (await loadPublicSettings()).graderUrl || "";
+  const level = (await loadSettings(true)).strictness || "hard";
 
   el.innerHTML = `
     <a class="back" href="#/admin">→ لوحة التحكم</a>
@@ -38,6 +39,7 @@ export async function render(el, _params, qs) {
             <div class="quota-row"><span>🤖 رصيد التصحيح الآلي اليوم</span><b class="q-num">…</b></div>
             <div class="bar" role="progressbar" aria-label="الرصيد المتبقي" aria-valuemin="0" aria-valuemax="100"><span class="q-bar" style="width:0%"></span></div>
             <p class="muted small q-note"></p>
+            <p class="small">🎚️ مقدار التشديد: <b>${esc(strictnessOf(level).label)}</b> · <a href="#/admin">تغييره من لوحة التحكم</a></p>
             <p class="small">المصحّح الآلي يعمل تلقائياً كل خمس دقائق ما دامت المنصة مفتوحة في متصفحك، ويحفظ الدرجة فيراها المتعلم فوراً.</p>
             <p><button class="btn primary" id="grade-now" ${pending.length ? "" : "disabled"}>🤖 صحّح الآن (${ar(pending.length)})</button>
               <span class="muted small" id="now-status" role="status"></span></p>

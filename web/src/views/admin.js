@@ -3,6 +3,7 @@ import { doc, setDoc } from "firebase/firestore";
 import { FREE_PLAN, db } from "../firebase.js";
 import { loadCourses, loadSettings } from "../store.js";
 import { ar, errorMessage, esc, go, spinner, toast } from "../ui.js";
+import { STRICTNESS } from "../gemini-grade.js";
 
 export async function render(el) {
   el.innerHTML = spinner();
@@ -24,6 +25,14 @@ export async function render(el) {
         <label class="check"><input type="checkbox" name="sequential" ${settings.sequential !== false ? "checked" : ""} /> الانتقال متسلسل: لا تُفتح المهارة إلا بعد اجتياز السابقة</label>
       </div>
       <p class="muted small">تنطبق على كل المهارات، إلا مهارة حدّدت لها نسبة خاصة من محرّرها.</p>
+      <fieldset class="strictness">
+        <legend><b>🎚️ مقدار التشديد في تصحيح المهام</b></legend>
+        <div class="seg-toggle" role="radiogroup" aria-label="مقدار التشديد">${Object.entries(STRICTNESS)
+          .map(([k, v]) => `<label><input type="radio" name="strictness" value="${k}" ${(settings.strictness || "hard") === k ? "checked" : ""} /> ${v.label}</label>`)
+          .join("")}</div>
+        <p class="muted small" id="strict-hint">${esc((STRICTNESS[settings.strictness] || STRICTNESS.hard).hint)}</p>
+        <p class="muted small">يطبّقه المصحّح الآلي على كل تصحيح جديد. التسليمات المصحّحة سابقاً تبقى بدرجاتها، ويمكن إعادة تصحيحها من صفحة «تصحيح المهام».</p>
+      </fieldset>
       <button class="btn primary" type="submit">حفظ الإعدادات</button>
     </form>
     <section class="card">
@@ -59,11 +68,14 @@ export async function render(el) {
     </form>`;
 
   const sForm = el.querySelector("#settings-form");
+  sForm.querySelectorAll("input[name=strictness]").forEach((r) =>
+    r.addEventListener("change", () => (el.querySelector("#strict-hint").textContent = STRICTNESS[r.value].hint)),
+  );
   sForm.addEventListener("submit", async (e) => {
     e.preventDefault();
     const passScore = Math.min(100, Math.max(1, Number(sForm.passScore.value) || 70));
     try {
-      await setDoc(doc(db, "settings", "platform"), { passScore, sequential: sForm.sequential.checked }, { merge: true });
+      await setDoc(doc(db, "settings", "platform"), { passScore, sequential: sForm.sequential.checked, strictness: sForm.strictness.value || "hard" }, { merge: true });
       await loadSettings(true);
       toast(`حُفظت الإعدادات: نسبة النجاح ${ar(passScore)}%`, "success");
     } catch (err) {
