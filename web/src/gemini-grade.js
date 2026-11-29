@@ -36,6 +36,20 @@ export const DEFAULT_DAILY = 250;
 const usageRef = () => doc(db, "settings", "aiUsage");
 export const quotaDay = () => new Date().toLocaleDateString("en-CA", { timeZone: "America/Los_Angeles" });
 
+// نفاد الحدّ اليومي لكل نموذج على حدة (في هذا المتصفح، ويتجدد مع يوم Google)
+const exKey = (m) => `smart-ai:exhausted:${m}`;
+export const modelExhausted = (m) => read(exKey(m)) === quotaDay();
+function markExhausted(model, limit) {
+  write(exKey(model), quotaDay());
+  if (limit) {
+    // نعرض الحدّ الحقيقي الذي أبلغت به Google (مجموع النموذجين إن عُرفا)
+    write(`smart-ai:limit:${model}`, String(limit));
+    const total = [DEFAULT_MODEL, FALLBACK_MODEL].reduce((a, m) => a + (Number(read(`smart-ai:limit:${m}`)) || 0), 0);
+    if (total) setDailyLimit(total).catch(() => {});
+  }
+  window.dispatchEvent(new Event("ai-usage-changed"));
+}
+
 /** { used, limit, remaining, exhausted, resetAt } لليوم الحالي. */
 export async function geminiUsage() {
   const d = (await getDoc(usageRef()).catch(() => null))?.data() || {};
@@ -52,7 +66,8 @@ async function recordUse({ exhausted = false } = {}) {
   const day = quotaDay();
   const d = (await getDoc(usageRef()).catch(() => null))?.data() || {};
   const fresh = d.day !== day;
-  await setDoc(usageRef(), fresh ? { day, used: exhausted ? 0 : 1, exhausted } : exhausted ? { exhausted: true } : { used: increment(1) }, { merge: true }).catch(() => {});
+  // تصحيح ناجح يعني أن الحدّ لم ينفد (ربما بالنموذج الآخر)، فنزيل علامة النفاد
+  await setDoc(usageRef(), fresh ? { day, used: exhausted ? 0 : 1, exhausted } : exhausted ? { exhausted: true } : { used: increment(1), exhausted: false }, { merge: true }).catch(() => {});
   window.dispatchEvent(new Event("ai-usage-changed"));
 }
 /** متى يتجدد الرصيد: منتصف الليل بتوقيت المحيط الهادئ، معروضاً بتوقيت المدرّب. */
@@ -143,15 +158,23 @@ export async function gradeWithGemini(task, sub, pdfBase64 = null, fileType = "a
         },
       },
     });
-  // ضغط مؤقت على Gemini (500/502/503/504): نعيد المحاولة بمهلة متزايدة، ثم نجرّب نموذجاً أخف
-  const models = [geminiModel(), ...(geminiModel() === FALLBACK_MODEL ? [] : [FALLBACK_MODEL])];
+  // لكل نموذج حدّ يومي مستقل في Google: إن نفد حدّ نموذج اليوم انتقلنا إلى الآخر.
+  // وعند الضغط المؤقت (5xx) أو التأخر نعيد مرة واحدة ثم ننتقل إلى الآخر (كل محاولة تُحتسب من الحدّ).
+  const all = [geminiModel(), ...(geminiModel() === FALLBACK_MODEL ? [DEFAULT_MODEL] : [FALLBACK_MODEL])].filter((m, i, a) => a.indexOf(m) === i);
+  const models = all.filter((m) => !modelExhausted(m));
+  if (!models.length) {
+    await recordUse({ exhausted: true });
+    throw new Error("نفد حدّ الاستخدام المجاني اليومي للنموذجين؛ يُستأنف التصحيح تلقائياً بعد تجدد الرصيد.");
+  }
   let res;
+  let data = {};
+  let usedModel = models[0];
   attempts: for (const model of models) {
-    for (const wait of [0, 4000, 10000]) {
+    usedModel = model;
+    for (const wait of [0, 6000]) {
       if (wait) await new Promise((r) => setTimeout(r, wait));
-      // مهلة قصوى: لا يبقى التسليم معلّقاً إن تأخر Gemini أو انقطع الاتصال
+      // مهلة قصوى: لا يبقى التسليم معلّقاً إن تأخر Gemini أو انقطع الاتصال (الملفات والفيديو أطول)
       const ctl = new AbortController();
-      // الملفات والفيديو تحتاج وقتاً أطول من النص
       const timer = setTimeout(() => ctl.abort(), pdfBase64 || video ? 150_000 : 75_000);
       res = await fetch(`https://generativelanguage.googleapis.com/v1beta/models/${encodeURIComponent(model)}:generateContent`, {
         signal: ctl.signal,
@@ -164,21 +187,35 @@ export async function gradeWithGemini(task, sub, pdfBase64 = null, fileType = "a
           throw new Error("تعذّر الاتصال بـ Gemini. تحقق من الإنترنت.");
         })
         .finally(() => clearTimeout(timer));
-      // التأخر الطويل: ننتقل مباشرة إلى النموذج الأخف (أسرع) بدل الانتظار مرة أخرى
       if (res.timedOut) continue attempts;
+      data = await res.json().catch(() => ({}));
+      if (res.status === 429) {
+        const msg = data?.error?.message || "";
+        if (/per ?day|daily|PerDay/i.test(msg)) {
+          // نفد حدّ هذا النموذج اليوم: نسجّله ونجرّب النموذج الآخر
+          markExhausted(model, Number((msg.match(/limit:\s*(\d+)/) || [])[1]) || 0);
+          continue attempts;
+        }
+        // حدّ الدقيقة: ننتظر ثم نعيد مرة
+        if (wait === 0) {
+          await new Promise((r) => setTimeout(r, 20000));
+          continue;
+        }
+        break attempts;
+      }
       if (![500, 502, 503, 504].includes(res.status)) break attempts;
     }
   }
-  const data = await res.json().catch(() => ({}));
+  if (res.status === 429 && all.every(modelExhausted)) {
+    await recordUse({ exhausted: true });
+    throw new Error("نفد حدّ الاستخدام المجاني اليومي للنموذجين؛ يُستأنف التصحيح تلقائياً بعد تجدد الرصيد.");
+  }
   if (!res.ok) {
     const msg = data?.error?.message || "";
-    if (res.status === 429) {
-      if (/per day|daily|PerDay/i.test(msg)) await recordUse({ exhausted: true });
-      throw new Error("تجاوزت حدّ الاستخدام المجاني لهذه الدقيقة أو هذا اليوم. انتظر قليلاً ثم حاول، أو صحّح يدوياً.");
-    }
+    if (res.status === 429) throw new Error("تجاوزت حدّ الاستخدام المجاني لهذه الدقيقة. سيُستأنف التصحيح تلقائياً بعد قليل.");
     if (res.status === 400 && /API key/i.test(msg)) throw new Error("مفتاح Gemini غير صالح. انسخه من جديد من Google AI Studio.");
     if (video && res.status === 400) throw new Error("تعذّر على Gemini مشاهدة الفيديو. تأكد أنه «عام» على YouTube، أو صحّحه يدوياً.");
-    if (res.status === 404) throw new Error(`النموذج «${geminiModel()}» غير متاح. اكتب اسم نموذج آخر في الإعدادات.`);
+    if (res.status === 404) throw new Error(`النموذج «${usedModel}» غير متاح. اكتب اسم نموذج آخر في الإعدادات.`);
     if (res.timedOut) throw new Error("تأخر Gemini في تصحيح هذا التسليم؛ سيُعاد تلقائياً في الجولة التالية.");
     if (res.status >= 500) throw new Error("Gemini مشغول الآن (ضغط مؤقت لدى Google). سيُعاد التصحيح تلقائياً بعد قليل.");
     throw new Error(`تعذّر التصحيح الآلي (${res.status}). ${msg}`.trim());

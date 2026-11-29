@@ -248,10 +248,12 @@ function gemini_(cfg, task, sub, file, video) {
   let r;
   const models = [cfg.model, "gemini-flash-lite-latest"].filter((m, i, a) => a.indexOf(m) === i);
   outer: for (let mi = 0; mi < models.length; mi++) {
-    const waits = [0, 4000, 10000];
+    const waits = [0, 6000];
     for (let wi = 0; wi < waits.length; wi++) {
       if (waits[wi]) Utilities.sleep(waits[wi]);
       r = UrlFetchApp.fetch("https://generativelanguage.googleapis.com/v1beta/models/" + encodeURIComponent(models[mi]) + ":generateContent", req);
+      // لكل نموذج حدّ يومي مستقل: إن نفد حدّ هذا النموذج اليوم ننتقل إلى الآخر
+      if (r.getResponseCode() === 429 && /per ?day|daily|PerDay/i.test(r.getContentText())) continue outer;
       if ([500, 502, 503, 504].indexOf(r.getResponseCode()) < 0) break outer;
     }
   }
