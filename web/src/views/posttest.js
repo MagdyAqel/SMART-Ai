@@ -81,11 +81,19 @@ export async function render(el, { courseId }) {
     btn.disabled = true;
     btn.textContent = "نصحّح…";
     try {
-      const data = !FREE_PLAN
-        ? (await callSubmitPostTest({ courseId, answers })).data
-        : settings.secureTests
-        ? await gradeOnServer(courseId, answers)
-        : await gradeInBrowser(skill, passScore, answers);
+      let data;
+      if (!FREE_PLAN) data = (await callSubmitPostTest({ courseId, answers })).data;
+      else if (settings.secureTests) data = await gradeOnServer(courseId, answers);
+      else {
+        try {
+          data = await gradeInBrowser(skill, passScore, answers);
+        } catch (er) {
+          // فعّل المشرف التصحيح في الخادم بعد فتح هذه الصفحة: نصحّح في الخادم مباشرة
+          if (er?.code !== "permission-denied" || !(await loadSettings(true)).secureTests) throw er;
+          settings.secureTests = true;
+          data = await gradeOnServer(courseId, answers);
+        }
+      }
       // نحدّث النسخة المحلية بنتيجة الخادم
       const tests = { ...(state.progress.postTests || {}) };
       const prev = tests[courseId];

@@ -1045,3 +1045,8 @@ input[type="search"] { padding: 0.45rem 0.7rem; border: 1px solid var(--border);
 
 /* بعد نتيجة المهمة: الانتقال إلى المهمة التالية */
 .next-task { margin-top: 14px; padding-top: 12px; border-top: 1px solid var(--border); gap: 10px; align-items: center; }
+
+/* شريط «نسخة أحدث متاحة» */
+.update-bar { position: fixed; z-index: 80; inset-inline: 0; bottom: calc(env(safe-area-inset-bottom, 0px) + 72px); margin-inline: auto; width: max-content; max-width: calc(100% - 32px);
+  display: flex; flex-wrap: wrap; gap: 8px 14px; align-items: center; justify-content: center; padding: 10px 16px; border-radius: 14px;
+  background: var(--text); color: var(--surface); box-shadow: 0 8px 30px rgb(0 0 0 / 0.25); font-size: 0.92rem; }

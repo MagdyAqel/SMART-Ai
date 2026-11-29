@@ -29,6 +29,7 @@ import * as adminGrading from "./views/admin-grading.js";
 import * as profile from "./views/profile.js";
 import { paintViewBar } from "./viewas.js";
 import { startMediaResume } from "./media-resume.js";
+import { startUpdateCheck } from "./app-update.js";
 import * as tasksView from "./views/tasks.js";
 import * as adminTasks from "./views/admin-tasks.js";
 import * as adminGrades from "./views/admin-grades.js";
@@ -148,6 +149,7 @@ function notConfigured() {
 
 applyTheme(savedThemeId());
 startMediaResume();
+startUpdateCheck();
 
 // تطبيق قابل للتثبيت: عامل الخدمة يحفظ الواجهة والصور على الجهاز (في النسخة المنشورة فقط)
 if ("serviceWorker" in navigator && import.meta.env.PROD) {
