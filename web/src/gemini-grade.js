@@ -151,7 +151,8 @@ export async function gradeWithGemini(task, sub, pdfBase64 = null, fileType = "a
       if (wait) await new Promise((r) => setTimeout(r, wait));
       // مهلة قصوى: لا يبقى التسليم معلّقاً إن تأخر Gemini أو انقطع الاتصال
       const ctl = new AbortController();
-      const timer = setTimeout(() => ctl.abort(), 60_000);
+      // الملفات والفيديو تحتاج وقتاً أطول من النص
+      const timer = setTimeout(() => ctl.abort(), pdfBase64 || video ? 150_000 : 75_000);
       res = await fetch(`https://generativelanguage.googleapis.com/v1beta/models/${encodeURIComponent(model)}:generateContent`, {
         signal: ctl.signal,
         method: "POST",
@@ -159,9 +160,12 @@ export async function gradeWithGemini(task, sub, pdfBase64 = null, fileType = "a
         body: payload,
       })
         .catch((err) => {
-          throw err?.name === "AbortError" ? new Error("تأخر Gemini أكثر من دقيقة. حاول مرة أخرى بعد قليل.") : new Error("تعذّر الاتصال بـ Gemini. تحقق من الإنترنت.");
+          if (err?.name === "AbortError") return { status: 599, timedOut: true, json: async () => ({}) };
+          throw new Error("تعذّر الاتصال بـ Gemini. تحقق من الإنترنت.");
         })
         .finally(() => clearTimeout(timer));
+      // التأخر الطويل: ننتقل مباشرة إلى النموذج الأخف (أسرع) بدل الانتظار مرة أخرى
+      if (res.timedOut) continue attempts;
       if (![500, 502, 503, 504].includes(res.status)) break attempts;
     }
   }
@@ -175,6 +179,7 @@ export async function gradeWithGemini(task, sub, pdfBase64 = null, fileType = "a
     if (res.status === 400 && /API key/i.test(msg)) throw new Error("مفتاح Gemini غير صالح. انسخه من جديد من Google AI Studio.");
     if (video && res.status === 400) throw new Error("تعذّر على Gemini مشاهدة الفيديو. تأكد أنه «عام» على YouTube، أو صحّحه يدوياً.");
     if (res.status === 404) throw new Error(`النموذج «${geminiModel()}» غير متاح. اكتب اسم نموذج آخر في الإعدادات.`);
+    if (res.timedOut) throw new Error("تأخر Gemini في تصحيح هذا التسليم؛ سيُعاد تلقائياً في الجولة التالية.");
     if (res.status >= 500) throw new Error("Gemini مشغول الآن (ضغط مؤقت لدى Google). سيُعاد التصحيح تلقائياً بعد قليل.");
     throw new Error(`تعذّر التصحيح الآلي (${res.status}). ${msg}`.trim());
   }

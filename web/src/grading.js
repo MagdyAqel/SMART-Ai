@@ -73,7 +73,7 @@ export async function gradePending(onProgress = () => {}) {
     // الأقدم أولاً، والفيديوهات التي ليست على YouTube لا تُصحَّح آلياً
     // التسليم الذي فشل تصحيحه لسبب يخصه (gradeError) لا يُعاد آلياً، بل من زره في بطاقته
     // الأخطاء المؤقتة (ضغط Gemini 5xx) تُعاد تلقائياً؛ الأخطاء الخاصة بالتسليم تنتظر زرها
-    const transient = (e) => /مشغول|50\d|high demand|overloaded/i.test(String(e || ""));
+    const transient = (e) => /مشغول|تأخر|50\d|high demand|overloaded/i.test(String(e || ""));
     pending = all.filter((s) => s.status === "submitted" && (!s.gradeError || transient(s.gradeError)) && (!s.link || youtubeUrl(s.link))).reverse();
     grader.total = pending.length;
     for (const s of pending) {
@@ -86,7 +86,8 @@ export async function gradePending(onProgress = () => {}) {
       } catch (err) {
         // حدّ الاستخدام أو الاتصال أو المفتاح: نتوقف ونعيد لاحقاً. غير ذلك يخص هذا التسليم: نسجّله ونكمل
         const msg = String(err?.message || err);
-        if (/حدّ|الاتصال|تأخر|المفتاح|مفتاح|النموذج|مشغول|Firebase|permission|صلاحية/i.test(msg)) {
+        // يوقف الجولة كلها: حدّ الاستخدام، أو الاتصال، أو المفتاح/النموذج، أو الصلاحيات
+        if (/حدّ|الاتصال|المفتاح|مفتاح|النموذج|Firebase|permission|صلاحية/i.test(msg)) {
           error = err;
           break;
         }
