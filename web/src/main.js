@@ -171,6 +171,7 @@ if (!isConfigured) {
     state.quiz = null;
     state.settings = null;
     if (!user) {
+      state.pendingName = null;
       stopActivity();
       stopAutoGrader();
       state.isAdmin = false;

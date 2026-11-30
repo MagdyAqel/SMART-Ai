@@ -1051,3 +1051,8 @@ input[type="search"] { padding: 0.45rem 0.7rem; border: 1px solid var(--border);
   display: flex; flex-wrap: wrap; gap: 8px 14px; align-items: center; justify-content: center; padding: 10px 16px; border-radius: 14px;
   background: var(--text); color: var(--surface); box-shadow: 0 8px 30px rgb(0 0 0 / 0.25); font-size: 0.92rem; }
 .drop.small-drop { padding: 12px; min-height: 0; }
+
+/* بحث وفلترة التسليمات في صفحة التصحيح */
+.grade-filter { display: flex; flex-wrap: wrap; gap: 8px 10px; align-items: center; position: sticky; top: 0; z-index: 5; }
+.grade-filter input[type="search"] { flex: 1 1 240px; min-width: 0; }
+.grade-filter select { flex: 0 1 220px; min-width: 0; padding: 0.45rem 0.6rem; border: 1px solid var(--border); border-radius: 10px; background: var(--surface); color: var(--text); }

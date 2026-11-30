@@ -49,6 +49,7 @@ export async function loadProgress(user) {
     // التسجيل الذاتي مغلق: الحساب لم ينشئه المشرف، فلا يُنشأ له ملف
     if (auth.signup === false) throw { code: "app/not-invited" };
     state.progress = emptyProgress(state.pendingName || user.displayName || user.email?.split("@")[0] || "متدرب");
+    state.pendingName = null; // الاسم المكتوب عند التسجيل يخص هذا الحساب وحده
     state.progress.email = email;
     await setDoc(ref, { ...state.progress, createdAt: serverTimestamp(), updatedAt: serverTimestamp() });
   }

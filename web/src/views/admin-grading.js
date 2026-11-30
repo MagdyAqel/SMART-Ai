@@ -104,9 +104,48 @@ export async function render(el, _params, qs) {
     </details>
     ${
       list.length
-        ? list.map((s, i) => card(s, i, taskOf(courses, s), key)).join("")
+        ? `${list.length > 1 ? filterBar(list, courses, tab) : ""}<div id="cards">${list.map((s, i) => card(s, i, taskOf(courses, s), key)).join("")}</div>
+          <p class="muted" id="f-empty" hidden>لا نتائج تطابق البحث.</p>`
         : `<div class="card"><p class="muted">${{ graded: "لا مهام مصحّحة بعد.", flagged: "لا تسليمات معلَّمة للمراجعة. ✓", sample: "راجعتَ كل التصحيحات. ✓", pending: "لا مهام بانتظار التصحيح. 🎉" }[tab]}</p></div>`
     }`;
+
+  // ---- البحث والفلترة (يبقى الاختيار عند إعادة عرض الصفحة بعد التصحيح)
+  const fq = el.querySelector("#f-q");
+  if (fq) {
+    const fs = el.querySelector("#f-skill");
+    const fr = el.querySelector("#f-res");
+    const saved = (() => {
+      try {
+        return JSON.parse(sessionStorage.getItem("smart-ai:grade-filter") || "{}");
+      } catch {
+        return {};
+      }
+    })();
+    fq.value = saved.q || "";
+    if ([...fs.options].some((o) => o.value === saved.skill)) fs.value = saved.skill || "";
+    if (fr) fr.value = saved.res || "";
+    const apply = () => {
+      const words = fq.value.trim().toLowerCase().split(/\s+/).filter(Boolean);
+      let n = 0;
+      const cards = el.querySelectorAll("#cards .grade-card");
+      cards.forEach((c) => {
+        const ok = words.every((w) => c.dataset.q.includes(w)) && (!fs.value || c.dataset.skill === fs.value) && (!fr?.value || c.dataset.res === fr.value);
+        c.hidden = !ok;
+        if (ok) n++;
+      });
+      el.querySelector("#f-count").textContent = `${ar(n)} من ${ar(cards.length)}`;
+      el.querySelector("#f-empty").hidden = n > 0;
+      try {
+        sessionStorage.setItem("smart-ai:grade-filter", JSON.stringify({ q: fq.value, skill: fs.value, res: fr?.value || "" }));
+      } catch {
+        /* لا تخزين */
+      }
+    };
+    fq.addEventListener("input", apply);
+    fs.addEventListener("change", apply);
+    fr?.addEventListener("change", apply);
+    apply();
+  }
 
   // ---- خادم التصحيح الفوري
   const gForm = el.querySelector("#grader-form");
@@ -380,10 +419,32 @@ export async function render(el, _params, qs) {
   };
 }
 
+/** شريط البحث والفلترة: بالاسم أو المهمة، وبالمهارة، وبالنتيجة. */
+function filterBar(list, courses, tab) {
+  const skills = [...new Set(list.map((s) => s.courseId))]
+    .map((id) => courses.find((c) => c.id === id))
+    .filter(Boolean)
+    .sort((a, b) => (a.order ?? 0) - (b.order ?? 0));
+  return `<div class="card grade-filter" role="search">
+    <input id="f-q" type="search" placeholder="🔎 ابحث باسم المتدرب أو المهمة أو الدرس" aria-label="بحث في التسليمات" />
+    <select id="f-skill" aria-label="المهارة"><option value="">كل المهارات</option>${skills
+      .map((c) => `<option value="${esc(c.id)}">${esc(c.title)}</option>`)
+      .join("")}</select>
+    ${
+      tab === "pending"
+        ? ""
+        : `<select id="f-res" aria-label="النتيجة"><option value="">كل النتائج</option><option value="passed">ناجح</option><option value="failed">لم يجتز</option><option value="zero">صفر (تعذّر التصحيح)</option></select>`
+    }
+    <span class="muted small" id="f-count" role="status"></span>
+  </div>`;
+}
+
 /** بطاقة تسليم: المحتوى، ونتيجة المصحّح الآلي لكل معيار (أو حالة الانتظار). */
 function card(s, i, { c, l, t }, key) {
   const rubric = t?.rubric || [];
-  return `<section class="card grade-card" data-i="${i}">
+  const res = s.status !== "graded" ? "pending" : s.gradeFailed ? "zero" : s.passed ? "passed" : "failed";
+  const q = [s.name, t?.title, l?.title, c?.title].filter(Boolean).join(" ").toLowerCase();
+  return `<section class="card grade-card" data-i="${i}" data-q="${esc(q)}" data-skill="${esc(s.courseId)}" data-res="${res}">
     <div class="row wrap between">
       <div><b>${esc(s.name || "متدرب")}</b> <span class="muted small">· ${esc(when(s.createdAt))}</span></div>
       ${
