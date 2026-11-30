@@ -92,7 +92,6 @@ export async function render(el) {
     };
   });
 
-  const top = [...rows].sort((a, b) => b.progress - a.progress || b.activeSeconds - a.activeSeconds).slice(0, 10);
 
   el.innerHTML = `
     <a class="back" href="#/admin">→ لوحة التحكم</a>
@@ -135,17 +134,72 @@ export async function render(el) {
       ${taskBySkill.length ? table(["المهارة", "المهام"], taskBySkill.map((s) => [s.label, s.value])) : ""}
     </section>
 
-    <section class="card">
-      <h2>الأعلى تقدّماً</h2>
+    <section class="card" id="learners">
+      <div class="row wrap between"><h2 id="lr-title">المتدربون</h2><span class="muted small" id="lr-count" role="status"></span></div>
+      <div class="grade-filter lr-filter" role="search">
+        <select id="lr-view" aria-label="العرض">
+          <option value="top">الأعلى تقدّماً (١٠)</option>
+          <option value="bottom">الأقل تقدّماً (١٠): يحتاجون متابعة</option>
+          <option value="all">الجميع</option>
+        </select>
+        <select id="lr-sort" aria-label="الترتيب">
+          <option value="progress">ترتيب حسب التقدّم</option>
+          <option value="skills">حسب المهارات المجتازة</option>
+          <option value="visits">حسب مرات الفتح</option>
+          <option value="active">حسب مدة النشاط</option>
+          <option value="name">حسب الاسم</option>
+        </select>
+        <input id="lr-q" type="search" placeholder="🔎 ابحث بالاسم أو البريد" aria-label="بحث عن متدرب" />
+      </div>
       <div class="table-wrap"><table class="data-table">
-        <thead><tr><th>المتدرب</th><th>التقدّم</th><th>المهارات</th><th>مرات الفتح</th><th>النشاط</th></tr></thead>
-        <tbody>${top
-          .map(
-            (r) => `<tr><td>${esc(r.name)}</td><td>${ar(r.progress)}%</td><td>${ar(r.skillsPassed)}/${ar(r.totalSkills)}</td><td>${ar(r.visits)}</td><td>${duration(r.activeSeconds)}</td></tr>`,
-          )
-          .join("") || `<tr><td colspan="5" class="muted">لا متدربين بعد.</td></tr>`}</tbody>
+        <thead><tr><th>#</th><th>المتدرب</th><th>التقدّم</th><th>المهارات</th><th>مرات الفتح</th><th>النشاط</th></tr></thead>
+        <tbody id="lr-body"></tbody>
       </table></div>
     </section>`;
 
   el.querySelector("#export").addEventListener("click", () => exportUsers(rows, courses));
+
+  // جدول المتدربين: الأعلى تقدّماً، أو الأقل تقدّماً، أو الجميع، مع ترتيب وبحث (يبقى الاختيار على الجهاز)
+  const vSel = el.querySelector("#lr-view");
+  const sSel = el.querySelector("#lr-sort");
+  const qIn = el.querySelector("#lr-q");
+  try {
+    const saved = JSON.parse(localStorage.getItem("smart-ai:report-learners") || "{}");
+    if (saved.view) vSel.value = saved.view;
+    if (saved.sort) sSel.value = saved.sort;
+  } catch {
+    /* لا تخزين */
+  }
+  const SORT = {
+    progress: (a, b) => b.progress - a.progress || b.activeSeconds - a.activeSeconds,
+    skills: (a, b) => b.skillsPassed - a.skillsPassed || b.progress - a.progress,
+    visits: (a, b) => b.visits - a.visits,
+    active: (a, b) => b.activeSeconds - a.activeSeconds,
+    name: (a, b) => String(a.name).localeCompare(String(b.name), "ar"),
+  };
+  const paint = () => {
+    const q = qIn.value.trim().toLowerCase();
+    let list = rows.filter((r) => !q || String(r.name).toLowerCase().includes(q) || String(r.email).toLowerCase().includes(q));
+    const byProgress = [...list].sort(SORT.progress);
+    if (!q && vSel.value === "top") list = byProgress.slice(0, 10);
+    else if (!q && vSel.value === "bottom") list = byProgress.reverse().slice(0, 10);
+    list = [...list].sort(vSel.value === "bottom" && sSel.value === "progress" && !q ? (a, b) => -SORT.progress(a, b) : SORT[sSel.value]);
+    el.querySelector("#lr-title").textContent = q ? "نتائج البحث" : { top: "الأعلى تقدّماً", bottom: "الأقل تقدّماً", all: "كل المتدربين" }[vSel.value];
+    el.querySelector("#lr-count").textContent = `${ar(list.length)} من ${ar(rows.length)} متدرباً`;
+    el.querySelector("#lr-body").innerHTML =
+      list
+        .map(
+          (r, i) => `<tr><td class="muted">${ar(i + 1)}</td><td>${esc(r.name)}${r.banned ? ' <span class="tag d3">محظور</span>' : ""}</td><td>${ar(r.progress)}%</td><td>${ar(r.skillsPassed)}/${ar(r.totalSkills)}</td><td>${ar(r.visits)}</td><td>${duration(r.activeSeconds)}</td></tr>`,
+        )
+        .join("") || `<tr><td colspan="6" class="muted">${rows.length ? "لا نتائج." : "لا متدربين بعد."}</td></tr>`;
+    try {
+      localStorage.setItem("smart-ai:report-learners", JSON.stringify({ view: vSel.value, sort: sSel.value }));
+    } catch {
+      /* لا تخزين */
+    }
+  };
+  vSel.addEventListener("change", paint);
+  sSel.addEventListener("change", paint);
+  qIn.addEventListener("input", paint);
+  paint();
 }
