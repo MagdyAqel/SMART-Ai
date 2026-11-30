@@ -318,7 +318,13 @@ export async function render(el, { courseId, lessonId, taskId }) {
       clearDraft(state.user.uid, key);
       mForm.querySelector(".draft-note")?.remove();
       instantGrade(ref);
+      // نُبقي طريقة التسليم نفسها بعد تفريغ النموذج، ونُظهر خاناتها هي (لا خانات طريقة أخرى)
+      const keep = mode;
       mForm.reset();
+      const r = mForm.querySelector(`input[name=how][value="${keep}"]`);
+      if (r) r.checked = true;
+      applyHow();
+      mForm.querySelectorAll(".file-chip").forEach((c) => (c.hidden = true));
       toast("سُلّمت المهمة، وسيصحّحها المصحّح الآلي.", "success");
       showMine();
     } catch (er) {
