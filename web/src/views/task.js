@@ -51,6 +51,15 @@ export async function render(el, { courseId, lessonId, taskId }) {
   const modes = T === "image" ? ["up"] : T === "video" ? ["link"] : T === "file" ? ["up", "link"] : T === "written" || T === "prompt" ? ["text", "up"] : ["text"];
   const upLabel = T === "image" ? "🖼️ أرفع الصورة" : T === "file" ? "📎 أرفع الملف مباشرة" : T === "prompt" ? "📄 أرفع النتيجة PDF أو صورة" : "📄 أرفع ملف PDF";
   const LABEL = { text: "✍️ أكتب هنا", up: upLabel, link: "▶️ رابط YouTube عام" };
+  // الأمر قبل التحسين وبعده في خانتين منفصلتين، حتى يعرف المصحّح أيهما الأول وأيهما المحسّن
+  const promptFields = (first = "١. الأمر الأول الذي كتبته") => `
+      <label class="field">${first}
+        <textarea name="p1" rows="5" maxlength="4000" placeholder="الأمر كما كتبته أول مرة"></textarea>
+      </label>
+      <label class="field">٢. التحسين: الأمر بعد التحسين، أو طلب التحسين الذي أرسلته في المحادثة
+        <textarea name="p2" rows="4" maxlength="4000" placeholder="مثال: «أعد صياغته لطلاب الصف الرابع، وأضف مثالاً من الحياة»"></textarea>
+      </label>
+      <p class="muted small">إن طلبت المهمة تحسين الأمر فاكتب التحسين في الخانة الثانية؛ وإلا فاتركها فارغة.</p>`;
   /** نموذج التسليم حسب نوع المهمة. */
   const manualForm = () => `<form class="card form" id="manual-form" novalidate>
       <h2>📤 سلّم مهمتك</h2>
@@ -77,9 +86,14 @@ export async function render(el, { courseId, lessonId, taskId }) {
               ${T === "file" ? `<p class="muted small">عرض تقديمي أو مستند؟ احفظه بصيغة PDF (ملف ← حفظ باسم ← PDF) ثم ارفعه.</p>` : ""}
               ${T === "prompt" ? `<p class="muted small">نتيجة فيها جدول؟ من ChatGPT أو Gemini: انسخها إلى مستند Word أو Google Docs ثم احفظه PDF، أو التقط صورة للشاشة.</p>` : ""}
               <div class="file-chip" hidden></div>
-              <label class="field">${T === "image" ? "وصف قصير لعملك" : T === "prompt" ? "الأمر الذي كتبته للأداة" : "ملاحظة للمدرّب (اختيارية)"}
-                <textarea name="note" rows="${T === "prompt" ? 6 : 3}" maxlength="${T === "prompt" ? 8000 : 2000}" placeholder="${T === "image" ? "ماذا صمّمت؟ وبأي أداة؟ وما الذي عدّلته؟" : T === "prompt" ? "الصق هنا الأمر الذي كتبته، والملف أعلاه فيه نتيجة الأداة" : "مثلاً: الصف الذي طبّقت فيه"}"></textarea>
-              </label>
+              ${T === "prompt" ? promptFields() : T === "image" ? promptFields("١. الأمر الذي كتبته لتوليد الصورة (إن استخدمت أداة ذكاء اصطناعي)") : ""}
+              ${
+                T === "prompt"
+                  ? ""
+                  : `<label class="field">${T === "image" ? "وصف قصير لعملك (اختياري)" : "ملاحظة للمدرّب (اختيارية)"}
+                <textarea name="note" rows="3" maxlength="2000" placeholder="${T === "image" ? "ماذا صمّمت؟ وبأي أداة؟ وما الذي عدّلته؟" : "مثلاً: الصف الذي طبّقت فيه"}"></textarea>
+              </label>`
+              }
             </div>`
           : ""
       }
@@ -106,10 +120,12 @@ export async function render(el, { courseId, lessonId, taskId }) {
       }
       ${
         modes.includes("text")
-          ? `<div data-how="text" hidden><label class="field">${isPrompt ? "الأمر الذي كتبته" : "إجابتك (التقرير)"}
-              <textarea name="answer" rows="${isPrompt ? 7 : 12}" maxlength="8000"></textarea>
-            </label>
-            ${isPrompt ? `<label class="field">نتيجة الأداة (الصقها كما ظهرت)<textarea name="output" rows="8" maxlength="8000"></textarea></label>` : ""}</div>`
+          ? `<div data-how="text" hidden>${
+              isPrompt
+                ? promptFields()
+                : `<label class="field">إجابتك (التقرير)<textarea name="answer" rows="12" maxlength="8000"></textarea></label>`
+            }
+            ${isPrompt ? `<label class="field">٣. نتيجة الأداة (الصقها كما ظهرت، بعد التحسين)<textarea name="output" rows="8" maxlength="8000"></textarea></label>` : ""}</div>`
           : ""
       }
       <p class="form-error" role="alert"></p>
@@ -233,7 +249,7 @@ export async function render(el, { courseId, lessonId, taskId }) {
   const applyHow = () => mForm?.querySelectorAll("[data-how]").forEach((n) => (n.hidden = n.dataset.how !== how()));
   mForm?.querySelectorAll("input[name=how]").forEach((r) => r.addEventListener("change", applyHow));
   // المسودة: تُستعاد عند العودة، وتُحفظ مع كل تعديل (لا تضيع بالانتقال إلى ChatGPT ثم الرجوع)
-  const FIELDS = ["answer", "output", "note", "link"];
+  const FIELDS = ["answer", "output", "note", "link", "p1", "p2"];
   const fieldsOf = () => {
     const d = { how: how() };
     mForm.querySelectorAll("textarea, input[name=link]").forEach((f) => {
@@ -281,13 +297,23 @@ export async function render(el, { courseId, lessonId, taskId }) {
     const mode = how();
     const planFile = mode === "link" ? mForm.planfile?.files?.[0] || null : null;
     const pdf = mode === "up" ? mForm.pdf.files[0] : planFile;
-    const answer = (mode === "up" ? mForm.note.value : mForm.querySelector(`[data-how=${mode}] [name=answer]`)?.value || "").trim();
+    // الإجابة: الأمر الأول والتحسين بعناوين واضحة (للمصحّح والمدرّب)، ثم الملاحظة أو الإجابة المكتوبة
+    const box = mForm.querySelector(`[data-how=${mode}]`);
+    const val = (n) => (box?.querySelector(`[name=${n}]`)?.value || "").trim();
+    const p1 = val("p1");
+    const p2 = val("p2");
+    const rest = val("note") || val("answer");
+    const answer = [
+      p1 && `الأمر الأول (قبل التحسين):\n${p1}`,
+      p2 && `التحسين (الأمر بعد التحسين أو طلب التحسين):\n${p2}`,
+      rest && (p1 || p2 ? `ملاحظة:\n${rest}` : rest),
+    ].filter(Boolean).join("\n\n");
     const output = (mForm.output?.value || "").trim();
     const link = (mForm.link?.value || "").trim();
     if (mode === "up") {
       const problem = checkPdf(pdf, upAllow);
       if (problem) return (err.textContent = problem);
-      if (isPrompt && answer.length < 10) return (err.textContent = "اكتب الأمر الذي استخدمته في الخانة تحت الملف.");
+      if (isPrompt && p1.length < 10) return (err.textContent = "اكتب الأمر الأول الذي استخدمته في الخانة تحت الملف.");
     } else if (mode === "link") {
       if (!/^https:\/\/\S+$/.test(link)) return (err.textContent = "ضع رابطاً صحيحاً يبدأ بـ https://");
       // التسليم إما رفع مباشر وإما فيديو عام على YouTube؛ لا روابط أخرى
@@ -300,7 +326,8 @@ export async function render(el, { courseId, lessonId, taskId }) {
       if (T === "video" && answer.length < 60 && !planFile)
         return (err.textContent = "اكتب خطة العمل (المشاهد وما يُقال في كل مشهد) في الخانة تحت الرابط، أو أرفقها ملفاً. معيار «خطة المشاهد» يُقيَّم منها.");
     } else {
-      if (answer.length < 30) return (err.textContent = "الإجابة قصيرة جداً، اكتب 30 حرفاً على الأقل.");
+      if (isPrompt && p1.length < 10) return (err.textContent = "اكتب الأمر الأول الذي كتبته للأداة.");
+      if (!isPrompt && answer.length < 30) return (err.textContent = "الإجابة قصيرة جداً، اكتب 30 حرفاً على الأقل.");
       if (isPrompt && output.length < 10) return (err.textContent = "الصق نتيجة الأداة كذلك.");
     }
     const btn = mForm.querySelector("[type=submit]");
