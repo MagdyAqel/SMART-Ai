@@ -55,7 +55,7 @@ const routes = [
   { re: /^\/admin\/grades$/, view: adminGrades, nav: "admin", admin: true },
   { re: /^\/admin$/, view: admin, nav: "admin", admin: true },
   { re: /^\/admin\/users$/, view: adminUsers, nav: "admin", admin: true },
-  { re: /^\/admin\/reports$/, view: adminReports, nav: "admin", admin: true },
+  { re: /^\/admin\/reports$/, view: adminReports, nav: "reports", admin: true },
   { re: /^\/admin\/grading$/, view: adminGrading, nav: "admin", admin: true },
   { re: /^\/admin\/course\/([\w-]+)$/, view: adminCourse, nav: "admin", admin: true, keys: ["courseId"] },
 ];
@@ -69,6 +69,7 @@ const NAV = [
   { id: "certificate", href: "/certificate", icon: "🎓", label: "شهادتي" },
   { id: "generate", href: "/generate", icon: "✨", label: "اختبار ذكي", ai: true },
   { id: "tutor", href: "/tutor", icon: "🤖", label: "المدرّب", ai: true },
+  { id: "reports", href: "/admin/reports", icon: "📊", label: "التقارير", admin: true },
   { id: "admin", href: "/admin", icon: "🛠️", label: "الإدارة", admin: true },
 ];
 

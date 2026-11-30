@@ -1,68 +1,98 @@
 import { callGenerateCourse } from "../firebase.js";
 import { doc, setDoc } from "firebase/firestore";
 import { FREE_PLAN, db } from "../firebase.js";
-import { loadCourses, loadSettings, resultView } from "../store.js";
+import { loadCourses, loadSettings, resultView, taskHidden, taskKey } from "../store.js";
+import { loadAllUsers } from "../admin-data.js";
+import { loadSubmissions } from "../grading.js";
 import { ar, errorMessage, esc, go, spinner, toast } from "../ui.js";
 import { STRICTNESS } from "../gemini-grade.js";
 
 export async function render(el) {
   el.innerHTML = spinner();
   const [courses, settings] = await Promise.all([loadCourses(true), loadSettings(true)]);
+  // أرقام حيّة لبطاقات الأقسام (لا تمنع عرض الصفحة إن تعذّر أحدها)
+  const [usersR, subsR] = await Promise.allSettled([loadAllUsers(), loadSubmissions()]);
+  const users = usersR.status === "fulfilled" ? usersR.value : null;
+  const subs = subsR.status === "fulfilled" ? subsR.value : null;
+  const pending = subs?.filter((x) => x.status === "submitted").length ?? null;
+  const flagged = subs?.filter((x) => x.flagged && !x.reviewed).length ?? 0;
+  const graded = subs?.filter((x) => x.status === "graded") || [];
+  const avg = graded.length ? Math.round(graded.reduce((a, x) => a + (Number(x.pct) || 0), 0) / graded.length) : null;
+  const live = courses.filter((c) => !c.comingSoon);
+  const allTasks = live.flatMap((c) => (c.lessons || []).flatMap((l) => (l.tasks || []).map((t) => taskKey(c.id, l.id, t.id))));
+  const activeTasks = allTasks.filter((k) => !taskHidden(settings, k)).length;
+  const learners = users ? users.filter((u) => !u.banned).length : null;
+  const num = (v) => (v == null ? "—" : ar(v));
+
+  const tile = (href, icon, title, desc, stat, note = "", alert = false) => `
+    <a class="admin-tile ${alert ? "alert" : ""}" ${href.startsWith("#/") ? `href="${href}"` : `href="#/admin" data-scroll="${href.slice(1)}"`}>
+      <span class="tile-icon" aria-hidden="true">${icon}</span>
+      <span class="tile-body"><b>${title}</b><span class="muted small">${desc}</span></span>
+      <span class="tile-stat"><b>${stat}</b>${note ? `<span>${note}</span>` : ""}</span>
+    </a>`;
+
   el.innerHTML = `
-    <h1 class="page-title">🛠️ لوحة التحكم</h1>
-    <p class="muted small">إصدار المنصة المنشور: <b dir="ltr">${esc(__BUILD__.sha)}</b> · بُني في ${esc(new Date(__BUILD__.at).toLocaleString("ar-EG", { dateStyle: "medium", timeStyle: "short" }))}</p>
-    <nav class="row wrap admin-links" aria-label="أقسام الإدارة">
-      <a class="btn primary" href="#/admin/users">👥 المستخدمون وخيارات الدخول</a>
-      <a class="btn" href="#/admin/grading">✅ تصحيح المهام</a>
-      <a class="btn" href="#/admin/tasks">📌 إدارة المهام</a>
-      <a class="btn" href="#/admin/grades">📋 درجات المهام</a>
-      <a class="btn" href="#/admin/reports">📊 التقارير</a>
+    <header class="admin-head">
+      <h1 class="page-title">🛠️ لوحة التحكم</h1>
+      <p class="muted small">إصدار المنصة المنشور: <b dir="ltr">${esc(__BUILD__.sha)}</b> · بُني في ${esc(new Date(__BUILD__.at).toLocaleString("ar-EG", { dateStyle: "medium", timeStyle: "short" }))}</p>
+    </header>
+    <nav class="admin-tiles" aria-label="أقسام الإدارة">
+      ${tile("#/admin/users", "👥", "المستخدمون", "إضافة واستيراد، وخيارات الدخول، والحظر", num(learners), "متدرباً")}
+      ${tile("#/admin/grading", "✅", "تصحيح المهام", "المصحّح الآلي، والمراجعة، والتصحيح الفوري", num(pending), flagged ? `بانتظار التصحيح · 🚩 ${ar(flagged)} للمراجعة` : "بانتظار التصحيح", Boolean(pending || flagged))}
+      ${tile("#/admin/grades", "📋", "درجات المهام", "درجة كل متدرب في كل مهمة، وتصدير Excel", avg == null ? "—" : `${ar(avg)}٪`, "متوسط الدرجات")}
+      ${tile("#/admin/reports", "📊", "التقارير", "التقدّم والنشاط والمهارات المنجزة بالرسوم", num(graded.length), "مهمة مصحّحة")}
+      ${tile("#/admin/tasks", "📌", "إدارة المهام", "حذف مهمة عن المتعلمين أو استرجاعها", `${ar(activeTasks)}/${ar(allTasks.length)}`, "مهمة فعّالة")}
+      ${tile("#skills", "📚", "المهارات", "محتوى المهارات وتعديلها", num(live.length), "مهارة")}
     </nav>
-    <form class="card form" id="settings-form">
-      <h2>⚙️ الانتقال بين المهارات</h2>
-      <div class="grid-2 tight">
-        <label class="field">نسبة النجاح في الاختبار البعدي للانتقال (%)
-          <input type="number" name="passScore" min="1" max="100" required value="${settings.passScore}" />
-        </label>
-        <label class="check"><input type="checkbox" name="sequential" ${settings.sequential !== false ? "checked" : ""} /> الانتقال متسلسل: لا تُفتح المهارة إلا بعد اجتياز السابقة</label>
+
+    <form id="settings-form" class="settings-form">
+      <h2 class="section-title">⚙️ الإعدادات</h2>
+      <div class="settings-grid">
+        <section class="card setting-card">
+          <h3>🧭 الانتقال بين المهارات</h3>
+          <label class="field">نسبة النجاح في الاختبار البعدي (%)
+            <input type="number" name="passScore" min="1" max="100" required value="${settings.passScore}" />
+          </label>
+          <label class="check"><input type="checkbox" name="sequential" ${settings.sequential !== false ? "checked" : ""} /> انتقال متسلسل: لا تُفتح المهارة إلا بعد التي قبلها</label>
+          <p class="setting-label">📌 شرط المهام لفتح المهارة التالية</p>
+          <div class="option-list" role="radiogroup" aria-label="شرط المهام">${[
+            ["off", "لا شرط", "الاختبار البعدي وحده"],
+            ["graded", "تسليم كل المهام", "تُحسب المهمة حين تُسلَّم وتُصحَّح"],
+            ["passed", "اجتياز كل المهام", "٧٠ فأكثر في كل مهمة"],
+          ]
+            .map(([k, label, hint]) => `<label class="opt"><input type="radio" name="requireTasks" value="${k}" ${(settings.requireTasks || "graded") === k ? "checked" : ""} /><span><b>${label}</b><small>${hint}</small></span></label>`)
+            .join("")}</div>
+          <p class="muted small">تنطبق على كل المهارات، إلا مهارة حدّدت لها نسبة خاصة. المهام المحذوفة لا تُحسب.</p>
+        </section>
+
+        <section class="card setting-card">
+          <h3>🎚️ التشديد في تصحيح المهام</h3>
+          <div class="option-list" role="radiogroup" aria-label="مقدار التشديد">${Object.entries(STRICTNESS)
+            .map(([k, v]) => `<label class="opt"><input type="radio" name="strictness" value="${k}" ${(settings.strictness || "hard") === k ? "checked" : ""} /><span><b>${v.label}</b><small>${esc(v.hint)}</small></span></label>`)
+            .join("")}</div>
+          <p class="muted small" id="strict-hint" hidden>${esc((STRICTNESS[settings.strictness] || STRICTNESS.hard).hint)}</p>
+          <p class="muted small">يُطبَّق على كل تصحيح جديد، ويمكن إعادة تصحيح السابق من «تصحيح المهام».</p>
+        </section>
+
+        <section class="card setting-card" id="results-view">
+          <h3>👁️ ما يراه المتعلم من نتيجته</h3>
+          ${[
+            ["total", "الدرجة الكلية من ١٠٠"],
+            ["pass", "حالة النجاح («✓ ناجح» أو «أعد المحاولة»)"],
+            ["criteria", "درجة كل معيار"],
+            ["reasons", "سبب درجة كل معيار"],
+            ["feedback", "ملاحظات المصحّح (التغذية الراجعة)"],
+          ]
+            .map(([k, label]) => `<label class="check"><input type="checkbox" name="rv-${k}" ${resultView(settings)[k] ? "checked" : ""} /> ${label}</label>`)
+            .join("")}
+          <p class="muted small">ما تُخفيه هنا لا يظهر للمتعلم، ويبقى كاملاً عندك في التصحيح والتقارير وExcel.</p>
+        </section>
       </div>
-      <fieldset class="strictness">
-        <legend><b>📌 شرط المهام لفتح المهارة التالية</b> (مع اجتياز الاختبار البعدي)</legend>
-        <div class="seg-toggle" role="radiogroup" aria-label="شرط المهام">${[
-          ["off", "لا شرط"],
-          ["graded", "تسليم كل مهام المهارة"],
-          ["passed", "اجتياز كل مهام المهارة (٧٠+)"],
-        ]
-          .map(([k, label]) => `<label><input type="radio" name="requireTasks" value="${k}" ${(settings.requireTasks || "graded") === k ? "checked" : ""} /> ${label}</label>`)
-          .join("")}</div>
-        <p class="muted small">«تسليم» يعني أن المهمة سُلّمت وصُحّحت (يحدث خلال ثوانٍ مع التصحيح الفوري). المهام التي حذفتها من «إدارة المهام» لا تُحسب.</p>
-      </fieldset>
-      <p class="muted small">تنطبق على كل المهارات، إلا مهارة حدّدت لها نسبة خاصة من محرّرها.</p>
-      <fieldset class="strictness">
-        <legend><b>🎚️ مقدار التشديد في تصحيح المهام</b></legend>
-        <div class="seg-toggle" role="radiogroup" aria-label="مقدار التشديد">${Object.entries(STRICTNESS)
-          .map(([k, v]) => `<label><input type="radio" name="strictness" value="${k}" ${(settings.strictness || "hard") === k ? "checked" : ""} /> ${v.label}</label>`)
-          .join("")}</div>
-        <p class="muted small" id="strict-hint">${esc((STRICTNESS[settings.strictness] || STRICTNESS.hard).hint)}</p>
-        <p class="muted small">يطبّقه المصحّح الآلي على كل تصحيح جديد. التسليمات المصحّحة سابقاً تبقى بدرجاتها، ويمكن إعادة تصحيحها من صفحة «تصحيح المهام».</p>
-      </fieldset>
-      <fieldset class="strictness" id="results-view">
-        <legend><b>👁️ ما يراه المتعلم من نتيجة تصحيح مهامه</b></legend>
-        ${[
-          ["total", "الدرجة الكلية من 100"],
-          ["pass", "حالة النجاح («✓ ناجح» أو «أعد المحاولة»)"],
-          ["criteria", "درجة كل معيار"],
-          ["reasons", "سبب درجة كل معيار"],
-          ["feedback", "ملاحظات المصحّح (التغذية الراجعة)"],
-        ]
-          .map(([k, label]) => `<label class="check"><input type="checkbox" name="rv-${k}" ${resultView(settings)[k] ? "checked" : ""} /> ${label}</label>`)
-          .join("")}
-        <p class="muted small">ما تُخفيه هنا لا يظهر في صفحات المتعلم. وتبقى النتائج كاملة عندك في «تصحيح المهام» والتقارير وملف Excel.</p>
-      </fieldset>
-      <button class="btn primary" type="submit">حفظ الإعدادات</button>
+      <div class="settings-save"><button class="btn primary" type="submit">💾 حفظ الإعدادات</button><span class="muted small">التغييرات تُطبَّق على كل المتعلمين فور الحفظ.</span></div>
     </form>
-    <section class="card">
-      <div class="row wrap between"><h2>المهارات</h2><a class="btn primary small" href="#/admin/course/new">+ مهارة جديدة</a></div>
+
+    <section class="card" id="skills">
+      <div class="row wrap between"><h2>📚 المهارات</h2><a class="btn primary small" href="#/admin/course/new">+ مهارة جديدة</a></div>
       ${
         courses.length
           ? `<ul class="review-list">${courses
@@ -93,6 +123,11 @@ export async function render(el) {
       <p class="muted small">قد يستغرق الإنشاء دقيقة أو أكثر، وتُنشر الدورة مباشرة؛ راجعها بعد إنشائها.</p>
     </form>`;
 
+  // بطاقة «المهارات» تنزل إلى قائمتها في الصفحة نفسها (دون تغيير العنوان)
+  el.querySelector("[data-scroll]")?.addEventListener("click", (e) => {
+    e.preventDefault();
+    el.querySelector(`#${e.currentTarget.dataset.scroll}`)?.scrollIntoView({ behavior: "smooth", block: "start" });
+  });
   const sForm = el.querySelector("#settings-form");
   // سبب كل معيار يظهر داخل جدول المعايير، فلا معنى له إن أُخفي الجدول
   const syncReasons = () => {
