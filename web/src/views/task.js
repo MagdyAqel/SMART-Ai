@@ -219,7 +219,7 @@ export async function render(el, { courseId, lessonId, taskId }) {
                 (v.feedback || x.gradeFailed) && x.feedback ? `<p><b>${x.gradedBy === "ai" ? "🤖 ملاحظات المصحّح الآلي" : "ملاحظات المدرّب"}:</b> ${esc(x.feedback).replace(/\n/g, "<br>")}</p>` : ""
               }</li>`,
             )
-            .join("")}</ul>${list.some((x) => x.status === "graded") ? await nextTaskHtml() : ""}</div>`
+            .join("")}</ul>${await nextTaskHtml()}</div>`
         : "";
       if (list.some((x) => x.status === "graded")) checkAllDone().catch(() => {});
     } catch {}
@@ -387,6 +387,10 @@ export async function render(el, { courseId, lessonId, taskId }) {
       mForm.querySelectorAll(".file-chip").forEach((c) => (c.hidden = true));
       toast("سُلّمت المهمة، وسيصحّحها المصحّح الآلي.", "success");
       showMine();
+      // تحت زر التسليم مباشرة (حيث يقف المتعلم): انتقل إلى المهمة التالية دون انتظار التصحيح
+      mForm.querySelector(".after-submit")?.remove();
+      mForm.querySelector("h2").insertAdjacentHTML("afterend", `<div class="after-submit"><p>✓ سُلّمت مهمتك، وستظهر درجتها في «تسليماتك» أعلى الصفحة. يمكنك الانتقال الآن:</p>${await nextTaskHtml()}</div>`);
+      mForm.querySelector(".after-submit").scrollIntoView({ behavior: "smooth", block: "center" });
     } catch (er) {
       err.textContent = errorMessage(er);
     } finally {

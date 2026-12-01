@@ -1115,3 +1115,6 @@ input[type="search"] { padding: 0.45rem 0.7rem; border: 1px solid var(--border);
 .auth-logo { display: block; width: min(150px, 40vw); height: auto; margin: 0 auto 6px; }
 .auth-hero > h1, .auth-hero > p { text-align: center; }
 .brand-logo { width: 34px; height: auto; vertical-align: middle; }
+.after-submit { scroll-margin: 110px 0 140px; margin: 4px 0 14px; padding: 12px 14px; border-radius: 12px; background: var(--primary-soft); border: 1px solid var(--primary); }
+.after-submit p { margin: 0 0 4px; }
+.after-submit .next-task { margin-top: 6px; padding-top: 0; border-top: 0; }
