@@ -1110,3 +1110,7 @@ input[type="search"] { padding: 0.45rem 0.7rem; border: 1px solid var(--border);
 @keyframes cel-bounce { 50% { transform: translateY(-8px) rotate(-6deg); } }
 @keyframes cel-rise { 0% { transform: translateY(0) rotate(-4deg); } 50% { transform: translateY(-60vh) rotate(5deg); } 100% { transform: translateY(-125vh) rotate(-3deg); } }
 @media (prefers-reduced-motion: reduce) { .celebrate, .celebrate-card, .celebrate-emoji { animation: none; } }
+
+/* الشعار المعتمد: صفحة الدخول والشريط العلوي */
+.auth-logo { display: block; width: min(150px, 40vw); height: auto; margin: 0 0 6px; }
+.brand-logo { width: 34px; height: auto; vertical-align: middle; }
