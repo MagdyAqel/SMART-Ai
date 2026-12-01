@@ -6,7 +6,7 @@ import { dueReviews } from "./engine.js";
 import { loadProgress, state } from "./store.js";
 import { startActivity, stopActivity } from "./activity.js";
 import { startAutoGrader, stopAutoGrader } from "./grading.js";
-import { errorMessage, esc, go } from "./ui.js";
+import { errorMessage, esc, go, toast } from "./ui.js";
 import * as authView from "./views/auth.js";
 import * as dashboard from "./views/dashboard.js";
 import * as courses from "./views/courses.js";
@@ -30,6 +30,7 @@ import * as profile from "./views/profile.js";
 import { paintViewBar } from "./viewas.js";
 import { startMediaResume } from "./media-resume.js";
 import { startUpdateCheck } from "./app-update.js";
+import { lastPlace, rememberPlace } from "./last-place.js";
 import * as tasksView from "./views/tasks.js";
 import * as adminTasks from "./views/admin-tasks.js";
 import * as adminGrades from "./views/admin-grades.js";
@@ -116,10 +117,21 @@ function renderNav(active) {
     .join("");
 }
 
+let resumed = false;
 async function route() {
   // ننتظر تحميل تقدّم المتدرب قبل عرض أي صفحة (أثناء تسجيل الدخول)
   if (!state.user || !state.progress) return;
   const [path, qs] = (location.hash.slice(1) || "/").split("?");
+  // أول عرض بعد فتح المنصة على صفحتها الرئيسية: نعيد المتعلم إلى آخر درس أو مهمة كان فيها
+  if (!resumed) {
+    resumed = true;
+    const last = !state.viewAs && path === "/" && lastPlace(state.user.uid);
+    if (last) {
+      toast("عدنا بك إلى حيث توقفت");
+      return go(last.path);
+    }
+  }
+  if (!state.viewAs) rememberPlace(state.user.uid, path);
   const match = routes.map((r) => ({ r, m: path.match(r.re) })).find((x) => x.m);
   if (!match || (match.r.admin && !state.isAdmin) || (match.r.ai && FREE_PLAN)) return go("/");
   const params = Object.fromEntries((match.r.keys || []).map((k, i) => [k, decodeURIComponent(match.m[i + 1])]));
@@ -166,6 +178,7 @@ if (!isConfigured) {
     cleanup = null;
     state.user = user;
     state.viewAs = null;
+    resumed = false;
     paintViewBar();
     state.progress = null;
     state.courses = null;

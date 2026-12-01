@@ -1,4 +1,5 @@
 import { tourVideoHtml } from "../tour-video.js";
+import { lastLesson } from "../last-place.js";
 import { courseCompletion, dueReviews, levelProgress, mastery, recommendNext } from "../engine.js";
 import { loadCourses, loadLeaderboard, loadSettings, skillLabels, skillStatuses, state } from "../store.js";
 import { ar, esc, progressBar, spinner } from "../ui.js";
@@ -19,7 +20,7 @@ export async function render(el) {
   const p = state.progress;
   const lvl = levelProgress(p.xp);
   const due = dueReviews(p.review, Date.now()).length;
-  const rec = recommendNext(courses, p);
+  const rec = recommendNext(courses, p, state.viewAs ? null : lastLesson(state.user.uid));
   const mastered = Object.values(p.skills).filter((s) => mastery(s) >= 80).length;
   const skills = Object.entries(p.skills)
     .map(([id, s]) => ({ id, label: labels[id] || id, m: mastery(s), attempts: s.attempts }))

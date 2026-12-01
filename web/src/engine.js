@@ -165,11 +165,21 @@ export function courseCompletion(course, progress) {
 
 /**
  * يوصي بالخطوة التالية:
- * 1) درس متعثّر (مهارة جُرّبت وإتقانها أقل من 50%) لإعادته،
+ * 0) متابعة المهارة التي كان يدرسها آخر مرة (last من last-place.js)،
+ * 1) وإلا درس متعثّر (مهارة جُرّبت وإتقانها أقل من 50%) لإعادته،
  * 2) وإلا الدرس التالي في دورة بدأها المتدرب،
  * 3) وإلا أول درس في أول دورة لم تكتمل.
  */
-export function recommendNext(courses, progress) {
+export function recommendNext(courses, progress, last = null) {
+  // 0) المهارة التي كان يدرسها آخر مرة: الدرس نفسه إن لم يكمله، وإلا التالي فيها
+  const lastCourse = last && courses.find((c) => c.id === last.courseId);
+  if (lastCourse) {
+    const i = lastCourse.lessons.findIndex((l) => l.id === last.lessonId);
+    const pending = [...lastCourse.lessons.slice(Math.max(0, i)), ...lastCourse.lessons.slice(0, Math.max(0, i))].find(
+      (l) => !progress.completed[lessonKey(lastCourse.id, l.id)],
+    );
+    if (pending) return { course: lastCourse, lesson: pending, reason: "continue" };
+  }
   let weakest = null;
   for (const course of courses) {
     for (const lesson of course.lessons) {
