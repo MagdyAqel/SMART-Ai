@@ -1091,3 +1091,22 @@ input[type="search"] { padding: 0.45rem 0.7rem; border: 1px solid var(--border);
   padding: 12px 16px; border-radius: var(--radius); background: var(--surface); border: 1px solid var(--border); box-shadow: 0 -6px 20px rgb(0 0 0 / 0.06); }
 @media (max-width: 720px) { .settings-save { bottom: 3.6rem; } }
 .task-where { display: flex; flex-wrap: wrap; gap: 6px; align-items: center; margin: 0 0 4px; }
+
+/* احتفالية الإنجاز */
+.celebrate { position: fixed; inset: 0; z-index: 200; display: grid; place-items: center; background: rgb(6 20 18 / 0.55); animation: cel-in .35s ease both; overflow: hidden; }
+.celebrate.out { animation: cel-out .45s ease both; }
+.celebrate canvas { position: absolute; inset: 0; width: 100%; height: 100%; pointer-events: none; }
+.celebrate-card { position: relative; z-index: 2; width: min(92vw, 420px); text-align: center; padding: 28px 24px; border-radius: 24px; background: var(--surface); color: var(--text); box-shadow: 0 20px 60px rgb(0 0 0 / 0.35); animation: cel-pop .6s cubic-bezier(.3, 1.6, .5, 1) .15s both; }
+.celebrate-card h2 { margin: 6px 0 8px; font-size: 1.7rem; color: var(--primary); }
+.celebrate-card p { margin: 0 0 18px; line-height: 1.8; }
+.celebrate-emoji { font-size: 3.4rem; animation: cel-bounce 1.2s ease-in-out .6s infinite; }
+.balloon { position: absolute; bottom: -140px; left: var(--x); width: calc(56px * var(--s)); height: calc(70px * var(--s)); border-radius: 50% 50% 48% 52% / 58% 58% 42% 42%; z-index: 1;
+  background: radial-gradient(circle at 32% 30%, rgb(255 255 255 / 0.55), transparent 26%), var(--c); animation: cel-rise var(--t) ease-in var(--d) both; }
+.balloon::after { content: ""; position: absolute; top: 100%; left: 50%; width: 1px; height: 70px; background: rgb(255 255 255 / 0.6); }
+.all-done { display: flex; flex-wrap: wrap; gap: 8px 12px; align-items: center; margin-block: 10px; border-color: var(--primary); background: var(--primary-soft); }
+@keyframes cel-in { from { opacity: 0; } }
+@keyframes cel-out { to { opacity: 0; } }
+@keyframes cel-pop { from { opacity: 0; transform: scale(.6); } }
+@keyframes cel-bounce { 50% { transform: translateY(-8px) rotate(-6deg); } }
+@keyframes cel-rise { 0% { transform: translateY(0) rotate(-4deg); } 50% { transform: translateY(-60vh) rotate(5deg); } 100% { transform: translateY(-125vh) rotate(-3deg); } }
+@media (prefers-reduced-motion: reduce) { .celebrate, .celebrate-card, .celebrate-emoji { animation: none; } }

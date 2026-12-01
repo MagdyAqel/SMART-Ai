@@ -1,6 +1,7 @@
 // «مهامي»: كل مهام الدروس في مكان واحد، مع حالة كل منها: مطلوبة، أو بانتظار التصحيح، أو منجزة، أو مقفلة.
 import { lessonTasks, lockReason, loadCourses, loadSettings, loadSubmissions, resultView, skillStatuses, state, taskKey } from "../store.js";
 import { ar, esc, spinner } from "../ui.js";
+import { celebrate, celebrateOnce } from "../celebrate.js";
 
 const KIND = { written: "📝 تقرير مكتوب", prompt: "💬 أمر ونتيجته", image: "🖼️ تصميم صورة", video: "🎬 فيديو", file: "📎 ملف" };
 const FILTERS = [
@@ -70,6 +71,15 @@ export async function render(el) {
     ).join("")}</div>
     ${groups.join("") || `<div class="card">لا توجد مهام بعد.</div>`}
     <p class="muted small empty-filter" hidden>لا توجد مهام بهذه الحالة.</p>`;
+  // أنجز كل المهام: احتفالية (مرة واحدة على الجهاز)، وزر لإعادتها
+  const allDone = total > 0 && count.done === total;
+  if (allDone) {
+    const first = (state.progress?.name || "").split(" ")[0];
+    const opts = { title: `مبروك${first ? ` يا ${first}` : ""}! 🎉`, text: `أنجزت ${ar(total)} مهمة من ${ar(total)}. إنجاز رائع يستحق الاحتفال!` };
+    el.querySelector(".task-summary").insertAdjacentHTML("afterend", `<div class="card all-done"><b>🏆 أنجزت كل المهام!</b> <button type="button" class="btn small" id="party">🎉 احتفل مجدداً</button> <a class="btn small primary" href="#/certificate">🎓 شهادتي</a></div>`);
+    el.querySelector("#party").addEventListener("click", () => celebrate(opts));
+    if (!state.viewAs) celebrateOnce(state.user.uid, "all-tasks", opts);
+  }
   el.querySelector(".task-filters").addEventListener("click", (e) => {
     const b = e.target.closest("[data-f]");
     if (!b) return;

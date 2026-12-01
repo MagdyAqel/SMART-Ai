@@ -2,10 +2,11 @@ import { ref, uploadBytesResumable } from "firebase/storage";
 import { FREE_PLAN, auth, callGradeSubmission, storage } from "../firebase.js";
 import { addDoc, collection, getDocs, query, serverTimestamp, where } from "firebase/firestore";
 import { db } from "../firebase.js";
-import { findLesson, lessonTasks, loadPublicSettings, taskHidden, viewUid, loadSettings, resultView, saveProgress, state, taskKey } from "../store.js";
+import { findLesson, lessonTasks, loadCourses, loadPublicSettings, taskHidden, viewUid, loadSettings, resultView, saveProgress, state, taskKey } from "../store.js";
 import { blockedInViewAs } from "../viewas.js";
 import { clearDraft, enableTablePaste, loadDraft, saveDraft } from "../task-helpers.js";
 import { TASK_FIELDS, composeFields } from "../task-fields.js";
+import { celebrateOnce, tasksProgress } from "../celebrate.js";
 import { PDF_MAX_MB, checkPdf, submitWithPdf } from "../pdf-store.js";
 import { scoresTable } from "../score-table.js";
 import { ar, errorMessage, esc, spinner, toast } from "../ui.js";
@@ -220,7 +221,18 @@ export async function render(el, { courseId, lessonId, taskId }) {
             )
             .join("")}</ul>${list.some((x) => x.status === "graded") ? await nextTaskHtml() : ""}</div>`
         : "";
+      if (list.some((x) => x.status === "graded")) checkAllDone().catch(() => {});
     } catch {}
+  };
+  // آخر مهمة: إن صارت كل المهام منجزة، احتفالية الإنجاز (مرة واحدة)
+  const checkAllDone = async () => {
+    if (state.viewAs) return;
+    const [skills, settings] = await Promise.all([loadCourses(), loadSettings()]);
+    const { done, total } = tasksProgress(skills, state.progress, settings);
+    if (total && done === total) {
+      const first = (state.progress?.name || "").split(" ")[0];
+      celebrateOnce(state.user.uid, "all-tasks", { title: `مبروك${first ? ` يا ${first}` : ""}! 🎉`, text: `أنجزت ${ar(total)} مهمة من ${ar(total)}. إنجاز رائع يستحق الاحتفال!` });
+    }
   };
   // بعد صدور النتيجة: زر الانتقال إلى مهمة الدرس التالي (أو الاختبار البعدي بعد آخر مهمة في المهارة)
   const nextTaskHtml = async () => {

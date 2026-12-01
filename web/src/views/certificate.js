@@ -2,6 +2,7 @@
 // بأسماء المهارات ودرجة كل منها وتقديرها، والتقدير العام. قبل ذلك تعرض الصفحة ما بقي عليه.
 import { lessonTasks, viewUid, loadCourses, loadSettings, resultView, state, taskKey } from "../store.js";
 import { esc, spinner } from "../ui.js";
+import { celebrateOnce } from "../celebrate.js";
 
 const ar = (n) => Number(n).toLocaleString("ar-EG");
 
@@ -95,6 +96,8 @@ export async function render(el) {
         <p class="cert-note muted">درجة كل مهارة متوسط درجة اختبارها البعدي ومتوسط درجات مهامها · التقدير: ممتاز ٩٠ فأكثر، جيد جداً ٨٠ فأكثر، جيد ٧٠ فأكثر.</p>
       </div>
     </article>`;
+  // احتفالية إتمام البرنامج (مرة واحدة على الجهاز)
+  if (!state.viewAs) celebrateOnce(viewUid(), "certificate", { title: "مبروك! أتممت البرنامج 🎓", text: `شهادتك جاهزة بتقدير «${gradeLabel(pct)}». اطبعها واحتفظ بها.` });
   // ننتظر تحميل الشعار والتوقيع قبل فتح نافذة الطباعة
   el.querySelector("#print-cert").addEventListener("click", async () => {
     await Promise.all([...el.querySelectorAll(".certificate img")].map((i) => (i.complete ? null : new Promise((r) => (i.onload = i.onerror = r)))));
