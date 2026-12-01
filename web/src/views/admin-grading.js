@@ -455,7 +455,7 @@ function card(s, i, { c, l, t }, key) {
     </div>
     <p class="muted small">${c ? `المهارة ${ar(c.number ?? c.order)} · ` : ""}${esc(c?.title || s.courseId)} ← ${l && c ? `الدرس ${ar(c.lessons.indexOf(l) + 1)}: ` : ""}${esc(l?.title || s.lessonId)}</p>
     <h2>${KIND[s.type] || ""} ${esc(t?.title || "مهمة")}</h2>
-    <details><summary>المطلوب من المتدرب</summary><p>${esc(t?.instructions || "")}</p>${t?.deliver ? `<p class="muted">يسلّم: ${esc(t.deliver)}</p>` : ""}</details>
+    <details><summary>المطلوب من المتدرب</summary><p>${esc(t?.instructions || "").replace(/\n/g, "<br>")}</p>${t?.deliver ? `<p class="muted">يسلّم:<br>${esc(t.deliver).replace(/\n/g, "<br>")}</p>` : ""}</details>
     ${s.file?.removed ? `<p class="muted small">📎 ${esc(s.file.name)} (حُذف الملف لتوفير المساحة)</p>` : ""}
     ${
       s.file && !s.file.removed

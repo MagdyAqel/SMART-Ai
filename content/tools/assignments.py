@@ -292,6 +292,17 @@ def task_of(a):
     }
 
 
+# النصوص الواضحة الموحّدة (assign_text.py) تحلّ محل النصوص الأولى: الخطوات، وما يُسلَّم، ووصف كل معيار
+from assign_text import TEXT  # noqa: E402
+
+for _k, (_task, _deliver, _rubric) in TEXT.items():
+    _a = ASSIGN[_k]
+    assert sum(p for _, _, p in _rubric) == 100, _k
+    assert [p for _, _, p in _rubric] == [p for _, _, p in _a["rubric"]], ("الدرجات تغيّرت", _k)
+    _a.update(task=_task, deliver=_deliver, rubric=_rubric)
+assert set(TEXT) == set(ASSIGN), set(ASSIGN) ^ set(TEXT)
+
+
 if __name__ == "__main__":
     by_skill = {}
     for (sid, lid), a in ASSIGN.items():

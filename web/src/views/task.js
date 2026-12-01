@@ -156,9 +156,9 @@ export async function render(el, { courseId, lessonId, taskId }) {
       <h1>${esc(task.title)}</h1>
       <h2 class="small-h">المطلوب</h2>
       <p>${esc(task.instructions).replace(/\n/g, "<br>")}</p>
-      ${task.deliver ? `<h2 class="small-h">ما تسلّمه</h2><p>${esc(task.deliver)}</p>` : ""}
+      ${task.deliver ? `<h2 class="small-h">ما تسلّمه</h2><p>${esc(task.deliver).replace(/\n/g, "<br>")}</p>` : ""}
       ${task.material ? `<details class="material" open><summary>المادة المرفقة</summary><p>${esc(task.material).replace(/\n/g, "<br>")}</p></details>` : ""}
-      <details class="rubric"><summary>معايير التقييم (${ar(task.rubric.length)}) · النجاح من ${ar(task.passScore || 70)}%</summary>
+      <details class="rubric" open><summary>معايير التقييم (${ar(task.rubric.length)}) · النجاح من ${ar(task.passScore || 70)}%</summary>
         <ul>${task.rubric.map((c) => `<li><b>${esc(c.criterion)}</b> — ${ar(c.points)} درجة${c.description ? `<br><span class="muted">${esc(c.description)}</span>` : ""}</li>`).join("")}</ul>
       </details>
       ${prev ? `<p class="muted">محاولاتك: ${ar(prev.attempts)} · أفضل نتيجة ${ar(prev.best)}%${prev.passed ? " · ✓ اجتزت" : ""}</p>` : ""}

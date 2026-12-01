@@ -56,8 +56,8 @@ export async function render(el, { courseId, lessonId }) {
               return `<section class="card task-card ${r?.passed ? "done" : ""}" id="lesson-task">
                 <div class="task-head"><span class="task-icon" aria-hidden="true">📌</span>
                   <div><p class="task-kicker">مهمة الدرس · ${kind}</p><h2>${esc(t.title)}</h2></div></div>
-                <p>${esc(t.instructions)}</p>
-                ${t.deliver ? `<p class="task-deliver"><b>ما تسلّمه:</b> ${esc(t.deliver)}</p>` : ""}
+                <p>${esc(t.instructions).replace(/\n/g, "<br>")}</p>
+                ${t.deliver ? `<p class="task-deliver"><b>ما تسلّمه:</b><br>${esc(t.deliver).replace(/\n/g, "<br>")}</p>` : ""}
                 ${["video", "file"].includes(t.type) ? `<p class="alert-important small-alert">⚠️ <b>تنبيه هام:</b> سلّم برفع الملف مباشرة${t.type === "video" ? "، أو بفيديو <b>«عام»</b> على YouTube" : "، أو بفيديو «عام» على YouTube"}. الفيديو الخاص أو غير المدرج لا يستطيع المصحّح الآلي مشاهدته.</p>` : ""}
                 <div class="row wrap between task-foot">${status}
                   <a class="btn ${r?.passed ? "" : "primary"} task-go" href="#/task/${esc(course.id)}/${esc(lesson.id)}/${esc(t.id)}">${

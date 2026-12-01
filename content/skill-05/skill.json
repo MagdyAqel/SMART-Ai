@@ -99,30 +99,30 @@
           "id": "a1",
           "type": "prompt",
           "title": "Copilot في عملي",
-          "instructions": "استخدم Copilot (في Word أو Outlook أو copilot.microsoft.com) لإنجاز مهمة من عملك، مثل رسالة لأولياء الأمور أو ورقة عمل.",
-          "deliver": "الأمر، ونتيجة Copilot، وما عدّلته قبل الاعتماد.",
+          "instructions": "١. اختر مهمة حقيقية من عملك (مثل رسالة لأولياء الأمور أو ورقة عمل).\n٢. أنجزها بـ Copilot (في Word أو Outlook أو copilot.microsoft.com) بأمر واضح.\n٣. راجع النتيجة وعدّلها قبل اعتمادها.",
+          "deliver": "• الأمر\n• نتيجة Copilot\n• ما عدّلته قبل الاعتماد",
           "passScore": 70,
           "runPrompt": false,
           "material": "",
           "rubric": [
             {
               "criterion": "مهمة حقيقية",
-              "description": "",
+              "description": "المهمة من عمل المعلم الفعلي",
               "points": 25
             },
             {
               "criterion": "أمر واضح",
-              "description": "",
+              "description": "الأمر يحدد المطلوب والجمهور والصيغة",
               "points": 30
             },
             {
               "criterion": "مراجعة وتعديل",
-              "description": "",
+              "description": "ذكر تعديل محدد على نتيجة Copilot",
               "points": 30
             },
             {
               "criterion": "الخصوصية",
-              "description": "",
+              "description": "لا بيانات حقيقية لطلاب",
               "points": 15
             }
           ]
@@ -182,30 +182,30 @@
           "id": "a1",
           "type": "file",
           "title": "من المستند إلى العرض",
-          "instructions": "حوّل مستنداً من درسك إلى عرض تقديمي قصير (5–7 شرائح) بمساعدة Copilot أو أي أداة ذكاء اصطناعي، ثم راجعه وعدّله.",
-          "deliver": "العرض بصيغة PDF، والأمر الذي استخدمته، وأهم تعديلاتك.",
+          "instructions": "١. اختر مستنداً من درسك.\n٢. حوّله إلى عرض تقديمي من 5 إلى 7 شرائح بمساعدة Copilot أو أي أداة ذكاء اصطناعي.\n٣. راجع العرض وعدّله.\n٤. احفظه PDF وارفعه، واكتب الأمر وأهم تعديلاتك.",
+          "deliver": "• العرض (PDF)\n• الأمر الذي استخدمته\n• أهم تعديلاتك",
           "passScore": 70,
           "runPrompt": false,
           "material": "",
           "rubric": [
             {
               "criterion": "تحويل صحيح للمحتوى",
-              "description": "",
+              "description": "أفكار المستند الأساسية موجودة في العرض",
               "points": 30
             },
             {
               "criterion": "بناء الشرائح",
-              "description": "فكرة لكل شريحة",
+              "description": "5–7 شرائح، فكرة رئيسة لكل شريحة",
               "points": 25
             },
             {
               "criterion": "مراجعة المعلم",
-              "description": "",
+              "description": "ذكر تعديلات محددة أجريتها",
               "points": 30
             },
             {
               "criterion": "الأمر المستخدم",
-              "description": "",
+              "description": "الأمر مكتوب ويطلب التحويل بوضوح",
               "points": 15
             }
           ]
@@ -265,30 +265,30 @@
           "id": "a1",
           "type": "written",
           "title": "خطة لدعم القراءة",
-          "instructions": "اكتب خطة قصيرة لدعم طالب يحتاج تحسين القراءة باستخدام أداة من أدوات الدرس: الأداة، والنشاط، وكيف تتابع التقدّم.",
-          "deliver": "الخطة مكتوبة (120–200 كلمة).",
+          "instructions": "١. فكّر في طالب يحتاج إلى تحسين القراءة (دون ذكر اسمه).\n٢. اختر أداة من أدوات الدرس تساعده.\n٣. اكتب خطة قصيرة: الأداة، والنشاط، وكيف تتابع تقدّمه، في 120 إلى 200 كلمة.",
+          "deliver": "• الخطة (120–200 كلمة)",
           "passScore": 70,
           "runPrompt": false,
           "material": "",
           "rubric": [
             {
               "criterion": "اختيار الأداة المناسبة",
-              "description": "",
+              "description": "أداة من أدوات الدرس مناسبة لدعم القراءة",
               "points": 30
             },
             {
               "criterion": "نشاط واضح",
-              "description": "",
+              "description": "نشاط محدد يؤديه الطالب بالأداة",
               "points": 30
             },
             {
               "criterion": "متابعة التقدّم",
-              "description": "",
+              "description": "طريقة واضحة لقياس تقدّم الطالب",
               "points": 25
             },
             {
               "criterion": "الخصوصية",
-              "description": "",
+              "description": "لا اسم ولا بيانات حقيقية للطالب",
               "points": 15
             }
           ]
@@ -352,25 +352,25 @@
           "id": "a1",
           "type": "file",
           "title": "شارة من Microsoft Learn",
-          "instructions": "سجّل في مسار «AI for educators» (أو مسار ذكاء اصطناعي للمعلمين) على Microsoft Learn، وأكمل وحدة واحدة على الأقل.",
-          "deliver": "صورة الشارة أو صفحة إنجازك (ارفعها)، وثلاث أفكار تعلّمتها.",
+          "instructions": "١. سجّل في مسار «AI for educators» (أو مسار ذكاء اصطناعي للمعلمين) على Microsoft Learn.\n٢. أكمل وحدة واحدة على الأقل.\n٣. ارفع صورة الشارة أو صفحة إنجازك، واكتب ثلاث أفكار تعلّمتها.",
+          "deliver": "• صورة الشارة أو صفحة الإنجاز (ارفعها)\n• ثلاث أفكار تعلّمتها",
           "passScore": 70,
           "runPrompt": false,
           "material": "",
           "rubric": [
             {
               "criterion": "إكمال وحدة",
-              "description": "دليل واضح",
+              "description": "الصورة تُظهر إكمال وحدة واحدة على الأقل",
               "points": 50
             },
             {
               "criterion": "ثلاث أفكار",
-              "description": "",
+              "description": "ثلاث أفكار مختلفة من الوحدة",
               "points": 35
             },
             {
               "criterion": "ربطها بعملك",
-              "description": "",
+              "description": "إشارة إلى كيف تفيدك فكرة منها في عملك",
               "points": 15
             }
           ]
@@ -560,5 +560,5 @@
       "title": "Microsoft Learn: تعلّم منظّم وشارات مجانية للمعلمين"
     }
   ],
-  "contentVersion": 3
+  "contentVersion": 4
 }
