@@ -7,14 +7,16 @@ import {
   getDocs,
   getDocsFromCache,
   getDocsFromServer,
+  increment,
   limit,
+  onSnapshot,
   orderBy,
   query,
   serverTimestamp,
   setDoc,
 } from "firebase/firestore";
 import { FREE_PLAN, db } from "./firebase.js";
-import { emptyProgress, levelProgress } from "./engine.js";
+import { emptyProgress, levelProgress, xpFloor } from "./engine.js";
 
 export const state = {
   user: null, // مستخدم Firebase Auth
@@ -31,6 +33,10 @@ export const state = {
 /** صاحب البيانات المعروضة: المتعلم في وضع المشاهدة، وإلا المستخدم نفسه. */
 export const viewUid = () => state.viewAs?.uid || state.user?.uid;
 
+// آخر قيمة نقاط معروفة في الخادم: المتصفح يرسل الفرق فقط (increment)،
+// فلا يمحو نقاطاً أضافها الخادم أو المصحّح الآلي (المهام والاختبار البعدي) بقيمة قديمة.
+let baseXp = 0;
+
 export async function loadProgress(user) {
   const ref = doc(db, "users", user.uid);
   const snap = await getDoc(ref);
@@ -39,6 +45,7 @@ export async function loadProgress(user) {
     // حساب أوقفه المشرف أو حذفه
     if (snap.data().banned) throw { code: snap.data().deleted ? "app/deleted" : "app/banned" };
     state.progress = { ...emptyProgress(), ...snap.data() };
+    baseXp = state.progress.xp || 0;
     // البريد يُحفظ في الملف ليظهر في تقارير المشرف وملف Excel
     if (email && state.progress.email !== email) {
       state.progress.email = email;
@@ -52,8 +59,41 @@ export async function loadProgress(user) {
     state.pendingName = null; // الاسم المكتوب عند التسجيل يخص هذا الحساب وحده
     state.progress.email = email;
     await setDoc(ref, { ...state.progress, createdAt: serverTimestamp(), updatedAt: serverTimestamp() });
+    baseXp = state.progress.xp;
   }
+  // إصلاح نقاط ضاعت سابقاً: لا تقل النقاط عن الحد الأدنى لما أنجزه المتعلم فعلاً
+  const floor = xpFloor(state.progress);
+  if (state.progress.xp < floor) saveProgress({ ...state.progress, xp: floor });
   return state.progress;
+}
+
+/** نقاط منحها الخادم (المهام والاختبار البعدي المصحّح في الخادم): تُعرض محلياً ولا تُرسل مرة ثانية. */
+export function serverAwardedXp(n) {
+  if (!n || !state.progress) return;
+  state.progress = { ...state.progress, xp: (state.progress.xp || 0) + n };
+  baseXp += n;
+}
+
+/** مزامنة حيّة لما يكتبه الخادم في ملف المتعلم (النقاط ونتائج المهام والاختبارات). */
+let unsyncProgress = null;
+export function startProgressSync(uid) {
+  stopProgressSync();
+  unsyncProgress = onSnapshot(
+    doc(db, "users", uid),
+    (snap) => {
+      if (!snap.exists() || snap.metadata.hasPendingWrites || !state.progress || state.user?.uid !== uid || state.viewAs) return;
+      const d = snap.data();
+      const changed = d.xp !== state.progress.xp || JSON.stringify(d.tasks || {}) !== JSON.stringify(state.progress.tasks || {});
+      baseXp = d.xp || 0;
+      state.progress = { ...state.progress, xp: d.xp || 0, tasks: d.tasks || {}, postTests: d.postTests || state.progress.postTests || {} };
+      if (changed) window.dispatchEvent(new Event("progress-changed"));
+    },
+    () => {},
+  );
+}
+export function stopProgressSync() {
+  if (unsyncProgress) unsyncProgress();
+  unsyncProgress = null;
 }
 
 /** إعدادات عامة يقرؤها حتى غير المسجّل (طرق الدخول المتاحة في صفحة الدخول). */
@@ -83,6 +123,11 @@ export function saveProgress(progress) {
   // في الخطة المجانية يحفظ المتصفح نتيجة الاختبار البعدي (لا خادم يصحّحها)
   // إلا إذا صار الخادم يصحّحه (secureTests): عندها يكتب الخادم النتيجة وحده
   const data = FREE_PLAN && postTests && !state.settings?.secureTests ? { ...rest, postTests } : rest;
+  // النقاط: نرسل الزيادة فقط، فتُجمع في الخادم مع ما أضافه المصحّح الآلي بدل أن تمحوه
+  const delta = (progress.xp || 0) - baseXp;
+  baseXp = progress.xp || 0;
+  if (delta) data.xp = increment(delta);
+  else delete data.xp;
   saveChain = saveChain
     .then(() =>
       Promise.all([

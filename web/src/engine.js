@@ -86,6 +86,18 @@ export function dueReviews(review, now) {
 
 export const xpForAnswer = (difficulty, correct) => (correct ? 5 + 5 * difficulty : 1);
 
+/**
+ * الحد الأدنى للنقاط الذي يستحقه المتعلم مما هو محفوظ في ملفه: إتمام الدروس، والإجابات
+ * (بأقل قيمة لكل إجابة صحيحة)، والمهام والاختبارات البعدية الناجحة. يُستخدم لإصلاح نقاط ضاعت.
+ */
+export function xpFloor(p, TASK_XP = 30, POSTTEST_XP = 50) {
+  const answers = Object.values(p.skills || {}).reduce((n, s) => n + 10 * (s.correct || 0) + ((s.attempts || 0) - (s.correct || 0)), 0);
+  const lessons = LESSON_BONUS_XP * Object.keys(p.completed || {}).length;
+  const tasks = TASK_XP * Object.values(p.tasks || {}).filter((r) => r?.passed).length;
+  const tests = POSTTEST_XP * Object.values(p.postTests || {}).filter((r) => r?.passed).length;
+  return answers + lessons + tasks + tests;
+}
+
 /** المستوى n يبدأ عند 50 × (n-1)² نقطة. */
 export function levelProgress(xp) {
   const level = Math.floor(Math.sqrt(xp / 50)) + 1;

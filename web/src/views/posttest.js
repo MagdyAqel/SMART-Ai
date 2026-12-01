@@ -1,6 +1,6 @@
 // الاختبار البعدي: يُصحَّح في الخادم، ويفتح المهارة التالية عند الاجتياز.
 import { FREE_PLAN, auth, callSubmitPostTest } from "../firebase.js";
-import { loadCourses, loadPublicSettings, loadSettings, loadSkillKeys, missingTasks, saveProgress, skillPassScore, skillStatuses, state } from "../store.js";
+import { loadCourses, loadPublicSettings, loadSettings, loadSkillKeys, missingTasks, saveProgress, serverAwardedXp, skillPassScore, skillStatuses, state } from "../store.js";
 import { ar, errorMessage, esc, go, spinner, toast } from "../ui.js";
 import { blockedInViewAs } from "../viewas.js";
 
@@ -82,11 +82,13 @@ export async function render(el, { courseId }) {
     btn.textContent = "نصحّح…";
     try {
       let data;
+      let inBrowser = false; // صُحّح في المتصفح: النقاط تُضاف من هنا، وإلا أضافها الخادم
       if (!FREE_PLAN) data = (await callSubmitPostTest({ courseId, answers })).data;
       else if (settings.secureTests) data = await gradeOnServer(courseId, answers);
       else {
         try {
           data = await gradeInBrowser(skill, passScore, answers);
+          inBrowser = true;
         } catch (er) {
           // فعّل المشرف التصحيح في الخادم بعد فتح هذه الصفحة: نصحّح في الخادم مباشرة
           if (er?.code !== "permission-denied" || !(await loadSettings(true)).secureTests) throw er;
@@ -98,7 +100,12 @@ export async function render(el, { courseId }) {
       const tests = { ...(state.progress.postTests || {}) };
       const prev = tests[courseId];
       tests[courseId] = { best: Math.max(prev?.best ?? 0, data.pct), passed: Boolean(prev?.passed) || data.passed, attempts: (prev?.attempts ?? 0) + 1, lastAt: Date.now() };
-      saveProgress({ ...state.progress, postTests: tests, xp: state.progress.xp + (data.firstPass ? POSTTEST_XP : 0) });
+      if (inBrowser) saveProgress({ ...state.progress, postTests: tests, xp: state.progress.xp + (data.firstPass ? POSTTEST_XP : 0) });
+      else {
+        if (data.firstPass) serverAwardedXp(POSTTEST_XP);
+        state.progress = { ...state.progress, postTests: tests };
+        window.dispatchEvent(new Event("progress-changed"));
+      }
       showResult(el, skill, skills, data);
     } catch (err) {
       errorEl.textContent = errorMessage(err);

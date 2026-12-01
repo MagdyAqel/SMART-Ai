@@ -3,7 +3,7 @@ import { applyTheme, savedThemeId } from "./themes.js";
 import { onAuthStateChanged, signOut } from "firebase/auth";
 import { FREE_PLAN, auth, isConfigured } from "./firebase.js";
 import { dueReviews } from "./engine.js";
-import { loadCourses, loadProgress, loadSettings, state } from "./store.js";
+import { loadCourses, loadProgress, loadSettings, startProgressSync, state, stopProgressSync } from "./store.js";
 import { startActivity, stopActivity } from "./activity.js";
 import { startAutoGrader, stopAutoGrader } from "./grading.js";
 import { errorMessage, esc, go, toast } from "./ui.js";
@@ -208,6 +208,7 @@ if (!isConfigured) {
       state.pendingName = null;
       stopActivity();
       stopVideoStats();
+      stopProgressSync();
       stopAutoGrader();
       state.isAdmin = false;
       cleanup = await authView.render(root);
@@ -229,6 +230,7 @@ if (!isConfigured) {
     }
     startActivity(user.uid);
     startVideoStats(user.uid);
+    startProgressSync(user.uid);
     // المصحّح الآلي الخلفي: يعمل في متصفح المدرّب (إن أضاف مفتاح Gemini) ما دامت المنصة مفتوحة
     if (state.isAdmin) startAutoGrader();
     const enter = () => {
