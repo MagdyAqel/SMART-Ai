@@ -2,6 +2,10 @@
 // بأسماء المهارات ودرجة كل منها وتقديرها، والتقدير العام. قبل ذلك تعرض الصفحة ما بقي عليه.
 import { lessonTasks, viewUid, loadCourses, loadSettings, resultView, state, taskKey } from "../store.js";
 import { esc, spinner } from "../ui.js";
+import QRCode from "qrcode";
+import { doc, getDoc } from "firebase/firestore";
+import { db } from "../firebase.js";
+import { certCode, verifyUrl } from "../cert-issue.js";
 import { celebrateOnce } from "../celebrate.js";
 
 const ar = (n) => Number(n).toLocaleString("ar-EG");
@@ -64,12 +68,21 @@ export async function render(el) {
     return;
   }
 
-  const code = `SA-${String(viewUid() || "").slice(0, 8).toUpperCase()}`;
+  const code = certCode(viewUid());
+  // رمز QR يفتح صفحة التحقق العامة
+  const qr = await QRCode.toDataURL(verifyUrl(code), { margin: 0, width: 220, color: { dark: "#0f2e63", light: "#ffffff" } }).catch(() => "");
+  // هل اعتمد المدرّب الشهادة في السجل العام بعد؟
+  const issued = await getDoc(doc(db, "certificates", code)).then((d) => d.exists()).catch(() => false);
   const date = new Date(completedAt).toLocaleDateString("ar-EG", { year: "numeric", month: "long", day: "numeric" });
   el.innerHTML = `
     <div class="no-print cert-tools">
       <h1 class="page-title">🎓 شهادتي</h1>
       <p class="lead">مبارك! أنجزت كل المهارات المطلوبة. تأكّد أن اسمك مكتوب بالعربية كما تريده في الشهادة، ثم اطبعها أو احفظها PDF من نافذة الطباعة.</p>
+      <p class="small ${issued ? "" : "muted"}">${
+        issued
+          ? `✓ شهادتك معتمدة في سجل المنصة. يمكن لأي جهة التحقق منها برمز QR على الشهادة أو عبر الرابط: <a href="#/verify/${esc(code)}" dir="ltr">${esc(code)}</a>`
+          : "⏳ سيعتمد المدرّب شهادتك في سجل المنصة قريباً، فيصبح رمز التحقق المطبوع عليها فعّالاً. يمكنك طباعتها الآن."
+      }</p>
       <div class="row wrap"><button class="btn primary" id="print-cert" type="button">🖨️ طباعة الشهادة</button>
         <a class="btn" href="#/profile">✏️ تعديل الاسم</a></div>
     </div>
@@ -91,7 +104,8 @@ export async function render(el) {
           <div class="cert-sign"><span class="muted">مدرّب البرنامج</span>
             <img class="cert-signature" src="/cert/signature.png" alt="توقيع أ.د. مجدي سعيد عقل" />
             <b>أ.د. مجدي سعيد عقل</b></div>
-          <div><span class="muted">رقم الشهادة</span><b dir="ltr">${esc(code)}</b></div>
+          <div class="cert-verify"><img class="cert-qr" alt="رمز التحقق من الشهادة" src="${qr}" /><span class="muted">رقم الشهادة</span><b dir="ltr">${esc(code)}</b>
+            <span class="cert-url" dir="ltr">${esc(verifyUrl(code).replace(/^https?:\/\//, ""))}</span></div>
         </div>
         <p class="cert-note muted">درجة كل مهارة متوسط درجة اختبارها البعدي ومتوسط درجات مهامها · التقدير: ممتاز ٩٠ فأكثر، جيد جداً ٨٠ فأكثر، جيد ٧٠ فأكثر.</p>
       </div>

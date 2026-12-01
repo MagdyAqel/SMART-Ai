@@ -1118,3 +1118,30 @@ input[type="search"] { padding: 0.45rem 0.7rem; border: 1px solid var(--border);
 .after-submit { scroll-margin: 110px 0 140px; margin: 4px 0 14px; padding: 12px 14px; border-radius: 12px; background: var(--primary-soft); border: 1px solid var(--primary); }
 .after-submit p { margin: 0 0 4px; }
 .after-submit .next-task { margin-top: 6px; padding-top: 0; border-top: 0; }
+
+/* التحقق من الشهادة: رمز QR على الشهادة، والصفحة العامة */
+.cert-verify { display: grid; justify-items: center; gap: 1px; }
+.cert-qr { width: 64px; height: 64px; }
+.cert-url { font-size: 0.68rem; color: #5e6b66; }
+@media print {
+  .cert-qr { width: 44px; height: 44px; }
+  .cert-url { font-size: 6.5pt; }
+  .celebrate, .update-bar, .viewas-bar { display: none !important; }
+  .cert-frame { gap: 2px !important; padding-block: 10px !important; }
+  .cert-title { font-size: 1.55rem !important; }
+  .cert-signature { height: 44px !important; }
+  .cert-note { font-size: 7pt !important; }
+}
+.verify-page { min-height: 100vh; display: grid; place-items: center; padding-block: 24px; padding-left: max(16px, env(safe-area-inset-left, 0px)); padding-right: max(16px, env(safe-area-inset-right, 0px)); background: var(--bg); }
+.verify-card { width: min(560px, 100%); text-align: center; display: grid; gap: 10px; }
+.verify-logo { width: 110px; height: auto; margin: 0 auto; }
+.verify-org { margin: 0; font-weight: 700; color: var(--primary); }
+.verify-badge { justify-self: center; padding: 8px 18px; border-radius: 999px; font-weight: 700; font-size: 1.1rem; }
+.verify-badge.ok { background: var(--ok-soft); color: var(--ok); }
+.verify-badge.bad { background: var(--bad-soft); color: var(--bad); }
+.verify-facts { display: grid; gap: 6px; margin: 6px 0; text-align: start; }
+.verify-facts > div { display: flex; justify-content: space-between; gap: 12px; padding: 8px 12px; border-radius: 10px; background: var(--primary-soft); }
+.verify-facts dt { color: var(--muted); }
+.verify-facts dd { margin: 0; }
+.verify-card details { text-align: start; }
+.verify-card .data-table { width: 100%; font-size: 0.88rem; }

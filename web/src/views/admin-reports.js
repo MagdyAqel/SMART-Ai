@@ -1,9 +1,10 @@
 // تقارير مرئية للمشرف: مؤشرات عامة، وتوزيع التقدّم، والمهارات المجتازة، والمهام المرفوعة، والنشاط اليومي.
 // كل رسم سلسلة واحدة بلون واحد (لا مفتاح ألوان)، والقيمة تظهر عند المرور أو التركيز، ومع كل رسم جدول بياناته.
+import { issueCertificates } from "../cert-issue.js";
 import { loadCourses } from "../store.js";
 import { duration, loadAllUsers, summarize } from "../admin-data.js";
 import { exportUsers } from "./admin-users.js";
-import { ar, esc, spinner } from "../ui.js";
+import { ar, errorMessage, esc, spinner } from "../ui.js";
 
 const DAY = 86_400_000;
 
@@ -97,7 +98,8 @@ export async function render(el) {
     <a class="back" href="#/admin">→ لوحة التحكم</a>
     <div class="row wrap between">
       <h1 class="page-title">📊 تقارير المتدربين</h1>
-      <span class="row"><a class="btn small" href="#/admin/users">👥 المستخدمون</a><button class="btn primary small" id="export">⬇️ تصدير Excel</button></span>
+      <span class="row"><a class="btn small" href="#/admin/users">👥 المستخدمون</a><button class="btn primary small" id="export">⬇️ تصدير Excel</button><button class="btn small" id="issue-certs" title="اعتماد شهادات من أتمّوا البرنامج في السجل العام للتحقق">🎓 اعتماد الشهادات</button></span>
+      <span class="muted small" id="certs-status" role="status"></span>
     </div>
 
     <section class="stat-row">
@@ -158,6 +160,19 @@ export async function render(el) {
     </section>`;
 
   el.querySelector("#export").addEventListener("click", () => exportUsers(rows, courses));
+  el.querySelector("#issue-certs").addEventListener("click", async (e) => {
+    const btn = e.currentTarget;
+    const st = el.querySelector("#certs-status");
+    btn.disabled = true;
+    st.textContent = "يعتمد الشهادات…";
+    try {
+      const { written, certified } = await issueCertificates();
+      st.textContent = `✓ أتمّ البرنامج ${ar(certified)} متدرباً، واعتُمدت أو حُدّثت ${ar(written)} شهادة الآن.`;
+    } catch (er) {
+      st.textContent = `تعذّر: ${errorMessage(er)}`;
+    }
+    btn.disabled = false;
+  });
 
   // جدول المتدربين: الأعلى تقدّماً، أو الأقل تقدّماً، أو الجميع، مع ترتيب وبحث (يبقى الاختيار على الجهاز)
   const vSel = el.querySelector("#lr-view");

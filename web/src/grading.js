@@ -5,6 +5,7 @@ import { db } from "./firebase.js";
 import { loadCourses, loadSettings, state } from "./store.js";
 import { geminiKey, gradeWithGemini, youtubeUrl } from "./gemini-grade.js";
 import { loadPdfBase64 } from "./pdf-store.js";
+import { issueCertificatesSometimes } from "./cert-issue.js";
 
 const TASK_XP = 30;
 const EVERY = 5 * 60_000; // فحص التسليمات الجديدة كل خمس دقائق
@@ -147,7 +148,12 @@ let timer = null;
 export function startAutoGrader() {
   stopAutoGrader();
   if (!state.isAdmin) return;
-  const tick = () => geminiKey() && document.visibilityState !== "hidden" && gradePending().catch(() => {});
+  const tick = () => {
+    if (document.visibilityState === "hidden") return;
+    // اعتماد شهادات من أتمّوا البرنامج (يكتبها حساب المدرّب وحده)
+    issueCertificatesSometimes();
+    if (geminiKey()) gradePending().catch(() => {});
+  };
   setTimeout(tick, 4000);
   timer = setInterval(tick, EVERY);
 }

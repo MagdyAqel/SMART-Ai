@@ -28,6 +28,7 @@ import * as adminReports from "./views/admin-reports.js";
 import * as adminGrading from "./views/admin-grading.js";
 import * as profile from "./views/profile.js";
 import { paintViewBar } from "./viewas.js";
+import * as verifyView from "./views/verify.js";
 import { startMediaResume } from "./media-resume.js";
 import { startUpdateCheck } from "./app-update.js";
 import { lastPlace, rememberPlace } from "./last-place.js";
@@ -117,6 +118,17 @@ function renderNav(active) {
     .join("");
 }
 
+// صفحة التحقق من الشهادة: عامة، تعمل دون تسجيل دخول وبلا قوائم المنصة
+const verifyCode = () => (location.hash.match(/^#\/verify\/([\w-]+)/) || [])[1];
+let onVerify = false;
+function showVerify() {
+  const code = verifyCode();
+  if (!code) return false;
+  onVerify = true;
+  verifyView.render(root, code);
+  return true;
+}
+
 let resumed = false;
 async function route() {
   // ننتظر تحميل تقدّم المتدرب قبل عرض أي صفحة (أثناء تسجيل الدخول)
@@ -172,8 +184,14 @@ if ("serviceWorker" in navigator && import.meta.env.PROD) {
 if (!isConfigured) {
   notConfigured();
 } else {
-  window.addEventListener("hashchange", route);
+  window.addEventListener("hashchange", () => {
+    if (showVerify()) return;
+    // خرج من صفحة التحقق: نعيد بناء الواجهة
+    if (onVerify) return location.reload();
+    route();
+  });
   onAuthStateChanged(auth, async (user) => {
+    if (showVerify()) return;
     if (typeof cleanup === "function") cleanup();
     cleanup = null;
     state.user = user;
