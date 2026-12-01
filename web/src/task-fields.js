@@ -102,6 +102,68 @@ export const TASK_FIELDS = {
     { label: "ما عدّلته بعدهما", rows: 3 },
   ],
   "skill-11/privacy": [{ label: "التقرير (120–200 كلمة)", rows: 10, out: true }],
+
+  // ---------- دروس ديسمبر 2026 (إلزامية)
+  "skill-02/when-not": [{ label: "المواقف الثلاثة: لكل موقف السبب والبديل", rows: 12, out: true }],
+  "skill-10/assessment-ai-era": [
+    { label: "المهمة الأصلية", rows: 3 },
+    { label: "المهمة بعد إعادة التصميم", rows: 8, out: true },
+    { label: "مستوى الاستخدام المسموح", rows: 2 },
+    { label: "لماذا صارت أصدق في قياس التعلم؟", rows: 3 },
+  ],
+  "skill-11/fake-content": [
+    { label: "المحتوى الذي تحققت منه (وصف أو رابط)", rows: 3 },
+    { label: "ما وجدته في كل خطوة من الخطوات الأربع", rows: 10, out: true, placeholder: "توقّف: …\nتحقّق من المصدر: …\nابحث عن تغطية أفضل: …\nتتبّع الأصل: …" },
+    { label: "الحكم النهائي ودليله", rows: 3 },
+    { label: "كيف تنقل الطريقة لطلابك؟", rows: 2 },
+  ],
+  "skill-11/school-policy": [{ label: "المسودة (250–400 كلمة)", rows: 14, out: true }],
+  "skill-14/student-literacy": [
+    { label: "الصف والمادة", rows: 1 },
+    { label: "النواتج الثلاثة وبُعد كل منها", rows: 6, out: true },
+    { label: "نشاط قصير لكل ناتج", rows: 8, out: true },
+  ],
+  "skill-14/how-it-errs": [
+    { label: "الصف وهدف النشاط", rows: 2 },
+    { label: "المواد اللازمة", rows: 2 },
+    { label: "خطوات النشاط", rows: 8, out: true },
+    { label: "أسئلة النقاش الثلاثة", rows: 4 },
+  ],
+  "skill-14/responsible-use": [
+    { label: "المهمة", rows: 2 },
+    { label: "مستوى الاستخدام المسموح ولماذا", rows: 3 },
+    { label: "نموذج فقرة الإفصاح", rows: 4, out: true },
+    { label: "أسئلة التفكير الناقد", rows: 4 },
+  ],
+  "skill-14/integrate-subjects": [
+    { label: "الأمر", rows: 5 },
+    { label: "نتيجة الأداة", rows: 8, out: true },
+    { label: "النشاط النهائي بعد تعديلك", rows: 6 },
+  ],
+  "skill-15/chatgpt-teacher": [
+    { label: "الإعدادات التي ضبطتها", rows: 3, placeholder: "عناصر التحكم في البيانات: …\nالذاكرة: …\nالتعليمات المخصصة: …" },
+    { label: "الأمر", rows: 5 },
+    { label: "نتيجة الأداة", rows: 8, out: true },
+    { label: "طلب التحسين وما تغيّر", rows: 3 },
+  ],
+  "skill-15/projects-gpts": [
+    { label: "اسم المساعد ووصفه", rows: 2 },
+    { label: "التعليمات", rows: 8 },
+    { label: "ملفات المعرفة (وصف)", rows: 2 },
+    { label: "بدايات المحادثة الثلاث", rows: 3 },
+    { label: "نتيجة تجربة واحدة", rows: 6, out: true },
+  ],
+  "skill-15/magicschool": [
+    { label: "اسم الأداة", rows: 1 },
+    { label: "ما أدخلته في الخانات", rows: 4 },
+    { label: "ناتج الأداة", rows: 8, out: true },
+    { label: "ما عدّلته ولماذا", rows: 3 },
+  ],
+  "skill-15/khanmigo": [
+    { label: "التعليمات (أو اسم المنصة إن استخدمت Khanmigo)", rows: 4 },
+    { label: "الحوار (أربع رسائل على الأقل)", rows: 10, out: true },
+    { label: "تأملك", rows: 4 },
+  ],
   "skill-11/integrity-bias": [
     { label: "الأمر الأول", rows: 4 },
     { label: "نتيجة الأمر الأول", rows: 6, out: true },

@@ -58,7 +58,7 @@ def build(sp):
     v = sp["video"]
     scenes = []
     scenes.append({"id": "s1", "type": "hook", "image": "cover.jpg", "text": v["hook"],
-                   "kicker": f"المهارة {['', 'الأولى', 'الثانية', 'الثالثة', 'الرابعة', 'الخامسة', 'السادسة', 'السابعة', 'الثامنة', 'التاسعة', 'العاشرة', 'الحادية عشرة', 'الثانية عشرة', 'الثالثة عشرة'][n]}",
+                   "kicker": f"المهارة {['', 'الأولى', 'الثانية', 'الثالثة', 'الرابعة', 'الخامسة', 'السادسة', 'السابعة', 'الثامنة', 'التاسعة', 'العاشرة', 'الحادية عشرة', 'الثانية عشرة', 'الثالثة عشرة', 'الرابعة عشرة', 'الخامسة عشرة'][n]}",
                    "title": sp["title"], "subtitle": v["hook_sub"], "subtitleAt": v["hook_sub_at"]})
     scenes.append({"id": "s2", "type": "definition", "icon": v["def_icon"], "text": v["def_text"],
                    "term": v["term"], "definition": v["definition"],

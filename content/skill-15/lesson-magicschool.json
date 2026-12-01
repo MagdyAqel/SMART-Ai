@@ -1,0 +1,140 @@
+{
+  "badge": "المهارة 15 · MagicSchool",
+  "sting": "MagicSchool",
+  "posterAt": 4.2,
+  "scenes": [
+    {
+      "id": "l1",
+      "text": "بدلاً من كتابة الأمر",
+      "type": "hook",
+      "image": "ex2.jpg",
+      "kicker": "المهارة الخامسة عشرة · شرح الدرس",
+      "title": "MagicSchool",
+      "subtitle": "أداة جاهزة… لكل مهمة",
+      "subtitleAt": "هذه فكرة"
+    },
+    {
+      "id": "l2",
+      "text": "في MagicSchool أكثر من",
+      "type": "cards",
+      "title": "أكثر من ثمانين أداة",
+      "icon": "layout-grid",
+      "cards": [
+        {
+          "title": "خطة درس",
+          "text": "بالمعايير والمرحلة.",
+          "icon": "notebook-pen",
+          "at": "خطة درس",
+          "tone": "teal"
+        },
+        {
+          "title": "أسئلة",
+          "text": "اختيار من متعدد.",
+          "icon": "list-checks",
+          "at": "وأسئلة اختيار",
+          "tone": "teal"
+        },
+        {
+          "title": "سلّم التقدير",
+          "text": "Rubric Generator",
+          "icon": "table",
+          "at": "ومولد سلالم",
+          "tone": "amber"
+        },
+        {
+          "title": "تبسيط النص",
+          "text": "Text Leveler",
+          "icon": "text",
+          "at": "وتبسيط النص",
+          "tone": "amber"
+        },
+        {
+          "title": "رسائل الأهالي",
+          "text": "بأسلوب مهذب.",
+          "icon": "mail",
+          "at": "ورسائل أولياء",
+          "tone": ""
+        }
+      ]
+    },
+    {
+      "id": "l3",
+      "text": "مثال: في مولّد سلّم",
+      "type": "screen",
+      "step": 0,
+      "stepLabel": "مثال",
+      "title": "مولّد سلّم التقدير",
+      "tip": "املأ الخانات… لا تكتب الأمر",
+      "icon": "table",
+      "window": "MagicSchool · Rubric Generator",
+      "outputAt": "تملأ الخانات",
+      "output": [
+        {
+          "text": "المدخلات",
+          "head": true
+        },
+        "الصف: الخامس",
+        "المهمة: فقرة وصفية",
+        "المستويات: أربعة",
+        {
+          "text": "الناتج: جدول جاهز للتعديل",
+          "mark": "edit"
+        }
+      ]
+    },
+    {
+      "id": "l4",
+      "text": "وفيها مساحة للطلاب، يفتح",
+      "type": "cards",
+      "title": "وللطلاب مساحة",
+      "icon": "users",
+      "cards": [
+        {
+          "title": "غرف للطلاب",
+          "text": "أدوات يحددها المعلم.",
+          "icon": "door-open",
+          "at": "يفتح فيها",
+          "tone": "teal"
+        },
+        {
+          "title": "مراقبة",
+          "text": "يرى المعلم الاستخدام.",
+          "icon": "eye",
+          "at": "ويراقب استخدامها",
+          "tone": "teal"
+        },
+        {
+          "title": "شروط العمر",
+          "text": "وموافقات المدرسة.",
+          "icon": "shield-check",
+          "at": "بشروط عمر",
+          "tone": "amber"
+        }
+      ]
+    },
+    {
+      "id": "l5",
+      "text": "والقاعدة نفسها: الأداة الجاهزة",
+      "type": "closing",
+      "image": "closing.jpg",
+      "title": "جاهزة… لكن تُراجَع",
+      "steps": [
+        {
+          "label": "اختر الأداة",
+          "icon": "layout-grid",
+          "at": "والقاعدة نفسها"
+        },
+        {
+          "label": "املأ الخانات",
+          "icon": "pen-line",
+          "at": "تحقق من"
+        },
+        {
+          "label": "راجع",
+          "icon": "shield-check",
+          "at": "ولا تدخل"
+        }
+      ]
+    }
+  ]
+}

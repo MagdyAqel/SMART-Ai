@@ -10,6 +10,14 @@
 | `content/skill-01/raw/ex3.jpg` | متعلمون في مجموعات على مهمة صاغها المعلم | مرفوع |
 | `content/skill-01/raw/closing.jpg` | ختام فيديو المهارة الأولى | مرفوع |
 | `content/images/covers/skill-01.jpg` … `skill-11.jpg` | أغلفة المهارات الإحدى عشرة | مرفوع |
+| `content/images/covers/skill-14.jpg` و`content/skill-14/raw/ex1.jpg` و`ex2.jpg` | تعليم الطلاب ثقافة الذكاء الاصطناعي (ديسمبر 2026) | مرفوع (ولّدها Claude) |
+| `content/skill-14/raw/ex3.jpg` | تعليم الطلاب ثقافة الذكاء الاصطناعي: معلم يدمج نقاش الذكاء الاصطناعي في درس العلوم (مؤقتاً: صورة من مهارة أخرى) | مطلوب |
+| `content/skill-14/raw/closing.jpg` | تعليم الطلاب ثقافة الذكاء الاصطناعي: خلفية مشهد الختام (مؤقتاً: صورة من مهارة أخرى) | مطلوب |
+| `content/images/covers/skill-15.jpg` | ChatGPT ومنصات المعلمين: غلاف المهارة (مؤقتاً: صورة من مهارة أخرى) | مطلوب |
+| `content/skill-15/raw/ex1.jpg` | ChatGPT ومنصات المعلمين: معلمة تنظّم صفوفها في مشاريع (مؤقتاً) | مطلوب |
+| `content/skill-15/raw/ex2.jpg` | ChatGPT ومنصات المعلمين: معلم يجهّز سلّم تقدير بأداة جاهزة (مؤقتاً) | مطلوب |
+| `content/skill-15/raw/ex3.jpg` | ChatGPT ومنصات المعلمين: طالبة تتعلم بالحوار مع معلم سقراطي (مؤقتاً) | مطلوب |
+| `content/skill-15/raw/closing.jpg` | ChatGPT ومنصات المعلمين: خلفية مشهد الختام (مؤقتاً) | مطلوب |
 
 | `content/skill-02/raw/ex1.jpg` | مقدمة في الذكاء الاصطناعي في التعليم: معلمة تعدّ نصاً واحداً بثلاثة مستويات قراءة | مرفوع |
 | `content/skill-02/raw/ex2.jpg` | مقدمة في الذكاء الاصطناعي في التعليم: طلاب يناقشون مخرج الذكاء الاصطناعي وينقدونه | مرفوع |
@@ -247,3 +255,25 @@
   > Photorealistic editorial photo: an Arab female teacher with a modern hijab in a bright modern early-grade classroom showing an illustrated storybook page (abstract watercolor illustration of a water droplet character, no text) on an interactive screen to children aged 7 sitting on a colorful carpet, delighted faces. No readable text, no logos.
 - **`content/skill-03/raw/ex5.jpg`** — تصميم الوسائط: أطفال يرددون أنشودة تعليمية مع حركات
   > Photorealistic editorial photo: Arab children aged 7-8 in neat uniforms in a bright modern classroom singing and doing simple hand movements together, an Arab male teacher leading with a smile, a small speaker on the desk, joyful atmosphere. No readable text, no logos.
+
+## دفعة ديسمبر 2026
+
+المهارتان الجديدتان فيهما صور مؤقتة مأخوذة من مهارات أخرى. بعد رفع الصورة الجديدة انسخ صور الأمثلة أيضاً إلى `web/public/media/<skill>/example-N.jpg` (1536×1024)، وسيعيد Claude إنتاج الفيديوهات بها.
+
+### تعليم الطلاب ثقافة الذكاء الاصطناعي (`skill-14`)
+- **`content/skill-14/raw/ex3.jpg`** — معلم يدمج نقاش الذكاء الاصطناعي في درس العلوم
+  > Photorealistic editorial photo: an Arab male teacher in a modern bright school science lab discussing with high school students (boys and girls, some girls with modern hijab) around a lab bench with simple experiment equipment and a laptop showing abstract shapes (no text), lively discussion. No readable text, no logos.
+- **`content/skill-14/raw/closing.jpg`** — خلفية مشهد الختام
+  > Photorealistic editorial photo, wide shot: a modern bright Arab classroom at the end of the day, students (boys and girls, some girls with modern hijab) leaving happily while a teacher smiles near a board covered with colorful abstract diagrams and picture cards (no text), calm space on the right third. No text, no logos.
+
+### ChatGPT ومنصات المعلمين المتخصصة (`skill-15`)
+- **`content/images/covers/skill-15.jpg`** — غلاف المهارة (انسخه أيضاً إلى `web/public/media/covers/skill-15.jpg` بمقاس 1200×800)
+  > Photorealistic editorial photo, wide 3:2: an Arab male teacher and a female teacher with a modern hijab in a bright modern teachers' workroom working together on a laptop and a tablet showing abstract chat bubbles and a colorful grid of app tiles (no text), optimistic professional mood. No text, no logos.
+- **`content/skill-15/raw/ex1.jpg`** — معلمة تنظّم صفوفها في مشاريع ChatGPT
+  > Photorealistic editorial photo: an Arab female teacher with a modern hijab at a bright modern desk working on a laptop showing an abstract chat interface with colored folder shapes in a sidebar (no readable text), a planner and coffee beside her, focused calm expression. No readable text, no logos.
+- **`content/skill-15/raw/ex2.jpg`** — معلم يجهّز سلّم تقدير بأداة جاهزة
+  > Photorealistic editorial photo: an Arab male teacher in a modern teachers' room using a tablet showing an abstract colorful grid of tool tiles (no text), printed rubric-like table shapes beside him without readable text, thoughtful. No readable text, no logos.
+- **`content/skill-15/raw/ex3.jpg`** — طالبة تتعلم بالحوار مع معلم سقراطي
+  > Photorealistic editorial photo: an Arab teenage schoolgirl with a modern hijab in a bright modern classroom solving a math problem on paper while looking at a laptop with abstract chat bubbles (no readable text), a teacher in the background observing, satisfied 'aha' expression. No readable text, no logos.
+- **`content/skill-15/raw/closing.jpg`** — خلفية مشهد الختام
+  > Photorealistic editorial photo, wide shot: a modern bright Arab school library with a teacher reviewing work on a laptop while abstract glowing chat bubble shapes float subtly above the screen (no text), calm space on the right third. No text, no logos.
