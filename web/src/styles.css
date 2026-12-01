@@ -1112,5 +1112,6 @@ input[type="search"] { padding: 0.45rem 0.7rem; border: 1px solid var(--border);
 @media (prefers-reduced-motion: reduce) { .celebrate, .celebrate-card, .celebrate-emoji { animation: none; } }
 
 /* الشعار المعتمد: صفحة الدخول والشريط العلوي */
-.auth-logo { display: block; width: min(150px, 40vw); height: auto; margin: 0 0 6px; }
+.auth-logo { display: block; width: min(150px, 40vw); height: auto; margin: 0 auto 6px; }
+.auth-hero > h1, .auth-hero > p { text-align: center; }
 .brand-logo { width: 34px; height: auto; vertical-align: middle; }
