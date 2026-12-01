@@ -5,6 +5,7 @@ import { db } from "../firebase.js";
 import { findLesson, lessonTasks, loadPublicSettings, taskHidden, viewUid, loadSettings, resultView, saveProgress, state, taskKey } from "../store.js";
 import { blockedInViewAs } from "../viewas.js";
 import { clearDraft, enableTablePaste, loadDraft, saveDraft } from "../task-helpers.js";
+import { TASK_FIELDS, composeFields } from "../task-fields.js";
 import { PDF_MAX_MB, checkPdf, submitWithPdf } from "../pdf-store.js";
 import { scoresTable } from "../score-table.js";
 import { ar, errorMessage, esc, spinner, toast } from "../ui.js";
@@ -51,9 +52,18 @@ export async function render(el, { courseId, lessonId, taskId }) {
   const modes = T === "image" ? ["up"] : T === "video" ? ["link"] : T === "file" ? ["up", "link"] : T === "written" || T === "prompt" ? ["text", "up"] : ["text"];
   const upLabel = T === "image" ? "🖼️ أرفع الصورة" : T === "file" ? "📎 أرفع الملف مباشرة" : T === "prompt" ? "📄 أرفع النتيجة PDF أو صورة" : "📄 أرفع ملف PDF";
   const LABEL = { text: "✍️ أكتب هنا", up: upLabel, link: "▶️ رابط YouTube عام" };
+  // خانات خاصة بالمهمة (تطابق «ما تسلّمه»)، وإلا الخانات العامة: الأمر الأول ثم التحسين
+  const custom = isPrompt ? TASK_FIELDS[`${courseId}/${lessonId}`] : null;
+  const NUM = ["١", "٢", "٣", "٤", "٥", "٦"];
+  const customFields = (withFile) => `${custom
+    .map(
+      (f, i) => `<label class="field">${NUM[i]}. ${esc(f.label)}${withFile && f.out ? ' <span class="muted small">(أو في الملف المرفوع)</span>' : ""}
+        <textarea name="f${i}" rows="${f.rows || 4}" maxlength="4000" ${f.placeholder ? `placeholder="${esc(f.placeholder)}"` : ""}></textarea></label>`,
+    )
+    .join("")}`;
   // الأمر قبل التحسين وبعده في خانتين منفصلتين، حتى يعرف المصحّح أيهما الأول وأيهما المحسّن
-  const promptFields = (first = "١. الأمر الأول الذي كتبته") => `
-      <label class="field">${first}
+  const promptFields = (first = "١. الأمر الأول الذي كتبته") => custom ? customFields(first === true) : `
+      <label class="field">${first === true ? "١. الأمر الأول الذي كتبته" : first}
         <textarea name="p1" rows="5" maxlength="4000" placeholder="الأمر كما كتبته أول مرة"></textarea>
       </label>
       <label class="field">٢. التحسين: الأمر بعد التحسين، أو طلب التحسين الذي أرسلته في المحادثة
@@ -86,7 +96,7 @@ export async function render(el, { courseId, lessonId, taskId }) {
               ${T === "file" ? `<p class="muted small">عرض تقديمي أو مستند؟ احفظه بصيغة PDF (ملف ← حفظ باسم ← PDF) ثم ارفعه.</p>` : ""}
               ${T === "prompt" ? `<p class="muted small">نتيجة فيها جدول؟ من ChatGPT أو Gemini: انسخها إلى مستند Word أو Google Docs ثم احفظه PDF، أو التقط صورة للشاشة.</p>` : ""}
               <div class="file-chip" hidden></div>
-              ${T === "prompt" ? promptFields() : T === "image" ? promptFields("١. الأمر الذي كتبته لتوليد الصورة (إن استخدمت أداة ذكاء اصطناعي)") : ""}
+              ${T === "prompt" ? promptFields(true) : T === "image" ? promptFields("١. الأمر الذي كتبته لتوليد الصورة (إن استخدمت أداة ذكاء اصطناعي)") : ""}
               ${
                 T === "prompt"
                   ? ""
@@ -125,7 +135,7 @@ export async function render(el, { courseId, lessonId, taskId }) {
                 ? promptFields()
                 : `<label class="field">إجابتك (التقرير)<textarea name="answer" rows="12" maxlength="8000"></textarea></label>`
             }
-            ${isPrompt ? `<label class="field">٣. نتيجة الأداة (الصقها كما ظهرت، بعد التحسين)<textarea name="output" rows="8" maxlength="8000"></textarea></label>` : ""}</div>`
+            ${isPrompt && !custom ? `<label class="field">٣. نتيجة الأداة (الصقها كما ظهرت، بعد التحسين)<textarea name="output" rows="8" maxlength="8000"></textarea></label>` : ""}</div>`
           : ""
       }
       <p class="form-error" role="alert"></p>
@@ -249,7 +259,7 @@ export async function render(el, { courseId, lessonId, taskId }) {
   const applyHow = () => mForm?.querySelectorAll("[data-how]").forEach((n) => (n.hidden = n.dataset.how !== how()));
   mForm?.querySelectorAll("input[name=how]").forEach((r) => r.addEventListener("change", applyHow));
   // المسودة: تُستعاد عند العودة، وتُحفظ مع كل تعديل (لا تضيع بالانتقال إلى ChatGPT ثم الرجوع)
-  const FIELDS = ["answer", "output", "note", "link", "p1", "p2"];
+  const FIELDS = ["answer", "output", "note", "link", "p1", "p2", "f0", "f1", "f2", "f3", "f4", "f5"];
   const fieldsOf = () => {
     const d = { how: how() };
     mForm.querySelectorAll("textarea, input[name=link]").forEach((f) => {
@@ -303,7 +313,8 @@ export async function render(el, { courseId, lessonId, taskId }) {
     const p1 = val("p1");
     const p2 = val("p2");
     const rest = val("note") || val("answer");
-    const answer = [
+    const fvals = custom ? custom.map((_, i) => val(`f${i}`)) : [];
+    const answer = custom ? composeFields(custom, fvals) : [
       p1 && `الأمر الأول (قبل التحسين):\n${p1}`,
       p2 && `التحسين (الأمر بعد التحسين أو طلب التحسين):\n${p2}`,
       rest && (p1 || p2 ? `ملاحظة:\n${rest}` : rest),
@@ -313,7 +324,8 @@ export async function render(el, { courseId, lessonId, taskId }) {
     if (mode === "up") {
       const problem = checkPdf(pdf, upAllow);
       if (problem) return (err.textContent = problem);
-      if (isPrompt && p1.length < 10) return (err.textContent = "اكتب الأمر الأول الذي استخدمته في الخانة تحت الملف.");
+      if (custom && fvals[0].length < 5) return (err.textContent = `اكتب «${custom[0].label}» في الخانة الأولى تحت الملف.`);
+      if (isPrompt && !custom && p1.length < 10) return (err.textContent = "اكتب الأمر الأول الذي استخدمته في الخانة تحت الملف.");
     } else if (mode === "link") {
       if (!/^https:\/\/\S+$/.test(link)) return (err.textContent = "ضع رابطاً صحيحاً يبدأ بـ https://");
       // التسليم إما رفع مباشر وإما فيديو عام على YouTube؛ لا روابط أخرى
@@ -326,9 +338,12 @@ export async function render(el, { courseId, lessonId, taskId }) {
       if (T === "video" && answer.length < 60 && !planFile)
         return (err.textContent = "اكتب خطة العمل (المشاهد وما يُقال في كل مشهد) في الخانة تحت الرابط، أو أرفقها ملفاً. معيار «خطة المشاهد» يُقيَّم منها.");
     } else {
-      if (isPrompt && p1.length < 10) return (err.textContent = "اكتب الأمر الأول الذي كتبته للأداة.");
+      if (custom) {
+        const miss = custom.findIndex((f, i) => fvals[i].length < 3);
+        if (miss >= 0) return (err.textContent = `املأ خانة «${custom[miss].label}».`);
+      } else if (isPrompt && p1.length < 10) return (err.textContent = "اكتب الأمر الأول الذي كتبته للأداة.");
       if (!isPrompt && answer.length < 30) return (err.textContent = "الإجابة قصيرة جداً، اكتب 30 حرفاً على الأقل.");
-      if (isPrompt && output.length < 10) return (err.textContent = "الصق نتيجة الأداة كذلك.");
+      if (isPrompt && !custom && output.length < 10) return (err.textContent = "الصق نتيجة الأداة كذلك.");
     }
     const btn = mForm.querySelector("[type=submit]");
     btn.disabled = true;
