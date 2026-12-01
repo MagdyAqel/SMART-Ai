@@ -3,7 +3,7 @@ import { applyTheme, savedThemeId } from "./themes.js";
 import { onAuthStateChanged, signOut } from "firebase/auth";
 import { FREE_PLAN, auth, isConfigured } from "./firebase.js";
 import { dueReviews } from "./engine.js";
-import { loadProgress, state } from "./store.js";
+import { loadCourses, loadProgress, loadSettings, state } from "./store.js";
 import { startActivity, stopActivity } from "./activity.js";
 import { startAutoGrader, stopAutoGrader } from "./grading.js";
 import { errorMessage, esc, go, toast } from "./ui.js";
@@ -33,6 +33,7 @@ import { startMediaResume } from "./media-resume.js";
 import { startUpdateCheck } from "./app-update.js";
 import { startVideoStats, stopVideoStats } from "./video-stats.js";
 import { lastPlace, rememberPlace } from "./last-place.js";
+import { newRequired, showNewContentOnce } from "./new-content.js";
 import * as tasksView from "./views/tasks.js";
 import * as adminTasks from "./views/admin-tasks.js";
 import * as adminGrades from "./views/admin-grades.js";
@@ -234,6 +235,11 @@ if (!isConfigured) {
       shell();
       paintViewBar();
       route();
+      // إشعار «محتوى جديد مطلوب» مرة واحدة لكل دفعة، لمن أنهى المهارات السابقة
+      if (!state.isAdmin)
+        Promise.all([loadCourses(), loadSettings()])
+          .then(([skills, settings]) => state.user?.uid === user.uid && showNewContentOnce(user.uid, newRequired(skills, state.progress, settings)))
+          .catch(() => {});
     };
     // حساب أنشأه المشرف بكلمة مرور مؤقتة: يغيّرها أولاً
     if (state.progress.mustChangePassword && user.providerData.some((p) => p.providerId === "password")) {

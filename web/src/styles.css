@@ -1153,3 +1153,9 @@ input[type="search"] { padding: 0.45rem 0.7rem; border: 1px solid var(--border);
 .vr-bar i { display: block; height: 100%; width: var(--p); background: var(--primary); }
 .vr-table td, .vr-table th { white-space: nowrap; }
 .vr-table td:nth-child(2) { white-space: normal; min-width: 200px; }
+
+/* إشعار المحتوى الجديد المطلوب */
+.new-content { border-inline-start: 5px solid var(--primary); background: color-mix(in srgb, var(--primary) 8%, var(--surface)); margin-bottom: 16px; }
+.new-content h2 { margin-top: 0; }
+.new-content ul, .nc-list { margin: 8px 0 0; padding-inline-start: 20px; line-height: 2; }
+.nc-list { text-align: start; margin-bottom: 18px; }

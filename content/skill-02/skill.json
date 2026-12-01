@@ -416,7 +416,8 @@
           ]
         }
       ],
-      "skill": "skill-02-when-not"
+      "skill": "skill-02-when-not",
+      "added": "2026-12-01"
     }
   ],
   "postTest": {
@@ -560,5 +561,5 @@
     "captions": "/media/skill-02/tutorial-video.ar.vtt",
     "title": "شرح تطبيقي خطوة بخطوة: أعدّ درساً متمايزاً لثلاثة مستويات"
   },
-  "contentVersion": 6
+  "contentVersion": 7
 }

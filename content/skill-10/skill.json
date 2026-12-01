@@ -393,7 +393,8 @@
           ]
         }
       ],
-      "skill": "skill-10-assessment-ai-era"
+      "skill": "skill-10-assessment-ai-era",
+      "added": "2026-12-01"
     }
   ],
   "postTest": {
@@ -537,5 +538,5 @@
     "captions": "/media/skill-10/tutorial-video.ar.vtt",
     "title": "شرح تطبيقي خطوة بخطوة: ابنِ روبريك وقدّم تغذية راجعة"
   },
-  "contentVersion": 6
+  "contentVersion": 7
 }

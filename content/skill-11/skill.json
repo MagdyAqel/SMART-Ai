@@ -310,7 +310,8 @@
           ]
         }
       ],
-      "skill": "skill-11-fake-content"
+      "skill": "skill-11-fake-content",
+      "added": "2026-12-01"
     },
     {
       "id": "decisions",
@@ -490,7 +491,8 @@
           ]
         }
       ],
-      "skill": "skill-11-school-policy"
+      "skill": "skill-11-school-policy",
+      "added": "2026-12-01"
     }
   ],
   "postTest": {
@@ -634,5 +636,5 @@
     "captions": "/media/skill-11/tutorial-video.ar.vtt",
     "title": "شرح تطبيقي خطوة بخطوة: اتخذ القرار الأخلاقي في موقف حقيقي"
   },
-  "contentVersion": 6
+  "contentVersion": 7
 }

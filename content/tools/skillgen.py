@@ -51,6 +51,8 @@ def build(sp):
         "lessons": sp["lessons"],
         "postTest": {"passScore": None, "questions": sp["post"]},
     }
+    if sp.get("added"):  # تاريخ الإضافة: يُظهر للمتعلمين السابقين إشعار «مطلوب جديد»
+        skill["added"] = sp["added"]
     assert len(sp["post"]) == 10, sid
     json.dump(skill, open(os.path.join(d, "skill.json"), "w"), ensure_ascii=False, indent=2)
 

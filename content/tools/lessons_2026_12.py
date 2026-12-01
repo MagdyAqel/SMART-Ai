@@ -71,10 +71,10 @@ if __name__ == "__main__":
     for sid, L, before in PLAN:
         path = os.path.join(ROOT, sid, "skill.json")
         s = json.load(open(path))
-        L = dict(L, skill=f"{sid}-{L['id']}")
+        L = dict(L, skill=f"{sid}-{L['id']}", added="2026-12-01")  # يُظهر إشعار «مطلوب جديد» لمن أنهى المهارة
         old = next((x for x in s["lessons"] if x["id"] == L["id"]), None)
         if old:  # تحديث النص والأسئلة فقط
-            old.update(title=L["title"], minutes=L["minutes"], content=L["content"], questions=L["questions"])
+            old.update(title=L["title"], minutes=L["minutes"], content=L["content"], questions=L["questions"], added=L["added"])
         else:
             i = next((k for k, x in enumerate(s["lessons"]) if x["id"] == before), len(s["lessons"])) if before else len(s["lessons"])
             s["lessons"].insert(i, L)
