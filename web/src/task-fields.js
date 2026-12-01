@@ -1,6 +1,7 @@
-// خانات التسليم لكل مهمة من نوع «أمر ونتيجته»، مطابقة لما تطلبه المهمة في «ما تسلّمه».
+// خانات التسليم لكل مهمة (كل الأنواع عدا الفيديو)، مطابقة لما تطلبه المهمة في «ما تسلّمه».
 // كل خانة تصل إلى المصحّح بعنوانها بين 【】 فيعرف ما فيها. ما لا يرد هنا يأخذ الخانات العامة.
-// out: الخانة ناتج من الأداة أو بعد التعديل (يمكن أن يكون في ملف PDF بدلها).
+// out: محتوى يمكن أن يكون في الملف المرفوع بدلها (فلا تُشترط عند رفع ملف).
+// opt: خانة اختيارية.
 export const TASK_FIELDS = {
   "skill-01/five-pillars": [
     { label: "الأمر كاملاً بأركانه الخمسة", rows: 6 },
@@ -54,6 +55,88 @@ export const TASK_FIELDS = {
     { label: "الأمر", rows: 5 },
     { label: "الروبريك بعد تعديلك", rows: 8, out: true },
   ],
+
+  // ---------- مهام مكتوبة
+  "skill-01/what-is-ai": [{ label: "التقرير (150–250 كلمة)", rows: 12, out: true }],
+  "skill-02/fields": [{ label: "التقرير (150–250 كلمة)", rows: 12, out: true }],
+  "skill-04/notebooklm": [
+    { label: "الأمر", rows: 4 },
+    { label: "الأسئلة الخمسة", rows: 8, out: true },
+    { label: "ما صحّحته أو حذفته بعد المراجعة", rows: 3 },
+  ],
+  "skill-12/notebook-sources": [
+    { label: "اسم الدفتر والمصدرين", rows: 3 },
+    { label: "السؤالان مع الإجابات", rows: 8, out: true },
+    { label: "ملاحظتك: هل كانت الإحالات دقيقة؟", rows: 3 },
+  ],
+  "skill-12/flashcards-quizzes": [{ label: "الخطة (150–250 كلمة)", rows: 12, out: true }],
+  "skill-05/reading": [{ label: "الخطة (120–200 كلمة)", rows: 10, out: true }],
+  "skill-06/finding-sources": [
+    { label: "الدراسات الثلاث: عنوان كل دراسة ورابطها وملخصها", rows: 10, out: true },
+    { label: "كيف تحققت منها", rows: 3 },
+  ],
+  "skill-06/verification-integrity": [
+    { label: "جدول المراجع الخمسة ونتيجة التحقق من كل منها", rows: 10, out: true },
+    { label: "ما تعلّمته", rows: 3 },
+  ],
+  "skill-07/prepare-data": [
+    { label: "وصف الجدول (أو رابطه)", rows: 4, out: true },
+    { label: "خطوات الحماية", rows: 5 },
+  ],
+  "skill-07/decisions": [{ label: "التقرير (120–200 كلمة)", rows: 10, out: true }],
+  "skill-09/adapting": [
+    { label: "النسخة الأولى من النشاط، وجملة: لماذا تناسب فئتها؟", rows: 5, out: true },
+    { label: "النسخة الثانية، وجملة: لماذا تناسب فئتها؟", rows: 5, out: true },
+    { label: "النسخة الثالثة، وجملة: لماذا تناسب فئتها؟", rows: 5, out: true },
+  ],
+  "skill-09/students-use": [{ label: "ورقة قواعد استخدام الطلاب", rows: 10, out: true }],
+  "skill-10/feedback": [
+    { label: "إجابة الطالب الوهمية", rows: 5, out: true },
+    { label: "التغذية الراجعة النهائية", rows: 6, out: true },
+    { label: "الدرجة مع مبررها", rows: 2 },
+  ],
+  "skill-13/what-agent": [{ label: "التقرير (120–200 كلمة)", rows: 10, out: true }],
+  "skill-13/gemini-gems": [
+    { label: "نص التعليمات", rows: 6 },
+    { label: "نتيجة التجربتين", rows: 8, out: true },
+    { label: "ما عدّلته بعدهما", rows: 3 },
+  ],
+  "skill-11/privacy": [{ label: "التقرير (120–200 كلمة)", rows: 10, out: true }],
+  "skill-11/integrity-bias": [
+    { label: "الأمر الأول", rows: 4 },
+    { label: "نتيجة الأمر الأول", rows: 6, out: true },
+    { label: "تحليلك: أين ظهر التحيز؟", rows: 4 },
+    { label: "الأمر المعدّل", rows: 4 },
+  ],
+
+  // ---------- مهام برفع صورة
+  "skill-01/ai-types": [{ label: "جملتان تشرح فيهما ما صمّمت", rows: 3 }],
+  "skill-02/opportunities-risks": [{ label: "جملة تشرح الإجراء الذي اخترته", rows: 2 }],
+  "skill-03/image-prompts": [
+    { label: "الأمر الذي كتبته", rows: 4 },
+    { label: "طلب التحسين", rows: 3 },
+  ],
+  "skill-12/mindmap-reports": [{ label: "الفرع الذي أضفته", rows: 3 }],
+
+  // ---------- مهام برفع ملف
+  "skill-03/design-principles": [{ label: "المبادئ الثلاثة التي طبّقتها", rows: 3 }],
+  "skill-03/storybook": [{ label: "جملتان: ماذا عدّلت بعد المراجعة؟", rows: 3 }],
+  "skill-03/music-lyria": [
+    { label: "الأمر الذي استخدمته", rows: 4 },
+    { label: "كلمات الأنشودة", rows: 6 },
+  ],
+  "skill-12/audio-video": [
+    { label: "التوجيه الذي كتبته (الجمهور والتركيز)", rows: 4 },
+    { label: "ملاحظة عن دقة المحتوى", rows: 3 },
+  ],
+  "skill-05/doc-to-deck": [
+    { label: "الأمر الذي استخدمته", rows: 4 },
+    { label: "أهم تعديلاتك", rows: 3 },
+  ],
+  "skill-05/ms-learn": [{ label: "ثلاث أفكار تعلّمتها", rows: 4 }],
+  "skill-08/backward-design": [{ label: "الأمر الذي استخدمته", rows: 5 }],
+  "skill-08/lesson-plan": [{ label: "أهم تعديلاتك", rows: 3 }],
+  "skill-13/claude-skills": [{ label: "نتيجة تجربة واحدة (إن جرّبته)", rows: 4, opt: true }],
 };
 
 /** يجمع الخانات في نص واحد بعناوين واضحة للمصحّح والمدرّب. */

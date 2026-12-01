@@ -1090,3 +1090,4 @@ input[type="search"] { padding: 0.45rem 0.7rem; border: 1px solid var(--border);
 .settings-save { position: sticky; bottom: 0; z-index: 4; display: flex; flex-wrap: wrap; gap: 8px 14px; align-items: center; margin: 14px 0 24px;
   padding: 12px 16px; border-radius: var(--radius); background: var(--surface); border: 1px solid var(--border); box-shadow: 0 -6px 20px rgb(0 0 0 / 0.06); }
 @media (max-width: 720px) { .settings-save { bottom: 3.6rem; } }
+.task-where { display: flex; flex-wrap: wrap; gap: 6px; align-items: center; margin: 0 0 4px; }

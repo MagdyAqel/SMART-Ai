@@ -42,7 +42,7 @@ export async function render(el) {
         rows.push(`<li class="task-row" data-state="${state_}">
           <div class="grow">
             <b>${locked ? esc(t.title) : `<a href="${href}">${esc(t.title)}</a>`}</b>
-            <p class="muted small">الدرس: ${esc(l.title)} · ${KIND[t.type] || "📝 مهمة"}</p>
+            <p class="muted small">المهارة ${ar(skill.number ?? skill.order)} · الدرس ${ar(skill.lessons.indexOf(l) + 1)}: ${esc(l.title)} · ${KIND[t.type] || "📝 مهمة"}</p>
           </div>
           ${pill}
           ${locked ? "" : `<a class="btn small ${state_ === "todo" ? "primary" : ""}" href="${href}">${state_ === "todo" && !r ? "ابدأ" : "افتح"}</a>`}

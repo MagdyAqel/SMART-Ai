@@ -25,7 +25,7 @@ export async function render(el, { courseId, lessonId }) {
   el.innerHTML = `
     <a class="back" href="#/course/${esc(course.id)}">→ المهارة: ${esc(course.title)}</a>
     <article class="card lesson">
-      <p class="muted">الدرس ${ar(idx + 1)} من ${ar(course.lessons.length)}</p>
+      <p class="muted">المهارة ${ar(course.number ?? course.order)} · الدرس ${ar(idx + 1)} من ${ar(course.lessons.length)}</p>
       <h1>${esc(lesson.title)}</h1>
       ${tasks.length ? `<button type="button" class="task-banner" id="to-task">📌 لهذا الدرس مهمة: <b>${esc(tasks[0].title)}</b> <span aria-hidden="true">↓</span></button>` : ""}
       ${(lesson.media || []).map(renderMedia).join("")}

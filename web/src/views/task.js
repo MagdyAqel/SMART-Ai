@@ -53,11 +53,11 @@ export async function render(el, { courseId, lessonId, taskId }) {
   const upLabel = T === "image" ? "🖼️ أرفع الصورة" : T === "file" ? "📎 أرفع الملف مباشرة" : T === "prompt" ? "📄 أرفع النتيجة PDF أو صورة" : "📄 أرفع ملف PDF";
   const LABEL = { text: "✍️ أكتب هنا", up: upLabel, link: "▶️ رابط YouTube عام" };
   // خانات خاصة بالمهمة (تطابق «ما تسلّمه»)، وإلا الخانات العامة: الأمر الأول ثم التحسين
-  const custom = isPrompt ? TASK_FIELDS[`${courseId}/${lessonId}`] : null;
+  const custom = T === "video" ? null : TASK_FIELDS[`${courseId}/${lessonId}`] || null;
   const NUM = ["١", "٢", "٣", "٤", "٥", "٦"];
   const customFields = (withFile) => `${custom
     .map(
-      (f, i) => `<label class="field">${NUM[i]}. ${esc(f.label)}${withFile && f.out ? ' <span class="muted small">(أو في الملف المرفوع)</span>' : ""}
+      (f, i) => `<label class="field">${custom.length > 1 ? `${NUM[i]}. ` : ""}${esc(f.label)}${f.opt ? ' <span class="muted small">(اختياري)</span>' : withFile && f.out ? ' <span class="muted small">(أو في الملف المرفوع)</span>' : ""}
         <textarea name="f${i}" rows="${f.rows || 4}" maxlength="4000" ${f.placeholder ? `placeholder="${esc(f.placeholder)}"` : ""}></textarea></label>`,
     )
     .join("")}`;
@@ -96,9 +96,9 @@ export async function render(el, { courseId, lessonId, taskId }) {
               ${T === "file" ? `<p class="muted small">عرض تقديمي أو مستند؟ احفظه بصيغة PDF (ملف ← حفظ باسم ← PDF) ثم ارفعه.</p>` : ""}
               ${T === "prompt" ? `<p class="muted small">نتيجة فيها جدول؟ من ChatGPT أو Gemini: انسخها إلى مستند Word أو Google Docs ثم احفظه PDF، أو التقط صورة للشاشة.</p>` : ""}
               <div class="file-chip" hidden></div>
-              ${T === "prompt" ? promptFields(true) : T === "image" ? promptFields("١. الأمر الذي كتبته لتوليد الصورة (إن استخدمت أداة ذكاء اصطناعي)") : ""}
+              ${custom ? customFields(true) : T === "prompt" ? promptFields(true) : T === "image" ? promptFields("١. الأمر الذي كتبته لتوليد الصورة (إن استخدمت أداة ذكاء اصطناعي)") : ""}
               ${
-                T === "prompt"
+                T === "prompt" || custom
                   ? ""
                   : `<label class="field">${T === "image" ? "وصف قصير لعملك (اختياري)" : "ملاحظة للمدرّب (اختيارية)"}
                 <textarea name="note" rows="3" maxlength="2000" placeholder="${T === "image" ? "ماذا صمّمت؟ وبأي أداة؟ وما الذي عدّلته؟" : "مثلاً: الصف الذي طبّقت فيه"}"></textarea>
@@ -122,6 +122,8 @@ export async function render(el, { courseId, lessonId, taskId }) {
                   <label class="drop small-drop"><input type="file" name="planfile" accept="application/pdf,.pdf,image/*" />
                     <span class="drop-text">📎 أرفق الخطة PDF أو صورة (اختياري)</span></label>
                   <div class="file-chip plan-chip" hidden></div>`
+                : custom
+                ? customFields(true)
                 : `<label class="field">وصف قصير لعملك
                     <textarea name="answer" rows="4" maxlength="2000" placeholder="ماذا صنعت؟ وبأي أداة؟ وما الذي عدّلته؟"></textarea>
                   </label>`
@@ -131,7 +133,9 @@ export async function render(el, { courseId, lessonId, taskId }) {
       ${
         modes.includes("text")
           ? `<div data-how="text" hidden>${
-              isPrompt
+              custom
+                ? customFields(false)
+                : isPrompt
                 ? promptFields()
                 : `<label class="field">إجابتك (التقرير)<textarea name="answer" rows="12" maxlength="8000"></textarea></label>`
             }
@@ -146,7 +150,8 @@ export async function render(el, { courseId, lessonId, taskId }) {
   el.innerHTML = `
     <a class="back" href="#/lesson/${esc(courseId)}/${esc(lessonId)}">→ ${esc(lesson.title)}</a>
     <section class="card">
-      <p class="muted">مهمة الدرس · ${KIND[task.type] || "📝 مهمة"} · ${esc(course.title)}</p>
+      <p class="task-where"><span class="tag d2">المهارة ${ar(course.number ?? course.order)}</span> <span class="tag">الدرس ${ar(course.lessons.indexOf(lesson) + 1)} من ${ar(course.lessons.length)}</span> <span class="muted small">${KIND[task.type] || "📝 مهمة"}</span></p>
+      <p class="muted small">${esc(course.title)} ← ${esc(lesson.title)}</p>
       <h1>${esc(task.title)}</h1>
       <h2 class="small-h">المطلوب</h2>
       <p>${esc(task.instructions).replace(/\n/g, "<br>")}</p>
@@ -321,10 +326,14 @@ export async function render(el, { courseId, lessonId, taskId }) {
     ].filter(Boolean).join("\n\n");
     const output = (mForm.output?.value || "").trim();
     const link = (mForm.link?.value || "").trim();
+    // الخانات الخاصة بالمهمة: كلها مطلوبة، إلا الاختيارية، وإلا ما يمكن أن يكون في الملف المرفوع
+    if (custom) {
+      const miss = custom.findIndex((f, i) => !f.opt && !(mode !== "text" && f.out) && fvals[i].length < 3);
+      if (miss >= 0) return (err.textContent = `املأ خانة «${custom[miss].label}».`);
+    }
     if (mode === "up") {
       const problem = checkPdf(pdf, upAllow);
       if (problem) return (err.textContent = problem);
-      if (custom && fvals[0].length < 5) return (err.textContent = `اكتب «${custom[0].label}» في الخانة الأولى تحت الملف.`);
       if (isPrompt && !custom && p1.length < 10) return (err.textContent = "اكتب الأمر الأول الذي استخدمته في الخانة تحت الملف.");
     } else if (mode === "link") {
       if (!/^https:\/\/\S+$/.test(link)) return (err.textContent = "ضع رابطاً صحيحاً يبدأ بـ https://");
@@ -338,11 +347,8 @@ export async function render(el, { courseId, lessonId, taskId }) {
       if (T === "video" && answer.length < 60 && !planFile)
         return (err.textContent = "اكتب خطة العمل (المشاهد وما يُقال في كل مشهد) في الخانة تحت الرابط، أو أرفقها ملفاً. معيار «خطة المشاهد» يُقيَّم منها.");
     } else {
-      if (custom) {
-        const miss = custom.findIndex((f, i) => fvals[i].length < 3);
-        if (miss >= 0) return (err.textContent = `املأ خانة «${custom[miss].label}».`);
-      } else if (isPrompt && p1.length < 10) return (err.textContent = "اكتب الأمر الأول الذي كتبته للأداة.");
-      if (!isPrompt && answer.length < 30) return (err.textContent = "الإجابة قصيرة جداً، اكتب 30 حرفاً على الأقل.");
+      if (!custom && isPrompt && p1.length < 10) return (err.textContent = "اكتب الأمر الأول الذي كتبته للأداة.");
+      if (!isPrompt && answer.length < 30) return (err.textContent = custom ? "الإجابة قصيرة جداً؛ أكمل الخانات المطلوبة." : "الإجابة قصيرة جداً، اكتب 30 حرفاً على الأقل.");
       if (isPrompt && !custom && output.length < 10) return (err.textContent = "الصق نتيجة الأداة كذلك.");
     }
     const btn = mForm.querySelector("[type=submit]");
