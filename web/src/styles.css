@@ -1145,3 +1145,11 @@ input[type="search"] { padding: 0.45rem 0.7rem; border: 1px solid var(--border);
 .verify-facts dd { margin: 0; }
 .verify-card details { text-align: start; }
 .verify-card .data-table { width: 100%; font-size: 0.88rem; }
+
+/* تقرير مشاهدة الفيديوهات */
+.vr-row { cursor: pointer; }
+.vr-row:hover, .vr-row:focus-visible { background: var(--primary-soft); outline: none; }
+.vr-bar { display: inline-block; width: 70px; height: 8px; border-radius: 4px; background: var(--border); vertical-align: middle; overflow: hidden; }
+.vr-bar i { display: block; height: 100%; width: var(--p); background: var(--primary); }
+.vr-table td, .vr-table th { white-space: nowrap; }
+.vr-table td:nth-child(2) { white-space: normal; min-width: 200px; }

@@ -31,6 +31,7 @@ import { paintViewBar } from "./viewas.js";
 import * as verifyView from "./views/verify.js";
 import { startMediaResume } from "./media-resume.js";
 import { startUpdateCheck } from "./app-update.js";
+import { startVideoStats, stopVideoStats } from "./video-stats.js";
 import { lastPlace, rememberPlace } from "./last-place.js";
 import * as tasksView from "./views/tasks.js";
 import * as adminTasks from "./views/admin-tasks.js";
@@ -205,6 +206,7 @@ if (!isConfigured) {
     if (!user) {
       state.pendingName = null;
       stopActivity();
+      stopVideoStats();
       stopAutoGrader();
       state.isAdmin = false;
       cleanup = await authView.render(root);
@@ -225,6 +227,7 @@ if (!isConfigured) {
       return;
     }
     startActivity(user.uid);
+    startVideoStats(user.uid);
     // المصحّح الآلي الخلفي: يعمل في متصفح المدرّب (إن أضاف مفتاح Gemini) ما دامت المنصة مفتوحة
     if (state.isAdmin) startAutoGrader();
     const enter = () => {

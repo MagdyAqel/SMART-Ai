@@ -78,7 +78,8 @@ export function saveProgress(progress) {
   const uid = state.user.uid;
   // tasks وpostTests يكتبها الخادم فقط، فلا نرسلها من المتصفح.
   // stats يكتبها قياس النشاط بزيادات، وmustChangePassword تُغيَّر عند تغيير كلمة المرور فقط
-  const { createdAt, updatedAt, tasks, postTests, stats, mustChangePassword, ...rest } = progress;
+  // videos يكتبها قياس مشاهدة الفيديو بزيادات (video-stats.js)، فلا نكتب فوقها نسخة قديمة
+  const { createdAt, updatedAt, tasks, postTests, stats, videos, mustChangePassword, ...rest } = progress;
   // في الخطة المجانية يحفظ المتصفح نتيجة الاختبار البعدي (لا خادم يصحّحها)
   // إلا إذا صار الخادم يصحّحه (secureTests): عندها يكتب الخادم النتيجة وحده
   const data = FREE_PLAN && postTests && !state.settings?.secureTests ? { ...rest, postTests } : rest;

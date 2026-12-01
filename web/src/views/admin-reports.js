@@ -1,6 +1,7 @@
 // تقارير مرئية للمشرف: مؤشرات عامة، وتوزيع التقدّم، والمهارات المجتازة، والمهام المرفوعة، والنشاط اليومي.
 // كل رسم سلسلة واحدة بلون واحد (لا مفتاح ألوان)، والقيمة تظهر عند المرور أو التركيز، ومع كل رسم جدول بياناته.
 import { issueCertificates } from "../cert-issue.js";
+import { videoCatalog } from "../video-stats.js";
 import { loadCourses } from "../store.js";
 import { duration, loadAllUsers, summarize } from "../admin-data.js";
 import { exportUsers } from "./admin-users.js";
@@ -136,6 +137,21 @@ export async function render(el) {
       ${taskBySkill.length ? table(["المهارة", "المهام"], taskBySkill.map((s) => [s.label, s.value])) : ""}
     </section>
 
+    <section class="card" id="videos-report">
+      <div class="row wrap between"><h2>🎬 مشاهدة الفيديوهات</h2><button class="btn small" id="vr-export" type="button">⬇️ تصدير Excel</button></div>
+      <p class="muted small">المدة التي شاهدها كل متدرب فعلاً من كل فيديو، ونسبتها من مدة الفيديو (لا يُحسب التقديم والقفز). اضغط على متدرب لترى فيديوهاته واحداً واحداً. تُسجَّل المشاهدة من الآن فصاعداً.</p>
+      <div class="grade-filter" role="search">
+        <select id="vr-user" aria-label="المتدرب"><option value="">كل المتدربين (ملخص)</option>${[...users]
+          .sort((a, b) => String(a.name || "").localeCompare(String(b.name || ""), "ar"))
+          .map((u) => `<option value="${esc(u.uid)}">${esc(u.name || u.email || "متدرب")}</option>`)
+          .join("")}</select>
+        <select id="vr-skill" aria-label="المهارة"><option value="">كل المهارات</option>${live
+          .map((c) => `<option value="${esc(c.id)}">${esc(`${c.number ?? c.order}. ${c.title}`)}</option>`)
+          .join("")}</select>
+      </div>
+      <div class="table-wrap"><table class="data-table vr-table"><thead id="vr-head"></thead><tbody id="vr-body"></tbody></table></div>
+    </section>
+
     <section class="card" id="learners">
       <div class="row wrap between"><h2 id="lr-title">المتدربون</h2><span class="muted small" id="lr-count" role="status"></span></div>
       <div class="grade-filter lr-filter" role="search">
@@ -172,6 +188,73 @@ export async function render(el) {
       st.textContent = `تعذّر: ${errorMessage(er)}`;
     }
     btn.disabled = false;
+  });
+
+  // ---- تقرير مشاهدة الفيديوهات
+  const catalog = videoCatalog(courses);
+  const vSecs = (n) => {
+    const t = Math.round(n || 0);
+    if (!t) return "—";
+    const h = Math.floor(t / 3600), m = Math.floor((t % 3600) / 60), sec = t % 60;
+    return h ? `${ar(h)} س ${ar(m)} د` : m ? `${ar(m)} د ${ar(sec)} ث` : `${ar(sec)} ث`;
+  };
+  // ما شوهد فعلاً = ثواني المشاهدة ÷ مدة الفيديو (القفز لا يُحسب؛ الإعادة قد تتجاوز ١٠٠٪ فنقف عندها)
+  const vPct = (w) => (w?.dur ? Math.min(100, Math.round(((w.sec || 0) / w.dur) * 100)) : 0);
+  const vUser = el.querySelector("#vr-user");
+  const vSkill = el.querySelector("#vr-skill");
+  const paintVideos = () => {
+    const list = catalog.filter((v) => !vSkill.value || v.skillId === vSkill.value);
+    const head = el.querySelector("#vr-head");
+    const body = el.querySelector("#vr-body");
+    if (!vUser.value) {
+      head.innerHTML = `<tr><th>المتدرب</th><th>الفيديوهات التي شاهدها</th><th>إجمالي المشاهدة</th><th>متوسط ما شوهد</th><th>آخر مشاهدة</th></tr>`;
+      const sum = users
+        .map((u) => {
+          const w = list.map((v) => u.videos?.[v.key]).filter((x) => x?.sec);
+          return { u, n: w.length, sec: w.reduce((a, x) => a + (x.sec || 0), 0), pct: w.length ? Math.round(w.reduce((a, x) => a + vPct(x), 0) / w.length) : 0, at: Math.max(0, ...w.map((x) => x.at || 0)) };
+        })
+        .sort((a, b) => b.sec - a.sec);
+      body.innerHTML = sum
+        .map(
+          (r) => `<tr class="vr-row" data-uid="${esc(r.u.uid)}" tabindex="0"><td>${esc(r.u.name || "متدرب")}</td><td>${ar(r.n)} من ${ar(list.length)}</td><td>${vSecs(r.sec)}</td><td>${r.n ? `${ar(r.pct)}٪` : "—"}</td><td class="small">${r.at ? new Date(r.at).toLocaleDateString("ar-EG") : "—"}</td></tr>`,
+        )
+        .join("") || `<tr><td colspan="5" class="muted">لا متدربين بعد.</td></tr>`;
+      return;
+    }
+    const u = users.find((x) => x.uid === vUser.value);
+    head.innerHTML = `<tr><th>المهارة</th><th>الفيديو</th><th>مدته</th><th>مدة المشاهدة</th><th>ما شوهد منه</th><th>آخر مشاهدة</th></tr>`;
+    body.innerHTML = list
+      .map((v) => {
+        const w = u?.videos?.[v.key];
+        const pct = vPct(w);
+        return `<tr><td class="small">${ar(v.skillNo)}</td><td>${esc(v.title)}</td><td>${w?.dur ? vSecs(w.dur) : "—"}</td><td>${w?.sec ? vSecs(w.sec) : `<span class="muted">لم يُشاهَد</span>`}</td>
+          <td>${w?.sec ? `<span class="vr-bar" style="--p:${pct}%"><i></i></span> ${ar(pct)}٪` : "—"}</td><td class="small">${w?.at ? new Date(w.at).toLocaleDateString("ar-EG") : "—"}</td></tr>`;
+      })
+      .join("");
+  };
+  vUser.addEventListener("change", paintVideos);
+  vSkill.addEventListener("change", paintVideos);
+  el.querySelector("#vr-body").addEventListener("click", (e) => {
+    const r = e.target.closest(".vr-row");
+    if (r) {
+      vUser.value = r.dataset.uid;
+      paintVideos();
+    }
+  });
+  paintVideos();
+  el.querySelector("#vr-export").addEventListener("click", async () => {
+    const { default: writeXlsxFile } = await import("write-excel-file");
+    const H = (value) => ({ value, fontWeight: "bold", backgroundColor: "#E6F4F1" });
+    const num = (v) => ({ type: Number, value: v });
+    const data = [[H("المتدرب"), H("البريد"), H("المهارة"), H("الفيديو"), H("مدة الفيديو (دقيقة)"), H("مدة المشاهدة (دقيقة)"), H("ما شوهد منه %"), H("آخر مشاهدة")]];
+    for (const u of users)
+      for (const v of catalog) {
+        const w = u.videos?.[v.key];
+        data.push([{ value: u.name || "" }, { value: u.email || "" }, num(v.skillNo), { value: v.title }, w?.dur ? num(Math.round((w.dur / 60) * 10) / 10) : null,
+          num(Math.round(((w?.sec || 0) / 60) * 10) / 10), num(vPct(w)), w?.at ? { type: Date, value: new Date(w.at), format: "yyyy-mm-dd" } : null]);
+      }
+    await writeXlsxFile(data, { fileName: `مشاهدة-الفيديوهات-${new Date().toISOString().slice(0, 10)}.xlsx`, rightToLeft: true, stickyRowsCount: 1,
+      columns: [{ width: 24 }, { width: 28 }, { width: 8 }, { width: 46 }, { width: 14 }, { width: 14 }, { width: 12 }, { width: 14 }] });
   });
 
   // جدول المتدربين: الأعلى تقدّماً، أو الأقل تقدّماً، أو الجميع، مع ترتيب وبحث (يبقى الاختيار على الجهاز)
