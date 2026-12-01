@@ -1,7 +1,7 @@
 import { tourVideoHtml } from "../tour-video.js";
 import { newContentBanner, newRequired } from "../new-content.js";
 import { lastLesson } from "../last-place.js";
-import { courseCompletion, dueReviews, levelProgress, mastery, recommendNext } from "../engine.js";
+import { XP, courseCompletion, dueReviews, levelProgress, mastery, recommendNext, xpForAnswer } from "../engine.js";
 import { loadCourses, loadLeaderboard, loadSettings, skillLabels, skillStatuses, state } from "../store.js";
 import { ar, esc, progressBar, spinner } from "../ui.js";
 
@@ -39,6 +39,14 @@ export async function render(el) {
         <span class="stat-value">${ar(lvl.level)}</span>
         ${progressBar(lvl.pct, "التقدّم نحو المستوى التالي")}
         <span class="stat-note">${ar(p.xp)} / ${ar(lvl.next)} نقطة</span>
+        <details class="xp-how"><summary>كيف تُحسب النقاط؟</summary>
+          <ul>
+            <li>مهمة ناجحة: <b>${ar(XP.task)}</b></li>
+            <li>اختبار بعدي ناجح: <b>${ar(XP.postTest)}</b></li>
+            <li>إتمام درس: <b>${ar(XP.lesson)}</b></li>
+            <li>إجابة صحيحة: <b>${ar(xpForAnswer(1, true))}–${ar(xpForAnswer(3, true))}</b> حسب صعوبة السؤال</li>
+          </ul>
+        </details>
       </div>
       <div class="stat">
         <span class="stat-label">سلسلة الأيام</span>

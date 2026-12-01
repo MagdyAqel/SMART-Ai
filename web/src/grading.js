@@ -1,3 +1,4 @@
+import { XP } from "./engine.js";
 // التصحيح الآلي وحفظ النتيجة: يُستخدم في صفحة التصحيح، وفي المصحّح الخلفي الذي يعمل في متصفح المدرّب
 // ما دامت المنصة مفتوحة عنده (الخطة المجانية بلا خادم). النتيجة تُحفظ مباشرة ويراها المتعلم.
 import { collectionGroup, doc, getDoc, getDocs, increment, serverTimestamp, updateDoc } from "firebase/firestore";
@@ -7,7 +8,7 @@ import { geminiKey, gradeWithGemini, youtubeUrl } from "./gemini-grade.js";
 import { loadPdfBase64 } from "./pdf-store.js";
 import { issueCertificatesSometimes } from "./cert-issue.js";
 
-const TASK_XP = 30;
+const TASK_XP = XP.task;
 const EVERY = 5 * 60_000; // فحص التسليمات الجديدة كل خمس دقائق
 const GAP = 6000; // مهلة بين طلبين احتراماً لحدّ الاستخدام المجاني
 

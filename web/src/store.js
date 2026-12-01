@@ -87,6 +87,9 @@ export function startProgressSync(uid) {
       baseXp = d.xp || 0;
       state.progress = { ...state.progress, xp: d.xp || 0, tasks: d.tasks || {}, postTests: d.postTests || state.progress.postTests || {} };
       if (changed) window.dispatchEvent(new Event("progress-changed"));
+      // الخادم قد يمنح نقاطاً بقيم قديمة (المصحّح في Apps Script): نكمّلها إلى الحد المستحق
+      const floor = xpFloor(state.progress);
+      if (state.progress.xp < floor) saveProgress({ ...state.progress, xp: floor });
     },
     () => {},
   );

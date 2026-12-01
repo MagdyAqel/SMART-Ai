@@ -1,3 +1,4 @@
+import { XP } from "../engine.js";
 // الاختبار البعدي: يُصحَّح في الخادم، ويفتح المهارة التالية عند الاجتياز.
 import { FREE_PLAN, auth, callSubmitPostTest } from "../firebase.js";
 import { loadCourses, loadPublicSettings, loadSettings, loadSkillKeys, missingTasks, saveProgress, serverAwardedXp, skillPassScore, skillStatuses, state } from "../store.js";
@@ -5,7 +6,7 @@ import { ar, errorMessage, esc, go, spinner, toast } from "../ui.js";
 import { blockedInViewAs } from "../viewas.js";
 
 const LETTERS = ["أ", "ب", "ج", "د", "هـ", "و"];
-const POSTTEST_XP = 50;
+const POSTTEST_XP = XP.postTest;
 
 function shuffle(list) {
   const a = [...list];

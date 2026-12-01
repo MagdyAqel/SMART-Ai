@@ -1,3 +1,4 @@
+import { XP } from "../engine.js";
 import { ref, uploadBytesResumable } from "firebase/storage";
 import { FREE_PLAN, auth, callGradeSubmission, storage } from "../firebase.js";
 import { addDoc, collection, getDocs, query, serverTimestamp, where } from "firebase/firestore";
@@ -12,7 +13,7 @@ import { scoresTable } from "../score-table.js";
 import { ar, errorMessage, esc, spinner, toast } from "../ui.js";
 import { bindCopy, gradeResultHtml } from "./grade-result.js";
 
-const TASK_XP = 30;
+const TASK_XP = XP.task;
 // الملفات التي يقبلها التصحيح الآلي (تطابق قواعد Storage والخادم)
 const ACCEPT = {
   "application/pdf": "PDF",

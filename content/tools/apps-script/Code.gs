@@ -13,8 +13,8 @@
  *   GEMINI_MODEL      (اختياري) gemini-flash-latest
  */
 
-const TASK_XP = 30;
-const POSTTEST_XP = 50;
+const TASK_XP = 100; // يطابق XP.task في المتصفح (والمتصفح يكمّل الفرق إن بقيت نسخة قديمة منشورة)
+const POSTTEST_XP = 200;
 
 function props_() {
   const p = PropertiesService.getScriptProperties();

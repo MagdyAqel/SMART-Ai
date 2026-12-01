@@ -1159,3 +1159,8 @@ input[type="search"] { padding: 0.45rem 0.7rem; border: 1px solid var(--border);
 .new-content h2 { margin-top: 0; }
 .new-content ul, .nc-list { margin: 8px 0 0; padding-inline-start: 20px; line-height: 2; }
 .nc-list { text-align: start; margin-bottom: 18px; }
+
+/* شرح حساب النقاط في بطاقة المستوى */
+.xp-how { margin-top: 6px; font-size: .85rem; }
+.xp-how summary { cursor: pointer; color: var(--primary); }
+.xp-how ul { margin: 6px 0 0; padding-inline-start: 18px; line-height: 1.9; }

@@ -11,7 +11,9 @@ export const TARGET_SUCCESS = 0.7;
 export const REVIEW_INTERVALS_DAYS = [0, 1, 3, 7, 16, 35]; // حسب رقم الصندوق 1..5
 export const MAX_BOX = 5;
 export const LESSON_PASS_RATIO = 0.6;
-export const LESSON_BONUS_XP = 20;
+// قيم النقاط (ديسمبر 2026: رُفعت لتناسب الجهد). تُعاد حسابات النقاط القديمة بها عبر xpFloor.
+export const XP = { task: 100, postTest: 200, lesson: 50 };
+export const LESSON_BONUS_XP = XP.lesson;
 const DAY_MS = 24 * 60 * 60 * 1000;
 
 export function emptyProgress(name = "") {
@@ -84,14 +86,14 @@ export function dueReviews(review, now) {
     .map(([key, e]) => ({ key, ...e }));
 }
 
-export const xpForAnswer = (difficulty, correct) => (correct ? 5 + 5 * difficulty : 1);
+export const xpForAnswer = (difficulty, correct) => (correct ? 10 + 10 * difficulty : 1);
 
 /**
  * الحد الأدنى للنقاط الذي يستحقه المتعلم مما هو محفوظ في ملفه: إتمام الدروس، والإجابات
  * (بأقل قيمة لكل إجابة صحيحة)، والمهام والاختبارات البعدية الناجحة. يُستخدم لإصلاح نقاط ضاعت.
  */
-export function xpFloor(p, TASK_XP = 30, POSTTEST_XP = 50) {
-  const answers = Object.values(p.skills || {}).reduce((n, s) => n + 10 * (s.correct || 0) + ((s.attempts || 0) - (s.correct || 0)), 0);
+export function xpFloor(p, TASK_XP = XP.task, POSTTEST_XP = XP.postTest) {
+  const answers = Object.values(p.skills || {}).reduce((n, s) => n + 20 * (s.correct || 0) + ((s.attempts || 0) - (s.correct || 0)), 0);
   const lessons = LESSON_BONUS_XP * Object.keys(p.completed || {}).length;
   const tasks = TASK_XP * Object.values(p.tasks || {}).filter((r) => r?.passed).length;
   const tests = POSTTEST_XP * Object.values(p.postTests || {}).filter((r) => r?.passed).length;
