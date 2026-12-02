@@ -213,6 +213,20 @@ export async function loadLeaderboard() {
   return snap.docs.map((d) => ({ ...d.data(), uid: d.id }));
 }
 
+/**
+ * مفاتيح المهام التي ينتظر آخرُ تسليم فيها التصحيح. تسليم قديم عالق لا يُبقي المهمة «بانتظار التصحيح»
+ * إذا صُحّح تسليم أحدث منه (كان هذا يُظهر مهمة مصحّحة كأنها معلّقة).
+ */
+export function waitingKeys(subs) {
+  const latest = new Map();
+  for (const s of subs) {
+    const t = s.createdAt?.seconds ?? Number.MAX_SAFE_INTEGER; // تسليم لم يُختم وقته بعد = الأحدث
+    const cur = latest.get(s.taskKey);
+    if (!cur || t > (cur.createdAt?.seconds ?? Number.MAX_SAFE_INTEGER)) latest.set(s.taskKey, s);
+  }
+  return new Set([...latest.values()].filter((s) => s.status === "submitted").map((s) => s.taskKey));
+}
+
 export async function loadSubmissions(max = 50) {
   const snap = await getDocs(
     query(collection(db, "users", viewUid(), "submissions"), orderBy("createdAt", "desc"), limit(max)),

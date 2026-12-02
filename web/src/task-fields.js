@@ -66,7 +66,7 @@ export const TASK_FIELDS = {
   ],
   "skill-12/notebook-sources": [
     { label: "اسم الدفتر والمصدرين", rows: 3 },
-    { label: "السؤالان مع الإجابات", rows: 8, out: true },
+    { label: "السؤالان (والإجابات إن لم تظهر كاملة في اللقطة)", rows: 5, out: true },
     { label: "ملاحظتك: هل كانت الإحالات دقيقة؟", rows: 3 },
   ],
   "skill-12/flashcards-quizzes": [{ label: "الخطة (150–250 كلمة)", rows: 12, out: true }],

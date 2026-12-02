@@ -100,7 +100,7 @@
           "type": "prompt",
           "title": "Copilot في عملي",
           "instructions": "١. اختر مهمة حقيقية من عملك (مثل رسالة لأولياء الأمور أو ورقة عمل).\n٢. أنجزها بـ Copilot (في Word أو Outlook أو copilot.microsoft.com) بأمر واضح.\n٣. راجع النتيجة وعدّلها قبل اعتمادها.",
-          "deliver": "• الأمر\n• نتيجة Copilot\n• ما عدّلته قبل الاعتماد",
+          "deliver": "• الأمر\n• نتيجة Copilot\n• ما عدّلته قبل الاعتماد\n• لقطة شاشة (أو ملف PDF) من Copilot تُظهر عملك وناتجه (إلزامية)",
           "passScore": 70,
           "runPrompt": false,
           "material": "",
@@ -125,7 +125,8 @@
               "description": "لا بيانات حقيقية لطلاب",
               "points": 15
             }
-          ]
+          ],
+          "evidence": "Copilot"
         }
       ],
       "skill": "skill-05-copilot"
@@ -560,5 +561,5 @@
       "title": "Microsoft Learn: تعلّم منظّم وشارات مجانية للمعلمين"
     }
   ],
-  "contentVersion": 6
+  "contentVersion": 8
 }

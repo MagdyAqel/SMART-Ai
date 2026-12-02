@@ -50,9 +50,11 @@ export async function render(el, { courseId, lessonId, taskId }) {
   //   written: كتابة أو PDF · prompt: كتابة · image: رفع صورة · file: رفع PDF أو صورة، أو رابط مشاركة من الأداة · video: رابط YouTube
   const T = task.type || "written";
   // الأمر ونتيجته (مثل خطة درس بجدول): يمكن أيضاً رفع النتيجة PDF أو صورة، لأن الجداول لا تُنسخ جيداً
-  const upAllow = T === "image" ? ["image"] : T === "file" ? ["pdf", "image", "audio"] : T === "written" ? ["pdf"] : T === "prompt" ? ["pdf", "image"] : [];
-  const modes = T === "image" ? ["up"] : T === "video" ? ["link"] : T === "file" ? ["up", "link"] : T === "written" || T === "prompt" ? ["text", "up"] : ["text"];
-  const upLabel = T === "image" ? "🖼️ أرفع الصورة" : T === "file" ? "📎 أرفع الملف مباشرة" : T === "prompt" ? "📄 أرفع النتيجة PDF أو صورة" : "📄 أرفع ملف PDF";
+  // مهام استخدام أداة بعينها (task.evidence): لقطة شاشة من الأداة إلزامية مع الخانات، دليلاً على الاستخدام الفعلي
+  const EV = task.evidence && (T === "written" || T === "prompt");
+  const upAllow = T === "image" ? ["image"] : T === "file" ? ["pdf", "image", "audio"] : EV ? ["image", "pdf"] : T === "written" ? ["pdf"] : T === "prompt" ? ["pdf", "image"] : [];
+  const modes = EV ? ["up"] : T === "image" ? ["up"] : T === "video" ? ["link"] : T === "file" ? ["up", "link"] : T === "written" || T === "prompt" ? ["text", "up"] : ["text"];
+  const upLabel = EV ? "📸 لقطة الشاشة والخانات" : T === "image" ? "🖼️ أرفع الصورة" : T === "file" ? "📎 أرفع الملف مباشرة" : T === "prompt" ? "📄 أرفع النتيجة PDF أو صورة" : "📄 أرفع ملف PDF";
   const LABEL = { text: "✍️ أكتب هنا", up: upLabel, link: "▶️ رابط YouTube عام" };
   // خانات خاصة بالمهمة (تطابق «ما تسلّمه»)، وإلا الخانات العامة: الأمر الأول ثم التحسين
   const custom = T === "video" ? null : TASK_FIELDS[`${courseId}/${lessonId}`] || null;
@@ -75,6 +77,7 @@ export async function render(el, { courseId, lessonId, taskId }) {
   /** نموذج التسليم حسب نوع المهمة. */
   const manualForm = () => `<form class="card form" id="manual-form" novalidate>
       <h2>📤 سلّم مهمتك</h2>
+      ${EV ? `<p class="evidence-note">📸 <b>لقطة الشاشة إلزامية:</b> ارفع لقطة شاشة (أو ملف PDF) من <b>${esc(task.evidence)}</b> تُظهر عملك وناتجه الفعلي، ثم املأ الخانات. التسليم دون دليل من الأداة نفسها لا ينال أكثر من نصف درجة معايير استخدامها.</p>` : ""}
       ${
         modes.length > 1
           ? `<div class="seg-toggle" role="radiogroup" aria-label="طريقة التسليم">${modes
@@ -88,7 +91,7 @@ export async function render(el, { courseId, lessonId, taskId }) {
               <label class="drop">
                 <input type="file" name="pdf" accept="${upAllow.map((k) => ({ pdf: "application/pdf,.pdf", image: "image/*", audio: "audio/mpeg,.mp3,audio/wav,.wav" })[k]).join(",")}" />
                 <span class="drop-icon" aria-hidden="true">${T === "image" ? "🖼️" : "📄"}</span>
-                <span class="drop-text">${T === "image" ? "اختر الصورة" : T === "prompt" ? "اختر ملف PDF أو صورة لنتيجة الأداة" : upAllow.length > 1 ? "اختر ملف PDF أو صورة أو ملفاً صوتياً" : "اختر ملف PDF"}</span>
+                <span class="drop-text">${EV ? `اختر لقطة الشاشة من ${esc(task.evidence)} (صورة أو PDF)` : T === "image" ? "اختر الصورة" : T === "prompt" ? "اختر ملف PDF أو صورة لنتيجة الأداة" : upAllow.length > 1 ? "اختر ملف PDF أو صورة أو ملفاً صوتياً" : "اختر ملف PDF"}</span>
                 <span class="muted small">${[
                   upAllow.includes("pdf") ? `PDF حتى ${ar(PDF_MAX_MB)} ميغابايت` : "",
                   upAllow.includes("audio") ? `صوت MP3 حتى ${ar(PDF_MAX_MB)} ميغابايت` : "",
@@ -208,7 +211,9 @@ export async function render(el, { courseId, lessonId, taskId }) {
       // ما سمح المشرف بإظهاره من النتيجة
       const v = resultView(await loadSettings());
       const head = (x) =>
-        x.status !== "graded"
+        x.status === "superseded"
+          ? "↩︎ استُبدل بتسليم أحدث"
+          : x.status !== "graded"
           ? "⏳ بانتظار التصحيح الآلي"
           : [v.total ? `${ar(x.pct)} / ١٠٠` : "", v.pass ? (x.passed ? "✓ ناجح" : "· أعد المحاولة") : "✓ صُحّحت"].filter(Boolean).join(" ");
       mine.innerHTML = list.length

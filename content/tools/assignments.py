@@ -341,7 +341,27 @@ ASSIGN = {
 }
 
 
-def task_of(a):
+# مهام تتطلب استخدام أداة بعينها: يُشترط فيها رفع لقطة شاشة (أو PDF) من الأداة نفسها دليلاً على الاستخدام الفعلي،
+# فلا يُكتفى بنص يمكن أن يولّده مساعد آخر افتراضياً (ملاحظة طالبة، ديسمبر 2026).
+EVIDENCE = {
+    ("skill-04", "gemini"): "Gemini",
+    ("skill-04", "notebooklm"): "Gemini Notebook",
+    ("skill-05", "copilot"): "Copilot",
+    ("skill-06", "finding-sources"): "Consensus أو Elicit",
+    ("skill-06", "verification-integrity"): "أداة الذكاء الاصطناعي التي اقترحت المراجع",
+    ("skill-12", "notebook-sources"): "Gemini Notebook",
+    ("skill-13", "gemini-gems"): "Gemini",
+    ("skill-15", "chatgpt-teacher"): "ChatGPT",
+    ("skill-15", "projects-gpts"): "ChatGPT",
+    ("skill-15", "magicschool"): "MagicSchool",
+    ("skill-15", "khanmigo"): "Khanmigo أو المساعد الذي استخدمته",
+}
+
+
+def task_of(a, key=None):
+    tool = EVIDENCE.get(key)
+    if tool:
+        a = dict(a, deliver=a["deliver"] + f"\n• لقطة شاشة (أو ملف PDF) من {tool} تُظهر عملك وناتجه (إلزامية)")
     return {
         "id": "a1",
         "type": a["kind"],
@@ -352,6 +372,7 @@ def task_of(a):
         "runPrompt": False,
         "material": "",
         "rubric": [{"criterion": c, "description": d, "points": p} for c, d, p in a["rubric"]],
+        **({"evidence": tool} if tool else {}),
     }
 
 
@@ -366,6 +387,8 @@ for _k, (_task, _deliver, _rubric) in TEXT.items():
 assert set(TEXT) == set(ASSIGN), set(ASSIGN) ^ set(TEXT)
 
 
+assert set(EVIDENCE) <= set(ASSIGN), set(EVIDENCE) - set(ASSIGN)
+
 if __name__ == "__main__":
     by_skill = {}
     for (sid, lid), a in ASSIGN.items():
@@ -379,7 +402,7 @@ if __name__ == "__main__":
         extra = set(lessons) - ids
         assert not missing and not extra, (sid, missing, extra)
         for L in s["lessons"]:
-            L["tasks"] = [task_of(lessons[L["id"]])]
+            L["tasks"] = [task_of(lessons[L["id"]], (sid, L["id"]))]
             total += 1
         s["contentVersion"] = s.get("contentVersion", 0) + 1
         json.dump(s, open(path, "w"), ensure_ascii=False, indent=2)

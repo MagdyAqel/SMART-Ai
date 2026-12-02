@@ -1,5 +1,5 @@
 // «مهامي»: كل مهام الدروس في مكان واحد، مع حالة كل منها: مطلوبة، أو بانتظار التصحيح، أو منجزة، أو مقفلة.
-import { lessonTasks, lockReason, loadCourses, loadSettings, loadSubmissions, resultView, skillStatuses, state, taskKey } from "../store.js";
+import { lessonTasks, lockReason, loadCourses, loadSettings, loadSubmissions, resultView, skillStatuses, state, taskKey, waitingKeys } from "../store.js";
 import { ar, esc, spinner } from "../ui.js";
 import { celebrate, celebrateOnce } from "../celebrate.js";
 import { newContentBanner, newRequired } from "../new-content.js";
@@ -19,7 +19,7 @@ export async function render(el) {
   const v = resultView(settings);
   const statuses = skillStatuses(skills, state.progress, settings, state.isAdmin);
   const results = state.progress?.tasks || {};
-  const waiting = new Set(subs.filter((s) => s.status === "submitted").map((s) => s.taskKey));
+  const waiting = waitingKeys(subs);
   const groups = [];
   const count = { todo: 0, wait: 0, done: 0, locked: 0 };
   for (const skill of [...skills].sort((a, b) => (a.order ?? 0) - (b.order ?? 0))) {
@@ -31,7 +31,9 @@ export async function render(el) {
       for (const t of lessonTasks(settings, skill.id, l)) {
         const key = taskKey(skill.id, l.id, t.id);
         const r = results[key];
-        const state_ = locked ? "locked" : waiting.has(key) ? "wait" : r && (r.passed || !v.pass) ? "done" : "todo";
+        // المهمة المجتازة منجزة دائماً، ولو بقي لها تسليم أحدث ينتظر التصحيح (إعادة لتحسين الدرجة)
+        const passedIt = r && (r.passed || !v.pass);
+        const state_ = locked ? "locked" : passedIt ? "done" : waiting.has(key) ? "wait" : r ? "todo" : "todo";
         count[state_]++;
         const num = v.total && r ? ` · ${ar(r.best)} / ١٠٠` : "";
         const pill = {

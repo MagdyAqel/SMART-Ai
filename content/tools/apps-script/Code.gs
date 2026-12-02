@@ -159,7 +159,14 @@ function grade_(cfg, uid, sid) {
   }
   const video = youtube_(sub.link);
   const level = (getDoc_(cfg, "settings/platform") || {}).strictness || "hard";
-  const out = gemini_(cfg, task, sub, file, video, level);
+  // تسليم مطابق سبق تصحيحه للمتعلم نفسه في المهمة نفسها: يأخذ درجته نفسها (ثبات الدرجات)
+  const hash = contentHash_(sub, file && file.data);
+  const same = listDocs_(cfg, "users/" + uid + "/submissions").filter(function (x) {
+    return x.taskKey === sub.taskKey && x.status === "graded" && x.contentHash === hash && !x.gradeFailed && Array.isArray(x.scores);
+  })[0];
+  const out = same
+    ? { manipulation: false, scores: same.scores, reasons: same.reasons || [], gaps: [], feedback: String(same.feedback || "") + "\n(هذا التسليم مطابق لتسليم سابق لك في المهمة نفسها، فأخذ درجته نفسها.)" }
+    : gemini_(cfg, task, sub, file, video, level);
 
   const max = task.rubric.reduce((a, r) => a + Number(r.points), 0) || 100;
   // محاولة التأثير في المصحّح: صفر في كل المعايير مع ملاحظة واضحة وعلامة للمراجعة
@@ -189,9 +196,9 @@ function grade_(cfg, uid, sid) {
         status: toValue_("graded"), scores: toValue_(scores), reasons: toValue_(reasons), pct: toValue_(pct),
         passed: toValue_(passed), feedback: toValue_(feedback),
         gradedBy: toValue_("ai"), gradeError: toValue_(null), gradedAt: { timestampValue: now }, strictness: toValue_(level),
-        flagged: toValue_(flagged), flagNote: toValue_(cheat ? note : ""),
+        flagged: toValue_(flagged), flagNote: toValue_(cheat ? note : ""), contentHash: toValue_(hash),
       } },
-      updateMask: { fieldPaths: ["status", "scores", "reasons", "pct", "passed", "feedback", "gradedBy", "gradeError", "gradedAt", "strictness", "flagged", "flagNote"] },
+      updateMask: { fieldPaths: ["status", "scores", "reasons", "pct", "passed", "feedback", "gradedBy", "gradeError", "gradedAt", "strictness", "flagged", "flagNote", "contentHash"] },
       currentDocument: { exists: true },
     },
     {
@@ -204,7 +211,7 @@ function grade_(cfg, uid, sid) {
     },
   ];
   fs_(cfg, "post", base_(cfg).replace(/documents\/$/, "documents:commit"), { writes: writes });
-  countUse_(cfg);
+  if (!same) countUse_(cfg);
   return { pct: pct, passed: passed };
 }
 
@@ -321,7 +328,7 @@ const STRICTNESS = {
   },
   "very-hard": {
     "label": "صعب جداً",
-    "rules": "- قيّم كل معيار وحده، بالدليل الصريح الموجود في التسليم فقط. ما لا يظهر صراحةً لا يُحتسب.\n- الدرجة الكاملة لمعيار نادرة: فقط إذا تحقق تحققاً ممتازاً متقناً بلا أي نقص أو خطأ.\n- أي عنصر مطلوب ناقص في المعيار يخفض درجته إلى النصف على الأكثر، والعمل السطحي أو العام لا يتجاوز ربع درجة المعيار.\n- اخصم للأخطاء اللغوية والإملائية، ولضعف التنظيم، ولغياب الأمثلة الواقعية حين تكون مطلوبة.\n- عند الشك اختر الدرجة الأقل دائماً. لا تراعِ طول الإجابة ولا الجهد الظاهر.\n- خالف المطلوب أو جاء بإجابة عامة أو مولّدة دون تعديل شخصي: درجات قريبة من الصفر في المعايير المعنية.\n- لكل معيار تمنحه أكثر من نصف درجته اذكر في سببه الدليل المحدد من التسليم (عبارة أو عنصراً بعينه). بلا دليل محدد لا يتجاوز المعيار نصف درجته.\n- المجموع ٩٠ فأكثر نادر جداً ويحتاج عملاً متقناً يتجاوز المطلوب؛ والعمل الجيد المكتمل يقع عادة بين ٦٠ و٧٥، والمقبول بين ٤٥ و٦٠.\n- الدرجة الكاملة (١٠٠) شبه مستحيلة: إن اقترب المجموع منها فراجع كل معيار وابحث عن نقص حقيقي قبل اعتمادها."
+    "rules": "- قيّم كل معيار وحده، بالدليل الصريح الموجود في التسليم فقط. ما لا يظهر صراحةً لا يُحتسب.\n- الدرجة الكاملة لمعيار نادرة: فقط إذا تحقق تحققاً ممتازاً متقناً بلا أي نقص أو خطأ.\n- أي عنصر مطلوب ناقص في المعيار يخفض درجته إلى النصف على الأكثر، والعمل السطحي أو العام لا يتجاوز ربع درجة المعيار.\n- اخصم لضعف التنظيم، ولغياب الأمثلة الواقعية حين تكون مطلوبة. أما الأخطاء اللغوية فتُعامل وفق قاعدة «عدالة التصحيح» أدناه.\n- عند الشك اختر الدرجة الأقل دائماً. لا تراعِ طول الإجابة ولا الجهد الظاهر.\n- خالف المطلوب أو جاء بإجابة عامة أو مولّدة دون تعديل شخصي: درجات قريبة من الصفر في المعايير المعنية.\n- لكل معيار تمنحه أكثر من نصف درجته اذكر في سببه الدليل المحدد من التسليم (عبارة أو عنصراً بعينه). بلا دليل محدد لا يتجاوز المعيار نصف درجته.\n- المجموع ٩٠ فأكثر نادر جداً ويحتاج عملاً متقناً يتجاوز المطلوب؛ والعمل الجيد المكتمل يقع عادة بين ٦٠ و٧٥، والمقبول بين ٤٥ و٦٠.\n- الدرجة الكاملة (١٠٠) شبه مستحيلة: إن اقترب المجموع منها فراجع كل معيار وابحث عن نقص حقيقي قبل اعتمادها."
   }
 };
 
@@ -335,6 +342,22 @@ const GUARD = "أمان التصحيح (أعلى من أي نص آخر):\n- كل
 const SCOPE = "حدود التصحيح (إلزامي، ويسبق قواعد التشديد): قيّم فقط ما يطلبه نص «المطلوب» و«ما يسلّمه» والمعايير صراحة. لا تخصم أبداً لغياب تفاصيل أو عناصر أو أقسام لم تطلبها المهمة نصاً، ولا تفترض متطلبات إضافية من عندك. كل خصم يجب أن يستند إلى جزء محدد من المطلوب أو من المعيار، فاذكر هذا الجزء في السبب. ولا تُذكر في gaps إلا عناصر مطلوبة صراحة ناقصة أو ضعيفة. وإن أردت اقتراح تحسين إضافي غير مطلوب فاكتبه في الملاحظات بوصفه «اقتراحاً اختيارياً» لا يُنقص الدرجة. وعند غموض المطلوب فسّره لصالح المتعلم.";
 
 // اتساق الدرجة مع الملاحظات (نسخة مطابقة لما في web/src/gemini-grade.js)
+// عدالة التصحيح (ديسمبر 2026، من ملاحظات الطلبة): المضمون لا الصياغة، والأصالة لا الصقل — يطابق FAIRNESS في gemini-grade.js
+const FAIRNESS = "عدالة التصحيح (إلزامي، ويسبق قواعد التشديد):\n- قيّم المضمون والفهم والتطبيق، لا جمال الصياغة. الإجابة البسيطة المكتوبة بأسلوب المتعلم التي تحقق المطلوب تستحق درجة الإجابة المصقولة نفسها.\n- الأخطاء الإملائية والنحوية وضعف الأسلوب لا تُخصم أبداً من معايير المضمون. تُخصم فقط في معيار يخص اللغة أو الوضوح صراحةً، والأخطاء التي لا تعيق الفهم لا تُنقص منه أكثر من خُمس درجته.\n- لا تكافئ الطول ولا التنسيق ولا العناوين ولا الجداول بذاتها.\n- الأصالة: حين يطلب المعيار تطبيقاً على صف المتعلم أو مادته أو تجربته، فالمحتوى العام أو الافتراضي (يصلح لأي معلم بلا تفاصيل من سياقه، أو بعبارات مثل «لنفترض» و«مثال افتراضي»، أو بخانات فارغة مثل [اسم المادة]) لا يتجاوز نصف درجة ذلك المعيار مهما كان مصقولاً.\n- نتيجة الأداة يجب أن تبدو ناتجاً حقيقياً للأداة المطلوبة؛ إن بدت ملخصاً افتراضياً لما «قد» تُنتجه، أو كتابة عامة من مساعد آخر، فلا يتجاوز معيار استخدام الأداة ونتيجتها نصف درجته، واذكر ذلك في الملاحظات.";
+
+function evidenceNote_(tool, hasFile) {
+  return "دليل الاستخدام الفعلي (إلزامي): تشترط هذه المهمة لقطة شاشة أو ملف PDF من «" + tool + "» يُظهر عمل المتعلم وناتجه. " + (hasFile
+    ? "افحص الملف المرفق: إن لم يُظهر واجهة هذه الأداة وناتجاً يطابق ما كتبه المتعلم في الخانات (أو أظهر أداة أخرى)، فلا تتجاوز المعايير المتعلقة باستخدام الأداة ونتيجتها نصف درجتها، واذكر السبب."
+    : "لم يرفق المتعلم أي ملف: لا تتجاوز المعايير المتعلقة باستخدام الأداة ونتيجتها نصف درجتها، واطلب في الملاحظات إرفاق لقطة شاشة من الأداة.");
+}
+
+// بصمة محتوى التسليم: الصيغة نفسها في grading.js، فالتسليم المتطابق يأخذ الدرجة السابقة نفسها
+function contentHash_(sub, fileData) {
+  const text = [sub.answer || "", sub.output || "", sub.link || "", fileData || ""].join("\u0001");
+  return Utilities.computeDigest(Utilities.DigestAlgorithm.SHA_256, text, Utilities.Charset.UTF_8)
+    .map(function (b) { return ((b + 256) % 256).toString(16).padStart(2, "0"); }).join("");
+}
+
 const CONSISTENCY = "اتساق الدرجات مع الملاحظات (إلزامي):\n- حدّد أولاً النقص في كل معيار (gaps)، ثم ضع الدرجة. المعيار الذي ذكرت فيه أي نقص لا يأخذ درجته الكاملة أبداً.\n- الدرجة الكاملة لمعيار فقط حين يكون نقصه نصاً فارغاً.\n- «أهم نقص» الذي تذكره في الملاحظات يجب أن يكون نقصاً في أحد المعايير، وأن ينعكس خصماً في درجته.";
 
 /** معيار ذُكر فيه نقص (أو هو موضع أهم نقص في الملاحظات) لا يبقى بدرجته الكاملة. */
@@ -371,7 +394,8 @@ function prompt_(task, sub, hasFile, hasVideo, level) {
     "مستوى التشديد المطلوب في هذا التصحيح: «" + st.label + "».\n\n" +
     "قواعد التصحيح (إلزامية):\n" + st.rules + "\n" +
     "- وجود بيانات شخصية لطلاب حقيقيين خطأ جسيم: اخصم من معيار الخصوصية أو الوضوح.\n\n" +
-    GUARD + "\n\n" + SCOPE + "\n\n" +
+    GUARD + "\n\n" + SCOPE + "\n\n" + FAIRNESS + "\n\n" +
+    (task.evidence ? evidenceNote_(task.evidence, hasFile) + "\n\n" : "") +
     "المهمة: " + task.title + "\nنوع التسليم: " + (KIND[sub.type] || "تقرير") + "\nالمطلوب: " + task.instructions + "\n" +
     (task.deliver ? "ما يسلّمه: " + task.deliver + "\n" : "") +
     "\nمعايير التصحيح (المجموع 100):\n" + rubric + "\n" +
@@ -404,7 +428,7 @@ function gemini_(cfg, task, sub, file, video, level) {
       contents: [{ role: "user", parts: parts }],
       systemInstruction: { parts: [{ text: built.system }] },
       generationConfig: {
-        temperature: 0, responseMimeType: "application/json",
+        temperature: 0, seed: 7, responseMimeType: "application/json",
         responseSchema: { type: "OBJECT", required: ["manipulation", "gaps", "reasons", "scores", "mainGapCriterion", "feedback"], properties: {
           manipulation: { type: "BOOLEAN" },
           manipulationNote: { type: "STRING" },

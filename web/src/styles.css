@@ -1164,3 +1164,6 @@ input[type="search"] { padding: 0.45rem 0.7rem; border: 1px solid var(--border);
 .xp-how { margin-top: 6px; font-size: .85rem; }
 .xp-how summary { cursor: pointer; color: var(--primary); }
 .xp-how ul { margin: 6px 0 0; padding-inline-start: 18px; line-height: 1.9; }
+
+/* مهام تتطلب دليلاً من الأداة */
+.evidence-note { margin: 0 0 12px; padding: 10px 12px; border-radius: 10px; background: color-mix(in srgb, var(--warn, #d97706) 12%, var(--surface)); border-inline-start: 4px solid var(--warn, #d97706); line-height: 1.8; }

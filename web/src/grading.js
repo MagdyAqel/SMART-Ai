@@ -1,7 +1,7 @@
 import { XP } from "./engine.js";
 // التصحيح الآلي وحفظ النتيجة: يُستخدم في صفحة التصحيح، وفي المصحّح الخلفي الذي يعمل في متصفح المدرّب
 // ما دامت المنصة مفتوحة عنده (الخطة المجانية بلا خادم). النتيجة تُحفظ مباشرة ويراها المتعلم.
-import { collectionGroup, doc, getDoc, getDocs, increment, serverTimestamp, updateDoc } from "firebase/firestore";
+import { collection, collectionGroup, doc, getDoc, getDocs, increment, query, serverTimestamp, updateDoc, where } from "firebase/firestore";
 import { db } from "./firebase.js";
 import { loadCourses, loadSettings, state } from "./store.js";
 import { geminiKey, gradeWithGemini, youtubeUrl } from "./gemini-grade.js";
@@ -25,12 +25,32 @@ export function taskOf(courses, s) {
   return { c, l, t: l?.tasks?.find((x) => x.id === s.taskId) };
 }
 
+/**
+ * بصمة محتوى التسليم (النص ونتيجة الأداة والرابط والملف). الصيغة نفسها في Code.gs،
+ * فالتسليم المتطابق للمهمة نفسها يأخذ الدرجة السابقة نفسها بدل تصحيح جديد قد يختلف.
+ */
+export async function contentHash(s, fileData) {
+  const text = [s.answer || "", s.output || "", s.link || "", fileData || ""].join("\u0001");
+  const buf = await crypto.subtle.digest("SHA-256", new TextEncoder().encode(text));
+  return [...new Uint8Array(buf)].map((b) => b.toString(16).padStart(2, "0")).join("");
+}
+
+/** تسليم سابق مصحَّح للمتعلم نفسه في المهمة نفسها بالمحتوى نفسه (إن وُجد). */
+async function sameGraded(s, hash) {
+  const snap = await getDocs(query(collection(db, "users", s.uid, "submissions"), where("taskKey", "==", s.taskKey)));
+  return snap.docs.map((d) => d.data()).find((x) => x.status === "graded" && x.contentHash === hash && !x.gradeFailed && Array.isArray(x.scores)) || null;
+}
+
 /** يصحّح التسليم آلياً ويحفظ الدرجة في التسليم وفي ملف المتعلم. يعيد { pct, passed }. */
 export async function gradeAndSave(s, task) {
   if (!task) throw new Error("لم نجد المهمة الخاصة بهذا التسليم (ربما حُذفت).");
   const file = s.file && !s.file.removed ? await loadPdfBase64(s.ref) : null;
   const level = (await loadSettings(true)).strictness || "hard";
-  const { scores, reasons, feedback, flagged = null, flagNote = "" } = await gradeWithGemini(task, s, file, s.file?.type, level);
+  const hash = await contentHash(s, file);
+  const prev = await sameGraded(s, hash).catch(() => null);
+  const { scores, reasons, feedback, flagged = null, flagNote = "" } = prev
+    ? { scores: prev.scores, reasons: prev.reasons || [], feedback: `${prev.feedback || ""}\n(هذا التسليم مطابق لتسليم سابق لك في المهمة نفسها، فأخذ درجته نفسها.)`.trim(), flagged: prev.flagged || null, flagNote: prev.flagNote || "" }
+    : await gradeWithGemini(task, s, file, s.file?.type, level);
   const max = task.rubric.reduce((a, r) => a + Number(r.points), 0) || 100;
   const pct = Math.round((scores.reduce((a, b) => a + b, 0) / max) * 100);
   const passed = pct >= (task.passScore || 70);
@@ -38,6 +58,7 @@ export async function gradeAndSave(s, task) {
   await updateDoc(s.ref, {
     status: "graded", scores, reasons, pct, passed, feedback,
     gradedAt: serverTimestamp(), gradedBy: "ai", gradeError: null, gradeFailed: false, gradeTries: 0, strictness: level, flagged, flagNote, reviewed: false,
+    contentHash: hash, ...(prev ? { reusedGrade: true } : {}),
   });
   const userRef = doc(db, "users", s.uid);
   const old = (await getDoc(userRef)).data()?.tasks?.[s.taskKey];
@@ -96,7 +117,11 @@ export async function gradePending(onProgress = () => {}, { retryErrors = false 
     // وبعد ثلاث محاولات فاشلة، أو إن كان سبب التعذّر نهائياً (رابط ليس YouTube أو مهمة محذوفة)، يُرصد صفراً مع السبب.
     const transient = (e) => /مشغول|تأخر|50\d|high demand|overloaded/i.test(String(e || ""));
     const due = (s) => !s.gradeError || retryErrors || transient(s.gradeError) || Date.now() - (s.gradeErrorAt || 0) > RETRY_AFTER;
-    pending = all.filter((s) => s.status === "submitted" && due(s)).reverse();
+    // تسليم قديم عالق صار له تسليم أحدث مصحَّح للمهمة نفسها: يُعلَّم «مستبدَلاً» بدل تصحيحه
+    const sec = (x) => x.createdAt?.seconds || 0;
+    const stale = all.filter((s) => s.status === "submitted" && all.some((o) => o !== s && o.uid === s.uid && o.taskKey === s.taskKey && o.status === "graded" && sec(o) > sec(s)));
+    for (const s of stale) await updateDoc(s.ref, { status: "superseded", gradedAt: serverTimestamp() }).catch(() => {});
+    pending = all.filter((s) => s.status === "submitted" && !stale.includes(s) && due(s)).reverse();
     grader.total = pending.length;
     for (const s of pending) {
       onProgress(done, pending.length);

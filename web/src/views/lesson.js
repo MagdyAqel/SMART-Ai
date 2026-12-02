@@ -1,6 +1,6 @@
 import { FREE_PLAN } from "../firebase.js";
 import { renderMedia } from "../media.js";
-import { findLesson, lessonTasks, loadCourses, loadSettings, loadSubmissions, resultView, skillStatuses, state, taskKey } from "../store.js";
+import { findLesson, lessonTasks, loadCourses, loadSettings, loadSubmissions, resultView, waitingKeys, skillStatuses, state, taskKey } from "../store.js";
 import { ar, esc, go, spinner } from "../ui.js";
 import { startLessonQuiz } from "./quiz.js";
 
@@ -19,9 +19,7 @@ export async function render(el, { courseId, lessonId }) {
   const tasks = lessonTasks(settings, course.id, lesson);
   const results = state.progress.tasks || {};
   // التسليمات التي تنتظر التصحيح (لم تصدر نتيجتها بعد): تظهر «سُلّمت» بدل «لم تُسلَّم بعد»
-  const waiting = new Set(
-    tasks.length ? (await loadSubmissions(100).catch(() => [])).filter((x) => x.status === "submitted").map((x) => x.taskKey) : [],
-  );
+  const waiting = tasks.length ? waitingKeys(await loadSubmissions(100).catch(() => [])) : new Set();
   el.innerHTML = `
     <a class="back" href="#/course/${esc(course.id)}">→ المهارة: ${esc(course.title)}</a>
     <article class="card lesson">

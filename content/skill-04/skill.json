@@ -98,7 +98,7 @@
           "type": "prompt",
           "title": "نشاط صفي من Gemini",
           "instructions": "١. اكتب لـ Gemini أمراً يطلب نشاطاً صفياً من ثلاث خطوات قصيرة لدرس من مادتك.\n٢. حدّد في الأمر: الصف، والزمن، والهدف.\n٣. انسخ نتيجة Gemini، ثم عدّلها لتناسب طلابك.",
-          "deliver": "• الأمر\n• نتيجة Gemini\n• النسخة بعد تعديلك (أو ما عدّلته)",
+          "deliver": "• الأمر\n• نتيجة Gemini\n• النسخة بعد تعديلك (أو ما عدّلته)\n• لقطة شاشة (أو ملف PDF) من Gemini تُظهر عملك وناتجه (إلزامية)",
           "passScore": 70,
           "runPrompt": false,
           "material": "",
@@ -123,7 +123,8 @@
               "description": "لا بيانات حقيقية لطلاب",
               "points": 15
             }
-          ]
+          ],
+          "evidence": "Gemini"
         }
       ],
       "skill": "skill-04-gemini",
@@ -204,7 +205,7 @@
           "type": "written",
           "title": "أسئلة تقويم من مصدرك",
           "instructions": "١. ارفع مصدراً من درسك إلى Gemini Notebook.\n٢. اكتب أمراً يطلب خمسة أسئلة متنوعة مبنية على المصدر فقط، مع الإجابات.\n٣. راجع الأسئلة بالرجوع إلى أرقام الإحالة، وصحّح أو احذف ما يلزم.",
-          "deliver": "• الأمر\n• الأسئلة الخمسة\n• ما صحّحته أو حذفته بعد المراجعة",
+          "deliver": "• الأمر\n• الأسئلة الخمسة\n• ما صحّحته أو حذفته بعد المراجعة\n• لقطة شاشة (أو ملف PDF) من Gemini Notebook تُظهر عملك وناتجه (إلزامية)",
           "passScore": 70,
           "runPrompt": false,
           "material": "",
@@ -229,7 +230,8 @@
               "description": "الأسئلة مفهومة",
               "points": 15
             }
-          ]
+          ],
+          "evidence": "Gemini Notebook"
         }
       ],
       "skill": "skill-04-notebooklm",
@@ -385,5 +387,5 @@
     "captions": "/media/skill-04/tutorial-video.ar.vtt",
     "title": "شرح تطبيقي خطوة بخطوة: ابنِ اختباراً ذكياً من مصدرك"
   },
-  "contentVersion": 8
+  "contentVersion": 10
 }
