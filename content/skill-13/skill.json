@@ -250,14 +250,14 @@
         {
           "url": "/media/skill-13/shots/gemini-instructions.webp",
           "width": 1536,
-          "height": 864,
+          "height": 639,
           "title": "مساعد معلمي العلوم",
           "caption": "التعليمات: الدور، والمهمة، والقيود"
         },
         {
           "url": "/media/skill-13/shots/gemini-test.webp",
-          "width": 1162,
-          "height": 863,
+          "width": 1536,
+          "height": 639,
           "title": "تجربة المساعد",
           "caption": "جرّب على طلب حقيقي، وراجع الناتج"
         }
@@ -510,5 +510,5 @@
     "captions": "/media/skill-13/tutorial-video.ar.vtt",
     "title": "شرح تطبيقي خطوة بخطوة: صمّم مساعدك المخصص وأول Skill"
   },
-  "contentVersion": 12
+  "contentVersion": 13
 }

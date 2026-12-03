@@ -9,6 +9,9 @@ import subprocess
 import sys
 
 from lessons import SPECS
+from lesson_videos_2026_12 import SPECS as SPECS_2026_12
+
+SPECS = {**SPECS, **SPECS_2026_12}  # دروس ديسمبر 2026 (منها لقطات ChatGPT وMagicSchool وKhanmigo الحقيقية)
 
 FORCE = "--force" in sys.argv
 ROOT = os.path.join(os.path.dirname(__file__), "..")

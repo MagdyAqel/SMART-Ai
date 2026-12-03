@@ -1,7 +1,9 @@
 # المهارتان الجديدتان (ديسمبر 2026) بعد مراجعة أُطر اليونسكو ومنصات تدريب المعلمين العالمية:
 #   skill-14 «تعليم الطلاب ثقافة الذكاء الاصطناعي» — تظهر الرابعة عشرة
 #   skill-15 «ChatGPT ومنصات المعلمين المتخصصة» — تظهر الخامسة عشرة
-# إلزاميتان (تدخلان في شرط الشهادة). المعرّف (id_num) ثابت، والرقم الظاهر (n) هو الترتيب.
+# إلزاميتان (تدخلان في شرط الشهادة).
+# تنبيه (ديسمبر 2026): درس projects-gpts في skill-15 أُعيدت كتابته مباشرة في skill.json حول Dots بدل GPTs
+# (طلب صاحب المشروع)، وكذلك عدة أسئلة. لا تُعِد تشغيل هذا الملف دون نقل تلك التعديلات إليه. المعرّف (id_num) ثابت، والرقم الظاهر (n) هو الترتيب.
 # تنبيه: build() يعيد كتابة skill.json كاملاً (يمحو المهام والفيديو التطبيقي)، فبعد تشغيله شغّل:
 #   python3 lessons.py <دروس المهارة> && python3 tutorials_2026_12.py && python3 assignments.py
 from skillgen import *
@@ -220,7 +222,7 @@ S15 = dict(
         chips=[("ChatGPT", "message-square", "ChatGPT مساعد"), ("MagicSchool", "wand-sparkles", "MagicSchool بأدوات"), ("Khanmigo", "graduation-cap", "وKhanmigo معلم")],
         cards_icon="layers", cards_text="ولكل أداة دور. ChatGPT للمهام المرنة والمشاريع والمساعدين المخصصين. وMagicSchool للقوالب الجاهزة التي تملأ خاناتها. وKhanmigo لتوجيه تعلّم الطالب دون إعطائه الإجابة.",
         cards_title="أداة لكل مهمة",
-        cards=[("ChatGPT", "مرونة ومشاريع وGPTs", "message-square", "ChatGPT للمهام"),
+        cards=[("ChatGPT", "مرونة ومشاريع وDots", "message-square", "ChatGPT للمهام"),
                ("MagicSchool", "قوالب جاهزة للمعلم", "wand-sparkles", "وMagicSchool للقوالب"),
                ("Khanmigo", "يسأل ولا يجيب", "graduation-cap", "وKhanmigo لتوجيه")],
         steps_title="ابدأ باحتراف", steps_intro="ولتبدأ باحتراف اتّبع خمس خطوات.",
@@ -248,7 +250,7 @@ S15 = dict(
                ("الأداة الجاهزة", "هل يوجد قالب؟", "أداة لكل مهمة متكررة.", "مولّد سلّم التقدير", "wand-sparkles"),
                ("المراجعة", "هل هو صحيح؟", "قبل أي استخدام.", "طابق المنهج والطلاب", "shield-check")],
         tech_title="ثلاث أدوات",
-        techniques=[("ChatGPT", "مشاريع وGPTs مخصصة وكانفس.", "message-square"),
+        techniques=[("ChatGPT", "مشاريع وDots وكانفس.", "message-square"),
                     ("MagicSchool", "أكثر من 80 أداة جاهزة للمعلم.", "wand-sparkles"),
                     ("Khanmigo", "معلم سقراطي يسأل ولا يجيب.", "graduation-cap")],
         check_title="قبل أن تعتمد المخرج",

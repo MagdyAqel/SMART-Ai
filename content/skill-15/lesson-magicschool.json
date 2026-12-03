@@ -16,46 +16,22 @@
     {
       "id": "l2",
       "text": "في MagicSchool أكثر من",
-      "type": "cards",
+      "type": "screen",
+      "step": 0,
+      "stepLabel": "من داخل MagicSchool",
       "title": "أكثر من ثمانين أداة",
+      "tip": "أدوات المعلم الجاهزة",
       "icon": "layout-grid",
-      "cards": [
-        {
-          "title": "خطة درس",
-          "text": "بالمعايير والمرحلة.",
-          "icon": "notebook-pen",
-          "at": "خطة درس",
-          "tone": "teal"
-        },
-        {
-          "title": "أسئلة",
-          "text": "اختيار من متعدد.",
-          "icon": "list-checks",
-          "at": "وأسئلة اختيار",
-          "tone": "teal"
-        },
-        {
-          "title": "سلّم التقدير",
-          "text": "Rubric Generator",
-          "icon": "table",
-          "at": "ومولد سلالم",
-          "tone": "amber"
-        },
-        {
-          "title": "تبسيط النص",
-          "text": "Text Leveler",
-          "icon": "text",
-          "at": "وتبسيط النص",
-          "tone": "amber"
-        },
-        {
-          "title": "رسائل الأهالي",
-          "text": "بأسلوب مهذب.",
-          "icon": "mail",
-          "at": "ورسائل أولياء",
-          "tone": ""
-        }
-      ]
+      "window": "MagicSchool · الأدوات",
+      "shot": "magicschool-tools.png",
+      "focus": {
+        "x": 18,
+        "y": 52,
+        "w": 80,
+        "h": 46
+      },
+      "focusAt": "خطة درس",
+      "caption": "شبكة أدوات المعلم: اختر الأداة ثم املأ خاناتها"
     },
     {
       "id": "l3",
@@ -67,20 +43,15 @@
       "tip": "املأ الخانات… لا تكتب الأمر",
       "icon": "table",
       "window": "MagicSchool · Rubric Generator",
-      "outputAt": "تملأ الخانات",
-      "output": [
-        {
-          "text": "المدخلات",
-          "head": true
-        },
-        "الصف: الخامس",
-        "المهمة: فقرة وصفية",
-        "المستويات: أربعة",
-        {
-          "text": "الناتج: جدول جاهز للتعديل",
-          "mark": "edit"
-        }
-      ]
+      "shot": "magicschool-rubric.png",
+      "focus": {
+        "x": 32,
+        "y": 30,
+        "w": 52,
+        "h": 46
+      },
+      "focusAt": "فتحصل على",
+      "caption": "سلّم تقدير لفقرة وصفية بأربعة مستويات: راجعه وعدّله قبل استخدامه"
     },
     {
       "id": "l4",

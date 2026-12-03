@@ -15,9 +15,9 @@
     },
     {
       "id": "e2",
-      "text": "وأشهرها ستة. Consensus يعطيك",
+      "text": "وأشهرها خمسة. Consensus يعطيك",
       "type": "cards",
-      "title": "ستة مواقع للباحث",
+      "title": "خمسة مواقع للباحث",
       "icon": "search",
       "cards": [
         {
@@ -26,13 +26,6 @@
           "icon": "scale",
           "at": "Consensus يعطيك",
           "tone": "teal"
-        },
-        {
-          "title": "Elicit",
-          "text": "مراجعة الأدبيات واستخراج البيانات.",
-          "icon": "table",
-          "at": "وElicit يساعد",
-          "tone": "amber"
         },
         {
           "title": "SciSpace",
@@ -108,7 +101,7 @@
         },
         {
           "title": "وسّع",
-          "text": "Elicit أو Semantic Scholar",
+          "text": "Semantic Scholar المجاني",
           "icon": "search",
           "at": "ثانيًا",
           "color": "#60a5fa"

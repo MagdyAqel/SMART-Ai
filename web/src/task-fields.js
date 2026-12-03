@@ -147,11 +147,10 @@ export const TASK_FIELDS = {
     { label: "طلب التحسين وما تغيّر", rows: 3 },
   ],
   "skill-15/projects-gpts": [
-    { label: "اسم المساعد ووصفه", rows: 2 },
-    { label: "التعليمات", rows: 8 },
-    { label: "ملفات المعرفة (وصف)", rows: 2 },
-    { label: "بدايات المحادثة الثلاث", rows: 3 },
-    { label: "نتيجة تجربة واحدة", rows: 6, out: true },
+    { label: "تعليمات المشروع", rows: 4 },
+    { label: "نتيجة تجربة داخل المشروع", rows: 5, out: true },
+    { label: "خطة الـ Dot: الهدف وما يفعله في الخلفية", rows: 4 },
+    { label: "ما لا يفعله أبداً، ونقطة التحقق", rows: 3 },
   ],
   "skill-15/magicschool": [
     { label: "اسم الأداة", rows: 1 },
