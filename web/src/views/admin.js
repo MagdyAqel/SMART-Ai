@@ -247,18 +247,28 @@ export async function render(el) {
         { passScore, sequential: sForm.sequential.checked, requireTasks: sForm.requireTasks.value || "graded", strictness: sForm.strictness.value || "hard", results, gradeDelayHours, maxSubmissions },
         { merge: true },
       );
-      // تغيّرت سياسة التسليم: إعلان تلقائي للمتعلمين في «ما الجديد»
+      // تغيّر شيء من نظام التدريب: إعلان تلقائي للمتعلمين في «ما الجديد» يشرح الجديد
       const old = gradingPolicy(settings);
-      if (old.delayH !== gradeDelayHours || old.maxSub !== maxSubmissions) {
+      const strictNew = sForm.strictness.value || "hard";
+      const reqNew = sForm.requireTasks.value || "graded";
+      const times = (n) => (n === 1 ? "مرة واحدة" : n === 2 ? "مرتين" : `${n} مرات`);
+      const changes = [
+        old.delayH !== gradeDelayHours &&
+          (gradeDelayHours ? `• التصحيح بعد ${gradeDelayHours} ساعة من التسليم: لك خلالها أن تراجع مهمتك وتعدّلها، ثم يُصحَّح آخر تعديل مرة واحدة.` : "• التصحيح صار فورياً: تظهر الدرجة خلال ثوانٍ من التسليم."),
+        old.maxSub !== maxSubmissions &&
+          (maxSubmissions ? `• يُسمح بتسليم كل مهمة ${times(maxSubmissions)}، فراجع المهارة جيداً قبل التسليم.` : "• عدد مرات التسليم صار غير محدود: أعد المهمة حتى تتقنها."),
+        (settings.strictness || "hard") !== strictNew && `• مستوى التشديد في التصحيح: ${STRICTNESS[strictNew].label} (${STRICTNESS[strictNew].hint}).`,
+        Number(settings.passScore ?? 70) !== passScore && `• نسبة النجاح في الاختبار البعدي: ${passScore}٪.`,
+        (settings.sequential !== false) !== sForm.sequential.checked && (sForm.sequential.checked ? "• الانتقال بين المهارات صار بالتسلسل: تُفتح المهارة بعد إتمام التي قبلها." : "• المهارات كلها مفتوحة الآن دون تسلسل."),
+        (settings.requireTasks || "graded") !== reqNew && `• شرط المهام لإتمام المهارة: ${{ off: "لا شرط غير الاختبار البعدي", graded: "تسليم كل المهام وتصحيحها", passed: "اجتياز كل المهام" }[reqNew]}.`,
+      ].filter(Boolean);
+      if (changes.length) {
         await addDoc(collection(db, "announcements"), {
-          title: "تغيّرت طريقة تسليم المهام وتصحيحها",
-          text: [
-            gradeDelayHours ? `• تُصحَّح المهمة بعد ${gradeDelayHours} ساعة من تسليمها، ولك خلالها أن تراجعها وتعدّلها، ثم يُصحَّح آخر تعديل مرة واحدة.` : "• التصحيح فوري: تظهر الدرجة خلال ثوانٍ من التسليم.",
-            maxSubmissions ? `• يُسمح بتسليم كل مهمة ${maxSubmissions === 1 ? "مرة واحدة" : maxSubmissions === 2 ? "مرتين" : `${maxSubmissions} مرات`}، فراجع المهارة جيداً قبل التسليم.` : "• عدد مرات التسليم غير محدود: أعد المهمة حتى تتقنها.",
-          ].join("\n"),
-          link: "#/tasks", icon: "⏱️", date: new Date().toISOString(), auto: true, createdAt: serverTimestamp(),
+          title: "تحديث في نظام التدريب",
+          text: changes.join("\n"),
+          link: "#/rules", icon: "📋", date: new Date().toISOString(), auto: true, createdAt: serverTimestamp(),
         }).catch(() => {});
-        Object.assign(settings, { gradeDelayHours, maxSubmissions });
+        Object.assign(settings, { gradeDelayHours, maxSubmissions, strictness: strictNew, passScore, sequential: sForm.sequential.checked, requireTasks: reqNew });
       }
       await loadSettings(true);
       toast(`حُفظت الإعدادات: نسبة النجاح ${ar(passScore)}% · ${gradeDelayHours ? `التصحيح بعد ${ar(gradeDelayHours)} ساعة` : "تصحيح فوري"} · ${maxSubmissions ? `${ar(maxSubmissions)} مرة للتسليم` : "تسليم غير محدود"}`, "success");

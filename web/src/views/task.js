@@ -266,7 +266,7 @@ export async function render(el, { courseId, lessonId, taskId }) {
           ? `🔁 مرات التسليم المصحَّحة: ${ar(st.used)} من ${ar(policy.maxSub)}${Number.isFinite(st.left) ? ` · المتبقي ${ar(st.left)}` : ""}.`
           : `🔒 <b>استخدمت كل مرات التسليم المسموح بها لهذه المهمة (${ar(policy.maxSub)})</b>. صُحّحت مهمتك ولا يمكن تعديلها أو إعادة تسليمها.`,
       );
-    policyEl.innerHTML = lines.length ? `<div class="card notice-card policy-card">${lines.map((l) => `<p>${l}</p>`).join("")}</div>` : "";
+    policyEl.innerHTML = lines.length ? `<div class="card notice-card policy-card">${lines.map((l) => `<p>${l}</p>`).join("")}<p class="small"><a href="#/rules">📋 نظام التدريب كاملاً ←</a></p></div>` : "";
     const f = el.querySelector("#manual-form");
     if (f) f.hidden = !st.canSubmit;
     const sb = f?.querySelector("[type=submit]");

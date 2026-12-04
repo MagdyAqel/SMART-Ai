@@ -3,6 +3,8 @@ import { lessonTasks, lockReason, loadCourses, loadSettings, loadSubmissions, re
 import { ar, esc, spinner } from "../ui.js";
 import { celebrate, celebrateOnce } from "../celebrate.js";
 import { newContentBanner, newRequired } from "../new-content.js";
+import { rulesSummaryHtml } from "../training-rules.js";
+import { loadPublicSettings } from "../store.js";
 
 const KIND = { written: "📝 تقرير مكتوب", prompt: "💬 أمر ونتيجته", image: "🖼️ تصميم صورة", video: "🎬 فيديو", file: "📎 ملف" };
 const FILTERS = [
@@ -63,6 +65,7 @@ export async function render(el) {
   el.innerHTML = `
     <h1 class="page-title">📌 مهامي</h1>
     ${state.isAdmin && !state.viewAs ? "" : newContentBanner(newRequired(skills, state.progress, settings))}
+    ${rulesSummaryHtml(settings, await loadPublicSettings())}
     <p class="lead">لكل درس مهمة واحدة. هنا كل مهامك وحالة كل منها. المتاحة الآن هي مهام المهارات المفتوحة لك.</p>
     <div class="task-summary">
       <div class="card"><b>${ar(count.todo)}</b><span>مطلوبة الآن</span></div>

@@ -1,5 +1,7 @@
 import { tourVideoHtml } from "../tour-video.js";
 import { newContentBanner, newRequired } from "../new-content.js";
+import { rulesSummaryHtml } from "../training-rules.js";
+import { loadPublicSettings } from "../store.js";
 import { lastLesson } from "../last-place.js";
 import { XP, courseCompletion, dueReviews, levelProgress, mastery, recommendNext, xpForAnswer } from "../engine.js";
 import { loadCourses, loadLeaderboard, loadSettings, skillLabels, skillStatuses, state } from "../store.js";
@@ -33,6 +35,7 @@ export async function render(el) {
     <h1 class="page-title">أهلاً ${esc(firstName)} 👋</h1>
     ${state.isAdmin && !state.viewAs ? "" : newContentBanner(newRequired(allSkills, p, settings))}
     ${tourVideoHtml()}
+    ${state.isAdmin && !state.viewAs ? "" : rulesSummaryHtml(settings, await loadPublicSettings())}
     <section class="stats" aria-label="إحصاءاتك">
       <div class="stat">
         <span class="stat-label">المستوى</span>

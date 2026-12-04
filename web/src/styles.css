@@ -1187,3 +1187,10 @@ input[type="search"] { padding: 0.45rem 0.7rem; border: 1px solid var(--border);
 .updates-modal .celebrate-card { width: min(94vw, 560px); max-height: 86vh; overflow: auto; }
 .upd-admin { list-style: none; padding: 0; margin: 8px 0 0; display: grid; gap: 6px; }
 .upd-admin li { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; }
+
+/* شريط «نظام التدريب» في لوحة المتدرب وصفحة المهام */
+.rules-strip { display: flex; flex-wrap: wrap; align-items: center; gap: 0.5rem 0.75rem; text-decoration: none; color: inherit; padding: 0.75rem 1rem; }
+.rules-strip > span:not(.rules-more) { display: flex; flex-wrap: wrap; gap: 0.4rem; flex: 1 1 16rem; }
+.rules-strip .chip { background: var(--surface-2, rgba(0, 0, 0, 0.05)); border-radius: 999px; padding: 0.15rem 0.65rem; font-size: 0.85rem; }
+.rules-strip .rules-more { color: var(--primary, #0f766e); font-weight: 600; white-space: nowrap; }
+.rules-strip:hover { border-color: var(--primary, #0f766e); }

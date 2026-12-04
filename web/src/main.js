@@ -39,6 +39,7 @@ import * as adminTasks from "./views/admin-tasks.js";
 import * as adminGrades from "./views/admin-grades.js";
 import * as certificate from "./views/certificate.js";
 import * as updatesView from "./views/updates.js";
+import * as rulesView from "./views/rules.js";
 import { loadUpdates, showUpdatesOnce, unreadCount } from "./updates.js";
 
 const routes = [
@@ -58,6 +59,7 @@ const routes = [
   { re: /^\/tasks$/, view: tasksView, nav: "tasks" },
   { re: /^\/certificate$/, view: certificate, nav: "certificate" },
   { re: /^\/updates$/, view: updatesView, nav: "updates" },
+  { re: /^\/rules$/, view: rulesView, nav: "tasks" },
   { re: /^\/admin\/tasks$/, view: adminTasks, nav: "admin", admin: true },
   { re: /^\/admin\/grades$/, view: adminGrades, nav: "admin", admin: true },
   { re: /^\/admin$/, view: admin, nav: "admin", admin: true },
