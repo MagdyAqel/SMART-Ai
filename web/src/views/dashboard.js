@@ -3,7 +3,7 @@ import { newContentBanner, newRequired } from "../new-content.js";
 import { rulesSummaryHtml } from "../training-rules.js";
 import { loadPublicSettings } from "../store.js";
 import { lastLesson } from "../last-place.js";
-import { XP, courseCompletion, dueReviews, levelProgress, mastery, recommendNext, xpForAnswer } from "../engine.js";
+import { XP, xpBreakdown, courseCompletion, dueReviews, levelProgress, mastery, recommendNext, xpForAnswer } from "../engine.js";
 import { loadCourses, loadLeaderboard, loadSettings, skillLabels, skillStatuses, state } from "../store.js";
 import { ar, esc, progressBar, spinner } from "../ui.js";
 
@@ -42,15 +42,8 @@ export async function render(el) {
         <span class="stat-value">${ar(lvl.level)}</span>
         ${progressBar(lvl.pct, "التقدّم نحو المستوى التالي")}
         <span class="stat-note">${ar(p.xp)} / ${ar(lvl.next)} نقطة</span>
-        <details class="xp-how"><summary>كيف تُحسب النقاط؟</summary>
-          <ul>
-            <li>مهمة ناجحة: <b>${ar(XP.task)}</b></li>
-            <li>اختبار بعدي ناجح: <b>${ar(XP.postTest)}</b></li>
-            <li>إتمام درس: <b>${ar(XP.lesson)}</b></li>
-            <li>إجابة صحيحة: <b>${ar(xpForAnswer(1, true))}–${ar(xpForAnswer(3, true))}</b> حسب صعوبة السؤال، في أسئلة الدروس والاختبارات التكيفية و«المراجعة»</li>
-          </ul>
-          <p class="muted small">المستوى يقيس مقدار نشاطك وتدرّبك، لا درجاتك: كل سؤال تدريب أو مراجعة تجيبه يرفعه. أما جودة أدائك فتظهر في درجات المهام والاختبارات وفي «أدائي» والشهادة.</p>
-        </details>
+        <span class="stat-note">باقٍ <b>${ar(Math.max(0, lvl.next - (p.xp || 0)))}</b> نقطة للمستوى ${ar(lvl.level + 1)}</span>
+        <button type="button" class="stat-note xp-link">من أين جاءت نقاطك؟ ↓</button>
       </div>
       <div class="stat">
         <span class="stat-label">سلسلة الأيام</span>
@@ -68,6 +61,21 @@ export async function render(el) {
         <span class="stat-note">${due ? "ابدأ المراجعة الآن ←" : "لا شيء مستحق الآن"}</span>
       </a>
     </section>
+        <section class="card xp-card" id="xp-card"><h2>⭐ نقاطك ومستواك</h2>
+          <table class="xp-table"><tbody>${xpBreakdown(p)
+            .map(
+              (r) => `<tr><td>${r.icon} ${r.label}</td><td class="nowrap">${
+                r.each ? `${ar(r.count)} × ${ar(r.each)}` : `${ar(r.count)} إجابة (${ar(r.correct)} صحيحة)`
+              }</td><td class="nowrap"><b>${ar(r.xp)}</b></td></tr>`,
+            )
+            .join("")}<tr class="xp-total"><td>المجموع</td><td></td><td class="nowrap"><b>${ar(p.xp || 0)}</b></td></tr></tbody></table>
+          <ul>
+            <li>المهمة الناجحة <b>${ar(XP.task)}</b> نقطة مرة واحدة (أول نجاح فقط)، والاختبار البعدي الناجح <b>${ar(XP.postTest)}</b>، والدرس المكتمل <b>${ar(XP.lesson)}</b>.</li>
+            <li>كل إجابة صحيحة في أسئلة الدروس والاختبارات التكيفية و«المراجعة»: <b>${ar(xpForAnswer(1, true))}–${ar(xpForAnswer(3, true))}</b> حسب صعوبة السؤال، والخاطئة نقطة واحدة. وتتكرر مع كل جولة.</li>
+            <li>كل مستوى يحتاج نقاطاً أكثر مما قبله: المستوى ${ar(lvl.level)} يبدأ عند ${ar(lvl.start)} نقطة، والمستوى ${ar(lvl.level + 1)} عند ${ar(lvl.next)}.</li>
+          </ul>
+          <p class="muted small">المستوى يقيس مقدار نشاطك وتدرّبك، لا درجاتك. جودة أدائك تظهر في درجات المهام والاختبارات وفي «أدائي» والشهادة.</p>
+        </section>
 
     <div class="grid-2">
       <section class="card">
@@ -109,6 +117,7 @@ export async function render(el) {
             const cc = courseCompletion(c, p);
             const s = statuses.get(c.id)?.status;
             const label = s === "passed" ? "✓ مجتازة" : s === "locked" ? "🔒" : `${ar(cc.done)}/${ar(cc.total)}`;
+  el.querySelector(".xp-link")?.addEventListener("click", () => el.querySelector("#xp-card")?.scrollIntoView({ behavior: "smooth", block: "start" }));
             const num = c.number ?? c.order;
             return `<li><a href="#/course/${esc(c.id)}" title="${esc(c.title)}"><span class="cp-icon" aria-hidden="true">${esc(c.icon || "📘")}</span><span class="cp-name">${num ? `<b class="cp-num">${ar(num)}.</b> ` : ""}${esc(c.title)}</span></a>${progressBar(s === "passed" ? 100 : cc.pct, c.title)}<span class="cp-count">${label}</span></li>`;
           })

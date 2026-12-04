@@ -100,6 +100,23 @@ export function xpFloor(p, TASK_XP = XP.task, POSTTEST_XP = XP.postTest) {
   return answers + lessons + tasks + tests;
 }
 
+/** مصادر نقاط المتعلم (للعرض): المهام والاختبارات والدروس بقيمها الثابتة، والباقي من أسئلة التدريب والمراجعة. */
+export function xpBreakdown(p) {
+  const tasks = Object.values(p.tasks || {}).filter((r) => r?.passed).length;
+  const tests = Object.values(p.postTests || {}).filter((r) => r?.passed).length;
+  const lessons = Object.keys(p.completed || {}).length;
+  const answered = Object.values(p.skills || {}).reduce((n, s) => n + (s.attempts || 0), 0);
+  const correct = Object.values(p.skills || {}).reduce((n, s) => n + (s.correct || 0), 0);
+  const rows = [
+    { icon: "📝", label: "مهام ناجحة", count: tasks, each: XP.task, xp: tasks * XP.task },
+    { icon: "🎯", label: "اختبارات بعدية ناجحة", count: tests, each: XP.postTest, xp: tests * XP.postTest },
+    { icon: "📖", label: "دروس مكتملة", count: lessons, each: XP.lesson, xp: lessons * XP.lesson },
+  ];
+  const fixed = rows.reduce((n, r) => n + r.xp, 0);
+  rows.push({ icon: "🔁", label: "أسئلة التدريب والمراجعة", count: answered, correct, each: null, xp: Math.max(0, (p.xp || 0) - fixed) });
+  return rows;
+}
+
 /** المستوى n يبدأ عند 50 × (n-1)² نقطة. */
 export function levelProgress(xp) {
   const level = Math.floor(Math.sqrt(xp / 50)) + 1;
