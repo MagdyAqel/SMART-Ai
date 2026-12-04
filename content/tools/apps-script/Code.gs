@@ -51,7 +51,20 @@ function doPost(e) {
     if (body.action === "posttest") return json_(Object.assign({ ok: true }, postTest_(cfg, uid, String(body.courseId || ""), body.answers || {})));
     const m = String(body.path || "").match(/^users\/([^/]+)\/submissions\/([^/]+)$/);
     if (!m || m[1] !== uid) return json_({ ok: false, error: "تسليم لا يخص هذا المستخدم." });
-    const result = grade_(cfg, uid, m[2]);
+    let result;
+    try {
+      result = grade_(cfg, uid, m[2]);
+    } catch (err) {
+      // يُسجَّل سبب التعذّر في التسليم فيراه المدرّب، ويُعاد الطلب تلقائياً عند فتح المتعلم المنصة
+      try {
+        const doc = "projects/" + cfg.project + "/databases/(default)/documents/users/" + uid + "/submissions/" + m[2];
+        fs_(cfg, "post", base_(cfg).replace(/documents\/$/, "documents:commit"), { writes: [{
+          update: { name: doc, fields: { gradeError: toValue_(String(err && err.message ? err.message : err).slice(0, 300)), gradeErrorAt: toValue_(Date.now()) } },
+          updateMask: { fieldPaths: ["gradeError", "gradeErrorAt"] }, currentDocument: { exists: true },
+        }] });
+      } catch (e2) {}
+      throw err;
+    }
     return json_(Object.assign({ ok: true }, result));
   } catch (err) {
     return json_({ ok: false, error: String(err && err.message ? err.message : err) });

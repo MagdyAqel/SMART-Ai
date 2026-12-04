@@ -240,7 +240,9 @@ export async function render(el, { courseId, lessonId, taskId }) {
         : "";
       if (list.some((x) => x.status === "graded")) checkAllDone().catch(() => {});
       // انتهت مهلة المراجعة ولم يُصحَّح بعد: نطلب تصحيح آخر تعديل الآن (مرة في كل فتح للصفحة)
-      if (policy.delayH && st.due && st.latest && !askedDue && !state.viewAs) {
+      // وفي التصحيح الفوري: تسليم بقي بانتظار التصحيح أكثر من عشر دقائق (تعذّر لحظة التسليم) يُعاد طلبه
+      const stuck = !policy.delayH && st.latest && (st.latest.createdAt?.toMillis?.() || Date.now()) < Date.now() - 10 * 60_000;
+      if (((policy.delayH && st.due) || stuck) && st.latest && !askedDue && !state.viewAs) {
         askedDue = true;
         instantGrade(st.latest.ref);
       }

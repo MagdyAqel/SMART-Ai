@@ -1,7 +1,8 @@
 import "./styles.css";
 import { applyTheme, savedThemeId } from "./themes.js";
 import { onAuthStateChanged, signOut } from "firebase/auth";
-import { FREE_PLAN, auth, isConfigured } from "./firebase.js";
+import { FREE_PLAN, auth, db, isConfigured } from "./firebase.js";
+import { collection, getDocs, query, where } from "firebase/firestore";
 import { dueReviews } from "./engine.js";
 import { gradingPolicy, loadCourses, loadProgress, loadPublicSettings, loadSettings, startProgressSync, state, stopProgressSync } from "./store.js";
 import { startActivity, stopActivity } from "./activity.js";
@@ -273,13 +274,30 @@ if (!isConfigured) {
   });
 }
 
-/** يطلب من خادم التصحيح تصحيح مهام المتعلم التي انتهت مهلة مراجعتها (الخادم يتحقق من المهلة بنفسه). */
+/**
+ * يطلب من خادم التصحيح تصحيح ما يخص المتعلم ولم يُصحَّح:
+ *  - مع مهلة المراجعة: ما انتهت مهلته (الخادم يتحقق من المهلة بنفسه).
+ *  - مع التصحيح الفوري: كل تسليم بقي «بانتظار التصحيح» أكثر من عشر دقائق (تعذّر تصحيحه لحظة التسليم:
+ *    ضغط لدى Gemini أو انقطاع)، فلا يبقى معلّقاً حتى يفتح المدرّب المنصة.
+ */
 async function gradeMyDue() {
-  if (!gradingPolicy(await loadSettings()).delayH) return;
   const url = (await loadPublicSettings()).graderUrl;
   if (!url || !auth.currentUser) return;
-  const idToken = await auth.currentUser.getIdToken();
-  const r = await fetch(url, { method: "POST", body: JSON.stringify({ idToken, action: "due" }) });
-  const d = await r.json().catch(() => ({}));
-  if (d.ok && d.graded) toast(d.graded === 1 ? "صُحّحت مهمة انتهت مهلة مراجعتها؛ تجد درجتها في «مهامي»." : `صُحّحت ${d.graded} مهام انتهت مهلة مراجعتها؛ تجد درجاتها في «مهامي».`, "success");
+  const post = async (body) => {
+    const r = await fetch(url, { method: "POST", body: JSON.stringify({ idToken: await auth.currentUser.getIdToken(), ...body }) });
+    return r.json().catch(() => ({}));
+  };
+  let graded = 0;
+  if (gradingPolicy(await loadSettings()).delayH) {
+    const d = await post({ action: "due" });
+    graded = d.ok ? d.graded || 0 : 0;
+  } else {
+    const snap = await getDocs(query(collection(db, "users", auth.currentUser.uid, "submissions"), where("status", "==", "submitted")));
+    const stuck = snap.docs.filter((x) => (x.data().createdAt?.toMillis?.() || Date.now()) < Date.now() - 10 * 60_000).slice(0, 3);
+    for (const x of stuck) {
+      const d = await post({ path: x.ref.path }).catch(() => ({}));
+      if (d.ok && typeof d.pct === "number") graded++;
+    }
+  }
+  if (graded) toast(graded === 1 ? "صُحّحت مهمة كانت بانتظار التصحيح؛ تجد درجتها في «مهامي»." : `صُحّحت ${graded} مهام كانت بانتظار التصحيح؛ تجد درجاتها في «مهامي».`, "success");
 }
