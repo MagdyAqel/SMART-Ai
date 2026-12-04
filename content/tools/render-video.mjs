@@ -137,6 +137,35 @@ const shotLayers = (s) => {
 const esc = (s) => String(s ?? "").replace(/[&<>"]/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" })[c]);
 const at = (t) => `style="--d:${t.toFixed(2)}s"`;
 
+// ---------- روابط المواقع (ديسمبر 2026: طلب صاحب المشروع) ----------
+// كل مشهد نافذة لأداة معروفة يُظهر رابطها في شريط العنوان وبجانب عنوان المشهد قبل شرح اللقطة،
+// وكل بطاقة عنوانها اسم أداة تُظهر رابطها. الترتيب مهم: الأدق أولاً. يمكن تجاوزه بالحقل url في المشهد (null لإخفائه).
+const SITES = [
+  [/Gemini Notebook|NotebookLM|دفتر Gemini|الاستوديو|الملخّص الصوتي|الملخص الصوتي/i, "notebooklm.google.com"],
+  [/مستندات Google|Google Docs/i, "docs.google.com"],
+  [/PowerPoint/i, "office.com"],
+  [/Reading Progress|Reading Coach/i, "teams.microsoft.com"],
+  [/Storybook/i, "gemini.google.com"],
+  [/Gemini|جيميناي/i, "gemini.google.com"],
+  [/ChatGPT|\bGPTs?\b|\bDots?\b/i, "chatgpt.com"],
+  [/Copilot/i, "copilot.microsoft.com"],
+  [/Microsoft Learn/i, "learn.microsoft.com"],
+  [/Consensus/i, "consensus.app"],
+  [/Semantic Scholar/i, "semanticscholar.org"],
+  [/SciSpace/i, "scispace.com"],
+  [/Scite/i, "scite.ai"],
+  [/Google Scholar/i, "scholar.google.com"],
+  [/MagicSchool/i, "magicschool.ai"],
+  [/Khanmigo|Khan Academy|خانميغو/i, "khanmigo.ai"],
+  [/Claude/i, "claude.ai"],
+  [/Canva/i, "canva.com"],
+  [/Google Forms/i, "forms.google.com"],
+  [/منصة التدريب الذكي/, "smart-ai-training.web.app"],
+];
+const siteOf = (text) => (SITES.find(([re]) => re.test(String(text || ""))) || [])[1] || null;
+const sceneUrl = (s) => (s.url !== undefined ? s.url : siteOf(s.window));
+const urlPill = (u, d) => (u ? `<div class="url-pill in" ${at(d)}><i>${icon("link")}</i><b>${esc(u)}</b></div>` : "");
+
 // ---------- قوالب المشاهد ----------
 
 const templates = {
@@ -206,7 +235,9 @@ const templates = {
         <div class="cards ${s.cards.length > 3 ? "many" : ""}">${s.cards
           .map(
             (c) => `<div class="card pop ${c.tone || ""}" ${at(cue(s, c.at, 0.3))}>
-              <div class="card-icon">${icon(c.icon)}</div><h3>${esc(c.title)}</h3><p>${esc(c.text)}</p></div>`,
+              <div class="card-icon">${icon(c.icon)}</div><h3>${esc(c.title)}</h3><p>${esc(c.text)}</p>${
+                (c.url !== undefined ? c.url : siteOf(c.title)) ? `<div class="card-url">${icon("link")}<span>${esc(c.url !== undefined ? c.url : siteOf(c.title))}</span></div>` : ""
+              }</div>`,
           )
           .join("")}</div>
       </div>`;
@@ -284,9 +315,14 @@ const templates = {
           <div class="tut-icon pop" ${at(s.start + 0.5)}>${icon(s.icon || "sparkles")}</div>
           <h2 class="in" ${at(s.start + 0.6)}>${esc(s.title)}</h2>
           ${s.tip ? `<p class="in" ${at(s.start + 1.1)}>${esc(s.tip)}</p>` : ""}
+          ${urlPill(sceneUrl(s), s.start + 0.8)}
         </aside>
         <div class="win in" ${at(s.start + 0.35)}>
-          <div class="win-bar"><span></span><span></span><span></span><em>${esc(s.window || "مساعد الذكاء الاصطناعي")}</em></div>
+          <div class="win-bar"><span></span><span></span><span></span>${
+            sceneUrl(s)
+              ? `<div class="addr"><i>${icon("lock")}</i>${esc(sceneUrl(s))}</div><em class="win-label">${esc(s.window || "")}</em>`
+              : `<em>${esc(s.window || "مساعد الذكاء الاصطناعي")}</em>`
+          }</div>
           ${
             shotLayers(s).length
               ? // لقطات شاشة حقيقية متتالية: كل لقطة تظهر عند ذكر خطوتها، مع تقريب بطيء وإطار يبرز الجزء المهم
@@ -519,6 +555,14 @@ svg{display:block}
 .win-bar{display:flex;align-items:center;gap:10px;padding:16px 24px;background:#e3efec;direction:ltr}
 .win-bar span{width:16px;height:16px;border-radius:50%;background:#f87171} .win-bar span:nth-child(2){background:#fbbf24} .win-bar span:nth-child(3){background:#4ade80}
 .win-bar em{font-style:normal;margin:0 auto;font-size:24px;color:#4b6b66;direction:rtl}
+.addr{display:flex;align-items:center;gap:10px;margin-inline-start:18px;flex:0 1 auto;min-width:420px;padding:8px 22px;border-radius:999px;background:#fff;color:#0f3b35;font-size:26px;font-weight:700;direction:ltr;box-shadow:inset 0 0 0 2px #bfd8d2}
+.addr i{display:inline-flex;width:24px;height:24px;color:#0f9d8a} .addr i svg{width:24px;height:24px}
+.win-bar em.win-label{margin:0 0 0 auto;font-size:22px}
+.url-pill{display:inline-flex;align-items:center;gap:12px;margin-top:22px;padding:12px 24px;border-radius:999px;background:#fbbf24;color:#1b1206;font-size:34px;font-weight:700;direction:ltr}
+.url-pill i{display:inline-flex;width:34px;height:34px} .url-pill i svg{width:34px;height:34px}
+.card-url{display:flex;align-items:center;justify-content:center;gap:8px;margin-top:14px;font-size:28px;font-weight:700;color:#fbbf24;direction:ltr}
+.card-url svg{width:28px;height:28px}
+.cards.many .card-url{font-size:24px;margin-top:8px}
 .shot{position:relative;flex:1;overflow:hidden;background:#e9eeec;container-type:size}
 /* تكبير حقيقي (لا تحجيم صورة مسطّحة): يتغير حجم اللقطة فعلاً في كل إطار، مع بقاء الجزء المُبرز في مكانه */
 @property --zz{syntax:"<number>";inherits:false;initial-value:1}

@@ -1,5 +1,6 @@
 import { FREE_PLAN } from "../firebase.js";
 import { renderMedia } from "../media.js";
+import { toolLinksHtml, toolsIn } from "../tool-links.js";
 import { findLesson, lessonTasks, loadCourses, loadSettings, loadSubmissions, resultView, waitingKeys, skillStatuses, state, taskKey } from "../store.js";
 import { ar, esc, go, spinner } from "../ui.js";
 import { startLessonQuiz } from "./quiz.js";
@@ -29,6 +30,7 @@ export async function render(el, { courseId, lessonId }) {
       ${(lesson.media || []).map(renderMedia).join("")}
       ${renderSteps(lesson.steps)}
       ${(lesson.content || []).map((para) => `<p>${esc(para)}</p>`).join("")}
+      ${toolLinksHtml(toolsIn(lesson.title, lesson.content, (lesson.media || []).map((m) => m.caption), tasks.map((t) => [t.title, t.instructions, t.evidence])))}
     </article>
     <dialog class="shot-viewer" aria-label="عرض اللقطة مكبّرة">
       <button class="btn ghost small close" aria-label="إغلاق">✕</button>

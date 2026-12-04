@@ -1,5 +1,6 @@
 // صفحة المهارة: التعريف والأهداف ← الفيديو ← الإنفوجرافيك ← أمثلة واقعية ← الدروس والتطبيق ← الاختبار البعدي.
 // ترتيب العرض (مسار رأسي، بطاقات، تبويبات) يحدده قالب العرض الذي اختاره المتدرب.
+import { toolLinksHtml, toolsIn } from "../tool-links.js";
 import { lessonKey } from "../engine.js";
 import { lessonTasks, lockReason, missingTasks, requireTasksMode, loadCourses, loadSettings, markStep, resultView, skillPassScore, skillStatuses, state, taskKey } from "../store.js";
 import { mountPlaylist, playlistHtml, skillVideos } from "../playlist.js";
@@ -60,6 +61,7 @@ export async function render(el, { courseId }) {
   const sections = {
     intro: `
       <div class="definition"><span class="def-label">تعريف المهارة</span><p>${esc(intro.definition || skill.description)}</p></div>
+      ${toolLinksHtml(toolsIn(skill.title, skill.description, intro.definition, lessons.map((l) => [l.title, l.content])), "🔗 روابط الأدوات المستخدمة في هذه المهارة")}
       ${intro.why ? `<h3>لماذا تهمّك؟</h3><p>${esc(intro.why)}</p>` : ""}
       ${
         intro.objectives?.length
