@@ -2,6 +2,7 @@ import { XP } from "../engine.js";
 import { ref, uploadBytesResumable } from "firebase/storage";
 import { FREE_PLAN, auth, callGradeSubmission, storage } from "../firebase.js";
 import { addDoc, collection, getDocs, query, serverTimestamp, where } from "firebase/firestore";
+import { gradingPolicy, submissionState } from "../store.js";
 import { db } from "../firebase.js";
 import { findLesson, lessonTasks, loadCourses, loadPublicSettings, taskHidden, viewUid, loadSettings, resultView, saveProgress, serverAwardedXp, state, taskKey } from "../store.js";
 import { blockedInViewAs } from "../viewas.js";
@@ -168,6 +169,7 @@ export async function render(el, { courseId, lessonId, taskId }) {
       ${prev ? `<p class="muted">محاولاتك: ${ar(prev.attempts)} · أفضل نتيجة ${ar(prev.best)}%${prev.passed ? " · ✓ اجتزت" : ""}</p>` : ""}
     </section>
     <section id="mine"></section>
+    <div id="policy"></div>
     ${manual ? manualForm() : ""}
     <form class="card" id="submit-form" ${manual ? "hidden" : ""}>
       ${
@@ -207,14 +209,23 @@ export async function render(el, { courseId, lessonId, taskId }) {
   const showMine = async () => {
     try {
       const snap = await getDocs(query(collection(db, "users", viewUid(), "submissions"), where("taskKey", "==", key)));
-      const list = snap.docs.map((d) => d.data()).sort((a, b) => (b.createdAt?.seconds || 0) - (a.createdAt?.seconds || 0));
+      const list = snap.docs.map((d) => ({ ...d.data(), ref: d.ref })).sort((a, b) => (b.createdAt?.seconds || 0) - (a.createdAt?.seconds || 0));
       // ما سمح المشرف بإظهاره من النتيجة
-      const v = resultView(await loadSettings());
+      const settings = await loadSettings();
+      const v = resultView(settings);
+      const policy = gradingPolicy(settings);
+      const st = submissionState(list, policy);
+      paintPolicy(policy, st);
+      const when = (ms) => new Date(ms).toLocaleString("ar-EG", { weekday: "long", hour: "numeric", minute: "2-digit" });
       const head = (x) =>
         x.status === "superseded"
           ? "↩︎ استُبدل بتسليم أحدث"
+          : x.status === "closed"
+          ? "🔒 لم يُصحَّح: استُنفدت مرات التسليم"
           : x.status !== "graded"
-          ? "⏳ بانتظار التصحيح الآلي"
+          ? policy.delayH && st.gradeAt && !st.due
+            ? x === st.latest ? `⏳ يُصحَّح ${when(st.gradeAt)}` : "↩︎ سيحلّ محله تعديلك الأحدث"
+            : "⏳ بانتظار التصحيح الآلي"
           : [v.total ? `${ar(x.pct)} / ١٠٠` : "", v.pass ? (x.passed ? "✓ ناجح" : "· أعد المحاولة") : "✓ صُحّحت"].filter(Boolean).join(" ");
       mine.innerHTML = list.length
         ? `<div class="card"><h2>تسليماتك</h2><ul class="sub-list">${list
@@ -228,7 +239,38 @@ export async function render(el, { courseId, lessonId, taskId }) {
             .join("")}</ul>${await nextTaskHtml()}</div>`
         : "";
       if (list.some((x) => x.status === "graded")) checkAllDone().catch(() => {});
+      // انتهت مهلة المراجعة ولم يُصحَّح بعد: نطلب تصحيح آخر تعديل الآن (مرة في كل فتح للصفحة)
+      if (policy.delayH && st.due && st.latest && !askedDue && !state.viewAs) {
+        askedDue = true;
+        instantGrade(st.latest.ref);
+      }
     } catch {}
+  };
+  let askedDue = false;
+  // بطاقة سياسة التسليم فوق النموذج: المهلة، والمرات المتبقية، وقفل التسليم عند انتهائها
+  const policyEl = el.querySelector("#policy");
+  let canSubmit = true;
+  let delayedNow = false;
+  const paintPolicy = (policy, st) => {
+    canSubmit = st.canSubmit;
+    delayedNow = policy.delayH > 0;
+    const when = (ms) => new Date(ms).toLocaleString("ar-EG", { weekday: "long", day: "numeric", month: "long", hour: "numeric", minute: "2-digit" });
+    const lines = [];
+    if (policy.delayH && st.pending.length && !st.due)
+      lines.push(`⏳ <b>تسليمك محفوظ، ويُصحَّح ${when(st.gradeAt)}</b>. حتى ذلك الوقت يمكنك مراجعته وتعديله: عدّل الخانات أدناه وسلّم من جديد، فيحلّ التعديل محل السابق ويُصحَّح آخر تسليم وحده مرة واحدة.`);
+    else if (policy.delayH && !st.pending.length && st.canSubmit)
+      lines.push(`⏱️ تُصحَّح المهمة بعد ${ar(policy.delayH)} ساعة من تسليمها، فلديك هذه المهلة لمراجعة عملك وتعديله قبل التصحيح. بعد التصحيح لا يمكن تعديل التسليم.`);
+    if (policy.maxSub)
+      lines.push(
+        st.canSubmit
+          ? `🔁 مرات التسليم المصحَّحة: ${ar(st.used)} من ${ar(policy.maxSub)}${Number.isFinite(st.left) ? ` · المتبقي ${ar(st.left)}` : ""}.`
+          : `🔒 <b>استخدمت كل مرات التسليم المسموح بها لهذه المهمة (${ar(policy.maxSub)})</b>. صُحّحت مهمتك ولا يمكن تعديلها أو إعادة تسليمها.`,
+      );
+    policyEl.innerHTML = lines.length ? `<div class="card notice-card policy-card">${lines.map((l) => `<p>${l}</p>`).join("")}</div>` : "";
+    const f = el.querySelector("#manual-form");
+    if (f) f.hidden = !st.canSubmit;
+    const sb = f?.querySelector("[type=submit]");
+    if (sb && !sb.disabled) sb.textContent = policy.delayH && st.pending.length ? "حفظ التعديل (يحلّ محل تسليمك السابق)" : "تسليم المهمة";
   };
   // آخر مهمة: إن صارت كل المهام منجزة، احتفالية الإنجاز (مرة واحدة)
   const checkAllDone = async () => {
@@ -369,6 +411,16 @@ export async function render(el, { courseId, lessonId, taskId }) {
       if (!isPrompt && answer.length < 30) return (err.textContent = custom ? "الإجابة قصيرة جداً؛ أكمل الخانات المطلوبة." : "الإجابة قصيرة جداً، اكتب 30 حرفاً على الأقل.");
       if (isPrompt && !custom && output.length < 10) return (err.textContent = "الصق نتيجة الأداة كذلك.");
     }
+    // مرات التسليم: نتحقق من آخر حال قبل الإرسال (قد يكون صُحّح في الأثناء)
+    {
+      const snap = await getDocs(query(collection(db, "users", state.user.uid, "submissions"), where("taskKey", "==", key)));
+      const st = submissionState(snap.docs.map((d) => d.data()), gradingPolicy(await loadSettings(true)));
+      if (!st.canSubmit) {
+        showMine();
+        return (err.textContent = "استخدمت كل مرات التسليم المسموح بها لهذه المهمة.");
+      }
+    }
+    const delayed = gradingPolicy(await loadSettings()).delayH > 0;
     const btn = mForm.querySelector("[type=submit]");
     btn.disabled = true;
     btn.textContent = pdf ? "نرفع الملف…" : "نسلّم…";
@@ -380,28 +432,38 @@ export async function render(el, { courseId, lessonId, taskId }) {
         status: "submitted", createdAt: serverTimestamp(),
       };
       const ref = pdf ? await submitWithPdf(state.user.uid, data, pdf) : await addDoc(collection(db, "users", state.user.uid, "submissions"), data);
-      drafts.delete(key);
-      clearDraft(state.user.uid, key);
-      mForm.querySelector(".draft-note")?.remove();
-      instantGrade(ref);
-      // نُبقي طريقة التسليم نفسها بعد تفريغ النموذج، ونُظهر خاناتها هي (لا خانات طريقة أخرى)
-      const keep = mode;
-      mForm.reset();
-      const r = mForm.querySelector(`input[name=how][value="${keep}"]`);
-      if (r) r.checked = true;
-      applyHow();
-      mForm.querySelectorAll(".file-chip").forEach((c) => (c.hidden = true));
-      toast("سُلّمت المهمة، وسيصحّحها المصحّح الآلي.", "success");
+      if (delayed) {
+        // مهلة المراجعة: تبقى الخانات كما كتبها ليعدّلها ويسلّم من جديد (الملف المرفوع يُعاد اختياره)
+        mForm.querySelector(".draft-note")?.remove();
+        if (mForm.pdf) mForm.pdf.value = "";
+        if (mForm.planfile) mForm.planfile.value = "";
+        mForm.querySelectorAll(".file-chip, .plan-chip").forEach((c) => (c.hidden = true));
+        toast("حُفظ تسليمك، ويُصحَّح بعد انتهاء مهلة المراجعة. يمكنك تعديله حتى ذلك الوقت.", "success");
+      } else {
+        drafts.delete(key);
+        clearDraft(state.user.uid, key);
+        mForm.querySelector(".draft-note")?.remove();
+        instantGrade(ref);
+        // نُبقي طريقة التسليم نفسها بعد تفريغ النموذج، ونُظهر خاناتها هي (لا خانات طريقة أخرى)
+        const keep = mode;
+        mForm.reset();
+        const r = mForm.querySelector(`input[name=how][value="${keep}"]`);
+        if (r) r.checked = true;
+        applyHow();
+        mForm.querySelectorAll(".file-chip").forEach((c) => (c.hidden = true));
+        toast("سُلّمت المهمة، وسيصحّحها المصحّح الآلي.", "success");
+      }
       showMine();
       // تحت زر التسليم مباشرة (حيث يقف المتعلم): انتقل إلى المهمة التالية دون انتظار التصحيح
       mForm.querySelector(".after-submit")?.remove();
-      mForm.querySelector("h2").insertAdjacentHTML("afterend", `<div class="after-submit"><p>✓ سُلّمت مهمتك، وستظهر درجتها في «تسليماتك» أعلى الصفحة. يمكنك الانتقال الآن:</p>${await nextTaskHtml()}</div>`);
+      mForm.querySelector("h2").insertAdjacentHTML("afterend", `<div class="after-submit"><p>${delayed ? "✓ حُفظ تسليمك. يُصحَّح بعد انتهاء مهلة المراجعة، وحتى ذلك الوقت يمكنك تعديل الخانات أدناه وتسليمها من جديد. يمكنك الانتقال الآن:" : "✓ سُلّمت مهمتك، وستظهر درجتها في «تسليماتك» أعلى الصفحة. يمكنك الانتقال الآن:"}</p>${await nextTaskHtml()}</div>`);
       mForm.querySelector(".after-submit").scrollIntoView({ behavior: "smooth", block: "center" });
     } catch (er) {
       err.textContent = errorMessage(er);
     } finally {
       btn.disabled = false;
       btn.textContent = "تسليم المهمة";
+      showMine();
     }
   });
 

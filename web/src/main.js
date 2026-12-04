@@ -3,7 +3,7 @@ import { applyTheme, savedThemeId } from "./themes.js";
 import { onAuthStateChanged, signOut } from "firebase/auth";
 import { FREE_PLAN, auth, isConfigured } from "./firebase.js";
 import { dueReviews } from "./engine.js";
-import { loadCourses, loadProgress, loadSettings, startProgressSync, state, stopProgressSync } from "./store.js";
+import { gradingPolicy, loadCourses, loadProgress, loadPublicSettings, loadSettings, startProgressSync, state, stopProgressSync } from "./store.js";
 import { startActivity, stopActivity } from "./activity.js";
 import { startAutoGrader, stopAutoGrader } from "./grading.js";
 import { errorMessage, esc, go, toast } from "./ui.js";
@@ -38,6 +38,8 @@ import * as tasksView from "./views/tasks.js";
 import * as adminTasks from "./views/admin-tasks.js";
 import * as adminGrades from "./views/admin-grades.js";
 import * as certificate from "./views/certificate.js";
+import * as updatesView from "./views/updates.js";
+import { loadUpdates, showUpdatesOnce, unreadCount } from "./updates.js";
 
 const routes = [
   { re: /^\/$/, view: dashboard, nav: "home" },
@@ -55,6 +57,7 @@ const routes = [
   { re: /^\/profile$/, view: profile, nav: null },
   { re: /^\/tasks$/, view: tasksView, nav: "tasks" },
   { re: /^\/certificate$/, view: certificate, nav: "certificate" },
+  { re: /^\/updates$/, view: updatesView, nav: "updates" },
   { re: /^\/admin\/tasks$/, view: adminTasks, nav: "admin", admin: true },
   { re: /^\/admin\/grades$/, view: adminGrades, nav: "admin", admin: true },
   { re: /^\/admin$/, view: admin, nav: "admin", admin: true },
@@ -71,6 +74,7 @@ const NAV = [
   { id: "review", href: "/review", icon: "🔁", label: "المراجعة" },
   { id: "performance", href: "/performance", icon: "📈", label: "أدائي" },
   { id: "certificate", href: "/certificate", icon: "🎓", label: "شهادتي" },
+  { id: "updates", href: "/updates", icon: "🔔", label: "ما الجديد" },
   { id: "generate", href: "/generate", icon: "✨", label: "اختبار ذكي", ai: true },
   { id: "tutor", href: "/tutor", icon: "🤖", label: "المدرّب", ai: true },
   { id: "reports", href: "/admin/reports", icon: "📊", label: "التقارير", admin: true },
@@ -110,11 +114,16 @@ function renderNav(active) {
   const nav = root.querySelector(".nav");
   if (!nav) return;
   const due = state.progress ? dueReviews(state.progress.review, Date.now()).length : 0;
+  const news = state.progress && !state.isAdmin ? unreadCount() : 0;
   nav.innerHTML = NAV.filter((n) => (!n.admin || state.isAdmin) && !(n.ai && FREE_PLAN))
     .map(
       (n) => `<a href="#${n.href}" class="${n.id === active ? "active" : ""}" ${n.id === active ? 'aria-current="page"' : ""}>
         <span aria-hidden="true">${n.icon}</span><span>${n.label}</span>${
-          n.id === "review" && due ? `<b class="badge" aria-label="${due} أسئلة مستحقة">${due}</b>` : ""
+          n.id === "review" && due
+            ? `<b class="badge" aria-label="${due} أسئلة مستحقة">${due}</b>`
+            : n.id === "updates" && news
+              ? `<b class="badge" aria-label="${news} تحديثات جديدة">${news}</b>`
+              : ""
         }</a>`,
     )
     .join("");
@@ -241,7 +250,17 @@ if (!isConfigured) {
       if (!state.isAdmin)
         Promise.all([loadCourses(), loadSettings()])
           .then(([skills, settings]) => state.user?.uid === user.uid && showNewContentOnce(user.uid, newRequired(skills, state.progress, settings)))
+          .catch(() => {})
+          // ثم «ما الجديد»: الجرس بعدد التحديثات، ونافذتها إن لم تظهر نافذة المحتوى المطلوب
+          .then(() => loadUpdates())
+          .then((list) => {
+            if (state.user?.uid !== user.uid) return;
+            renderNav(currentNav);
+            if (!document.querySelector(".new-content-modal")) showUpdatesOnce(list);
+          })
           .catch(() => {});
+      // مهلة المراجعة: ما انتهت مهلته من تسليمات المتعلم يُصحَّح الآن عند فتحه المنصة
+      if (!state.isAdmin && !state.viewAs) gradeMyDue().catch(() => {});
     };
     // حساب أنشأه المشرف بكلمة مرور مؤقتة: يغيّرها أولاً
     if (state.progress.mustChangePassword && user.providerData.some((p) => p.providerId === "password")) {
@@ -250,4 +269,15 @@ if (!isConfigured) {
     }
     enter();
   });
+}
+
+/** يطلب من خادم التصحيح تصحيح مهام المتعلم التي انتهت مهلة مراجعتها (الخادم يتحقق من المهلة بنفسه). */
+async function gradeMyDue() {
+  if (!gradingPolicy(await loadSettings()).delayH) return;
+  const url = (await loadPublicSettings()).graderUrl;
+  if (!url || !auth.currentUser) return;
+  const idToken = await auth.currentUser.getIdToken();
+  const r = await fetch(url, { method: "POST", body: JSON.stringify({ idToken, action: "due" }) });
+  const d = await r.json().catch(() => ({}));
+  if (d.ok && d.graded) toast(d.graded === 1 ? "صُحّحت مهمة انتهت مهلة مراجعتها؛ تجد درجتها في «مهامي»." : `صُحّحت ${d.graded} مهام انتهت مهلة مراجعتها؛ تجد درجاتها في «مهامي».`, "success");
 }

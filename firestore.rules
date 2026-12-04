@@ -140,6 +140,12 @@ service cloud.firestore {
 
     // لوحة الصدارة: يقرؤها الجميع، وكل متدرب يحدّث سطره فقط.
     // سجل الشهادات المعتمدة: يقرؤه أي أحد للتحقق (صفحة /verify)، ويكتبه المدرّب وحده فلا يمكن تزويره
+    // إعلانات «ما الجديد»: يكتبها المدرّب، ويقرؤها كل متدرب مسجّل
+    match /announcements/{id} {
+      allow read: if signedIn();
+      allow write: if isAdmin();
+    }
+
     match /certificates/{code} {
       allow read: if true;
       allow write: if isAdmin();

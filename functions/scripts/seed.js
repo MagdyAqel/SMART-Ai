@@ -68,6 +68,44 @@ const force = args.includes("--force");
 const existing = new Map((await db.collection("courses").get()).docs.map((d) => [d.id, d.data()]));
 const batch = db.batch();
 let written = 0;
+// «ما الجديد» التلقائي: كل تغيير يلاحظه المتعلم (مهارة أو درس جديد، تعديل نص درس، فيديو أُعيد إنتاجه،
+// اختبار بعدي جديد) يُنشر إعلاناً في announcements دون أن يكتبه المدرّب. لا إعلانات في أول رفع لقاعدة فارغة.
+const announce = existing.size > 0 && !args.includes("--no-announce");
+const notes = [];
+const strip = ({ media, steps, ...L }) => L;
+const isVideo = (m) => m && (m.type === "video" || /\.(mp4|webm)(\?|$)/.test(String(m.url || "")));
+const versionChanged = (a, b) => a?.url && b?.url && sameFile(a.url, b.url) && a.url !== b.url;
+function diffSkill(prev, next) {
+  if (!next || next.comingSoon) return null;
+  const title = next.title || prev?.title || "";
+  if (!prev || prev.comingSoon) return { kind: "skill", title, lines: (next.lessons || []).map((L) => `• ${L.title}`) };
+  const lines = [];
+  const old = new Map((prev.lessons || []).map((L) => [L.id, L]));
+  for (const L of next.lessons || []) {
+    const o = old.get(L.id);
+    if (!o) { lines.push(`• درس جديد: ${L.title}`); continue; }
+    const vids = (L.media || []).filter(isVideo);
+    const oldVids = (o.media || []).filter(isVideo);
+    const vidNew = vids.some((m) => !oldVids.some((x) => sameFile(x.url, m.url) || x.url === m.url));
+    const vidUpd = vids.some((m) => oldVids.some((x) => versionChanged(x, m)));
+    const textUpd = JSON.stringify(strip(o)) !== JSON.stringify(strip(L));
+    if (vidNew) lines.push(`• فيديو جديد في درس «${L.title}»`);
+    else if (vidUpd) lines.push(`• فيديو محدَّث في درس «${L.title}»`);
+    if (textUpd) lines.push(`• محتوى أو أسئلة محدَّثة في درس «${L.title}»`);
+  }
+  if (versionChanged(prev.video, next.video) || (!prev.video?.url && next.video?.url)) lines.push("• فيديو المهارة التعريفي محدَّث");
+  if (versionChanged(prev.tutorial, next.tutorial) || (!prev.tutorial?.url && next.tutorial?.url)) lines.push("• فيديو الشرح العملي محدَّث");
+  const pv = prev.videos || [];
+  if ((next.videos || []).some((v, i) => versionChanged(pv[i], v) || !pv[i])) lines.push("• فيديوهات المهارة الإضافية محدَّثة");
+  const q = (x) => JSON.stringify(x?.postTest?.questions || []);
+  if (next.postTest && q(prev) !== q(next)) lines.push("• أسئلة الاختبار البعدي محدَّثة (نتائجك السابقة محفوظة)");
+  return lines.length ? { kind: "update", title, lines } : null;
+}
+const note = (id, prev, next) => {
+  if (!announce) return;
+  const d = diffSkill(prev, next);
+  if (d) notes.push({ id, ...d });
+};
 for (const entry of catalog) {
   const file = new URL(`${entry.id}/skill.json`, CONTENT);
   const prev = existing.get(entry.id);
@@ -110,6 +148,7 @@ for (const entry of catalog) {
         if (changed) patch.lessons = lessons;
       }
       if (Object.keys(patch).length) {
+        note(entry.id, prev, { ...prev, ...patch });
         batch.set(db.doc(`courses/${entry.id}`), patch, { merge: true });
         console.log(`  ${entry.id}: أُضيفت وسائط جديدة (${Object.keys(patch).join("، ")})`);
       }
@@ -128,7 +167,7 @@ for (const entry of catalog) {
     keys[q.id] = { answer, explanation: explanation ?? "" };
     return q;
   });
-  batch.set(db.doc(`courses/${entry.id}`), {
+  const doc = {
     ...base,
     ...skill,
     order: skill.order ?? entry.number,
@@ -136,8 +175,26 @@ for (const entry of catalog) {
     ...availableMedia(skill),
     postTest: { passScore: skill.postTest?.passScore ?? null, questions },
     updatedAt: FieldValue.serverTimestamp(),
-  });
+  };
+  note(entry.id, prev, doc);
+  batch.set(db.doc(`courses/${entry.id}`), doc);
   batch.set(db.doc(`courseKeys/${entry.id}`), { postTest: keys });
+}
+// إعلان لكل مهارة تغيّرت، بمعرّف ثابت من مضمون التغيير (إعادة تشغيل الرفع لا تكرّره)
+const now = new Date().toISOString();
+for (const n of notes) {
+  const num = catalog.find((c) => c.id === n.id)?.number;
+  const name = `${num ? `المهارة ${num}: ` : ""}${n.title}`;
+  const shown = n.lines.slice(0, 8);
+  const text = (n.kind === "skill" ? `أُضيفت مهارة جديدة إلى البرنامج، ودروسها:\n` : "")
+    + shown.join("\n") + (n.lines.length > shown.length ? `\n• و${n.lines.length - shown.length} تحديثات أخرى` : "");
+  const id = "auto-" + createHash("md5").update(n.id + "|" + n.lines.join("|")).digest("hex").slice(0, 16);
+  batch.set(db.doc(`announcements/${id}`), {
+    title: n.kind === "skill" ? `مهارة جديدة: ${name}` : `تحديث في ${name}`,
+    text, link: `#/course/${n.id}`, icon: n.kind === "skill" ? "🎓" : "🔄",
+    date: now, auto: true, createdAt: FieldValue.serverTimestamp(),
+  });
+  console.log(`  إعلان تلقائي: ${n.id} (${n.lines.length} تغيير)`);
 }
 await batch.commit();
 

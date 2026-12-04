@@ -1,0 +1,116 @@
+// «ما الجديد»: إشعار المتعلمين بكل تحديث في المنصة (ديسمبر 2026: طلب صاحب المشروع).
+// مصدران: سجل مضمَّن هنا يضيفه Claude مع كل تحديث ينشره، وإعلانات يكتبها المدرّب من لوحة الإدارة
+// (مجموعة announcements في Firestore). يرى المتعلم ما لم يقرأه في نافذة عند فتح المنصة، وجرساً بعدد الجديد،
+// وصفحة «ما الجديد». القراءة تُحفظ في ملفه (updatesSeenAt) فتتبعه على أجهزته.
+import { collection, getDocs, limit, orderBy, query } from "firebase/firestore";
+import { db } from "./firebase.js";
+import { saveProgress, state } from "./store.js";
+import { esc } from "./ui.js";
+
+/** السجل المضمَّن: الأحدث أولاً. أضف هنا مع كل تحديث يلاحظه المتعلم. */
+export const BUILTIN = [
+  {
+    id: "2026-12-04-tool-links",
+    date: "2026-12-04T12:00:00Z",
+    icon: "🔗",
+    title: "روابط الأدوات في الفيديوهات والدروس",
+    text: "صارت فيديوهات الأدوات تُظهر رابط الموقع في شريط العنوان قبل شرح كل لقطة (مثل chatgpt.com وmagicschool.ai)، وصار في كل درس ومهارة صندوق «روابط الأدوات» تفتح منه الأداة مباشرة.",
+    link: "#/courses",
+  },
+  {
+    id: "2026-12-03-dots-scholar",
+    date: "2026-12-03T12:00:00Z",
+    icon: "🆕",
+    title: "Dots وSemantic Scholar ولقطات حقيقية",
+    text: "درس «المشاريع وDots» في المهارة 15 بفيديو جديد، وSemantic Scholar المجاني بدل Elicit في البحث العلمي، ولقطات حقيقية من ChatGPT وMagicSchool وKhanmigo داخل الفيديوهات.",
+    link: "#/course/skill-15",
+  },
+  {
+    id: "2026-12-02-fair-grading",
+    date: "2026-12-02T12:00:00Z",
+    icon: "⚖️",
+    title: "تصحيح أعدل واختبارات بعدية جديدة",
+    text: "المصحّح يقيّم المضمون لا الصياغة ولا يخصم للإملاء في معايير المضمون، ومهام الأدوات تحتاج لقطة شاشة من الأداة نفسها، وإعادة التسليم نفسه تأخذ الدرجة نفسها. والاختبارات البعدية صارت بأسئلة مواقف «اختر الأفضل»، ونتائجك السابقة محفوظة.",
+    link: "#/tasks",
+  },
+  {
+    id: "2026-12-02-points",
+    date: "2026-12-02T08:00:00Z",
+    icon: "⭐",
+    title: "نقاط أكثر لجهدك",
+    text: "المهمة الناجحة 100 نقطة، والاختبار البعدي 200، والدرس 50، والإجابة الصحيحة 20–40. وأُعيد حساب نقاطك السابقة بالقيم الجديدة.",
+    link: "#/",
+  },
+  {
+    id: "2026-12-01-new-skills",
+    date: "2026-12-01T12:00:00Z",
+    icon: "🎓",
+    title: "مهارتان جديدتان وأربعة دروس",
+    text: "أُضيفت المهارة 14 «تعليم الطلاب ثقافة الذكاء الاصطناعي» والمهارة 15 «ChatGPT ومنصات المعلمين المتخصصة»، وأربعة دروس في المهارات 2 و11 و13. وهي مطلوبة لإكمال البرنامج والحصول على الشهادة.",
+    link: "#/courses",
+  },
+];
+
+let cache = null;
+
+/** كل التحديثات (المضمَّنة وإعلانات المدرّب)، الأحدث أولاً. */
+export async function loadUpdates(force = false) {
+  if (cache && !force) return cache;
+  let posted = [];
+  try {
+    const snap = await getDocs(query(collection(db, "announcements"), orderBy("date", "desc"), limit(30)));
+    posted = snap.docs.map((d) => ({ id: d.id, icon: "📣", ...d.data(), posted: true }));
+  } catch {
+    /* بلا اتصال أو بلا صلاحية: نكتفي بالسجل المضمَّن */
+  }
+  cache = [...posted, ...BUILTIN].sort((a, b) => String(b.date).localeCompare(String(a.date)));
+  return cache;
+}
+
+const joinedAt = (p) => (p?.createdAt?.toDate ? p.createdAt.toDate().toISOString() : "");
+
+/** ما لم يقرأه المتعلم: بعد آخر قراءة، ولا يشمل ما سبق إنشاء حسابه. */
+export function unreadUpdates(list, progress = state.progress) {
+  const since = [progress?.updatesSeenAt || "", joinedAt(progress)].sort().pop();
+  return (list || []).filter((u) => String(u.date) > since);
+}
+
+export const unreadCount = () => (cache ? unreadUpdates(cache).length : 0);
+
+/** تعليم كل التحديثات مقروءة. */
+export function markUpdatesSeen() {
+  if (!state.progress || state.viewAs) return;
+  const latest = cache?.[0]?.date || new Date().toISOString();
+  if ((state.progress.updatesSeenAt || "") >= latest) return;
+  saveProgress({ ...state.progress, updatesSeenAt: latest });
+}
+
+export const updateItemHtml = (u, isNew = false) => `<li class="upd-item">
+  <span class="upd-icon" aria-hidden="true">${esc(u.icon || "📣")}</span>
+  <div><b>${esc(u.title)}</b>${isNew ? ' <span class="tag d2">جديد</span>' : ""}
+  <span class="muted small">${esc(new Date(u.date).toLocaleDateString("ar-EG", { day: "numeric", month: "long", year: "numeric" }))}</span>
+  <p>${esc(u.text).replace(/\n/g, "<br>")}</p>${u.link ? `<a href="${esc(u.link)}" class="upd-link">اذهب إليه ←</a>` : ""}</div></li>`;
+
+/** نافذة الجديد عند فتح المنصة: تظهر مرة لكل دفعة جديدة. */
+export function showUpdatesOnce(list) {
+  const items = unreadUpdates(list);
+  if (!items.length || document.querySelector(".celebrate")) return;
+  const box = document.createElement("div");
+  box.className = "celebrate updates-modal";
+  box.innerHTML = `<div class="celebrate-card" role="dialog" aria-modal="true" aria-labelledby="upd-title">
+    <div class="celebrate-emoji" aria-hidden="true">🔔</div>
+    <h2 id="upd-title">${items.length === 1 ? "تحديث جديد في المنصة" : `${items.length.toLocaleString("ar-EG")} تحديثات جديدة في المنصة`}</h2>
+    <ul class="upd-list">${items.slice(0, 4).map((u) => updateItemHtml(u)).join("")}</ul>
+    ${items.length > 4 ? `<p><a href="#/updates">وكل التحديثات في صفحة «ما الجديد»</a></p>` : ""}
+    <button class="btn primary" type="button">حسناً</button>
+  </div>`;
+  const close = () => {
+    markUpdatesSeen();
+    box.remove();
+    window.dispatchEvent(new Event("progress-changed"));
+  };
+  box.querySelector("button").addEventListener("click", close);
+  box.querySelectorAll("a").forEach((a) => a.addEventListener("click", close));
+  box.addEventListener("click", (e) => e.target === box && close());
+  document.body.appendChild(box);
+}

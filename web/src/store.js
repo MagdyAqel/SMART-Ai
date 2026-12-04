@@ -257,6 +257,38 @@ export async function loadSettings(force = false) {
 
 /** ما يراه المتعلم من نتيجة تصحيح مهامه (يضبطه المشرف). الافتراضي: كل شيء ظاهر. */
 export const RESULT_DEFAULTS = { total: true, pass: true, criteria: true, reasons: true, feedback: true };
+/**
+ * سياسة التسليم والتصحيح (يحدّدها المدرّب في لوحة التحكم):
+ *   delayH: 0 تصحيح فوري، أو مهلة مراجعة بالساعات تُحسب من أول تسليم بانتظار التصحيح؛
+ *           خلالها يعدّل المتعلم (يسلّم من جديد) ويُصحَّح آخر تسليم وحده مرة واحدة.
+ *   maxSub: 0 غير محدود، أو عدد التسليمات المصحَّحة المسموح بها لكل مهمة.
+ * القواعد نفسها في المصحّح الخلفي (grading.js) وفي خادم Apps Script (Code.gs).
+ */
+export function gradingPolicy(settings) {
+  const delayH = Math.max(0, Math.min(168, Number(settings?.gradeDelayHours) || 0));
+  const maxSub = Math.max(0, Math.min(20, Math.round(Number(settings?.maxSubmissions) || 0)));
+  return { delayH, maxSub };
+}
+const secOf = (s) => s.createdAt?.seconds ?? (s.createdAt ? Date.parse(s.createdAt) / 1000 : Date.now() / 1000);
+/** حال مهمة واحدة من تسليماتها: المنتظر، وموعد تصحيحه، وما استُخدم وما بقي من المرات. */
+export function submissionState(subs, policy, now = Date.now()) {
+  const pending = subs.filter((s) => s.status === "submitted").sort((a, b) => secOf(a) - secOf(b));
+  const used = subs.filter((s) => s.status === "graded" && !s.gradeFailed).length;
+  const gradeAt = pending.length ? secOf(pending[0]) * 1000 + policy.delayH * 3600_000 : null;
+  const left = policy.maxSub ? Math.max(0, policy.maxSub - used) : Infinity;
+  return {
+    pending,
+    latest: pending[pending.length - 1] || null,
+    gradeAt,
+    due: gradeAt !== null && now >= gradeAt,
+    used,
+    left,
+    // التعديل خلال المهلة مسموح دائماً؛ وتسليم جديد يحتاج مرة متبقية
+    // (في الفوري يُحسب كل تسليم منتظر مرةً ستُصحَّح)
+    canSubmit: (policy.delayH > 0 && pending.length > 0) || left - (policy.delayH > 0 ? 0 : pending.length) > 0,
+  };
+}
+
 export const resultView = (settings) => ({ ...RESULT_DEFAULTS, ...(settings?.results || {}) });
 
 export const skillPassScore = (skill, settings) => skill?.postTest?.passScore ?? settings?.passScore ?? 70;

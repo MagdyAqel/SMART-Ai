@@ -1176,3 +1176,14 @@ input[type="search"] { padding: 0.45rem 0.7rem; border: 1px solid var(--border);
 .tool-links a:hover, .tool-links a:focus-visible { border-color: var(--primary); }
 .tool-links a span { font-size: .85rem; color: var(--primary); }
 .tool-links .small { margin: 8px 0 0; }
+
+/* ما الجديد */
+.upd-list { list-style: none; margin: 0 0 16px; padding: 0; text-align: start; display: grid; gap: 14px; }
+.upd-item { display: flex; gap: 12px; align-items: flex-start; }
+.upd-icon { font-size: 1.5rem; line-height: 1.2; }
+.upd-item p { margin: 4px 0; line-height: 1.8; }
+.upd-item .small { margin-inline-start: 6px; }
+.upd-link { font-weight: 600; }
+.updates-modal .celebrate-card { width: min(94vw, 560px); max-height: 86vh; overflow: auto; }
+.upd-admin { list-style: none; padding: 0; margin: 8px 0 0; display: grid; gap: 6px; }
+.upd-admin li { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; }

@@ -40,12 +40,14 @@ function doGet() {
  * نقطة الدخول:
  *   تصحيح مهمة:        { idToken, path: "users/{uid}/submissions/{id}" }
  *   تصحيح اختبار بعدي: { idToken, action: "posttest", courseId, answers: { questionId: optionIndex } }
+ *   مهامي المؤجَّلة:    { idToken, action: "due" }  (ما انتهت مهلة مراجعته من تسليمات المتعلم نفسه)
  */
 function doPost(e) {
   try {
     const body = JSON.parse(e.postData.contents || "{}");
     const cfg = props_();
     const uid = verifyUser_(body.idToken, cfg);
+    if (body.action === "due") return json_(Object.assign({ ok: true }, gradeMyDue_(cfg, uid)));
     if (body.action === "posttest") return json_(Object.assign({ ok: true }, postTest_(cfg, uid, String(body.courseId || ""), body.answers || {})));
     const m = String(body.path || "").match(/^users\/([^/]+)\/submissions\/([^/]+)$/);
     if (!m || m[1] !== uid) return json_({ ok: false, error: "تسليم لا يخص هذا المستخدم." });
@@ -141,11 +143,63 @@ function toValue_(v) {
 const quote_ = (k) => (/^[A-Za-z_][A-Za-z_0-9]*$/.test(k) ? k : "`" + k.replace(/`/g, "\\`") + "`");
 
 // ---------------------------------------------------------------- التصحيح
-function grade_(cfg, uid, sid) {
-  const subPath = "users/" + uid + "/submissions/" + sid;
-  const sub = getDoc_(cfg, subPath);
+// ---------------------------------------------------------------- سياسة التسليم (من لوحة المدرّب)
+// gradeDelayHours: 0 فوري، أو مهلة مراجعة من أول تسليم منتظر؛ يُصحَّح بعدها آخر تعديل وحده.
+// maxSubmissions: 0 غير محدود، أو عدد التسليمات المصحَّحة المسموح به لكل مهمة. (القواعد نفسها في store.js)
+function policy_(settings) {
+  return {
+    delayH: Math.max(0, Math.min(168, Number(settings.gradeDelayHours) || 0)),
+    maxSub: Math.max(0, Math.min(20, Math.round(Number(settings.maxSubmissions) || 0))),
+  };
+}
+function setStatus_(cfg, path, status, feedback) {
+  const doc = "projects/" + cfg.project + "/databases/(default)/documents/" + path;
+  const fields = { status: toValue_(status), gradedAt: { timestampValue: new Date().toISOString() } };
+  if (feedback) fields.feedback = toValue_(feedback);
+  fs_(cfg, "post", base_(cfg).replace(/documents\/$/, "documents:commit"), { writes: [{
+    update: { name: doc, fields: fields }, updateMask: { fieldPaths: Object.keys(fields) }, currentDocument: { exists: true },
+  }] });
+}
+/**
+ * يطبّق سياسة المدرّب على تسليمات المهمة قبل تصحيحها، ويعيد معرّف التسليم الذي يُصحَّح الآن،
+ * أو نتيجة جاهزة: { waiting, gradeAt } قبل انتهاء المهلة، أو { closed } بعد استنفاد المرات.
+ */
+function applyPolicy_(cfg, uid, sub, sid, settings) {
+  const pol = policy_(settings);
+  if (!pol.delayH && !pol.maxSub) return { sid: sid };
+  const t = (x) => Date.parse(x.createdAt || "") || Date.now();
+  const all = listDocsWithId_(cfg, "users/" + uid + "/submissions").filter(function (x) { return x.taskKey === sub.taskKey; });
+  const pending = all.filter(function (x) { return x.status === "submitted"; }).sort(function (a, b) { return t(a) - t(b); });
+  const used = all.filter(function (x) { return x.status === "graded" && !x.gradeFailed; }).length;
+  let target = sid;
+  if (pol.delayH && pending.length) {
+    const gradeAt = t(pending[0]) + pol.delayH * 3600000;
+    if (Date.now() < gradeAt) return { waiting: true, gradeAt: new Date(gradeAt).toISOString() };
+    // انتهت المهلة: يُصحَّح آخر تعديل، وما قبله يُستبدل
+    target = pending[pending.length - 1].id;
+    pending.slice(0, -1).forEach(function (x) { setStatus_(cfg, "users/" + uid + "/submissions/" + x.id, "superseded"); });
+  }
+  if (pol.maxSub && used >= pol.maxSub) {
+    setStatus_(cfg, "users/" + uid + "/submissions/" + target, "closed", "لم يُصحَّح هذا التسليم: استُنفدت مرات التسليم المسموح بها لهذه المهمة.");
+    return { closed: true };
+  }
+  return { sid: target };
+}
+
+function grade_(cfg, uid, sid, settings) {
+  settings = settings || getDoc_(cfg, "settings/platform") || {};
+  let subPath = "users/" + uid + "/submissions/" + sid;
+  let sub = getDoc_(cfg, subPath);
   if (!sub) throw new Error("التسليم غير موجود.");
   if (sub.status === "graded") return { pct: sub.pct, passed: sub.passed, already: true };
+  if (sub.status !== "submitted") return { status: sub.status };
+  const pol = applyPolicy_(cfg, uid, sub, sid, settings);
+  if (!pol.sid) return pol;
+  if (pol.sid !== sid) {
+    sid = pol.sid;
+    subPath = "users/" + uid + "/submissions/" + sid;
+    sub = getDoc_(cfg, subPath);
+  }
   const course = getDoc_(cfg, "courses/" + sub.courseId);
   const lesson = course && (course.lessons || []).filter((l) => l.id === sub.lessonId)[0];
   const task = lesson && (lesson.tasks || []).filter((t) => t.id === sub.taskId)[0];
@@ -158,7 +212,7 @@ function grade_(cfg, uid, sid) {
     file = { mime: sub.file.type === "audio/mpeg" ? "audio/mp3" : sub.file.type || "application/pdf", data: parts.map((p) => p.data).join("") };
   }
   const video = youtube_(sub.link);
-  const level = (getDoc_(cfg, "settings/platform") || {}).strictness || "hard";
+  const level = settings.strictness || "hard";
   // تسليم مطابق سبق تصحيحه للمتعلم نفسه في المهمة نفسها: يأخذ درجته نفسها (ثبات الدرجات)
   const hash = contentHash_(sub, file && file.data);
   const same = listDocs_(cfg, "users/" + uid + "/submissions").filter(function (x) {
@@ -462,6 +516,73 @@ function gemini_(cfg, task, sub, file, video, level) {
   if (r.getResponseCode() >= 300) throw new Error("Gemini " + r.getResponseCode() + ": " + ((d.error && d.error.message) || ""));
   const text = (((d.candidates || [])[0] || {}).content || {}).parts || [];
   return JSON.parse(text.map((p) => p.text || "").join("") || "{}");
+}
+
+// ---------------------------------------------------------------- التصحيح المؤجَّل (مهلة المراجعة)
+/**
+ * يعمل تلقائياً كل ثلاثين دقيقة (بعد تشغيل setupTimer مرة واحدة): يصحّح كل مهمة انتهت مهلة مراجعتها،
+ * حتى لو لم يفتح المتعلم ولا المدرّب المنصة. يكتفي بعشر مهام في الجولة احتراماً لحدود Apps Script وGemini.
+ */
+function gradeDue() {
+  const cfg = props_();
+  const settings = getDoc_(cfg, "settings/platform") || {};
+  if (!policy_(settings).delayH) return;
+  const rows = fs_(cfg, "post", base_(cfg).replace(/documents\/$/, "documents:runQuery"), {
+    structuredQuery: { from: [{ collectionId: "submissions", allDescendants: true }], select: { fields: [{ fieldPath: "status" }, { fieldPath: "taskKey" }, { fieldPath: "createdAt" }] } },
+  }) || [];
+  const groups = {};
+  rows.forEach(function (r) {
+    if (!r.document) return;
+    const d = fromFields_(r.document.fields || {});
+    if (d.status !== "submitted") return;
+    const m = r.document.name.match(/users\/([^/]+)\/submissions\/([^/]+)$/);
+    if (!m) return;
+    const k = m[1] + "|" + d.taskKey;
+    if (!groups[k] || Date.parse(d.createdAt) < Date.parse(groups[k].createdAt)) groups[k] = { uid: m[1], sid: m[2], createdAt: d.createdAt };
+  });
+  const delayMs = policy_(settings).delayH * 3600000;
+  const due = Object.keys(groups).map(function (k) { return groups[k]; })
+    .filter(function (g) { return Date.now() >= Date.parse(g.createdAt) + delayMs; })
+    .sort(function (a, b) { return Date.parse(a.createdAt) - Date.parse(b.createdAt); });
+  let done = 0;
+  for (let i = 0; i < due.length && done < 10; i++) {
+    try {
+      grade_(cfg, due[i].uid, due[i].sid, settings);
+      done++;
+    } catch (err) {
+      Logger.log("تعذّر تصحيح " + due[i].uid + "/" + due[i].sid + ": " + err);
+      if (/حدّ الاستخدام/.test(String(err))) break;
+    }
+    Utilities.sleep(4000);
+  }
+  Logger.log("صُحّح " + done + " من " + due.length + " مهمة انتهت مهلتها.");
+}
+
+/** مهام المتعلم نفسه التي انتهت مهلة مراجعتها: تُصحَّح حين يفتح المنصة (ثلاث في كل مرة على الأكثر). */
+function gradeMyDue_(cfg, uid) {
+  const settings = getDoc_(cfg, "settings/platform") || {};
+  const pol = policy_(settings);
+  if (!pol.delayH) return { graded: 0 };
+  const first = {};
+  listDocsWithId_(cfg, "users/" + uid + "/submissions").forEach(function (x) {
+    if (x.status !== "submitted") return;
+    if (!first[x.taskKey] || Date.parse(x.createdAt) < Date.parse(first[x.taskKey].createdAt)) first[x.taskKey] = x;
+  });
+  let graded = 0;
+  Object.keys(first).forEach(function (k) {
+    const x = first[k];
+    if (graded >= 3 || Date.now() < Date.parse(x.createdAt) + pol.delayH * 3600000) return;
+    const r = grade_(cfg, uid, x.id, settings);
+    if (typeof r.pct === "number") graded++;
+  });
+  return { graded: graded };
+}
+
+/** شغّلها مرة واحدة من المحرّر: تُنشئ مؤقّتاً يشغّل gradeDue كل ثلاثين دقيقة (لا تكرّره إن وُجد). */
+function setupTimer() {
+  const has = ScriptApp.getProjectTriggers().some(function (t) { return t.getHandlerFunction() === "gradeDue"; });
+  if (!has) ScriptApp.newTrigger("gradeDue").timeBased().everyMinutes(30).create();
+  Logger.log(has ? "المؤقّت موجود مسبقاً." : "أُنشئ المؤقّت: يُصحَّح المؤجَّل كل ثلاثين دقيقة.");
 }
 
 /** للتجربة من المحرّر: اختر الدالة ثم «تشغيل» لمنح الصلاحيات أول مرة. */

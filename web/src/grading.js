@@ -3,7 +3,7 @@ import { XP } from "./engine.js";
 // ما دامت المنصة مفتوحة عنده (الخطة المجانية بلا خادم). النتيجة تُحفظ مباشرة ويراها المتعلم.
 import { collection, collectionGroup, doc, getDoc, getDocs, increment, query, serverTimestamp, updateDoc, where } from "firebase/firestore";
 import { db } from "./firebase.js";
-import { loadCourses, loadSettings, state } from "./store.js";
+import { gradingPolicy, loadCourses, loadSettings, state, submissionState } from "./store.js";
 import { geminiKey, gradeWithGemini, youtubeUrl } from "./gemini-grade.js";
 import { loadPdfBase64 } from "./pdf-store.js";
 import { issueCertificatesSometimes } from "./cert-issue.js";
@@ -122,6 +122,36 @@ export async function gradePending(onProgress = () => {}, { retryErrors = false 
     const stale = all.filter((s) => s.status === "submitted" && all.some((o) => o !== s && o.uid === s.uid && o.taskKey === s.taskKey && o.status === "graded" && sec(o) > sec(s)));
     for (const s of stale) await updateDoc(s.ref, { status: "superseded", gradedAt: serverTimestamp() }).catch(() => {});
     pending = all.filter((s) => s.status === "submitted" && !stale.includes(s) && due(s)).reverse();
+    // سياسة المدرّب: مهلة المراجعة (يُصحَّح آخر تعديل وحده بعد انتهائها) وعدد مرات التسليم
+    const policy = gradingPolicy(await loadSettings(true));
+    const groups = new Map();
+    for (const s of all) {
+      const k = s.uid + "|" + s.taskKey;
+      if (!groups.has(k)) groups.set(k, []);
+      groups.get(k).push(s);
+    }
+    const skip = new Set();
+    for (const list of groups.values()) {
+      const st = submissionState(list.filter((x) => !stale.includes(x)), policy);
+      if (!st.pending.length) continue;
+      if (policy.delayH) {
+        // قبل انتهاء المهلة: لا تصحيح. بعدها: التعديلات الأقدم تُستبدل بالأخير
+        if (!st.due) st.pending.forEach((x) => skip.add(x));
+        else
+          for (const x of st.pending.slice(0, -1)) {
+            skip.add(x);
+            await updateDoc(x.ref, { status: "superseded", gradedAt: serverTimestamp() }).catch(() => {});
+          }
+      }
+      // استُنفدت المرات: يُغلق التسليم دون تصحيح
+      if (policy.maxSub && st.used >= policy.maxSub)
+        for (const x of st.pending) {
+          if (skip.has(x)) continue;
+          skip.add(x);
+          await updateDoc(x.ref, { status: "closed", feedback: "لم يُصحَّح هذا التسليم: استُنفدت مرات التسليم المسموح بها لهذه المهمة.", gradedAt: serverTimestamp() }).catch(() => {});
+        }
+    }
+    pending = pending.filter((s) => !skip.has(s));
     grader.total = pending.length;
     for (const s of pending) {
       onProgress(done, pending.length);

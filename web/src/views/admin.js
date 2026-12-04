@@ -1,7 +1,8 @@
 import { callGenerateCourse } from "../firebase.js";
-import { doc, setDoc } from "firebase/firestore";
+import { addDoc, collection, deleteDoc, doc, serverTimestamp, setDoc } from "firebase/firestore";
+import { BUILTIN, loadUpdates } from "../updates.js";
 import { FREE_PLAN, db } from "../firebase.js";
-import { loadCourses, loadSettings, resultView, taskHidden, taskKey } from "../store.js";
+import { gradingPolicy, loadCourses, loadSettings, resultView, taskHidden, taskKey } from "../store.js";
 import { loadAllUsers } from "../admin-data.js";
 import { loadSubmissions } from "../grading.js";
 import { ar, errorMessage, esc, go, spinner, toast } from "../ui.js";
@@ -23,6 +24,9 @@ export async function render(el) {
   const activeTasks = allTasks.filter((k) => !taskHidden(settings, k)).length;
   const learners = users ? users.filter((u) => !u.banned).length : null;
   const num = (v) => (v == null ? "—" : ar(v));
+  const { delayH, maxSub } = gradingPolicy(settings);
+  const delayMode = delayH === 0 ? "0" : delayH === 12 ? "12" : "custom";
+  const limitMode = [0, 1, 2].includes(maxSub) ? String(maxSub) : "custom";
 
   const tile = (href, icon, title, desc, stat, note = "", alert = false) => `
     <a class="admin-tile ${alert ? "alert" : ""}" ${href.startsWith("#/") ? `href="${href}"` : `href="#/admin" data-scroll="${href.slice(1)}"`}>
@@ -74,6 +78,37 @@ export async function render(el) {
           <p class="muted small">يُطبَّق على كل تصحيح جديد، ويمكن إعادة تصحيح السابق من «تصحيح المهام».</p>
         </section>
 
+        <section class="card setting-card" id="grading-time">
+          <h3>⏱️ موعد التصحيح الآلي</h3>
+          <div class="option-list" role="radiogroup" aria-label="موعد التصحيح">${[
+            ["0", "تصحيح فوري", "تظهر الدرجة خلال ثوانٍ من التسليم"],
+            ["12", "بعد ١٢ ساعة", "مهلة مراجعة: يعدّل المتعلم تسليمه، ثم يُصحَّح آخر تعديل مرة واحدة"],
+            ["custom", "بعد عدد ساعات تختاره", "المهلة نفسها بالمدة التي تحدّدها"],
+          ]
+            .map(([k, label, hint]) => `<label class="opt"><input type="radio" name="delayMode" value="${k}" ${delayMode === k ? "checked" : ""} /><span><b>${label}</b><small>${hint}</small></span></label>`)
+            .join("")}</div>
+          <label class="field" id="delay-hours" ${delayMode === "custom" ? "" : "hidden"}>عدد الساعات (١–١٦٨)
+            <input type="number" name="delayHours" min="1" max="168" value="${delayH && delayMode === "custom" ? delayH : 24}" />
+          </label>
+          <p class="muted small">تُحسب المهلة من أول تسليم للمهمة. بعد التصحيح لا يُعدَّل التسليم؛ وإعادة التسليم بعده تخضع لعدد المرات المسموح بها.</p>
+        </section>
+
+        <section class="card setting-card" id="submit-limit">
+          <h3>🔁 عدد مرات تسليم المهمة</h3>
+          <div class="option-list" role="radiogroup" aria-label="عدد مرات التسليم">${[
+            ["0", "غير محدود", "يعيد المتعلم المهمة حتى يتقنها، ويُصحَّح كل تسليم"],
+            ["1", "مرة واحدة", "تسليم واحد يُصحَّح، ولا إعادة بعده"],
+            ["2", "مرتان", "تسليم، ثم إعادة واحدة بعد مراجعة المهارة"],
+            ["custom", "عدد تختاره", ""],
+          ]
+            .map(([k, label, hint]) => `<label class="opt"><input type="radio" name="limitMode" value="${k}" ${limitMode === k ? "checked" : ""} /><span><b>${label}</b>${hint ? `<small>${hint}</small>` : ""}</span></label>`)
+            .join("")}</div>
+          <label class="field" id="limit-count" ${limitMode === "custom" ? "" : "hidden"}>عدد المرات (١–٢٠)
+            <input type="number" name="maxSubmissions" min="1" max="20" value="${limitMode === "custom" ? maxSub : 3}" />
+          </label>
+          <p class="muted small">تُحسب المرة حين يُصحَّح التسليم؛ والتعديل خلال مهلة التصحيح لا يُعدّ مرة جديدة.</p>
+        </section>
+
         <section class="card setting-card" id="results-view">
           <h3>👁️ ما يراه المتعلم من نتيجته</h3>
           ${[
@@ -90,6 +125,20 @@ export async function render(el) {
       </div>
       <div class="settings-save"><button class="btn primary" type="submit">💾 حفظ الإعدادات</button><span class="muted small">التغييرات تُطبَّق على كل المتعلمين فور الحفظ.</span></div>
     </form>
+
+    <section class="card" id="announce">
+      <h2>📣 إعلان للمتدربين («ما الجديد»)</h2>
+      <p class="muted small">يظهر لكل متدرب في نافذة عند فتح المنصة، وفي صفحة «ما الجديد» مع جرس بعدد الجديد. المهارات والدروس والفيديوهات الجديدة أو المحدَّثة تُعلَن تلقائياً مع كل نشر؛ استخدم هذا النموذج لما تريد قوله بنفسك.</p>
+      <form id="announce-form" class="form">
+        <label class="field">العنوان<input name="title" maxlength="80" required placeholder="مثال: فيديو جديد في درس Gemini" /></label>
+        <label class="field">النص<textarea name="text" rows="3" maxlength="600" required placeholder="ما الذي تغيّر؟ وأين يجده المتدرب؟"></textarea></label>
+        <label class="field">رابط داخل المنصة (اختياري)<input name="link" maxlength="200" dir="ltr" placeholder="#/course/skill-04" /></label>
+        <p class="form-error" role="alert"></p>
+        <button class="btn primary" type="submit">📣 انشر الإعلان</button>
+      </form>
+      <h3>الإعلانات الحالية</h3>
+      <ul class="upd-admin" id="announce-list"><li class="muted">…</li></ul>
+    </section>
 
     <section class="card" id="skills">
       <div class="row wrap between"><h2>📚 المهارات</h2><a class="btn primary small" href="#/admin/course/new">+ مهارة جديدة</a></div>
@@ -123,6 +172,46 @@ export async function render(el) {
       <p class="muted small">قد يستغرق الإنشاء دقيقة أو أكثر، وتُنشر الدورة مباشرة؛ راجعها بعد إنشائها.</p>
     </form>`;
 
+  // إعلانات «ما الجديد»
+  const annList = el.querySelector("#announce-list");
+  const builtinIds = new Set(BUILTIN.map((u) => u.id));
+  const paintAnn = async () => {
+    const list = await loadUpdates(true);
+    annList.innerHTML = list
+      .map(
+        (u) => `<li><span>${esc(u.icon || "📣")}</span> <b>${esc(u.title)}</b> <span class="muted small">${esc(new Date(u.date).toLocaleDateString("ar-EG"))}${
+          builtinIds.has(u.id) ? " · من تحديثات المنصة" : u.auto ? " · تلقائي من النشر" : ""
+        }</span>${u.posted ? ` <button class="btn ghost small" data-del="${esc(u.id)}" type="button">حذف</button>` : ""}</li>`,
+      )
+      .join("");
+  };
+  paintAnn().catch(() => (annList.innerHTML = `<li class="muted">تعذّر التحميل.</li>`));
+  annList.addEventListener("click", async (e) => {
+    const id = e.target.dataset?.del;
+    if (!id || !confirm("حذف هذا الإعلان؟")) return;
+    await deleteDoc(doc(db, "announcements", id)).catch((err) => toast(errorMessage(err), "error"));
+    paintAnn();
+  });
+  el.querySelector("#announce-form").addEventListener("submit", async (e) => {
+    e.preventDefault();
+    const f = e.target;
+    const err = f.querySelector(".form-error");
+    const title = f.title.value.trim();
+    const text = f.text.value.trim();
+    const link = f.link.value.trim();
+    if (title.length < 4 || text.length < 10) return (err.textContent = "اكتب عنواناً ونصاً واضحين.");
+    if (link && !/^#\/[\w\-/]*$/.test(link)) return (err.textContent = "الرابط يجب أن يكون داخل المنصة ويبدأ بـ #/ ، مثل #/course/skill-04");
+    err.textContent = "";
+    try {
+      await addDoc(collection(db, "announcements"), { title, text, link, icon: "📣", date: new Date().toISOString(), createdAt: serverTimestamp() });
+      f.reset();
+      toast("نُشر الإعلان، وسيظهر للمتدربين عند فتح المنصة", "success");
+      paintAnn();
+    } catch (er) {
+      err.textContent = errorMessage(er);
+    }
+  });
+
   // بطاقة «المهارات» تنزل إلى قائمتها في الصفحة نفسها (دون تغيير العنوان)
   el.querySelector("[data-scroll]")?.addEventListener("click", (e) => {
     e.preventDefault();
@@ -139,18 +228,40 @@ export async function render(el) {
   sForm.querySelectorAll("input[name=strictness]").forEach((r) =>
     r.addEventListener("change", () => (el.querySelector("#strict-hint").textContent = STRICTNESS[r.value].hint)),
   );
+  const syncPolicy = () => {
+    el.querySelector("#delay-hours").hidden = sForm.delayMode.value !== "custom";
+    el.querySelector("#limit-count").hidden = sForm.limitMode.value !== "custom";
+  };
+  sForm.querySelectorAll("input[name=delayMode], input[name=limitMode]").forEach((r) => r.addEventListener("change", syncPolicy));
   sForm.addEventListener("submit", async (e) => {
     e.preventDefault();
+    const dm = sForm.delayMode.value;
+    const gradeDelayHours = dm === "custom" ? Math.min(168, Math.max(1, Math.round(Number(sForm.delayHours.value) || 12))) : Number(dm) || 0;
+    const lm = sForm.limitMode.value;
+    const maxSubmissions = lm === "custom" ? Math.min(20, Math.max(1, Math.round(Number(sForm.maxSubmissions.value) || 1))) : Number(lm) || 0;
     const passScore = Math.min(100, Math.max(1, Number(sForm.passScore.value) || 70));
     try {
       const results = Object.fromEntries(["total", "pass", "criteria", "reasons", "feedback"].map((k) => [k, sForm[`rv-${k}`].checked]));
       await setDoc(
         doc(db, "settings", "platform"),
-        { passScore, sequential: sForm.sequential.checked, requireTasks: sForm.requireTasks.value || "graded", strictness: sForm.strictness.value || "hard", results },
+        { passScore, sequential: sForm.sequential.checked, requireTasks: sForm.requireTasks.value || "graded", strictness: sForm.strictness.value || "hard", results, gradeDelayHours, maxSubmissions },
         { merge: true },
       );
+      // تغيّرت سياسة التسليم: إعلان تلقائي للمتعلمين في «ما الجديد»
+      const old = gradingPolicy(settings);
+      if (old.delayH !== gradeDelayHours || old.maxSub !== maxSubmissions) {
+        await addDoc(collection(db, "announcements"), {
+          title: "تغيّرت طريقة تسليم المهام وتصحيحها",
+          text: [
+            gradeDelayHours ? `• تُصحَّح المهمة بعد ${gradeDelayHours} ساعة من تسليمها، ولك خلالها أن تراجعها وتعدّلها، ثم يُصحَّح آخر تعديل مرة واحدة.` : "• التصحيح فوري: تظهر الدرجة خلال ثوانٍ من التسليم.",
+            maxSubmissions ? `• يُسمح بتسليم كل مهمة ${maxSubmissions === 1 ? "مرة واحدة" : maxSubmissions === 2 ? "مرتين" : `${maxSubmissions} مرات`}، فراجع المهارة جيداً قبل التسليم.` : "• عدد مرات التسليم غير محدود: أعد المهمة حتى تتقنها.",
+          ].join("\n"),
+          link: "#/tasks", icon: "⏱️", date: new Date().toISOString(), auto: true, createdAt: serverTimestamp(),
+        }).catch(() => {});
+        Object.assign(settings, { gradeDelayHours, maxSubmissions });
+      }
       await loadSettings(true);
-      toast(`حُفظت الإعدادات: نسبة النجاح ${ar(passScore)}%`, "success");
+      toast(`حُفظت الإعدادات: نسبة النجاح ${ar(passScore)}% · ${gradeDelayHours ? `التصحيح بعد ${ar(gradeDelayHours)} ساعة` : "تصحيح فوري"} · ${maxSubmissions ? `${ar(maxSubmissions)} مرة للتسليم` : "تسليم غير محدود"}`, "success");
     } catch (err) {
       toast(errorMessage(err));
     }
