@@ -80,3 +80,52 @@ export function enableTablePaste(textarea) {
     textarea.dispatchEvent(new Event("input", { bubbles: true }));
   });
 }
+
+/**
+ * السحب والإفلات في مربعات الرفع (اقتراح متعلمة): إفلات الملف على المربع يختاره كما لو اختير من النافذة.
+ * ويُمنع إفلات الملف خارج المربعات من فتحه في المتصفح ومغادرة الصفحة (فيضيع ما كُتب).
+ */
+export function enableDrop(root) {
+  const zones = [...root.querySelectorAll(".drop")];
+  for (const zone of zones) {
+    const input = zone.querySelector("input[type=file]");
+    if (!input) continue;
+    let depth = 0;
+    zone.addEventListener("dragenter", (e) => {
+      e.preventDefault();
+      depth++;
+      zone.classList.add("dragging");
+    });
+    zone.addEventListener("dragover", (e) => {
+      e.preventDefault();
+      e.dataTransfer.dropEffect = "copy";
+    });
+    zone.addEventListener("dragleave", () => {
+      if (--depth <= 0) {
+        depth = 0;
+        zone.classList.remove("dragging");
+      }
+    });
+    zone.addEventListener("drop", (e) => {
+      e.preventDefault();
+      depth = 0;
+      zone.classList.remove("dragging");
+      const file = e.dataTransfer?.files?.[0];
+      if (!file) return;
+      const dt = new DataTransfer();
+      dt.items.add(file);
+      input.files = dt.files;
+      input.dispatchEvent(new Event("change", { bubbles: true }));
+    });
+  }
+  // خارج المربعات: لا يفتح المتصفح الملف فيغادر الصفحة
+  const guard = (e) => {
+    if (!root.isConnected) return window.removeEventListener("dragover", guard), window.removeEventListener("drop", guard);
+    if (e.dataTransfer?.types?.includes("Files") && !e.target.closest?.(".drop")) {
+      e.preventDefault();
+      if (e.type === "dragover") e.dataTransfer.dropEffect = "none";
+    }
+  };
+  window.addEventListener("dragover", guard);
+  window.addEventListener("drop", guard);
+}

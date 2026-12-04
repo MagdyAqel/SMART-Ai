@@ -6,7 +6,7 @@ import { gradingPolicy, submissionState } from "../store.js";
 import { db } from "../firebase.js";
 import { findLesson, lessonTasks, loadCourses, loadPublicSettings, taskHidden, viewUid, loadSettings, resultView, saveProgress, serverAwardedXp, state, taskKey } from "../store.js";
 import { blockedInViewAs } from "../viewas.js";
-import { clearDraft, enableTablePaste, loadDraft, saveDraft } from "../task-helpers.js";
+import { clearDraft, enableDrop, enableTablePaste, loadDraft, saveDraft } from "../task-helpers.js";
 import { TASK_FIELDS, composeFields } from "../task-fields.js";
 import { celebrateOnce, tasksProgress } from "../celebrate.js";
 import { PDF_MAX_MB, checkPdf, submitWithPdf } from "../pdf-store.js";
@@ -93,6 +93,7 @@ export async function render(el, { courseId, lessonId, taskId }) {
                 <input type="file" name="pdf" accept="${upAllow.map((k) => ({ pdf: "application/pdf,.pdf", image: "image/*", audio: "audio/mpeg,.mp3,audio/wav,.wav" })[k]).join(",")}" />
                 <span class="drop-icon" aria-hidden="true">${T === "image" ? "🖼️" : "📄"}</span>
                 <span class="drop-text">${EV ? `اختر لقطة الشاشة من ${esc(task.evidence)} (صورة أو PDF)` : T === "image" ? "اختر الصورة" : T === "prompt" ? "اختر ملف PDF أو صورة لنتيجة الأداة" : upAllow.length > 1 ? "اختر ملف PDF أو صورة أو ملفاً صوتياً" : "اختر ملف PDF"}</span>
+                <span class="drop-hint small">أو اسحب الملف وأفلته هنا</span>
                 <span class="muted small">${[
                   upAllow.includes("pdf") ? `PDF حتى ${ar(PDF_MAX_MB)} ميغابايت` : "",
                   upAllow.includes("audio") ? `صوت MP3 حتى ${ar(PDF_MAX_MB)} ميغابايت` : "",
@@ -353,6 +354,7 @@ export async function render(el, { courseId, lessonId, taskId }) {
     mForm.querySelectorAll("textarea").forEach(enableTablePaste);
   }
   applyHow();
+  enableDrop(el);
   mForm?.planfile?.addEventListener("change", () => {
     const f = mForm.planfile.files[0];
     const chip = mForm.querySelector(".plan-chip");

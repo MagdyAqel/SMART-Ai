@@ -1194,3 +1194,9 @@ input[type="search"] { padding: 0.45rem 0.7rem; border: 1px solid var(--border);
 .rules-strip .chip { background: var(--surface-2, rgba(0, 0, 0, 0.05)); border-radius: 999px; padding: 0.15rem 0.65rem; font-size: 0.85rem; }
 .rules-strip .rules-more { color: var(--primary, #0f766e); font-weight: 600; white-space: nowrap; }
 .rules-strip:hover { border-color: var(--primary, #0f766e); }
+
+/* السحب والإفلات في مربع الرفع */
+.drop.dragging { border-color: var(--primary); border-style: solid; background: var(--primary-soft); }
+.drop.dragging .drop-icon { transform: scale(1.15); }
+.drop-hint { color: var(--muted); }
+@media (hover: none) { .drop-hint { display: none; } }
