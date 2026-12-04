@@ -263,12 +263,13 @@ export async function gradeWithGemini(task, sub, pdfBase64 = null, fileType = "a
   const n = (task.rubric || []).length;
   const video = youtubeUrl(sub.link);
   const built = prompt(task, sub, Boolean(pdfBase64), Boolean(video), level);
-  const payload = JSON.stringify({
+  let payload = JSON.stringify({
       contents: [{
         role: "user",
         parts: [
           ...(pdfBase64 ? [{ inline_data: { mime_type: fileType === "audio/mpeg" ? "audio/mp3" : fileType || "application/pdf", data: pdfBase64 } }] : []),
-          ...(video ? [{ file_data: { file_uri: video } }] : []),
+          // الفيديو: إطار كل أربع ثوانٍ وأول ١٥ دقيقة فقط، فيُعالَج أسرع وبرموز أقل
+          ...(video ? [{ file_data: { file_uri: video }, video_metadata: { fps: 0.25, end_offset: "900s" } }] : []),
           { text: built.user },
         ],
       }],
@@ -326,6 +327,13 @@ export async function gradeWithGemini(task, sub, pdfBase64 = null, fileType = "a
         .finally(() => clearTimeout(timer));
       if (res.timedOut) continue attempts;
       data = await res.json().catch(() => ({}));
+      // إن رفض النموذج ضبط الفيديو (الإطارات والمقطع) نعيد الطلب بالفيديو كما هو
+      if (res.status === 400 && video && payload.includes("video_metadata") && /video_?metadata|videoMetadata|fps|offset/i.test(JSON.stringify(data))) {
+        const p2 = JSON.parse(payload);
+        p2.contents[0].parts.forEach((x) => delete x.video_metadata);
+        payload = JSON.stringify(p2);
+        continue;
+      }
       if (res.status === 429) {
         const msg = data?.error?.message || "";
         if (/per ?day|daily|PerDay/i.test(msg)) {

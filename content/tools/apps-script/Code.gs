@@ -506,7 +506,8 @@ const SUSPECT = /(تجاهل|تخطَّ?|انس)\s*(كل\s*)?(التعليمات
 function gemini_(cfg, task, sub, file, video, level) {
   const parts = [];
   if (file) parts.push({ inline_data: { mime_type: file.mime, data: file.data } });
-  if (video) parts.push({ file_data: { file_uri: video } });
+  // الفيديو: إطار كل أربع ثوانٍ وأول ١٥ دقيقة فقط (الصوت يُسمع كاملاً)، فيُعالَج في ثوانٍ ولا تنتهي مهلة الطلب
+  if (video) parts.push({ file_data: { file_uri: video }, video_metadata: { fps: 0.25, end_offset: "900s" } });
   const built = prompt_(task, sub, Boolean(file), Boolean(video), level);
   parts.push({ text: built.user });
   const req = {
@@ -545,6 +546,13 @@ function gemini_(cfg, task, sub, file, video, level) {
       if (r.getResponseCode() === 429 && /per ?day|daily|PerDay/i.test(r.getContentText())) continue outer;
       if ([500, 502, 503, 504].indexOf(r.getResponseCode()) < 0) break outer;
     }
+  }
+  // إن رفض النموذج ضبط الفيديو (الإطارات والمقطع) نعيد الطلب بالفيديو كما هو
+  if (video && r.getResponseCode() === 400 && /video_?metadata|videoMetadata|fps|offset/i.test(r.getContentText())) {
+    const p2 = JSON.parse(req.payload);
+    p2.contents[0].parts.forEach(function (x) { delete x.video_metadata; });
+    req.payload = JSON.stringify(p2);
+    r = UrlFetchApp.fetch("https://generativelanguage.googleapis.com/v1beta/models/" + encodeURIComponent(cfg.model) + ":generateContent", req);
   }
   const d = JSON.parse(r.getContentText() || "{}");
   if (r.getResponseCode() === 429) throw new Error("تجاوز حدّ الاستخدام المجاني لـ Gemini؛ سيُصحَّح لاحقاً.");
