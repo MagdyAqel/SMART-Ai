@@ -135,6 +135,13 @@
 | `magicschool-rubric.png` | أداة Rubric Generator ← الصف الخامس، فقرة وصفية، أربعة مستويات ← Generate | الخانات والجدول الناتج | مرفوع |
 | `khanmigo-teacher.png` | khanmigo.ai أو أدوات المعلم في Khan Academy (إن كانت متاحة في البلد) | الصفحة الرئيسية لأدوات المعلم | مرفوع (الواجهة العربية) |
 
+### إضافات ديسمبر 2026: Semantic Scholar وDots
+
+| الملف | المجلد | الخطوات | ما يجب أن يظهر | الحالة |
+|---|---|---|---|---|
+| `semantic-scholar-results.png` | `content/skill-06/raw/shots/` | www.semanticscholar.org ← ابحث: «flipped learning middle school science achievement» (لا يحتاج تسجيل دخول) | قائمة النتائج: العناوين، والسنوات، وعدد الاستشهادات، وملخص TLDR لنتيجة واحدة على الأقل | مطلوب |
+| `chatgpt-dots.png` | `content/skill-15/raw/shots/` | chatgpt.com ← Dots (إن كانت متاحة في الحساب) ← أنشئ Dot بهدف: «تابع مستجدات منهج العلوم للصف السابع كل أسبوع وجهّز لي ملخصاً، ولا ترسل شيئاً لأحد» ← لا تفعّله | شاشة إنشاء الـ Dot وهدفه. إن لم تتح: `chatgpt-dots-NOT-AVAILABLE.png` | مطلوب |
+
 ## بعد الانتهاء
 
 اكتب لصاحب المشروع قائمة بما رُفع وما كان «غير متاح»، ليُبلغ Claude فيدرجها في الفيديوهات.
