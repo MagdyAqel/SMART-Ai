@@ -3,7 +3,7 @@ import { newContentBanner, newRequired } from "../new-content.js";
 import { rulesSummaryHtml } from "../training-rules.js";
 import { loadPublicSettings } from "../store.js";
 import { lastLesson } from "../last-place.js";
-import { XP, xpBreakdown, courseCompletion, dueReviews, levelProgress, mastery, recommendNext, xpForAnswer } from "../engine.js";
+import { XP, activeStreak, xpBreakdown, courseCompletion, dueReviews, levelProgress, mastery, recommendNext, xpForAnswer } from "../engine.js";
 import { loadCourses, loadLeaderboard, loadSettings, skillLabels, skillStatuses, state } from "../store.js";
 import { ar, esc, progressBar, spinner } from "../ui.js";
 
@@ -24,7 +24,8 @@ export async function render(el) {
   const lvl = levelProgress(p.xp);
   const due = dueReviews(p.review, Date.now()).length;
   const rec = recommendNext(courses, p, state.viewAs ? null : lastLesson(state.user.uid));
-  const mastered = Object.values(p.skills).filter((s) => mastery(s) >= 80).length;
+  const passedSkills = visible.filter((c) => p.postTests?.[c.id]?.passed).length;
+  const streak = activeStreak(p);
   const skills = Object.entries(p.skills)
     .map(([id, s]) => ({ id, label: labels[id] || id, m: mastery(s), attempts: s.attempts }))
     .sort((a, b) => b.attempts - a.attempts)
@@ -47,18 +48,18 @@ export async function render(el) {
       </div>
       <div class="stat">
         <span class="stat-label">سلسلة الأيام</span>
-        <span class="stat-value">${ar(p.streak || 0)} 🔥</span>
-        <span class="stat-note">تعلّم يومياً لتطيل السلسلة</span>
+        <span class="stat-value">${ar(streak)} 🔥</span>
+        <span class="stat-note">${streak ? "أيام متتالية تعلّمت فيها؛ عُد غداً لتطيلها" : "تعلّم اليوم (دقيقة على الأقل) لتبدأ السلسلة"}</span>
       </div>
       <div class="stat">
-        <span class="stat-label">مهارات متقنة</span>
-        <span class="stat-value">${ar(mastered)}</span>
-        <span class="stat-note">إتقان 80% فأكثر</span>
+        <span class="stat-label">مهارات مكتملة</span>
+        <span class="stat-value">${ar(passedSkills)} <small class="muted">/ ${ar(visible.length)}</small></span>
+        <span class="stat-note">اجتزتَ اختبارها البعدي</span>
       </div>
       <a class="stat link-card" href="#/review">
         <span class="stat-label">مراجعات مستحقة</span>
         <span class="stat-value">${ar(due)}</span>
-        <span class="stat-note">${due ? "ابدأ المراجعة الآن ←" : "لا شيء مستحق الآن"}</span>
+        <span class="stat-note">${due ? "ابدأ المراجعة الآن ←" : "تظهر هنا أسئلة أخطأت فيها حين يحين موعد مراجعتها"}</span>
       </a>
     </section>
         <section class="card xp-card" id="xp-card"><h2>⭐ نقاطك ومستواك</h2>

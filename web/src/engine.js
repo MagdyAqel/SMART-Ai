@@ -117,6 +117,23 @@ export function xpBreakdown(p) {
   return rows;
 }
 
+/**
+ * سلسلة الأيام من النشاط الفعلي المسجّل (stats.daily: ثواني النشاط لكل يوم بتوقيت UTC): أيام متتالية
+ * فيها دقيقة نشاط على الأقل، تنتهي اليوم أو أمس. تشمل الدروس والفيديو والمهام والاختبارات، لا الأسئلة وحدها.
+ */
+export function activeStreak(p, now = Date.now()) {
+  const daily = p?.stats?.daily || {};
+  const day = (t) => new Date(t).toISOString().slice(0, 10);
+  let t = now;
+  if (!((daily[day(t)] || 0) >= 60)) t -= DAY_MS; // لم ينشط اليوم بعد: تبقى سلسلة أمس قائمة
+  let n = 0;
+  while ((daily[day(t)] || 0) >= 60) {
+    n++;
+    t -= DAY_MS;
+  }
+  return Math.max(n, p?.lastActiveDay && [day(now), day(now - DAY_MS)].includes(p.lastActiveDay) ? p.streak || 0 : 0);
+}
+
 /** المستوى n يبدأ عند 50 × (n-1)² نقطة. */
 export function levelProgress(xp) {
   const level = Math.floor(Math.sqrt(xp / 50)) + 1;
