@@ -47,8 +47,9 @@ export async function render(el) {
             <li>مهمة ناجحة: <b>${ar(XP.task)}</b></li>
             <li>اختبار بعدي ناجح: <b>${ar(XP.postTest)}</b></li>
             <li>إتمام درس: <b>${ar(XP.lesson)}</b></li>
-            <li>إجابة صحيحة: <b>${ar(xpForAnswer(1, true))}–${ar(xpForAnswer(3, true))}</b> حسب صعوبة السؤال</li>
+            <li>إجابة صحيحة: <b>${ar(xpForAnswer(1, true))}–${ar(xpForAnswer(3, true))}</b> حسب صعوبة السؤال، في أسئلة الدروس والاختبارات التكيفية و«المراجعة»</li>
           </ul>
+          <p class="muted small">المستوى يقيس مقدار نشاطك وتدرّبك، لا درجاتك: كل سؤال تدريب أو مراجعة تجيبه يرفعه. أما جودة أدائك فتظهر في درجات المهام والاختبارات وفي «أدائي» والشهادة.</p>
         </details>
       </div>
       <div class="stat">
