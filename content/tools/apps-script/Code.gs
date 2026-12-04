@@ -55,14 +55,10 @@ function doPost(e) {
     try {
       result = grade_(cfg, uid, m[2]);
     } catch (err) {
-      // يُسجَّل سبب التعذّر في التسليم فيراه المدرّب، ويُعاد الطلب تلقائياً عند فتح المتعلم المنصة
-      try {
-        const doc = "projects/" + cfg.project + "/databases/(default)/documents/users/" + uid + "/submissions/" + m[2];
-        fs_(cfg, "post", base_(cfg).replace(/documents\/$/, "documents:commit"), { writes: [{
-          update: { name: doc, fields: { gradeError: toValue_(String(err && err.message ? err.message : err).slice(0, 300)), gradeErrorAt: toValue_(Date.now()) } },
-          updateMask: { fieldPaths: ["gradeError", "gradeErrorAt"] }, currentDocument: { exists: true },
-        }] });
-      } catch (e2) {}
+      // يُسجَّل سبب التعذّر في التسليم فيراه المتعلم والمدرّب، ويُعاد الطلب تلقائياً عند فتح المتعلم المنصة.
+      // بعد ثلاث محاولات فاشلة (أو محاولتين لخطأ دائم كفيديو لا يُفتح) يُرصد صفراً مع السبب وطريقة الحل،
+      // فلا تبقى المهمة «بانتظار التصحيح» بلا نهاية، ولا يُحسب ذلك من مرات التسليم.
+      try { recordFailure_(cfg, uid, m[2], String(err && err.message ? err.message : err)); } catch (e2) {}
       throw err;
     }
     return json_(Object.assign({ ok: true }, result));
@@ -282,6 +278,31 @@ function grade_(cfg, uid, sid, settings) {
   return { pct: pct, passed: passed };
 }
 
+function recordFailure_(cfg, uid, sid, msg) {
+  const path = "users/" + uid + "/submissions/" + sid;
+  const sub = getDoc_(cfg, path);
+  if (!sub || sub.status !== "submitted") return;
+  const tries = (Number(sub.gradeTries) || 0) + 1;
+  const transient = /حدّ الاستخدام|مشغول|Firestore 5|timed out|Timeout|Address unavailable/i.test(msg);
+  const doc = "projects/" + cfg.project + "/databases/(default)/documents/" + path;
+  const commit = (fields) => fs_(cfg, "post", base_(cfg).replace(/documents\/$/, "documents:commit"), { writes: [{
+    update: { name: doc, fields: fields }, updateMask: { fieldPaths: Object.keys(fields) }, currentDocument: { exists: true },
+  }] });
+  if (tries < (transient ? 3 : 2)) {
+    commit({ gradeError: toValue_(msg.slice(0, 300)), gradeErrorAt: toValue_(Date.now()), gradeTries: toValue_(tries) });
+    return;
+  }
+  const hint = sub.link
+    ? "تأكّد أن الفيديو منشور على YouTube بوضع «عام» (لا «غير مدرج» ولا «خاص») وأن مدته قصيرة، أو ارفع الملف مباشرة إن سمحت المهمة (مثل MP3 حتى 3 ميغابايت)."
+    : sub.file ? "تأكّد أن الملف سليم ويُفتح، وأن حجمه ضمن الحد المسموح، ثم أعد رفعه." : "أعد تسليم المهمة.";
+  commit({
+    status: toValue_("graded"), pct: toValue_(0), passed: toValue_(false), scores: toValue_([]), reasons: toValue_([]),
+    gradeFailed: toValue_(true), gradedBy: toValue_("ai"), gradedAt: { timestampValue: new Date().toISOString() },
+    gradeError: toValue_(msg.slice(0, 300)), gradeTries: toValue_(tries),
+    feedback: toValue_("تعذّر على المصحّح الآلي تصحيح تسليمك بعد عدة محاولات. السبب: " + msg.slice(0, 200) + "\n" + hint + "\nأعد التسليم ليُصحَّح من جديد؛ هذه المحاولة لا تُحسب من مرات التسليم."),
+  });
+}
+
 // ---------------------------------------------------------------- الاختبار البعدي
 // يُصحَّح هنا لا في متصفح المتعلم: مفاتيح الإجابات لا تصل إلى المتعلم، والنتيجة يكتبها الخادم وحده،
 // فلا يستطيع أحد تزوير درجة الاختبار التي تعتمد عليها الشهادة.
@@ -496,6 +517,8 @@ function gemini_(cfg, task, sub, file, video, level) {
       systemInstruction: { parts: [{ text: built.system }] },
       generationConfig: {
         temperature: 0, seed: 7, responseMimeType: "application/json",
+        // الفيديو بدقة منخفضة: ثلث الرموز تقريباً، فلا يتجاوز فيديو بضع دقائق حدّ الاستخدام في الدقيقة
+        mediaResolution: video ? "MEDIA_RESOLUTION_LOW" : undefined,
         responseSchema: { type: "OBJECT", required: ["manipulation", "gaps", "reasons", "scores", "mainGapCriterion", "feedback"], properties: {
           manipulation: { type: "BOOLEAN" },
           manipulationNote: { type: "STRING" },

@@ -225,13 +225,15 @@ export async function render(el, { courseId, lessonId, taskId }) {
           : x.status !== "graded"
           ? policy.delayH && st.gradeAt && !st.due
             ? x === st.latest ? `⏳ يُصحَّح ${when(st.gradeAt)}` : "↩︎ سيحلّ محله تعديلك الأحدث"
+            : x.gradeError
+            ? "⏳ بانتظار التصحيح (تعذّر مؤقتاً، ويُعاد تلقائياً)"
             : "⏳ بانتظار التصحيح الآلي"
           : [v.total ? `${ar(x.pct)} / ١٠٠` : "", v.pass ? (x.passed ? "✓ ناجح" : "· أعد المحاولة") : "✓ صُحّحت"].filter(Boolean).join(" ");
       mine.innerHTML = list.length
         ? `<div class="card"><h2>تسليماتك</h2><ul class="sub-list">${list
             .map(
               (x) => `<li><span class="tag ${x.status === "graded" && v.pass ? (x.passed ? "d1" : "d3") : ""}">${head(x)}</span> <span class="muted small">${x.createdAt?.toDate ? x.createdAt.toDate().toLocaleDateString("ar-EG") : ""}${x.file ? ` · 📄 ${esc(x.file.name)}` : ""}</span>${
-                x.status === "graded" ? scoresTable(task.rubric, x, v) : ""
+                x.status === "graded" ? scoresTable(task.rubric, x, v) : x.status === "submitted" && x.gradeError ? `<p class="muted small">سبب التأخير: ${esc(x.gradeError)}</p>` : ""
               }${
                 (v.feedback || x.gradeFailed) && x.feedback ? `<p><b>${x.gradedBy === "ai" ? "🤖 ملاحظات المصحّح الآلي" : "ملاحظات المدرّب"}:</b> ${esc(x.feedback).replace(/\n/g, "<br>")}</p>` : ""
               }</li>`,

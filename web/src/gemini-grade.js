@@ -276,6 +276,7 @@ export async function gradeWithGemini(task, sub, pdfBase64 = null, fileType = "a
       generationConfig: {
         temperature: 0,
         seed: 7, // ثبات التصحيح: التسليم نفسه يأخذ الدرجة نفسها قدر الإمكان
+        ...(video ? { mediaResolution: "MEDIA_RESOLUTION_LOW" } : {}), // الفيديو بدقة منخفضة: رموز أقل وحدّ استخدام أبعد
         responseMimeType: "application/json",
         responseSchema: {
           type: "OBJECT",
