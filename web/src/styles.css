@@ -1200,3 +1200,15 @@ input[type="search"] { padding: 0.45rem 0.7rem; border: 1px solid var(--border);
 .drop.dragging .drop-icon { transform: scale(1.15); }
 .drop-hint { color: var(--muted); }
 @media (hover: none) { .drop-hint { display: none; } }
+
+/* شريط التنقل السفلي على الهاتف: لا يتجاوز عرض الشاشة أبداً (سبعة عناصر، وشاشات ضيقة، وخط مكبَّر).
+   كان تجاوزه يوسّع الصفحة فيسمح Safari بتصغيرها، فيظهر الشريط عائماً في منتصفها. */
+@media (max-width: 760px) {
+  html, body { overflow-x: clip; }
+  #app { grid-template-columns: minmax(0, 1fr); }
+  .nav, :root[data-nav="top"] .nav { max-width: 100vw; overflow: hidden; gap: 0; padding-inline: 0.15rem; padding-bottom: max(0.35rem, env(safe-area-inset-bottom, 0px)); }
+  .nav a, :root[data-nav="top"] .nav a { flex: 1 1 0; min-width: 0; padding: 0.3rem 0.1rem; text-align: center; }
+  .nav a span:nth-child(2) { display: block; max-width: 100%; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-size: 0.68rem; }
+  .topbar { min-width: 0; max-width: 100vw; }
+  .brand { min-width: 0; overflow: hidden; }
+}
