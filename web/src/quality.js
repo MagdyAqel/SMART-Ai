@@ -4,6 +4,20 @@
 // الوضع التلقائي يختار «خفيفة» حين يبلّغ المتصفح عن اتصال بطيء أو عن «توفير البيانات».
 // تُنتج النسخ بالأمر: bash content/tools/make-lite-media.sh
 import { esc } from "./ui.js";
+import { loadSettings, state } from "./store.js";
+
+/** هل يسمح المدرّب بتنزيل الفيديوهات؟ (لوحة التحكم ← مشاهدة الفيديوهات). غير معروف بعد = مخفي حتى تُقرأ الإعدادات. */
+export const downloadAllowed = () => Boolean(state.settings) && state.settings.allowDownload !== false;
+/** يُظهر أزرار التنزيل أو يخفيها في الصفحة حسب الإعداد الحالي. */
+export function refreshDownloads() {
+  document.querySelectorAll(".q-dl").forEach((a) => (a.hidden = !downloadAllowed()));
+}
+let asked = false;
+const ensureSettings = () => {
+  if (state.settings || asked) return;
+  asked = true;
+  loadSettings().then(refreshDownloads, () => {});
+};
 
 const KEY = "smart-ai:quality";
 export const MODES = {
@@ -46,14 +60,15 @@ export const sourceTag = (url) => `<source src="${esc(srcFor(url))}" type="${typ
 /** شريط الجودة والتنزيل تحت المشغّل. */
 export function qualityBarHtml(url) {
   if (!hasLite(url)) return "";
+  ensureSettings();
   const mode = getMode();
   return `<div class="q-bar" data-q-for="${esc(url)}" role="group" aria-label="جودة الفيديو">
     <span class="q-label">الجودة:</span>
     ${Object.entries(MODES)
       .map(([k, m]) => `<button type="button" class="q-btn ${k === mode ? "on" : ""}" data-q="${k}" aria-pressed="${k === mode}" title="${esc(m.hint)}">${m.icon} ${m.label}</button>`)
       .join("")}
-    <a class="q-dl" href="${esc(srcFor(url, mode))}" download>⬇ تنزيل</a>
-    <span class="q-tip muted small" hidden>الفيديو يتقطّع؟ جرّب «⚡ خفيفة» أو «🎧 صوت فقط»، أو نزّله وشاهده لاحقاً.</span>
+    <a class="q-dl" href="${esc(srcFor(url, mode))}" download ${downloadAllowed() ? "" : "hidden"}>⬇ تنزيل</a>
+    <span class="q-tip muted small" hidden>الفيديو يتقطّع؟ جرّب «⚡ خفيفة» أو «🎧 صوت فقط»${downloadAllowed() ? "، أو نزّله وشاهده لاحقاً" : ""}.</span>
   </div>`;
 }
 

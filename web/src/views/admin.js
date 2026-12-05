@@ -125,6 +125,8 @@ export async function render(el) {
           <label class="field" id="video-weight" ${videoWeight(settings) ? "" : "hidden"}>وزنها من درجة المهمة (٪، من ٥ إلى ٥٠)
             <input type="number" name="videoWeight" min="5" max="50" value="${videoWeight(settings) || 10}" />
           </label>
+          <label class="check"><input type="checkbox" name="allowDownload" ${settings.allowDownload !== false ? "checked" : ""} /> السماح للمتعلمين بتنزيل الفيديوهات (زر «⬇ تنزيل» تحت كل فيديو، للمشاهدة دون إنترنت)</label>
+          <p class="muted small">الفيديو المنزَّل ملف عادي على جهاز المتعلم يمكنه مشاركته مع غيره. إيقاف التنزيل يخفي الزر، لكنه لا يمنع مَن يعرف الطرق التقنية من حفظ الفيديو.</p>
           <p class="muted small">يُحسب الفيديو مكتملاً حين يشاهد المتعلم ٩٠٪ منه فعلاً (التقديم لا يُحسب). تُقاس فيديوهات المنصة فقط، لا روابط YouTube. معيار الدرجة يُطبَّق على كل تصحيح جديد، وفي التصحيح الفوري بعد تحديث <code>Code.gs</code>.</p>
         </section>
 
@@ -266,7 +268,7 @@ export async function render(el) {
       const results = Object.fromEntries(["total", "pass", "criteria", "reasons", "feedback"].map((k) => [k, sForm[`rv-${k}`].checked]));
       await setDoc(
         doc(db, "settings", "platform"),
-        { passScore, sequential: sForm.sequential.checked, requireTasks: sForm.requireTasks.value || "graded", strictness: sForm.strictness.value || "hard", results, gradeDelayHours, maxSubmissions, requireVideos, videoWeight: videoWeightNew },
+        { passScore, sequential: sForm.sequential.checked, requireTasks: sForm.requireTasks.value || "graded", strictness: sForm.strictness.value || "hard", results, gradeDelayHours, maxSubmissions, requireVideos, videoWeight: videoWeightNew, allowDownload: sForm.allowDownload.checked },
         { merge: true },
       );
       // تغيّر شيء من نظام التدريب: إعلان تلقائي للمتعلمين في «ما الجديد» يشرح الجديد
@@ -285,6 +287,8 @@ export async function render(el) {
         (settings.requireTasks || "graded") !== reqNew && `• شرط المهام لإتمام المهارة: ${{ off: "لا شرط غير الاختبار البعدي", graded: "تسليم كل المهام وتصحيحها", passed: "اجتياز كل المهام" }[reqNew]}.`,
         videoRule(settings) !== requireVideos &&
           `• مشاهدة الفيديوهات كاملة: ${{ off: "لم تعد شرطاً", task: "صارت شرطاً قبل تسليم مهمة كل درس", skill: "صارت شرطاً لفتح المهارة التالية", both: "صارت شرطاً قبل تسليم مهمة كل درس ولفتح المهارة التالية" }[requireVideos]}.`,
+        (settings.allowDownload !== false) !== sForm.allowDownload.checked &&
+          (sForm.allowDownload.checked ? "• صار بإمكانك تنزيل الفيديوهات لمشاهدتها دون إنترنت (زر «⬇ تنزيل» تحت كل فيديو)." : "• أُوقف تنزيل الفيديوهات؛ شاهدها على المنصة، واختر «⚡ خفيفة» أو «🎧 صوت فقط» إن كان الإنترنت ضعيفاً."),
         videoWeight(settings) !== videoWeightNew &&
           (videoWeightNew ? `• مشاهدة الفيديوهات صارت معياراً في التصحيح: ${videoWeightNew}٪ من درجة كل مهمة جديدة.` : "• مشاهدة الفيديوهات لم تعد معياراً في درجة المهام."),
       ].filter(Boolean);
@@ -294,7 +298,7 @@ export async function render(el) {
           text: changes.join("\n"),
           link: "#/rules", icon: "📋", date: new Date().toISOString(), auto: true, createdAt: serverTimestamp(),
         }).catch(() => {});
-        Object.assign(settings, { gradeDelayHours, maxSubmissions, strictness: strictNew, passScore, sequential: sForm.sequential.checked, requireTasks: reqNew, requireVideos, videoWeight: videoWeightNew });
+        Object.assign(settings, { gradeDelayHours, maxSubmissions, strictness: strictNew, passScore, sequential: sForm.sequential.checked, requireTasks: reqNew, requireVideos, videoWeight: videoWeightNew, allowDownload: sForm.allowDownload.checked });
       }
       await loadSettings(true);
       toast(`حُفظت الإعدادات: نسبة النجاح ${ar(passScore)}% · ${gradeDelayHours ? `التصحيح بعد ${ar(gradeDelayHours)} ساعة` : "تصحيح فوري"} · ${maxSubmissions ? `${ar(maxSubmissions)} مرة للتسليم` : "تسليم غير محدود"}`, "success");
