@@ -6,6 +6,7 @@ import { gradingPolicy, submissionState } from "../store.js";
 import { db } from "../firebase.js";
 import { findLesson, lessonTasks, loadCourses, loadPublicSettings, taskHidden, viewUid, loadSettings, resultView, saveProgress, serverAwardedXp, state, taskKey } from "../store.js";
 import { blockedInViewAs } from "../viewas.js";
+import { gapsHtml, loadWaiting, skillGaps } from "../skill-gaps.js";
 import { taskVideos, videoWatch, videoWeight, videosBeforeTask } from "../video-watch.js";
 import { clearDraft, enableDrop, enableTablePaste, loadDraft, saveDraft } from "../task-helpers.js";
 import { TASK_FIELDS, composeFields } from "../task-fields.js";
@@ -322,7 +323,8 @@ export async function render(el, { courseId, lessonId, taskId }) {
           <span class="row wrap"><a class="btn" href="#/lesson/${esc(course.id)}/${esc(nx.l.id)}">ادرس الدرس التالي</a>
           <a class="btn primary" href="#/task/${esc(course.id)}/${esc(nx.l.id)}/${esc(nx.t.id)}">المهمة التالية ←</a></span></div>`
       : `<div class="next-task row wrap between"><span class="muted">هذه آخر مهمة في المهارة. تابع مهامك أو انتقل إلى الاختبار البعدي.</span>
-          <span class="row wrap"><a class="btn" href="#/tasks">📌 مهامي</a><a class="btn primary" href="#/course/${esc(course.id)}">المهارة والاختبار البعدي ←</a></span></div>`;
+          <span class="row wrap"><a class="btn" href="#/tasks">📌 مهامي</a><a class="btn primary" href="#/course/${esc(course.id)}">المهارة والاختبار البعدي ←</a></span></div>
+          ${gapsHtml(course, skillGaps(course, state.progress, settings, await loadWaiting()), settings)}`;
   };
   paintVideoGate();
   showMine();

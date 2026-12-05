@@ -557,6 +557,7 @@ pre.answer { white-space: pre-wrap; text-align: start; font-family: inherit; dir
   .save-bar { bottom: 3.6rem; }
   .grade-head { flex-direction: column; text-align: center; }
   .task-list li { flex-direction: column; align-items: stretch; }
+  .task-list li .grow { flex: 0 0 auto; }
 }
 
 /* =====================================================================
@@ -1228,3 +1229,18 @@ input[type="search"] { padding: 0.45rem 0.7rem; border: 1px solid var(--border);
 .watch-box p { margin: 0.2rem 0; }
 .watch-list { margin: 0.4rem 0 0; padding-inline-start: 1.2rem; }
 .watch-list li { margin: 0.2rem 0; overflow-wrap: anywhere; }
+
+/* «ما ينقصك في هذه المهارة»: تذكير في نهاية المهارة ومجموعة المهام */
+.gaps-card { margin: 0.9rem 0; padding: 0.9rem 1rem; border: 1px solid var(--border); border-inline-start: 5px solid var(--bad); border-radius: 12px; background: var(--bad-soft); text-align: start; }
+.gaps-card.wait { border-inline-start-color: var(--accent); background: var(--surface); }
+.gaps-card.ok { display: flex; flex-wrap: wrap; gap: 0.4rem 0.8rem; align-items: baseline; border-inline-start-color: var(--ok); background: var(--ok-soft); }
+.gaps-card > b { font-size: 1.05rem; }
+.gaps-card p { margin: 0.3rem 0 0.5rem; }
+.gaps-list { list-style: none; margin: 0; padding: 0; display: grid; gap: 0.35rem; }
+.gaps-list li { display: grid; grid-template-columns: 1.6em 1fr; align-items: start; gap: 0.3rem; overflow-wrap: anywhere; }
+.gap-body { display: flex; flex-wrap: wrap; align-items: center; gap: 0.3rem 0.45rem; }
+.gaps-list a { font-weight: 600; }
+.gap-ico { width: 1.4em; text-align: center; }
+.gaps-line { margin: 0.7rem 0 0; padding: 0.55rem 0.8rem; border-radius: 10px; background: var(--bad-soft); font-size: 0.92rem; }
+.gaps-line.ok { background: var(--ok-soft); }
+.task-group.has-gaps { border-inline-start: 4px solid var(--bad); }

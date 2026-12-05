@@ -4,6 +4,7 @@ import { FREE_PLAN, auth, callSubmitPostTest } from "../firebase.js";
 import { loadCourses, loadPublicSettings, loadSettings, loadSkillKeys, missingTasks, missingVideos, saveProgress, serverAwardedXp, skillPassScore, skillStatuses, state } from "../store.js";
 import { ar, errorMessage, esc, go, spinner, toast } from "../ui.js";
 import { blockedInViewAs } from "../viewas.js";
+import { gapsHtml, loadWaiting, skillGaps } from "../skill-gaps.js";
 
 const LETTERS = ["أ", "ب", "ج", "د", "هـ", "و"];
 const POSTTEST_XP = XP.postTest;
@@ -203,7 +204,13 @@ function showResult(el, skill, skills, r) {
       ${r.passed && next && !blockedNext ? `<a class="btn primary" href="#/course/${esc(next.id)}">المهارة التالية: ${esc(next.title)} ←</a>` : ""}
       ${r.passed ? "" : `<a class="btn primary" href="#/course/${esc(skill.id)}">راجع المهارة</a><a class="btn" href="#/posttest/${esc(skill.id)}" id="retry">أعد الاختبار</a>`}
     </div>
+    <div id="pt-gaps"></div>
   </section>`;
+  // ما بقي في المهارة غير الاختبار (مهام ودروس وفيديوهات)
+  loadWaiting().then((waiting) => {
+    const g = el.querySelector("#pt-gaps");
+    if (g) g.innerHTML = gapsHtml(skill, skillGaps(skill, state.progress, state.settings, waiting), state.settings, { test: false });
+  });
   box.querySelector("#retry")?.addEventListener("click", (e) => {
     e.preventDefault();
     window.dispatchEvent(new HashChangeEvent("hashchange"));

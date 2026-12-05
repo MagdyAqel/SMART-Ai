@@ -5,6 +5,7 @@ import { celebrate, celebrateOnce } from "../celebrate.js";
 import { newContentBanner, newRequired } from "../new-content.js";
 import { rulesSummaryHtml } from "../training-rules.js";
 import { loadPublicSettings } from "../store.js";
+import { gapsSummary, skillGaps } from "../skill-gaps.js";
 
 const KIND = { written: "📝 تقرير مكتوب", prompt: "💬 أمر ونتيجته", image: "🖼️ تصميم صورة", video: "🎬 فيديو", file: "📎 ملف" };
 const FILTERS = [
@@ -56,10 +57,20 @@ export async function render(el) {
       }
     }
     if (!rows.length) continue;
-    groups.push(`<section class="card task-group">
+    // تذكير في آخر المجموعة بما بقي في هذه المهارة
+    const g = locked ? null : skillGaps(skill, state.progress, settings, waiting);
+    const left = g && gapsSummary(g);
+    groups.push(`<section class="card task-group ${left?.length ? "has-gaps" : ""}">
       <h2>${esc(skill.title)}</h2>
       ${locked ? `<p class="muted small">${esc(lockReason(st, settings))}</p>` : ""}
-      <ul class="task-list">${rows.join("")}</ul></section>`);
+      <ul class="task-list">${rows.join("")}</ul>
+      ${
+        left?.length
+          ? `<p class="gaps-line">⚠️ بقي عليك في هذه المهارة: <b>${left.join("، ")}</b> <a href="#/course/${esc(skill.id)}">افتح المهارة ←</a></p>`
+          : g && !g.tasks.length
+          ? `<p class="gaps-line ok">✅ أنجزت كل ما في هذه المهارة</p>`
+          : ""
+      }</section>`);
   }
   const total = count.todo + count.wait + count.done + count.locked;
   el.innerHTML = `

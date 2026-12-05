@@ -4,6 +4,7 @@ import { toolLinksHtml, toolsIn } from "../tool-links.js";
 import { lessonKey } from "../engine.js";
 import { lessonTasks, lockReason, missingTasks, missingVideos, requireTasksMode, loadCourses, loadSettings, markStep, resultView, skillPassScore, skillStatuses, state, taskKey } from "../store.js";
 import { mountPlaylist, playlistHtml, skillVideos } from "../playlist.js";
+import { gapsHtml, loadWaiting, skillGaps } from "../skill-gaps.js";
 import { allSkillVideos, videoRule, videoWatch, videoWeight, videosBeforeNextSkill, videosBeforeTask } from "../video-watch.js";
 import { ar, esc, progressBar, spinner } from "../ui.js";
 
@@ -112,6 +113,7 @@ export async function render(el, { courseId }) {
         })
         .join("")}</ol>`,
     posttest: `
+      <div id="skill-gaps"></div>
       <div class="posttest-card ${test?.passed ? "passed" : ""}">
         <div>
           <p>${ar(skill.postTest?.questions?.length || 0)} أسئلة تقيس أهداف المهارة. نسبة الاجتياز: <b>${ar(passScore)}%</b></p>
@@ -185,6 +187,11 @@ export async function render(el, { courseId }) {
     box.innerHTML = watchBoxHtml(skill, state.progress, settings);
   };
   window.addEventListener("videos-watched", repaintWatch);
+  // نهاية المهارة: تذكير واضح بما لم يُنجز بعد
+  loadWaiting().then((waiting) => {
+    const box = el.querySelector("#skill-gaps");
+    if (box && !(state.isAdmin && !state.viewAs)) box.innerHTML = gapsHtml(skill, skillGaps(skill, state.progress, settings, waiting), settings, { test: false });
+  });
   const io = new IntersectionObserver(
     (entries) =>
       entries.forEach((en) => {
