@@ -2,8 +2,9 @@
 // ترتيب العرض (مسار رأسي، بطاقات، تبويبات) يحدده قالب العرض الذي اختاره المتدرب.
 import { toolLinksHtml, toolsIn } from "../tool-links.js";
 import { lessonKey } from "../engine.js";
-import { lessonTasks, lockReason, missingTasks, requireTasksMode, loadCourses, loadSettings, markStep, resultView, skillPassScore, skillStatuses, state, taskKey } from "../store.js";
+import { lessonTasks, lockReason, missingTasks, missingVideos, requireTasksMode, loadCourses, loadSettings, markStep, resultView, skillPassScore, skillStatuses, state, taskKey } from "../store.js";
 import { mountPlaylist, playlistHtml, skillVideos } from "../playlist.js";
+import { allSkillVideos, videoRule, videoWatch, videoWeight, videosBeforeNextSkill, videosBeforeTask } from "../video-watch.js";
 import { ar, esc, progressBar, spinner } from "../ui.js";
 
 const STEPS = [
@@ -71,7 +72,7 @@ export async function render(el, { courseId }) {
       <p class="muted small">⏱️ المدة التقديرية: ${ar(intro.minutes || 30)} دقيقة · ${ar(lessons.length)} دروس · اختبار بعدي من ${ar(
         skill.postTest?.questions?.length || 0,
       )} أسئلة</p>`,
-    video: playlistHtml(videos),
+    video: playlistHtml(videos) + `<div id="watch-box">${watchBoxHtml(skill, p, settings)}</div>`,
     infographic: skill.infographic?.url
       ? `<figure class="infographic">
           <a href="${esc(skill.infographic.url)}" target="_blank" rel="noopener"><img src="${esc(skill.infographic.url)}" alt="${esc(
@@ -122,10 +123,12 @@ export async function render(el, { courseId }) {
         </div>
         ${
           test?.passed
-            ? missingTasks(skill, p, settings) && settings.sequential !== false
-              ? `<div class="alert-important small-alert">✅ اجتزت الاختبار البعدي. بقي ${ar(missingTasks(skill, p, settings))} من مهام هذه المهارة ${
-                  requireTasksMode(settings) === "passed" ? "لم تجتزها" : "لم تسلّمها"
-                } بعد؛ أنجزها لتُفتح المهارة التالية. <a href="#/tasks">📌 افتح «مهامي»</a></div>`
+            ? (missingTasks(skill, p, settings) || missingVideos(skill, p, settings)) && settings.sequential !== false
+              ? `<div class="alert-important small-alert">✅ اجتزت الاختبار البعدي. ${[
+                  missingTasks(skill, p, settings) &&
+                    `بقي ${ar(missingTasks(skill, p, settings))} من مهام هذه المهارة ${requireTasksMode(settings) === "passed" ? "لم تجتزها" : "لم تسلّمها"} بعد. <a href="#/tasks">📌 افتح «مهامي»</a>`,
+                  missingVideos(skill, p, settings) && `بقي ${ar(missingVideos(skill, p, settings))} من فيديوهات المهارة لم تكمل مشاهدتها (انظر قائمة الفيديوهات أعلاه).`,
+                ].filter(Boolean).join(" ")} أنجز ذلك لتُفتح المهارة التالية.</div>`
               : `<div class="passed-box">✅ اجتزت هذه المهارة${next ? `<a class="btn primary" href="#/course/${esc(next.id)}">المهارة التالية ←</a>` : ""}</div>`
             : skill.postTest?.questions?.length
               ? `<a class="btn primary" href="#/posttest/${esc(skill.id)}">${test ? "أعد الاختبار" : "ابدأ الاختبار البعدي"}</a>`
@@ -175,6 +178,13 @@ export async function render(el, { courseId }) {
   // تسجيل المراحل التي اطّلع عليها المتدرب
   markStep(skill.id, "intro");
   mountPlaylist(el.querySelector(".step-video"), videos, { onWatched: () => markStep(skill.id, "video") });
+  // انتهى فيديو: يتحدّث مربع المشاهدة فوراً
+  const repaintWatch = () => {
+    const box = el.querySelector("#watch-box");
+    if (!box?.isConnected) return window.removeEventListener("videos-watched", repaintWatch);
+    box.innerHTML = watchBoxHtml(skill, state.progress, settings);
+  };
+  window.addEventListener("videos-watched", repaintWatch);
   const io = new IntersectionObserver(
     (entries) =>
       entries.forEach((en) => {
@@ -184,4 +194,29 @@ export async function render(el, { courseId }) {
   );
   el.querySelectorAll(".step-infographic, .step-examples").forEach((s) => io.observe(s));
   return () => io.disconnect();
+}
+
+/** مربع «مشاهدة فيديوهات المهارة»: يظهر حين يشترط المدرّب المشاهدة أو يجعلها معياراً في الدرجة. */
+function watchBoxHtml(skill, p, settings) {
+  const weight = videoWeight(settings);
+  if (videoRule(settings) === "off" && !weight) return "";
+  const w = videoWatch(allSkillVideos(skill), p);
+  if (!w.total) return "";
+  const why = [
+    videosBeforeTask(settings) && "تُفتح مهمة كل درس بعد مشاهدة فيديوهات المهارة وفيديوهات الدرس كاملة",
+    videosBeforeNextSkill(settings) && "تُفتح المهارة التالية بعد مشاهدة كل فيديوهات هذه المهارة",
+    weight && `المشاهدة تُحتسب ${ar(weight)}٪ من درجة كل مهمة`,
+  ].filter(Boolean);
+  const done = w.done === w.total;
+  return `<div class="watch-box ${done ? "ok" : ""}">
+    <p><b>${done ? "✅ أكملت مشاهدة كل فيديوهات المهارة" : `🎬 شاهدت ${ar(w.done)} من ${ar(w.total)} فيديوهات كاملةً`}</b></p>
+    <p class="muted small">${esc(why.join(" · "))}. يُحسب الفيديو مكتملاً حين تشاهد ٩٠٪ منه على الأقل دون تقديم.</p>
+    ${
+      done
+        ? ""
+        : `<ul class="watch-list">${w.missing
+            .map((v) => `<li>${v.where === "skill" ? esc(v.title) : `<a href="#/lesson/${esc(skill.id)}/${esc(v.where)}">${esc(v.title)}</a>`} <span class="muted small">· شوهد ${ar(v.pct)}٪</span></li>`)
+            .join("")}</ul>`
+    }
+  </div>`;
 }

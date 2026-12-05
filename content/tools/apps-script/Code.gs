@@ -244,12 +244,17 @@ function grade_(cfg, uid, sid, settings) {
     ? "رُصدت في تسليمك عبارة موجّهة إلى المصحّح الآلي لتغيير الدرجة" + (note ? " («" + note.slice(0, 120) + "»)" : "") + ". لذلك رُصد التسليم صفراً، وسيراجعه المدرّب. أعد تسليم عملك دون أي تعليمات موجّهة إلى المصحّح."
     : String(out.feedback || "").slice(0, 2000);
   const flagged = cheat ? "manipulation" : SUSPECT.test((sub.answer || "") + "\n" + (sub.output || "")) ? "suspect" : null;
-  const pct = Math.round((scores.reduce((a, b) => a + b, 0) / max) * 100);
+  const aiPct = Math.round((scores.reduce((a, b) => a + b, 0) / max) * 100);
+  // معيار المشاهدة (إن جعله المدرّب جزءاً من الدرجة): نسبة ما شاهده المتعلم من فيديوهات المهارة والدرس
+  const user = getDoc_(cfg, "users/" + uid) || {};
+  const weight = Math.min(50, Math.max(0, Math.round(Number(settings.videoWeight) || 0)));
+  const w = weight ? watch_(course, lesson, user) : null;
+  const watch = w && w.total ? w : null;
+  const pct = watch ? Math.round((aiPct * (100 - weight)) / 100 + (watch.pct * weight) / 100) : aiPct;
   const passed = pct >= (task.passScore || 70);
   const now = new Date().toISOString();
 
   // حفظ الدرجة في التسليم، ونتيجة المهمة في ملف المتعلم، ونقاط أول نجاح — في عملية واحدة
-  const user = getDoc_(cfg, "users/" + uid) || {};
   const old = (user.tasks || {})[sub.taskKey] || {};
   const firstPass = passed && !old.passed;
   const doc = (p) => "projects/" + cfg.project + "/databases/(default)/documents/" + p;
@@ -260,8 +265,9 @@ function grade_(cfg, uid, sid, settings) {
         passed: toValue_(passed), feedback: toValue_(feedback),
         gradedBy: toValue_("ai"), gradeError: toValue_(null), gradedAt: { timestampValue: now }, strictness: toValue_(level),
         flagged: toValue_(flagged), flagNote: toValue_(cheat ? note : ""), contentHash: toValue_(hash),
+        aiPct: toValue_(aiPct), watch: toValue_(watch), watchWeight: toValue_(watch ? weight : 0),
       } },
-      updateMask: { fieldPaths: ["status", "scores", "reasons", "pct", "passed", "feedback", "gradedBy", "gradeError", "gradedAt", "strictness", "flagged", "flagNote", "contentHash"] },
+      updateMask: { fieldPaths: ["status", "scores", "reasons", "pct", "passed", "feedback", "gradedBy", "gradeError", "gradedAt", "strictness", "flagged", "flagNote", "contentHash", "aiPct", "watch", "watchWeight"] },
       currentDocument: { exists: true },
     },
     {
@@ -276,6 +282,34 @@ function grade_(cfg, uid, sid, settings) {
   fs_(cfg, "post", base_(cfg).replace(/documents\/$/, "documents:commit"), { writes: writes });
   if (!same) countUse_(cfg);
   return { pct: pct, passed: passed };
+}
+
+// ---------- مشاهدة الفيديوهات (القاعدة نفسها في web/src/video-watch.js)
+// فيديوهات مهمة الدرس: فيديوهات المهارة العامة ثم فيديوهات الدرس. يُقاس منها ما هو ملف على المنصة (/media/)،
+// والفيديو مكتمل حين يُشاهد ٩٠٪ منه فعلاً، والنسبة متوسط المشاهدة (المكتمل = ١٠٠).
+function videoKey_(url) {
+  const m = String(url || "").match(/^(?:https?:\/\/[^\/]+)?(\/media\/[^?#]*)/);
+  return m ? m[1].slice(7).replace(/\.\w+$/, "").replace(/[^A-Za-z0-9_-]/g, "_") : null;
+}
+function watch_(course, lesson, user) {
+  const urls = [course.video, course.tutorial].concat(course.videos || []).filter(function (v) { return v && v.url; }).map(function (v) { return v.url; })
+    .concat(((lesson && lesson.media) || []).filter(function (m) { return m.type === "video" && m.url; }).map(function (m) { return m.url; }));
+  const seen = {};
+  const pcts = [];
+  urls.forEach(function (u) {
+    const k = videoKey_(u);
+    if (!k || seen[k]) return;
+    seen[k] = true;
+    const v = (user.videos || {})[k] || {};
+    const p = v.dur ? Math.min(100, Math.round(((v.sec || 0) / v.dur) * 100)) : 0;
+    pcts.push(p >= 90 ? 100 : p);
+  });
+  if (!pcts.length) return { total: 0, done: 0, pct: 100 };
+  return {
+    total: pcts.length,
+    done: pcts.filter(function (p) { return p === 100; }).length,
+    pct: Math.round(pcts.reduce(function (a, b) { return a + b; }, 0) / pcts.length),
+  };
 }
 
 function recordFailure_(cfg, uid, sid, msg) {

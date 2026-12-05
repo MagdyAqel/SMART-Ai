@@ -4,6 +4,7 @@ import { XP } from "./engine.js";
 import { STRICTNESS } from "./gemini-grade.js";
 import { gradingPolicy, requireTasksMode, resultView } from "./store.js";
 import { ar, esc } from "./ui.js";
+import { videoRule, videoWeight, videosBeforeNextSkill, videosBeforeTask } from "./video-watch.js";
 
 const times = (n) => (n === 1 ? "مرة واحدة" : n === 2 ? "مرتين" : `${ar(n)} مرات`);
 
@@ -62,10 +63,29 @@ export function trainingRules(settings = {}, pub = {}) {
         ["اجتياز الاختبار البعدي", req === "passed" ? "واجتياز كل مهام المهارة" : req === "graded" ? "وتسليم كل مهام المهارة وتصحيحها" : ""].filter(Boolean).join(" ") +
         ". وتحصل على الشهادة بعد إتمام كل المهارات.",
     },
+    ...videoRules(settings),
     {
       icon: "👁️",
       title: "ما تراه من نتيجتك",
       text: shown.length ? `يظهر لك بعد التصحيح: ${shown.join("، ")}.` : "يحتفظ المدرّب بتفاصيل النتيجة، ويظهر لك أن المهمة صُحّحت.",
+    },
+  ];
+}
+
+/** قاعدة مشاهدة الفيديوهات (تظهر حين يفعّلها المدرّب). */
+function videoRules(settings) {
+  const weight = videoWeight(settings);
+  if (videoRule(settings) === "off" && !weight) return [];
+  const parts = [
+    videosBeforeTask(settings) && "لا تُسلَّم مهمة الدرس إلا بعد مشاهدة فيديوهات المهارة وفيديوهات الدرس كاملة",
+    videosBeforeNextSkill(settings) && "ولا تُفتح المهارة التالية إلا بعد مشاهدة كل فيديوهات المهارة",
+    weight && `ومشاهدة الفيديوهات معيار في التصحيح: ${ar(weight)}٪ من درجة كل مهمة تأتي من نسبة ما شاهدته من فيديوهات المهارة والدرس، والباقي من معايير المهمة`,
+  ].filter(Boolean);
+  return [
+    {
+      icon: "🎬",
+      title: "مشاهدة الفيديوهات كاملة",
+      text: `${parts.join("، ").replace(/^و/, "")}. يُحسب الفيديو مكتملاً حين تشاهد ٩٠٪ منه على الأقل فعلاً؛ التقديم والقفز لا يُحسبان مشاهدة.`,
     },
   ];
 }
@@ -78,7 +98,9 @@ export function rulesSummaryHtml(settings, pub) {
     delayH ? `⏱️ بعد ${ar(delayH)} ساعة (مهلة مراجعة)` : "⏱️ فوري",
     maxSub ? `🔁 ${times(maxSub)} لكل مهمة` : "🔁 تسليم غير محدود",
     `🎚️ ${(STRICTNESS[settings.strictness] || STRICTNESS.hard).label}`,
-  ];
+    videoRule(settings) !== "off" && "🎬 مشاهدة الفيديوهات إلزامية",
+    videoWeight(settings) && `🎬 المشاهدة ${ar(videoWeight(settings))}٪ من الدرجة`,
+  ].filter(Boolean);
   return `<a class="rules-strip card" href="#/rules"><b>📋 نظام التدريب</b><span>${bits.map((b) => `<span class="chip">${esc(b)}</span>`).join("")}</span><span class="rules-more">التفاصيل ←</span></a>`;
 }
 

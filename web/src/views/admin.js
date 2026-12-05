@@ -7,6 +7,7 @@ import { loadAllUsers } from "../admin-data.js";
 import { loadSubmissions } from "../grading.js";
 import { ar, errorMessage, esc, go, spinner, toast } from "../ui.js";
 import { STRICTNESS } from "../gemini-grade.js";
+import { videoRule, videoWeight } from "../video-watch.js";
 
 export async function render(el) {
   el.innerHTML = spinner();
@@ -107,6 +108,24 @@ export async function render(el) {
             <input type="number" name="maxSubmissions" min="1" max="20" value="${limitMode === "custom" ? maxSub : 3}" />
           </label>
           <p class="muted small">تُحسب المرة حين يُصحَّح التسليم؛ والتعديل خلال مهلة التصحيح لا يُعدّ مرة جديدة.</p>
+        </section>
+
+        <section class="card setting-card" id="videos-setting">
+          <h3>🎬 مشاهدة الفيديوهات</h3>
+          <p class="setting-label">إكمال المشاهدة شرطٌ</p>
+          <div class="option-list" role="radiogroup" aria-label="شرط المشاهدة">${[
+            ["off", "ليست شرطاً", "يتنقّل المتعلم بين المهام والمهارات دون شرط مشاهدة"],
+            ["task", "قبل تسليم مهمة الدرس", "لا يظهر نموذج التسليم حتى يشاهد فيديوهات المهارة وفيديوهات الدرس كاملة"],
+            ["skill", "لفتح المهارة التالية", "لا تُفتح المهارة التالية حتى يشاهد كل فيديوهات المهارة ودروسها"],
+            ["both", "الاثنان معاً", "قبل تسليم كل مهمة، ولفتح المهارة التالية"],
+          ]
+            .map(([k, label, hint]) => `<label class="opt"><input type="radio" name="requireVideos" value="${k}" ${videoRule(settings) === k ? "checked" : ""} /><span><b>${label}</b><small>${hint}</small></span></label>`)
+            .join("")}</div>
+          <label class="check"><input type="checkbox" name="videoCriterion" ${videoWeight(settings) ? "checked" : ""} /> مشاهدة الفيديوهات معيارٌ في درجة المهمة</label>
+          <label class="field" id="video-weight" ${videoWeight(settings) ? "" : "hidden"}>وزنها من درجة المهمة (٪، من ٥ إلى ٥٠)
+            <input type="number" name="videoWeight" min="5" max="50" value="${videoWeight(settings) || 10}" />
+          </label>
+          <p class="muted small">يُحسب الفيديو مكتملاً حين يشاهد المتعلم ٩٠٪ منه فعلاً (التقديم لا يُحسب). تُقاس فيديوهات المنصة فقط، لا روابط YouTube. معيار الدرجة يُطبَّق على كل تصحيح جديد، وفي التصحيح الفوري بعد تحديث <code>Code.gs</code>.</p>
         </section>
 
         <section class="card setting-card" id="results-view">
@@ -233,6 +252,7 @@ export async function render(el) {
     el.querySelector("#limit-count").hidden = sForm.limitMode.value !== "custom";
   };
   sForm.querySelectorAll("input[name=delayMode], input[name=limitMode]").forEach((r) => r.addEventListener("change", syncPolicy));
+  sForm.videoCriterion.addEventListener("change", () => (el.querySelector("#video-weight").hidden = !sForm.videoCriterion.checked));
   sForm.addEventListener("submit", async (e) => {
     e.preventDefault();
     const dm = sForm.delayMode.value;
@@ -240,11 +260,13 @@ export async function render(el) {
     const lm = sForm.limitMode.value;
     const maxSubmissions = lm === "custom" ? Math.min(20, Math.max(1, Math.round(Number(sForm.maxSubmissions.value) || 1))) : Number(lm) || 0;
     const passScore = Math.min(100, Math.max(1, Number(sForm.passScore.value) || 70));
+    const requireVideos = sForm.requireVideos.value || "off";
+    const videoWeightNew = sForm.videoCriterion.checked ? Math.min(50, Math.max(5, Math.round(Number(sForm.videoWeight.value) || 10))) : 0;
     try {
       const results = Object.fromEntries(["total", "pass", "criteria", "reasons", "feedback"].map((k) => [k, sForm[`rv-${k}`].checked]));
       await setDoc(
         doc(db, "settings", "platform"),
-        { passScore, sequential: sForm.sequential.checked, requireTasks: sForm.requireTasks.value || "graded", strictness: sForm.strictness.value || "hard", results, gradeDelayHours, maxSubmissions },
+        { passScore, sequential: sForm.sequential.checked, requireTasks: sForm.requireTasks.value || "graded", strictness: sForm.strictness.value || "hard", results, gradeDelayHours, maxSubmissions, requireVideos, videoWeight: videoWeightNew },
         { merge: true },
       );
       // تغيّر شيء من نظام التدريب: إعلان تلقائي للمتعلمين في «ما الجديد» يشرح الجديد
@@ -261,6 +283,10 @@ export async function render(el) {
         Number(settings.passScore ?? 70) !== passScore && `• نسبة النجاح في الاختبار البعدي: ${passScore}٪.`,
         (settings.sequential !== false) !== sForm.sequential.checked && (sForm.sequential.checked ? "• الانتقال بين المهارات صار بالتسلسل: تُفتح المهارة بعد إتمام التي قبلها." : "• المهارات كلها مفتوحة الآن دون تسلسل."),
         (settings.requireTasks || "graded") !== reqNew && `• شرط المهام لإتمام المهارة: ${{ off: "لا شرط غير الاختبار البعدي", graded: "تسليم كل المهام وتصحيحها", passed: "اجتياز كل المهام" }[reqNew]}.`,
+        videoRule(settings) !== requireVideos &&
+          `• مشاهدة الفيديوهات كاملة: ${{ off: "لم تعد شرطاً", task: "صارت شرطاً قبل تسليم مهمة كل درس", skill: "صارت شرطاً لفتح المهارة التالية", both: "صارت شرطاً قبل تسليم مهمة كل درس ولفتح المهارة التالية" }[requireVideos]}.`,
+        videoWeight(settings) !== videoWeightNew &&
+          (videoWeightNew ? `• مشاهدة الفيديوهات صارت معياراً في التصحيح: ${videoWeightNew}٪ من درجة كل مهمة جديدة.` : "• مشاهدة الفيديوهات لم تعد معياراً في درجة المهام."),
       ].filter(Boolean);
       if (changes.length) {
         await addDoc(collection(db, "announcements"), {
@@ -268,7 +294,7 @@ export async function render(el) {
           text: changes.join("\n"),
           link: "#/rules", icon: "📋", date: new Date().toISOString(), auto: true, createdAt: serverTimestamp(),
         }).catch(() => {});
-        Object.assign(settings, { gradeDelayHours, maxSubmissions, strictness: strictNew, passScore, sequential: sForm.sequential.checked, requireTasks: reqNew });
+        Object.assign(settings, { gradeDelayHours, maxSubmissions, strictness: strictNew, passScore, sequential: sForm.sequential.checked, requireTasks: reqNew, requireVideos, videoWeight: videoWeightNew });
       }
       await loadSettings(true);
       toast(`حُفظت الإعدادات: نسبة النجاح ${ar(passScore)}% · ${gradeDelayHours ? `التصحيح بعد ${ar(gradeDelayHours)} ساعة` : "تصحيح فوري"} · ${maxSubmissions ? `${ar(maxSubmissions)} مرة للتسليم` : "تسليم غير محدود"}`, "success");

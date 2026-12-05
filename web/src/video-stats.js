@@ -5,16 +5,8 @@ import { doc, increment, updateDoc } from "firebase/firestore";
 import { db } from "./firebase.js";
 import { state } from "./store.js";
 
-/** مفتاح ثابت لكل فيديو من مساره: /media/skill-01/intro-video.mp4 → skill-01_intro-video */
-export const videoKey = (url) => {
-  try {
-    const path = new URL(url, location.href).pathname;
-    if (!path.startsWith("/media/")) return null;
-    return path.slice(7).replace(/\.\w+$/, "").replace(/[^A-Za-z0-9_-]/g, "_");
-  } catch {
-    return null;
-  }
-};
+import { videoKey } from "./video-watch.js";
+export { videoKey };
 
 let uid = null;
 const pending = new Map(); // key → { sec, max, dur }
@@ -36,7 +28,7 @@ function add(v) {
   pending.set(key, p);
 }
 
-function flush() {
+export function flush() {
   if (!uid || state.viewAs || !pending.size) return;
   const data = {};
   for (const [k, p] of pending) {
@@ -64,6 +56,13 @@ export function startVideoStats(userId) {
   document.addEventListener("timeupdate", (e) => e.target instanceof HTMLVideoElement && add(e.target), true);
   document.addEventListener("seeked", (e) => e.target instanceof HTMLVideoElement && last.set(e.target, e.target.currentTime), true);
   document.addEventListener("pause", (e) => e.target instanceof HTMLVideoElement && add(e.target), true);
+  // انتهاء الفيديو: نحفظ فوراً لتتحدّث شروط المشاهدة (فتح المهمة أو المهارة) دون انتظار دقيقة
+  document.addEventListener("ended", (e) => {
+    if (!(e.target instanceof HTMLVideoElement)) return;
+    add(e.target);
+    flush();
+    window.dispatchEvent(new Event("videos-watched"));
+  }, true);
   document.addEventListener("visibilitychange", () => document.visibilityState === "hidden" && flush());
   window.addEventListener("pagehide", flush);
   timer = setInterval(flush, 60_000);

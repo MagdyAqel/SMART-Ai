@@ -6,6 +6,7 @@ import { gradingPolicy, submissionState } from "../store.js";
 import { db } from "../firebase.js";
 import { findLesson, lessonTasks, loadCourses, loadPublicSettings, taskHidden, viewUid, loadSettings, resultView, saveProgress, serverAwardedXp, state, taskKey } from "../store.js";
 import { blockedInViewAs } from "../viewas.js";
+import { taskVideos, videoWatch, videoWeight, videosBeforeTask } from "../video-watch.js";
 import { clearDraft, enableDrop, enableTablePaste, loadDraft, saveDraft } from "../task-helpers.js";
 import { TASK_FIELDS, composeFields } from "../task-fields.js";
 import { celebrateOnce, tasksProgress } from "../celebrate.js";
@@ -170,6 +171,7 @@ export async function render(el, { courseId, lessonId, taskId }) {
       ${prev ? `<p class="muted">محاولاتك: ${ar(prev.attempts)} · أفضل نتيجة ${ar(prev.best)}%${prev.passed ? " · ✓ اجتزت" : ""}</p>` : ""}
     </section>
     <section id="mine"></section>
+    <div id="video-gate"></div>
     <div id="policy"></div>
     ${manual ? manualForm() : ""}
     <form class="card" id="submit-form" ${manual ? "hidden" : ""}>
@@ -256,6 +258,28 @@ export async function render(el, { courseId, lessonId, taskId }) {
   const policyEl = el.querySelector("#policy");
   let canSubmit = true;
   let delayedNow = false;
+  // شرط المدرّب: لا تُسلَّم مهمة الدرس قبل إكمال مشاهدة فيديوهات المهارة والدرس
+  let videoBlocked = false;
+  const paintVideoGate = () => {
+    const gate = el.querySelector("#video-gate");
+    if (!gate) return;
+    const w = videoWatch(taskVideos(course, lesson), state.progress);
+    const weight = videoWeight(settings);
+    videoBlocked = !state.isAdmin && videosBeforeTask(settings) && w.missing.length > 0;
+    const f = el.querySelector("#manual-form");
+    if (f && videoBlocked) f.hidden = true;
+    const link = (v) => `<a href="${v.where === "skill" ? `#/course/${esc(courseId)}` : `#/lesson/${esc(courseId)}/${esc(v.where)}`}">${esc(v.title)}</a>`;
+    gate.innerHTML = videoBlocked
+      ? `<div class="card alert-important watch-gate"><p><b>🎬 أكمل مشاهدة الفيديوهات أولاً</b></p>
+          <p>يشترط المدرّب مشاهدة فيديوهات المهارة وفيديوهات هذا الدرس كاملة قبل تسليم المهمة. بقي ${ar(w.missing.length)} من ${ar(w.total)}:</p>
+          <ul class="watch-list">${w.missing.map((v) => `<li>${link(v)} <span class="muted small">· شوهد ${ar(v.pct)}٪</span></li>`).join("")}</ul>
+          <p class="muted small">يُحسب الفيديو مكتملاً حين تشاهد ٩٠٪ منه على الأقل دون تقديم. بعد إكمالها عُد إلى هذه الصفحة فيظهر نموذج التسليم.</p></div>`
+      : weight && w.total
+      ? `<div class="card notice-card"><p>🎬 مشاهدة الفيديوهات معيار في درجة هذه المهمة (${ar(weight)}٪ منها). مشاهدتك الآن: <b>${ar(w.pct)}٪</b> (${ar(w.done)} من ${ar(w.total)} مكتملة)${
+          w.missing.length ? ` · الباقي: ${w.missing.map(link).join("، ")}` : ""
+        }.</p></div>`
+      : "";
+  };
   const paintPolicy = (policy, st) => {
     canSubmit = st.canSubmit;
     delayedNow = policy.delayH > 0;
@@ -273,7 +297,7 @@ export async function render(el, { courseId, lessonId, taskId }) {
       );
     policyEl.innerHTML = lines.length ? `<div class="card notice-card policy-card">${lines.map((l) => `<p>${l}</p>`).join("")}<p class="small"><a href="#/rules">📋 نظام التدريب كاملاً ←</a></p></div>` : "";
     const f = el.querySelector("#manual-form");
-    if (f) f.hidden = !st.canSubmit;
+    if (f) f.hidden = !st.canSubmit || videoBlocked;
     const sb = f?.querySelector("[type=submit]");
     if (sb && !sb.disabled) sb.textContent = policy.delayH && st.pending.length ? "حفظ التعديل (يحلّ محل تسليمك السابق)" : "تسليم المهمة";
   };
@@ -300,6 +324,7 @@ export async function render(el, { courseId, lessonId, taskId }) {
       : `<div class="next-task row wrap between"><span class="muted">هذه آخر مهمة في المهارة. تابع مهامك أو انتقل إلى الاختبار البعدي.</span>
           <span class="row wrap"><a class="btn" href="#/tasks">📌 مهامي</a><a class="btn primary" href="#/course/${esc(course.id)}">المهارة والاختبار البعدي ←</a></span></div>`;
   };
+  paintVideoGate();
   showMine();
   // التصحيح الفوري (خادم Google Apps Script إن فعّله المشرف): تظهر الدرجة خلال ثوانٍ
   const instantGrade = async (ref) => {
@@ -417,6 +442,8 @@ export async function render(el, { courseId, lessonId, taskId }) {
       if (!isPrompt && answer.length < 30) return (err.textContent = custom ? "الإجابة قصيرة جداً؛ أكمل الخانات المطلوبة." : "الإجابة قصيرة جداً، اكتب 30 حرفاً على الأقل.");
       if (isPrompt && !custom && output.length < 10) return (err.textContent = "الصق نتيجة الأداة كذلك.");
     }
+    paintVideoGate();
+    if (videoBlocked) return (err.textContent = "أكمل مشاهدة الفيديوهات المطلوبة أولاً (القائمة أعلى الصفحة).");
     // مرات التسليم: نتحقق من آخر حال قبل الإرسال (قد يكون صُحّح في الأثناء)
     {
       const snap = await getDocs(query(collection(db, "users", state.user.uid, "submissions"), where("taskKey", "==", key)));

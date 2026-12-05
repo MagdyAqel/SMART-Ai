@@ -1,4 +1,5 @@
 // طبقة البيانات: قراءة وكتابة Firestore، مع حالة مشتركة بسيطة في الذاكرة.
+import { allSkillVideos, videoWatch, videosBeforeNextSkill } from "./video-watch.js";
 import {
   addDoc,
   collection,
@@ -319,8 +320,9 @@ export function skillStatuses(skills, progress, settings, isAdmin = false) {
     });
     // فتح المهارة التالية: اجتياز الاختبار البعدي، ومعه (حسب إعداد المشرف) إنجاز مهام هذه المهارة
     const missing = missingTasks(s, progress, settings);
-    prevDone = passed && missing === 0;
-    prevNeed = { test: !passed, tasks: missing, mode: requireTasksMode(settings) };
+    const unwatched = missingVideos(s, progress, settings);
+    prevDone = passed && missing === 0 && unwatched === 0;
+    prevNeed = { test: !passed, tasks: missing, mode: requireTasksMode(settings), videos: unwatched };
     prevSkill = s;
   }
   return out;
@@ -339,6 +341,12 @@ export function missingTasks(skill, progress, settings) {
     .filter((r) => !r || (mode === "passed" && !r.passed)).length;
 }
 
+/** عدد فيديوهات المهارة التي لم تكتمل مشاهدتها، إن اشترط المدرّب مشاهدتها لفتح المهارة التالية. */
+export function missingVideos(skill, progress, settings) {
+  if (!videosBeforeNextSkill(settings)) return 0;
+  return videoWatch(allSkillVideos(skill), progress).missing.length;
+}
+
 /** سبب قفل المهارة بالعربية، لبطاقات المهارات وصفحتها و«مهامي». */
 export function lockReason(st, settings) {
   const prev = st.requires;
@@ -348,6 +356,7 @@ export function lockReason(st, settings) {
   const parts = [];
   if (n.test !== false) parts.push(`اجتياز الاختبار البعدي بنسبة ${num(skillPassScore(prev, settings))}% أو أكثر`);
   if (n.tasks) parts.push(`${n.mode === "passed" ? "اجتياز" : "تسليم"} ${n.tasks === 1 ? "المهمة الباقية" : `${num(n.tasks)} مهام باقية`}`);
+  if (n.videos) parts.push(`إكمال مشاهدة ${n.videos === 1 ? "الفيديو الباقي" : `${num(n.videos)} فيديوهات باقية`}`);
   return `تُفتح هذه المهارة بعد ${parts.join("، و")} في مهارة «${prev.title}».`;
 }
 

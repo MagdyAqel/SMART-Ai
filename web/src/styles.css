@@ -1221,3 +1221,10 @@ input[type="search"] { padding: 0.45rem 0.7rem; border: 1px solid var(--border);
 .xp-card ul { font-size: 0.9rem; padding-inline-start: 1.2rem; }
 .xp-card .xp-table { max-width: 560px; }
 .xp-link { color: var(--primary); background: none; border: 0; padding: 0; font: inherit; cursor: pointer; text-align: start; }
+
+/* مشاهدة الفيديوهات: مربع التقدّم في صفحة المهارة، وشرط المشاهدة في صفحة المهمة */
+.watch-box { margin-top: 0.9rem; padding: 0.8rem 1rem; border: 1px solid var(--border); border-inline-start: 4px solid var(--accent); border-radius: 12px; }
+.watch-box.ok { border-inline-start-color: var(--ok); }
+.watch-box p { margin: 0.2rem 0; }
+.watch-list { margin: 0.4rem 0 0; padding-inline-start: 1.2rem; }
+.watch-list li { margin: 0.2rem 0; overflow-wrap: anywhere; }

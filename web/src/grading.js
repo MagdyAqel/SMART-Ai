@@ -6,6 +6,7 @@ import { db } from "./firebase.js";
 import { gradingPolicy, loadCourses, loadSettings, state, submissionState } from "./store.js";
 import { geminiKey, gradeWithGemini, youtubeUrl } from "./gemini-grade.js";
 import { loadPdfBase64 } from "./pdf-store.js";
+import { taskVideos, videoWatch, videoWeight, withWatch } from "./video-watch.js";
 import { issueCertificatesSometimes } from "./cert-issue.js";
 
 const TASK_XP = XP.task;
@@ -45,23 +46,36 @@ async function sameGraded(s, hash) {
 export async function gradeAndSave(s, task) {
   if (!task) throw new Error("لم نجد المهمة الخاصة بهذا التسليم (ربما حُذفت).");
   const file = s.file && !s.file.removed ? await loadPdfBase64(s.ref) : null;
-  const level = (await loadSettings(true)).strictness || "hard";
+  const settings = await loadSettings(true);
+  const level = settings.strictness || "hard";
   const hash = await contentHash(s, file);
   const prev = await sameGraded(s, hash).catch(() => null);
   const { scores, reasons, feedback, flagged = null, flagNote = "" } = prev
     ? { scores: prev.scores, reasons: prev.reasons || [], feedback: `${prev.feedback || ""}\n(هذا التسليم مطابق لتسليم سابق لك في المهمة نفسها، فأخذ درجته نفسها.)`.trim(), flagged: prev.flagged || null, flagNote: prev.flagNote || "" }
     : await gradeWithGemini(task, s, file, s.file?.type, level);
   const max = task.rubric.reduce((a, r) => a + Number(r.points), 0) || 100;
-  const pct = Math.round((scores.reduce((a, b) => a + b, 0) / max) * 100);
+  const aiPct = Math.round((scores.reduce((a, b) => a + b, 0) / max) * 100);
+  // معيار المشاهدة (إن جعله المدرّب جزءاً من الدرجة): نسبة ما شاهده المتعلم من فيديوهات المهارة والدرس
+  const userRef = doc(db, "users", s.uid);
+  const userData = (await getDoc(userRef)).data() || {};
+  const weight = videoWeight(settings);
+  let watch = null;
+  if (weight) {
+    const course = (await loadCourses()).find((c) => c.id === s.courseId);
+    const lesson = course?.lessons?.find((l) => l.id === s.lessonId);
+    const w = videoWatch(taskVideos(course, lesson), userData);
+    if (w.total) watch = { pct: w.pct, done: w.done, total: w.total };
+  }
+  const pct = withWatch(aiPct, watch, weight);
   const passed = pct >= (task.passScore || 70);
   const regrade = s.status === "graded";
   await updateDoc(s.ref, {
     status: "graded", scores, reasons, pct, passed, feedback,
+    aiPct, watch, watchWeight: watch ? weight : 0,
     gradedAt: serverTimestamp(), gradedBy: "ai", gradeError: null, gradeFailed: false, gradeTries: 0, strictness: level, flagged, flagNote, reviewed: false,
     contentHash: hash, ...(prev ? { reusedGrade: true } : {}),
   });
-  const userRef = doc(db, "users", s.uid);
-  const old = (await getDoc(userRef)).data()?.tasks?.[s.taskKey];
+  const old = userData.tasks?.[s.taskKey];
   const firstPass = passed && !old?.passed;
   await updateDoc(userRef, {
     [`tasks.${s.taskKey}`]: {
