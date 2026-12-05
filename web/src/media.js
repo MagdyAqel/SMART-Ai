@@ -1,5 +1,6 @@
 // عرض فيديوهات الدروس وصورها. نسمح بالتضمين (iframe) من مزوّدي فيديو معروفين فقط.
 import { esc } from "./ui.js";
+import { qualityBarHtml, sourceTag } from "./quality.js";
 
 const EMBEDS = [
   // YouTube (بوضع الخصوصية المحسّن)
@@ -47,5 +48,5 @@ export function renderMedia(item) {
   const local = (u) => typeof u === "string" && /^\/(?!\/)|^https:\/\//.test(u);
   const poster = local(item.poster) ? ` poster="${esc(item.poster)}"` : "";
   const track = local(item.captions) ? `<track kind="captions" srclang="ar" label="العربية" src="${esc(item.captions)}" />` : "";
-  return `<figure class="media"><video controls preload="metadata" controlsList="nodownload" playsinline${poster}><source src="${esc(r.src)}" type="video/mp4" />${track}</video>${caption}</figure>`;
+  return `<figure class="media"><video controls preload="metadata" controlsList="nodownload" playsinline${poster} data-orig="${esc(r.src)}">${sourceTag(r.src)}${track}</video>${qualityBarHtml(r.src)}${caption}</figure>`;
 }

@@ -33,6 +33,8 @@ import * as verifyView from "./views/verify.js";
 import { startMediaResume } from "./media-resume.js";
 import { startUpdateCheck } from "./app-update.js";
 import { startVideoStats, stopVideoStats } from "./video-stats.js";
+import { installQuality } from "./quality.js";
+installQuality();
 import { lastPlace, rememberPlace } from "./last-place.js";
 import { newRequired, showNewContentOnce } from "./new-content.js";
 import * as tasksView from "./views/tasks.js";

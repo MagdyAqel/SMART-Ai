@@ -1,6 +1,7 @@
 // قائمة تشغيل فيديوهات المهارة: مشغّل واحد كبير، وبطاقات للفيديوهات تحته،
 // وزرّا «السابق/التالي»، واقتراح تلقائي للفيديو التالي عند انتهاء الفيديو الحالي.
 import { ar, esc } from "./ui.js";
+import { hasLite, qualityBarHtml, sourceTag, srcFor } from "./quality.js";
 
 const KIND = { video: "فيديو تعريفي", tutorial: "شرح تطبيقي" };
 const WATCHED = "watched-videos";
@@ -41,8 +42,8 @@ export function playlistHtml(videos) {
   const many = videos.length > 1;
   return `<div class="playlist" data-count="${videos.length}">
     <div class="pl-stage">
-      <video controls preload="metadata" playsinline controlsList="nodownload" ${v0.poster ? `poster="${esc(v0.poster)}"` : ""}>
-        <source src="${esc(v0.url)}" type="video/mp4" />
+      <video controls preload="metadata" playsinline controlsList="nodownload" ${v0.poster ? `poster="${esc(v0.poster)}"` : ""} data-orig="${esc(v0.url)}">
+        ${sourceTag(v0.url)}
         ${v0.captions ? `<track kind="captions" srclang="ar" label="العربية" src="${esc(v0.captions)}" />` : ""}
       </video>
       <div class="pl-next" hidden>
@@ -62,6 +63,7 @@ export function playlistHtml(videos) {
           : ""
       }
     </div>
+    ${qualityBarHtml(v0.url)}
     <p class="muted small pl-hint">يمكنك تفعيل الترجمة العربية من زر CC</p>
     ${
       many
@@ -106,7 +108,13 @@ export function mountPlaylist(root, videos, { onWatched } = {}) {
     }
     const v = videos[cur];
     video.pause();
-    video.innerHTML = `<source src="${esc(v.url)}" type="video/mp4" />${
+    video.dataset.orig = v.url;
+    const bar = box.querySelector(".q-bar");
+    if (bar && hasLite(v.url)) {
+      bar.dataset.qFor = v.url;
+      bar.querySelector(".q-dl").href = srcFor(v.url);
+    }
+    video.innerHTML = `${sourceTag(v.url)}${
       v.captions ? `<track kind="captions" srclang="ar" label="العربية" src="${esc(v.captions)}" />` : ""
     }`;
     if (v.poster) video.poster = v.poster;

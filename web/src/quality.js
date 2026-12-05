@@ -1,0 +1,133 @@
+// جودة الفيديو لضعف الإنترنت (طلب من طلبة غزة، ديسمبر 2026): لكل فيديو من فيديوهات المنصة ثلاث نسخ:
+//   عالية (الأصل 1080p) · خفيفة ⚡ (480p، أصغر بنحو ٨ مرات) · صوت فقط 🎧 (أصغر بنحو ٣٠ مرة)
+// مع زر تنزيل للمشاهدة لاحقاً دون إنترنت. الاختيار يُحفظ على الجهاز ويسري على كل الفيديوهات.
+// الوضع التلقائي يختار «خفيفة» حين يبلّغ المتصفح عن اتصال بطيء أو عن «توفير البيانات».
+// تُنتج النسخ بالأمر: bash content/tools/make-lite-media.sh
+import { esc } from "./ui.js";
+
+const KEY = "smart-ai:quality";
+export const MODES = {
+  hd: { label: "عالية", icon: "🎞️", hint: "أوضح صورة، وتحتاج إنترنت جيداً" },
+  lite: { label: "خفيفة", icon: "⚡", hint: "أصغر بنحو ٨ مرات: لضعف الإنترنت" },
+  audio: { label: "صوت فقط", icon: "🎧", hint: "أصغر بنحو ٣٠ مرة: تسمع الشرح دون صورة" },
+};
+
+const slowNet = () => {
+  const c = navigator.connection;
+  return Boolean(c && (c.saveData || ["slow-2g", "2g", "3g"].includes(c.effectiveType) || (c.downlink && c.downlink < 1.5)));
+};
+
+export function getMode() {
+  try {
+    const m = localStorage.getItem(KEY);
+    if (MODES[m]) return m;
+  } catch {
+    /* لا تخزين */
+  }
+  return slowNet() ? "lite" : "hd";
+}
+
+/** هل للرابط نسخ خفيفة؟ (ملفات فيديو المنصة نفسها فقط) */
+export const hasLite = (url) => {
+  const path = String(url || "").replace(/^https?:\/\/[^/]+/, "").split(/[?#]/)[0];
+  return path.startsWith("/media/") && path.endsWith(".mp4") && !path.endsWith(".lite.mp4");
+};
+
+/** رابط النسخة المطلوبة من الفيديو (مع رقم الإصدار نفسه ليتجدد مع الأصل). */
+export function srcFor(url, mode = getMode()) {
+  if (!hasLite(url) || mode === "hd") return url;
+  return String(url).replace(/\.mp4(?=[?#]|$)/, mode === "audio" ? ".audio.mp3" : ".lite.mp4");
+}
+export const typeFor = (url, mode = getMode()) => (hasLite(url) && mode === "audio" ? "audio/mpeg" : "video/mp4");
+
+/** وسم المصدر لعنصر الفيديو. */
+export const sourceTag = (url) => `<source src="${esc(srcFor(url))}" type="${typeFor(url)}" />`;
+
+/** شريط الجودة والتنزيل تحت المشغّل. */
+export function qualityBarHtml(url) {
+  if (!hasLite(url)) return "";
+  const mode = getMode();
+  return `<div class="q-bar" data-q-for="${esc(url)}" role="group" aria-label="جودة الفيديو">
+    <span class="q-label">الجودة:</span>
+    ${Object.entries(MODES)
+      .map(([k, m]) => `<button type="button" class="q-btn ${k === mode ? "on" : ""}" data-q="${k}" aria-pressed="${k === mode}" title="${esc(m.hint)}">${m.icon} ${m.label}</button>`)
+      .join("")}
+    <a class="q-dl" href="${esc(srcFor(url, mode))}" download>⬇ تنزيل</a>
+    <span class="q-tip muted small" hidden>الفيديو يتقطّع؟ جرّب «⚡ خفيفة» أو «🎧 صوت فقط»، أو نزّله وشاهده لاحقاً.</span>
+  </div>`;
+}
+
+/** يبدّل مصدر مشغّل إلى الجودة الحالية مع الحفاظ على الموضع وحالة التشغيل. */
+function applyTo(video) {
+  const orig = video.dataset.orig;
+  if (!orig) return;
+  const want = new URL(srcFor(orig), location.href).href;
+  const cur = video.querySelector("source")?.src || video.currentSrc;
+  if (cur === want) return;
+  const t = video.currentTime || 0;
+  const playing = !video.paused && !video.ended;
+  video.querySelectorAll("source").forEach((s) => s.remove());
+  video.insertAdjacentHTML("afterbegin", sourceTag(orig));
+  video.load();
+  if (t) video.addEventListener("loadedmetadata", () => (video.currentTime = t), { once: true });
+  if (playing) video.play().catch(() => {});
+}
+
+/** يحدّث كل المشغّلات والأشرطة في الصفحة بعد تغيير الجودة. */
+export function setMode(mode) {
+  if (!MODES[mode]) return;
+  try {
+    localStorage.setItem(KEY, mode);
+  } catch {
+    /* لا تخزين: يسري الاختيار في هذه الصفحة فقط */
+  }
+  document.querySelectorAll("video[data-orig]").forEach(applyTo);
+  document.querySelectorAll(".q-bar").forEach((bar) => {
+    bar.querySelectorAll("[data-q]").forEach((b) => {
+      b.classList.toggle("on", b.dataset.q === mode);
+      b.setAttribute("aria-pressed", String(b.dataset.q === mode));
+    });
+    const dl = bar.querySelector(".q-dl");
+    if (dl) dl.href = srcFor(bar.dataset.qFor, mode);
+  });
+}
+
+let installed = false;
+/** يُستدعى مرة واحدة: أزرار الجودة في كل الصفحات، والرجوع إلى الأصل إن غابت النسخة الخفيفة، وتلميح عند التقطّع. */
+export function installQuality() {
+  if (installed) return;
+  installed = true;
+  document.addEventListener("click", (e) => {
+    const b = e.target.closest(".q-bar [data-q]");
+    if (b) setMode(b.dataset.q);
+  });
+  // نسخة خفيفة غير موجودة بعد (فيديو جديد): نعود إلى الأصل بصمت
+  document.addEventListener(
+    "error",
+    (e) => {
+      const s = e.target;
+      if (!(s instanceof HTMLSourceElement)) return;
+      const video = s.parentElement;
+      const orig = video?.dataset?.orig;
+      if (orig && s.src && !s.src.endsWith(orig) && /\.(lite\.mp4|audio\.mp3)/.test(s.src)) {
+        s.remove();
+        video.insertAdjacentHTML("afterbegin", `<source src="${esc(orig)}" type="video/mp4" />`);
+        video.load();
+      }
+    },
+    true,
+  );
+  // تقطّع متكرر في الجودة العالية: نُظهر تلميح النسخة الخفيفة
+  const waits = new WeakMap();
+  document.addEventListener(
+    "waiting",
+    (e) => {
+      const v = e.target;
+      if (!(v instanceof HTMLVideoElement) || !v.dataset.orig || getMode() !== "hd" || v.currentTime < 1) return;
+      const n = (waits.get(v) || 0) + 1;
+      waits.set(v, n);
+      if (n >= 2) v.closest("figure, .playlist, .tour-video")?.querySelector(".q-tip")?.removeAttribute("hidden");
+    },
+    true,
+  );
+}

@@ -8,7 +8,7 @@ export const videoKey = (url) => {
   try {
     const path = new URL(url, location.href).pathname;
     if (!path.startsWith("/media/")) return null;
-    return path.slice(7).replace(/\.\w+$/, "").replace(/[^A-Za-z0-9_-]/g, "_");
+    return path.slice(7).replace(/\.\w+$/, "").replace(/\.(lite|audio)$/, "").replace(/[^A-Za-z0-9_-]/g, "_");
   } catch {
     return null;
   }

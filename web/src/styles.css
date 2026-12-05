@@ -1244,3 +1244,11 @@ input[type="search"] { padding: 0.45rem 0.7rem; border: 1px solid var(--border);
 .gaps-line { margin: 0.7rem 0 0; padding: 0.55rem 0.8rem; border-radius: 10px; background: var(--bad-soft); font-size: 0.92rem; }
 .gaps-line.ok { background: var(--ok-soft); }
 .task-group.has-gaps { border-inline-start: 4px solid var(--bad); }
+
+/* جودة الفيديو لضعف الإنترنت: عالية · خفيفة · صوت فقط · تنزيل */
+.q-bar { display: flex; flex-wrap: wrap; align-items: center; gap: 0.35rem 0.4rem; margin: 0.5rem 0 0.2rem; font-size: 0.88rem; }
+.q-label { color: var(--muted); }
+.q-btn { border: 1px solid var(--border); background: var(--surface); color: var(--text); border-radius: 999px; padding: 0.25rem 0.7rem; font: inherit; cursor: pointer; }
+.q-btn.on { background: var(--primary); border-color: var(--primary); color: var(--primary-ink, #fff); font-weight: 700; }
+.q-dl { margin-inline-start: auto; font-weight: 600; white-space: nowrap; }
+.q-tip { flex-basis: 100%; color: var(--bad); }

@@ -9,7 +9,7 @@ const keyOf = (m) => {
   const src = m.currentSrc || m.src || m.querySelector("source")?.src || "";
   if (!src || src.startsWith("blob:") || src.startsWith("data:")) return null;
   try {
-    return PREFIX + new URL(src, location.href).pathname;
+    return PREFIX + new URL(src, location.href).pathname.replace(/\.(lite\.mp4|audio\.mp3)$/, ".mp4");
   } catch {
     return null;
   }
