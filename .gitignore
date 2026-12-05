@@ -18,3 +18,7 @@ content/*/raw/words-raw.json
 *.bundle
 content/*/raw/cover.jpg
 __pycache__/
+
+# ملفات مؤقتة أثناء إنتاج النسخ الخفيفة من الفيديو
+*.lite.tmp.mp4
+*.audio.tmp.mp3
