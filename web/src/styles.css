@@ -855,6 +855,12 @@ a.skill-card:hover { border-color: var(--primary); transform: translateY(-2px); 
 .drop-icon { font-size: 2rem; }
 .drop-text { font-weight: 700; }
 .file-chip { padding: 0.5rem 0.8rem; border-radius: 10px; background: var(--primary-soft); font-size: 0.9rem; word-break: break-all; }
+.file-chip.has-file { display: flex; align-items: center; gap: 0.6rem; flex-wrap: wrap; }
+.file-chip[hidden] { display: none; }
+.chip-thumb { width: 72px; height: 72px; object-fit: cover; border-radius: 8px; border: 1px solid var(--border, #ddd); flex: none; }
+.chip-name { flex: 1 1 140px; min-width: 0; }
+.chip-del { flex: none; border: 1px solid #c0392b; color: #c0392b; background: transparent; border-radius: 8px; padding: 0.3rem 0.7rem; font: inherit; font-size: 0.85rem; cursor: pointer; }
+.chip-del:hover { background: #c0392b; color: #fff; }
 .up-progress { width: 100%; height: 8px; accent-color: var(--primary); }
 
 /* معرض خطوات العمل بلقطات حقيقية */

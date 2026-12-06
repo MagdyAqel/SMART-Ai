@@ -129,3 +129,47 @@ export function enableDrop(root) {
   window.addEventListener("dragover", guard);
   window.addEventListener("drop", guard);
 }
+
+/**
+ * بطاقة الملف المختار: معاينة مصغّرة للصورة، واسم الملف وحجمه، وزر «حذف» يلغي الاختيار
+ * (لمن اختار ملفاً أو صورة بالخطأ قبل التسليم). onClear يُستدعى بعد الحذف.
+ */
+let chipUrls = new WeakMap();
+export function showFileChip(chip, input, label, onClear) {
+  const f = input.files?.[0];
+  const old = chipUrls.get(chip);
+  if (old) URL.revokeObjectURL(old);
+  chipUrls.delete(chip);
+  if (!f) {
+    chip.hidden = true;
+    chip.replaceChildren();
+    return;
+  }
+  chip.hidden = false;
+  chip.classList.add("has-file");
+  chip.replaceChildren();
+  if (/^image\//.test(f.type)) {
+    const url = URL.createObjectURL(f);
+    chipUrls.set(chip, url);
+    const img = document.createElement("img");
+    img.className = "chip-thumb";
+    img.alt = "معاينة الصورة المختارة";
+    img.src = url;
+    chip.append(img);
+  }
+  const name = document.createElement("span");
+  name.className = "chip-name";
+  name.textContent = label;
+  const del = document.createElement("button");
+  del.type = "button";
+  del.className = "chip-del";
+  del.textContent = "✕ حذف";
+  del.title = "إلغاء هذا الملف واختيار غيره";
+  del.addEventListener("click", () => {
+    input.value = "";
+    showFileChip(chip, input, "", onClear);
+    input.dispatchEvent(new Event("change", { bubbles: true }));
+    onClear?.();
+  });
+  chip.append(name, del);
+}

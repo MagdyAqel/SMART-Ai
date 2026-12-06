@@ -8,7 +8,7 @@ import { findLesson, lessonTasks, loadCourses, loadPublicSettings, taskHidden, v
 import { blockedInViewAs } from "../viewas.js";
 import { gapsHtml, loadWaiting, skillGaps } from "../skill-gaps.js";
 import { taskVideos, videoWatch, videoWeight, videosBeforeTask } from "../video-watch.js";
-import { clearDraft, enableDrop, enableTablePaste, loadDraft, saveDraft } from "../task-helpers.js";
+import { clearDraft, enableDrop, showFileChip, enableTablePaste, loadDraft, saveDraft } from "../task-helpers.js";
 import { TASK_FIELDS, composeFields } from "../task-fields.js";
 import { celebrateOnce, tasksProgress } from "../celebrate.js";
 import { PDF_MAX_MB, checkPdf, submitWithPdf } from "../pdf-store.js";
@@ -386,16 +386,14 @@ export async function render(el, { courseId, lessonId, taskId }) {
     const f = mForm.planfile.files[0];
     const chip = mForm.querySelector(".plan-chip");
     mForm.querySelector(".form-error").textContent = f ? checkPdf(f, ["pdf", "image"]) : "";
-    chip.hidden = !f;
-    if (f) chip.textContent = `${/^image\//.test(f.type) ? "🖼️" : "📄"} ${f.name} · ${ar(Math.max(1, Math.round(f.size / 1024)))} ك.ب`;
+    showFileChip(chip, mForm.planfile, f ? `${/^image\//.test(f.type) ? "🖼️" : "📄"} ${f.name} · ${ar(Math.max(1, Math.round(f.size / 1024)))} ك.ب` : "");
   });
   mForm?.pdf?.addEventListener("change", () => {
     const f = mForm.pdf.files[0];
     const chip = mForm.querySelector(".file-chip");
     const problem = checkPdf(f, upAllow);
     mForm.querySelector(".form-error").textContent = f ? problem : "";
-    chip.hidden = !f;
-    if (f) chip.textContent = `${/^image\//.test(f.type) ? "🖼️" : "📄"} ${f.name} · ${ar(Math.max(1, Math.round(f.size / 1024)))} ك.ب`;
+    showFileChip(chip, mForm.pdf, f ? `${/^image\//.test(f.type) ? "🖼️" : "📄"} ${f.name} · ${ar(Math.max(1, Math.round(f.size / 1024)))} ك.ب` : "");
   });
   mForm?.addEventListener("submit", async (e) => {
     e.preventDefault();
@@ -526,11 +524,10 @@ export async function render(el, { courseId, lessonId, taskId }) {
   fileInput?.addEventListener("change", () => {
     const f = fileInput.files[0];
     errorEl.textContent = "";
-    if (!f) return (chip.hidden = true);
+    if (!f) return showFileChip(chip, fileInput, "");
     if (!ACCEPT[f.type]) errorEl.textContent = "نوع الملف غير مدعوم. ارفع PDF أو Word أو صورة أو نصاً.";
     else if (f.size > MAX_MB * 1024 * 1024) errorEl.textContent = `حجم الملف أكبر من ${ar(MAX_MB)} ميغابايت.`;
-    chip.hidden = false;
-    chip.textContent = `${ACCEPT[f.type] || "ملف"} · ${f.name} · ${ar(Math.max(1, Math.round(f.size / 1024)))} ك.ب`;
+    showFileChip(chip, fileInput, `${ACCEPT[f.type] || "ملف"} · ${f.name} · ${ar(Math.max(1, Math.round(f.size / 1024)))} ك.ب`);
   });
 
   // يرفع الملف إلى مجلد المتدرب ويعيد مساره (لا يُرسل الملف نفسه إلى الدالة)
