@@ -3,6 +3,7 @@ import { newContentBanner, newRequired } from "../new-content.js";
 import { rulesSummaryHtml } from "../training-rules.js";
 import { loadPublicSettings } from "../store.js";
 import { lastLesson } from "../last-place.js";
+import { loadWaiting, skillGaps } from "../skill-gaps.js";
 import { XP, activeStreak, xpBreakdown, courseCompletion, dueReviews, levelProgress, mastery, recommendNext, xpForAnswer } from "../engine.js";
 import { loadCourses, loadLeaderboard, loadSettings, skillLabels, skillStatuses, state } from "../store.js";
 import { ar, esc, progressBar, spinner } from "../ui.js";
@@ -24,6 +25,8 @@ export async function render(el) {
   const lvl = levelProgress(p.xp);
   const due = dueReviews(p.review, Date.now()).length;
   const rec = recommendNext(courses, p, state.viewAs ? null : lastLesson(state.user.uid));
+  // بعد إتمام الدروس: المهام أولاً، ثم الفيديوهات الباقية (إن اشترطها المدرّب)، والاختبار البعدي آخر شيء
+  const after = rec ? null : nextAfterLessons(courses, p, settings, await loadWaiting());
   const passedSkills = visible.filter((c) => p.postTests?.[c.id]?.passed).length;
   const streak = activeStreak(p);
   const skills = Object.entries(p.skills)
@@ -92,8 +95,18 @@ export async function render(el) {
                   <a class="btn primary" href="#/lesson/${esc(rec.course.id)}/${esc(rec.lesson.id)}">افتح الدرس</a>
                 </div>
               </div>`
+            : after
+              ? `<div class="rec">
+                  <span class="rec-icon" aria-hidden="true">${esc(after.course.icon || "📘")}</span>
+                  <div>
+                    <p class="muted">${esc(after.course.title)}</p>
+                    <h3>${esc(after.title)}</h3>
+                    <p>${after.why}</p>
+                    ${after.href ? `<a class="btn primary" href="${after.href}">${after.cta}</a>` : ""}
+                  </div>
+                </div>`
             : courses.length
-              ? `<p>أتممت دروس المهارات المتاحة 🎉 اجتز <a href="#/courses">الاختبار البعدي</a> لتنتقل إلى المهارة التالية.</p>`
+              ? `<p>أنجزت كل ما في المهارات المتاحة لك 🎉 ${statuses && [...statuses.values()].some((x) => x.status === "locked") ? "تُفتح المهارة التالية حين تكتمل شروطها." : "أحسنت!"}</p>`
               : `<p class="muted">لا توجد مهارات بعد. ${state.isAdmin ? 'أنشئ دورة من <a href="#/admin">صفحة الإدارة</a>.' : "سيضيفها المشرف قريباً."}</p>`
         }
       </section>
@@ -149,4 +162,37 @@ export async function render(el) {
       const box = el.querySelector("#leaderboard");
       if (box) box.innerHTML = `<p class="muted">تعذّر تحميل لوحة الصدارة.</p>`;
     });
+}
+
+/** الخطوة التالية بعد إتمام دروس المهارات المفتوحة: أول مهمة باقية، ثم الفيديوهات، ثم الاختبار البعدي، ثم انتظار التصحيح. */
+function nextAfterLessons(courses, p, settings, waiting) {
+  const ordered = [...courses].sort((a, b) => (a.order ?? 0) - (b.order ?? 0));
+  let waitOnly = null;
+  for (const course of ordered) {
+    const g = skillGaps(course, p, settings, waiting);
+    const task = g.tasks.find((x) => x.state !== "wait");
+    if (task)
+      return {
+        course, title: `مهمة: ${task.t.title}`, cta: task.state === "retry" ? "أعد المهمة" : "افتح المهمة",
+        href: `#/task/${esc(course.id)}/${esc(task.l.id)}/${esc(task.t.id)}`,
+        why: task.state === "retry" ? "لم تجتز هذه المهمة بعد؛ أعدها قبل الاختبار البعدي." : "أتممت الدروس؛ أنجز مهام المهارة قبل الاختبار البعدي.",
+      };
+    if (g.videos.length) {
+      const v = g.videos[0];
+      return {
+        course, title: `فيديو: ${v.title}`, cta: "شاهد الفيديو",
+        href: v.where === "skill" ? `#/course/${esc(course.id)}` : `#/lesson/${esc(course.id)}/${esc(v.where)}`,
+        why: `أكمل مشاهدة فيديوهات المهارة (بقي ${ar(g.videos.length)}).`,
+      };
+    }
+    if (g.testMissing && !g.tasks.length)
+      return { course, title: "الاختبار البعدي", cta: "ابدأ الاختبار", href: `#/posttest/${esc(course.id)}`, why: "أنجزت الدروس والمهام 🎉 بقي الاختبار البعدي، وهو آخر خطوة في المهارة." };
+    if (g.tasks.length && !waitOnly) waitOnly = { course, g };
+  }
+  if (waitOnly)
+    return {
+      course: waitOnly.course, title: "مهامك بانتظار التصحيح", cta: "📌 مهامي", href: "#/tasks",
+      why: `${ar(waitOnly.g.tasks.length)} من مهامك تنتظر التصحيح. بعد صدور درجاتها يأتي دور الاختبار البعدي.`,
+    };
+  return null;
 }
