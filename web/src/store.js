@@ -41,7 +41,11 @@ let baseXp = 0;
 
 export async function loadProgress(user) {
   const ref = doc(db, "users", user.uid);
-  const snap = await getDoc(ref);
+  const tag = (step) => (e) => {
+    if (e && typeof e === "object") e.message = `[${step} ${user.uid.slice(0, 6)} ${user.providerData?.[0]?.providerId || ""}] ${e.message || ""}`;
+    throw e;
+  };
+  const snap = await getDoc(ref).catch(tag("read"));
   const email = (user.email || "").toLowerCase();
   if (snap.exists()) {
     // حساب أوقفه المشرف أو حذفه
@@ -60,7 +64,7 @@ export async function loadProgress(user) {
     state.progress = emptyProgress(state.pendingName || user.displayName || user.email?.split("@")[0] || "متدرب");
     state.pendingName = null; // الاسم المكتوب عند التسجيل يخص هذا الحساب وحده
     state.progress.email = email;
-    await setDoc(ref, { ...state.progress, createdAt: serverTimestamp(), updatedAt: serverTimestamp() });
+    await setDoc(ref, { ...state.progress, createdAt: serverTimestamp(), updatedAt: serverTimestamp() }).catch(tag("create"));
     baseXp = state.progress.xp;
   }
   // إصلاح نقاط ضاعت سابقاً: لا تقل النقاط عن الحد الأدنى لما أنجزه المتعلم فعلاً
