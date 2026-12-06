@@ -5,6 +5,7 @@
 // تُنتج النسخ بالأمر: bash content/tools/make-lite-media.sh
 import { esc } from "./ui.js";
 import { loadSettings, state } from "./store.js";
+import { NO_HD, rootPath } from "./base.js";
 
 /** هل يسمح المدرّب بتنزيل الفيديوهات؟ (لوحة التحكم ← مشاهدة الفيديوهات). غير معروف بعد = مخفي حتى تُقرأ الإعدادات. */
 export const downloadAllowed = () => Boolean(state.settings) && state.settings.allowDownload !== false;
@@ -25,6 +26,8 @@ export const MODES = {
   lite: { label: "خفيفة", icon: "⚡", hint: "أصغر بنحو ٨ مرات: لضعف الإنترنت" },
   audio: { label: "صوت فقط", icon: "🎧", hint: "أصغر بنحو ٣٠ مرة: تسمع الشرح دون صورة" },
 };
+// النسخة الاحتياطية (GitHub Pages) بلا الفيديوهات الأصلية: الخفيفة والصوت فقط
+if (NO_HD) delete MODES.hd;
 
 
 export function getMode() {
@@ -40,7 +43,7 @@ export function getMode() {
 
 /** هل للرابط نسخ خفيفة؟ (ملفات فيديو المنصة نفسها فقط) */
 export const hasLite = (url) => {
-  const path = String(url || "").replace(/^https?:\/\/[^/]+/, "").split(/[?#]/)[0];
+  const path = rootPath(String(url || "").replace(/^https?:\/\/[^/]+/, "").split(/[?#]/)[0]);
   return path.startsWith("/media/") && path.endsWith(".mp4") && !path.endsWith(".lite.mp4");
 };
 

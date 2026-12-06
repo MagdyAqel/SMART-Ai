@@ -1,3 +1,4 @@
+import { rootPath } from "./base.js";
 // إكمال مشاهدة الفيديوهات: شرط اختياري يضعه المدرّب لتسليم المهام أو لفتح المهارة التالية،
 // ومعيار اختياري في درجة المهمة. المشاهدة تُقاس من users/{uid}.videos (video-stats.js):
 // الثواني التي شوهدت فعلاً من كل فيديو (القفز لا يُحسب) مقسومة على مدته.
@@ -6,7 +7,7 @@
 /** مفتاح ثابت لكل فيديو من مساره: /media/skill-01/intro-video.mp4 → skill-01_intro-video */
 export const videoKey = (url) => {
   try {
-    const path = new URL(url, location.href).pathname;
+    const path = rootPath(new URL(url, location.href).pathname);
     if (!path.startsWith("/media/")) return null;
     return path.slice(7).replace(/\.\w+$/, "").replace(/\.(lite|audio)$/, "").replace(/[^A-Za-z0-9_-]/g, "_");
   } catch {

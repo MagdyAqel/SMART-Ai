@@ -44,6 +44,7 @@ import * as certificate from "./views/certificate.js";
 import * as updatesView from "./views/updates.js";
 import * as rulesView from "./views/rules.js";
 import { loadUpdates, showUpdatesOnce, unreadCount } from "./updates.js";
+import { sitePath } from "./base.js";
 
 const routes = [
   { re: /^\/$/, view: dashboard, nav: "home" },
@@ -102,7 +103,7 @@ window.addEventListener("courses-changed", () => {
 function shell() {
   root.innerHTML = `
     <header class="topbar">
-      <a class="brand" href="#/"><img class="brand-logo" src="/brand/logo.png" alt="" width="40" height="31" /> منصة التدريب الذكي</a>
+      <a class="brand" href="#/"><img class="brand-logo" src="${sitePath("/brand/logo.png")}" alt="" width="40" height="31" /> منصة التدريب الذكي</a>
       <div class="user">
         <a class="btn ghost small" href="#/profile" title="ملفي الشخصي: تعديل الاسم">👤 <span class="user-name">${esc(state.progress?.name || "")}</span></a>
         <a class="btn ghost small" href="#/themes" title="قالب العرض">🎨 القالب</a>
@@ -193,7 +194,7 @@ startMediaResume();
 startUpdateCheck();
 
 // تطبيق قابل للتثبيت: عامل الخدمة يحفظ الواجهة والصور على الجهاز (في النسخة المنشورة فقط)
-if ("serviceWorker" in navigator && import.meta.env.PROD) {
+if ("serviceWorker" in navigator && import.meta.env.PROD && import.meta.env.BASE_URL === "/") {
   window.addEventListener("load", () => navigator.serviceWorker.register("/sw.js").catch(() => {}));
 }
 

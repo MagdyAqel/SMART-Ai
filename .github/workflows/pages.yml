@@ -1,0 +1,56 @@
+# نسخة احتياطية مجانية من المنصة على GitHub Pages: https://magdyaqel.github.io/SMART-Ai/
+# تستخدم قاعدة البيانات والحسابات نفسها (Firebase)، وتعرض الفيديوهات بالجودة الخفيفة والصوت فقط
+# (حدّ موقع GitHub Pages ١ غيغابايت، والفيديوهات الأصلية وحدها نحو ١ غيغابايت).
+# التفعيل لمرة واحدة: Settings ← Pages ← Source: GitHub Actions
+name: النسخة الاحتياطية (GitHub Pages)
+
+on:
+  push:
+    branches: [claude/upbeat-ramanujan-weryd0]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  pages: write
+  id-token: write
+
+concurrency:
+  group: pages
+  cancel-in-progress: true
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - name: تثبيت الحزم
+        run: npm ci --prefix web
+      - name: بناء النسخة
+        working-directory: web
+        env:
+          VITE_NO_HD: "true"
+        run: npx vite build --base=/SMART-Ai/
+      - name: حذف الفيديوهات الأصلية وتصحيح ملف التطبيق
+        working-directory: web/dist
+        run: |
+          find media -name '*.mp4' ! -name '*.lite.mp4' -delete
+          rm -f sw.js
+          sed -i 's#"/icons/#"/SMART-Ai/icons/#g; s#"start_url": "/"#"start_url": "/SMART-Ai/"#; s#"scope": "/"#"scope": "/SMART-Ai/"#' manifest.webmanifest
+          touch .nojekyll
+          du -sh .
+      - uses: actions/configure-pages@v5
+      - uses: actions/upload-pages-artifact@v3
+        with:
+          path: web/dist
+  deploy:
+    needs: build
+    runs-on: ubuntu-latest
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - id: deployment
+        uses: actions/deploy-pages@v4

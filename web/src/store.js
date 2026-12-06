@@ -18,6 +18,7 @@ import {
 } from "firebase/firestore";
 import { FREE_PLAN, db } from "./firebase.js";
 import { emptyProgress, xpFloor } from "./engine.js";
+import { withSitePaths } from "./base.js";
 
 export const state = {
   user: null, // مستخدم Firebase Auth
@@ -155,7 +156,7 @@ export function logAttempt(attempt) {
 }
 
 const coursesQuery = () => query(collection(db, "courses"), orderBy("order"));
-const toCourses = (snap) => snap.docs.map((d) => ({ ...d.data(), id: d.id }));
+const toCourses = (snap) => withSitePaths(snap.docs.map((d) => ({ ...d.data(), id: d.id })));
 let refreshing = null;
 /** يحدّث المهارات من الخادم في الخلفية، ويُعلم الواجهة إن تغيّرت. */
 function refreshCourses() {

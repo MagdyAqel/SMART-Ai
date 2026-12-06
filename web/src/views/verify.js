@@ -2,6 +2,7 @@
 import { doc, getDoc } from "firebase/firestore";
 import { db } from "../firebase.js";
 import { esc } from "../ui.js";
+import { sitePath } from "../base.js";
 
 const ar = (n) => Number(n).toLocaleString("ar-EG");
 
@@ -15,7 +16,7 @@ export async function render(root, code) {
   } catch {
     c = undefined;
   }
-  const head = `<img class="verify-logo" src="/brand/logo.png" alt="شعار منصة التدريب الذكي" /><p class="verify-org">منصة التدريب الذكي</p>`;
+  const head = `<img class="verify-logo" src="${sitePath("/brand/logo.png")}" alt="شعار منصة التدريب الذكي" /><p class="verify-org">منصة التدريب الذكي</p>`;
   const back = `<p class="muted small"><a href="/">← الذهاب إلى المنصة</a></p>`;
   const card = root.querySelector(".verify-card");
   if (c === undefined) {

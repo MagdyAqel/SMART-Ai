@@ -7,6 +7,7 @@ import { doc, getDoc } from "firebase/firestore";
 import { db } from "../firebase.js";
 import { certCode, verifyUrl } from "../cert-issue.js";
 import { celebrateOnce } from "../celebrate.js";
+import { sitePath } from "../base.js";
 
 const ar = (n) => Number(n).toLocaleString("ar-EG");
 
@@ -88,7 +89,7 @@ export async function render(el) {
     </div>
     <article class="certificate" aria-label="شهادة الإنجاز">
       <div class="cert-frame">
-        <div class="cert-head"><img class="cert-logo" src="/cert/logo.png" alt="شعار منصة التدريب الذكي" /><p class="cert-org">منصة التدريب الذكي</p></div>
+        <div class="cert-head"><img class="cert-logo" src="${sitePath("/cert/logo.png")}" alt="شعار منصة التدريب الذكي" /><p class="cert-org">منصة التدريب الذكي</p></div>
         <h2 class="cert-title">شهادة إنجاز</h2>
         <p class="cert-line">تشهد منصة التدريب الذكي بإتمام</p>
         <p class="cert-name">${esc(p.name || "")}</p>
@@ -102,7 +103,7 @@ export async function render(el) {
         <div class="cert-foot">
           <div><span class="muted">تاريخ الإنجاز</span><b>${date}</b></div>
           <div class="cert-sign"><span class="muted">مدرّب البرنامج</span>
-            <img class="cert-signature" src="/cert/signature.png" alt="توقيع أ.د. مجدي سعيد عقل" />
+            <img class="cert-signature" src="${sitePath("/cert/signature.png")}" alt="توقيع أ.د. مجدي سعيد عقل" />
             <b>أ.د. مجدي سعيد عقل</b></div>
           <div class="cert-verify"><img class="cert-qr" alt="رمز التحقق من الشهادة" src="${qr}" /><span class="muted">رقم الشهادة</span><b dir="ltr">${esc(code)}</b>
             <span class="cert-url" dir="ltr">${esc(verifyUrl(code).replace(/^https?:\/\//, ""))}</span></div>

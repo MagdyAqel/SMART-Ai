@@ -10,6 +10,7 @@ import {
 import { FREE_PLAN, auth } from "../firebase.js";
 import { loadPublicSettings, state } from "../store.js";
 import { errorMessage, toast } from "../ui.js";
+import { sitePath } from "../base.js";
 
 export async function render(root) {
   let mode = "signin";
@@ -18,7 +19,7 @@ export async function render(root) {
   root.innerHTML = `
   <main class="auth">
     <section class="auth-hero">
-      <img class="auth-logo" src="/brand/logo.png" alt="شعار منصة التدريب الذكي" width="640" height="491" />
+      <img class="auth-logo" src="${sitePath("/brand/logo.png")}" alt="شعار منصة التدريب الذكي" width="640" height="491" />
       <h1>منصة التدريب الذكي</h1>
       <p>برنامج تدريبي لتوظيف الذكاء الاصطناعي في التعليم: مهارات متدرّجة بفيديو وإنفوجرافيك وأمثلة واقعية، ومهام تطبيقية تُصحَّح آلياً، وشهادة إنجاز في الختام.</p>
       ${tourVideoHtml({ open: true })}
