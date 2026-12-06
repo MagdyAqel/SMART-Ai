@@ -1,7 +1,7 @@
 import { XP } from "../engine.js";
 // الاختبار البعدي: يُصحَّح في الخادم، ويفتح المهارة التالية عند الاجتياز.
 import { FREE_PLAN, auth, callSubmitPostTest } from "../firebase.js";
-import { loadCourses, loadPublicSettings, loadSettings, loadSkillKeys, missingTasks, missingVideos, saveProgress, serverAwardedXp, skillPassScore, skillStatuses, state } from "../store.js";
+import { POINTS, loadCourses, loadPublicSettings, loadSettings, loadSkillKeys, missingTasks, missingVideos, saveProgress, serverAwardedXp, skillPassScore, skillStatuses, state } from "../store.js";
 import { ar, errorMessage, esc, go, spinner, toast } from "../ui.js";
 import { blockedInViewAs } from "../viewas.js";
 import { gapsHtml, loadWaiting, skillGaps } from "../skill-gaps.js";
@@ -182,7 +182,7 @@ function showResult(el, skill, skills, r) {
   const ordered = skills.filter((s) => !s.comingSoon).sort((a, b) => a.order - b.order);
   const next = ordered[ordered.indexOf(skill) + 1];
   const wrong = r.results.filter((x) => !x.correct).length;
-  if (r.firstPass) toast(`مبارك! اجتزت المهارة +${ar(POSTTEST_XP)} نقطة`, "success");
+  if (r.firstPass) toast(`مبارك! اجتزت المهارة +${ar(POINTS.postTest)} نقطة`, "success");
   const box = el.querySelector("#pt-result");
   const blockedNext =
     state.settings?.sequential !== false && Boolean(missingTasks(skill, state.progress, state.settings) || missingVideos(skill, state.progress, state.settings));

@@ -4,7 +4,7 @@ import { onAuthStateChanged, signOut } from "firebase/auth";
 import { FREE_PLAN, auth, db, isConfigured } from "./firebase.js";
 import { collection, getDocs, query, where } from "firebase/firestore";
 import { dueReviews } from "./engine.js";
-import { gradingPolicy, loadCourses, loadProgress, loadPublicSettings, loadSettings, startProgressSync, state, stopProgressSync } from "./store.js";
+import { gradingPolicy, loadCourses, loadProgress, loadPublicSettings, loadSettings, startProgressSync, state, stopProgressSync, syncLeaderboard } from "./store.js";
 import { startActivity, stopActivity } from "./activity.js";
 import { startAutoGrader, stopAutoGrader } from "./grading.js";
 import { errorMessage, esc, go, toast } from "./ui.js";
@@ -254,7 +254,12 @@ if (!isConfigured) {
       // إشعار «محتوى جديد مطلوب» مرة واحدة لكل دفعة، لمن أنهى المهارات السابقة
       if (!state.isAdmin)
         Promise.all([loadCourses(), loadSettings()])
-          .then(([skills, settings]) => state.user?.uid === user.uid && showNewContentOnce(user.uid, newRequired(skills, state.progress, settings)))
+          .then(([skills, settings]) => {
+            if (state.user?.uid !== user.uid) return;
+            // صف لوحة الصدارة بالنظام الموحّد (نقاط الإنجاز والمستوى من ١٠)
+            syncLeaderboard();
+            showNewContentOnce(user.uid, newRequired(skills, state.progress, settings));
+          })
           .catch(() => {})
           // ثم «ما الجديد»: الجرس بعدد التحديثات، ونافذتها إن لم تظهر نافذة المحتوى المطلوب
           .then(() => loadUpdates())

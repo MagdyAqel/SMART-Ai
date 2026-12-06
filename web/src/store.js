@@ -17,7 +17,7 @@ import {
   setDoc,
 } from "firebase/firestore";
 import { FREE_PLAN, db } from "./firebase.js";
-import { emptyProgress, levelProgress, xpFloor } from "./engine.js";
+import { emptyProgress, xpFloor } from "./engine.js";
 
 export const state = {
   user: null, // مستخدم Firebase Auth
@@ -87,7 +87,10 @@ export function startProgressSync(uid) {
       const changed = d.xp !== state.progress.xp || JSON.stringify(d.tasks || {}) !== JSON.stringify(state.progress.tasks || {});
       baseXp = d.xp || 0;
       state.progress = { ...state.progress, xp: d.xp || 0, tasks: d.tasks || {}, postTests: d.postTests || state.progress.postTests || {} };
-      if (changed) window.dispatchEvent(new Event("progress-changed"));
+      if (changed) {
+        window.dispatchEvent(new Event("progress-changed"));
+        syncLeaderboard();
+      }
       // الخادم قد يمنح نقاطاً بقيم قديمة (المصحّح في Apps Script): نكمّلها إلى الحد المستحق
       const floor = xpFloor(state.progress);
       if (state.progress.xp < floor) saveProgress({ ...state.progress, xp: floor });
@@ -136,12 +139,7 @@ export function saveProgress(progress) {
     .then(() =>
       Promise.all([
         setDoc(doc(db, "users", uid), { ...data, updatedAt: serverTimestamp() }, { merge: true }),
-        setDoc(doc(db, "leaderboard", uid), {
-          name: String(progress.name || "متدرب").slice(0, 60),
-          xp: progress.xp,
-          level: levelProgress(progress.xp).level,
-          updatedAt: serverTimestamp(),
-        }),
+        syncLeaderboard(progress),
       ]),
     )
     .catch((err) => console.error("تعذّر حفظ التقدّم", err));
@@ -210,8 +208,12 @@ export async function loadMyQuizzes() {
 }
 
 export async function loadLeaderboard() {
-  const snap = await getDocs(query(collection(db, "leaderboard"), orderBy("xp", "desc"), limit(10)));
-  return snap.docs.map((d) => ({ ...d.data(), uid: d.id }));
+  // صفوف النظام القديم (قبل توحيد المستويات) لا تُعرض حتى يدخل أصحابها فتتحدّث
+  const snap = await getDocs(query(collection(db, "leaderboard"), orderBy("xp", "desc"), limit(300)));
+  return snap.docs
+    .map((d) => ({ ...d.data(), uid: d.id }))
+    .filter((r) => (r.updatedAt?.toMillis?.() || 0) >= LEVELS_SINCE && r.level <= LEVELS)
+    .slice(0, 10);
 }
 
 /**
@@ -246,6 +248,50 @@ export const taskKey = (courseId, lessonId, taskId) => `${courseId}__${lessonId}
 export const taskHidden = (settings, key) => (settings?.hiddenTasks || []).includes(key);
 export const lessonTasks = (settings, courseId, lesson) =>
   (lesson?.tasks || []).filter((t) => !taskHidden(settings, taskKey(courseId, lesson.id, t.id)));
+
+// ---------- المستوى الموحّد: نسبة إنجاز البرنامج (ديسمبر 2026) ----------
+// نقاط الإنجاز فقط: درس مكتمل ١٠ · مهمة ناجحة ٢٠ · اختبار بعدي ناجح ٥٠. أسئلة التدريب لا تمنح نقاطاً
+// (تكرارها كان يرفع المستوى بلا إنجاز). المستوى من ١ إلى ١٠: كل ١٠٪ من البرنامج مستوى، و١٠٠٪ = أتممت البرنامج.
+export const POINTS = { lesson: 10, task: 20, postTest: 50 };
+export const LEVELS = 10;
+/** تاريخ بدء النظام الجديد: صفوف لوحة الصدارة الأقدم منه بنقاط النظام القديم فلا تُعرض حتى تتحدّث. */
+export const LEVELS_SINCE = Date.parse("2026-12-06T00:00:00Z");
+
+export function programProgress(courses, p, settings) {
+  const live = (courses || []).filter((c) => !c.comingSoon);
+  const part = () => ({ done: 0, total: 0 });
+  const lessons = part(), tasks = part(), tests = part();
+  for (const c of live) {
+    for (const l of c.lessons || []) {
+      lessons.total++;
+      if (p?.completed?.[`${c.id}__${l.id}`]) lessons.done++;
+      for (const t of lessonTasks(settings, c.id, l)) {
+        tasks.total++;
+        if (p?.tasks?.[taskKey(c.id, l.id, t.id)]?.passed) tasks.done++;
+      }
+    }
+    if (c.postTest?.questions?.length) {
+      tests.total++;
+      if (p?.postTests?.[c.id]?.passed) tests.done++;
+    }
+  }
+  const points = lessons.done * POINTS.lesson + tasks.done * POINTS.task + tests.done * POINTS.postTest;
+  const max = lessons.total * POINTS.lesson + tasks.total * POINTS.task + tests.total * POINTS.postTest;
+  const pct = max ? Math.min(100, Math.floor((points / max) * 100)) : 0;
+  const level = pct >= 100 ? LEVELS : Math.min(LEVELS, Math.floor(pct / 10) + 1);
+  const nextPct = level >= LEVELS ? 100 : level * 10;
+  const toNext = Math.max(0, Math.ceil((nextPct / 100) * max) - points);
+  return { points, max, pct, level, nextPct, toNext, done: pct >= 100, lessons, tasks, tests };
+}
+
+/** سطر المتعلم في لوحة الصدارة بنقاط الإنجاز ومستواه (يُستدعى بعد تحميل المهارات والإعدادات). */
+export function syncLeaderboard(progress = state.progress) {
+  if (!progress || state.viewAs || !state.user || !state.courses || !state.settings) return Promise.resolve();
+  const pp = programProgress(state.courses, progress, state.settings);
+  return setDoc(doc(db, "leaderboard", state.user.uid), {
+    name: String(progress.name || "متدرب").slice(0, 60), xp: pp.points, level: pp.level, updatedAt: serverTimestamp(),
+  }).catch(() => {});
+}
 
 // ---------- المهارات والانتقال بينها ----------
 

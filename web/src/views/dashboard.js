@@ -4,8 +4,8 @@ import { rulesSummaryHtml } from "../training-rules.js";
 import { loadPublicSettings } from "../store.js";
 import { lastLesson } from "../last-place.js";
 import { loadWaiting, skillGaps } from "../skill-gaps.js";
-import { XP, activeStreak, xpBreakdown, courseCompletion, dueReviews, levelProgress, mastery, recommendNext, xpForAnswer } from "../engine.js";
-import { loadCourses, loadLeaderboard, loadSettings, skillLabels, skillStatuses, state } from "../store.js";
+import { activeStreak, courseCompletion, dueReviews, mastery, recommendNext } from "../engine.js";
+import { LEVELS, POINTS, loadCourses, loadLeaderboard, loadSettings, programProgress, skillLabels, skillStatuses, state } from "../store.js";
 import { ar, esc, progressBar, spinner } from "../ui.js";
 
 const REASON = {
@@ -22,7 +22,7 @@ export async function render(el) {
   const courses = allSkills.filter((c) => ["open", "passed"].includes(statuses.get(c.id)?.status));
   const visible = allSkills.filter((c) => !c.comingSoon);
   const p = state.progress;
-  const lvl = levelProgress(p.xp);
+  const lvl = programProgress(allSkills, p, settings);
   const due = dueReviews(p.review, Date.now()).length;
   const rec = recommendNext(courses, p, state.viewAs ? null : lastLesson(state.user.uid));
   // بعد إتمام الدروس: المهام أولاً، ثم الفيديوهات الباقية (إن اشترطها المدرّب)، والاختبار البعدي آخر شيء
@@ -40,14 +40,21 @@ export async function render(el) {
     ${state.isAdmin && !state.viewAs ? "" : newContentBanner(newRequired(allSkills, p, settings))}
     ${tourVideoHtml()}
     ${state.isAdmin && !state.viewAs ? "" : rulesSummaryHtml(settings, await loadPublicSettings())}
+    <section class="card program-bar" aria-label="تقدّمك في البرنامج">
+      <div class="row between wrap"><b>📈 تقدّمك في البرنامج</b><span><b class="big">${ar(lvl.pct)}٪</b> · ${lvl.done ? "🎓 أتممت البرنامج" : `المستوى ${ar(lvl.level)} من ${ar(LEVELS)}`}</span></div>
+      <div class="level-track" role="progressbar" aria-valuemin="0" aria-valuemax="100" aria-valuenow="${lvl.pct}" aria-label="نسبة إنجاز البرنامج">
+        <i style="width:${lvl.pct}%"></i>${Array.from({ length: LEVELS - 1 }, (_, k) => `<span class="tick" style="inset-inline-start:${(k + 1) * 10}%"></span>`).join("")}
+      </div>
+      <p class="muted small">${ar(lvl.lessons.done)}/${ar(lvl.lessons.total)} دروس · ${ar(lvl.tasks.done)}/${ar(lvl.tasks.total)} مهام ناجحة · ${ar(lvl.tests.done)}/${ar(lvl.tests.total)} اختبارات بعدية${
+        lvl.done ? "" : ` · المستوى التالي عند ${ar(lvl.nextPct)}٪`
+      }</p>
+    </section>
     <section class="stats" aria-label="إحصاءاتك">
       <div class="stat">
         <span class="stat-label">المستوى</span>
-        <span class="stat-value">${ar(lvl.level)}</span>
-        ${progressBar(lvl.pct, "التقدّم نحو المستوى التالي")}
-        <span class="stat-note">${ar(p.xp)} / ${ar(lvl.next)} نقطة</span>
-        <span class="stat-note">باقٍ <b>${ar(Math.max(0, lvl.next - (p.xp || 0)))}</b> نقطة للمستوى ${ar(lvl.level + 1)}</span>
-        <button type="button" class="stat-note xp-link">من أين جاءت نقاطك؟ ↓</button>
+        <span class="stat-value">${lvl.done ? "🎓" : ar(lvl.level)} <small class="muted">/ ${ar(LEVELS)}</small></span>
+        <span class="stat-note">${lvl.done ? "أتممت البرنامج كاملاً" : `باقٍ <b>${ar(lvl.toNext)}</b> نقطة للمستوى ${ar(lvl.level + 1)}`}</span>
+        <button type="button" class="stat-note xp-link">كيف يُحسب؟ ↓</button>
       </div>
       <div class="stat">
         <span class="stat-label">سلسلة الأيام</span>
@@ -65,20 +72,23 @@ export async function render(el) {
         <span class="stat-note">${due ? "ابدأ المراجعة الآن ←" : "تظهر هنا أسئلة أخطأت فيها حين يحين موعد مراجعتها"}</span>
       </a>
     </section>
-        <section class="card xp-card" id="xp-card"><h2>⭐ نقاطك ومستواك</h2>
-          <table class="xp-table"><tbody>${xpBreakdown(p)
-            .map(
-              (r) => `<tr><td>${r.icon} ${r.label}</td><td class="nowrap">${
-                r.each ? `${ar(r.count)} × ${ar(r.each)}` : `${ar(r.count)} إجابة (${ar(r.correct)} صحيحة)`
-              }</td><td class="nowrap"><b>${ar(r.xp)}</b></td></tr>`,
-            )
-            .join("")}<tr class="xp-total"><td>المجموع</td><td></td><td class="nowrap"><b>${ar(p.xp || 0)}</b></td></tr></tbody></table>
+        <section class="card xp-card" id="xp-card"><h2>⭐ كيف يُحسب مستواك؟</h2>
+          <p>المستوى يقيس <b>ما أنجزته من البرنامج</b>، وهو موحّد للجميع: ${ar(LEVELS)} مستويات، كل ١٠٪ من البرنامج مستوى، ومن يُنجز كل شيء يصل إلى ١٠٠٪ ويُتمّ البرنامج.</p>
+          <table class="xp-table"><tbody>
+            ${[
+              ["📖", "دروس مكتملة", lvl.lessons, POINTS.lesson],
+              ["📝", "مهام ناجحة (٧٠ فأكثر)", lvl.tasks, POINTS.task],
+              ["🎯", "اختبارات بعدية ناجحة", lvl.tests, POINTS.postTest],
+            ]
+              .map(([i, label, x, each]) => `<tr><td>${i} ${label}</td><td class="nowrap">${ar(x.done)} من ${ar(x.total)} × ${ar(each)}</td><td class="nowrap"><b>${ar(x.done * each)}</b></td></tr>`)
+              .join("")}
+            <tr class="xp-total"><td>المجموع</td><td class="nowrap">من ${ar(lvl.max)}</td><td class="nowrap"><b>${ar(lvl.points)}</b></td></tr>
+          </tbody></table>
           <ul>
-            <li>المهمة الناجحة <b>${ar(XP.task)}</b> نقطة مرة واحدة (أول نجاح فقط)، والاختبار البعدي الناجح <b>${ar(XP.postTest)}</b>، والدرس المكتمل <b>${ar(XP.lesson)}</b>.</li>
-            <li>كل إجابة صحيحة في أسئلة الدروس والاختبارات التكيفية و«المراجعة»: <b>${ar(xpForAnswer(1, true))}–${ar(xpForAnswer(3, true))}</b> حسب صعوبة السؤال، والخاطئة نقطة واحدة. وتتكرر مع كل جولة.</li>
-            <li>كل مستوى يحتاج نقاطاً أكثر مما قبله: المستوى ${ar(lvl.level)} يبدأ عند ${ar(lvl.start)} نقطة، والمستوى ${ar(lvl.level + 1)} عند ${ar(lvl.next)}.</li>
+            <li>نسبتك = نقاطك ÷ نقاط البرنامج كاملاً = <b>${ar(lvl.pct)}٪</b>، فأنت في المستوى ${ar(lvl.level)}.</li>
+            <li>أسئلة التدريب والمراجعة لا تمنح نقاطاً، والخطأ فيها لا يُنقص شيئاً: هي لتتعلّم وتتقن، وأثرها يظهر في «إتقان المهارات».</li>
+            <li>إذا أُضيف محتوى جديد إلى البرنامج تُحسب النسبة من المحتوى كله، فأكمل الجديد لتعود نسبتك كاملة.</li>
           </ul>
-          <p class="muted small">المستوى يقيس مقدار نشاطك وتدرّبك، لا درجاتك. جودة أدائك تظهر في درجات المهام والاختبارات وفي «أدائي» والشهادة.</p>
         </section>
 
     <div class="grid-2">
@@ -153,7 +163,7 @@ export async function render(el) {
             .map(
               (r, i) => `<li class="${r.uid === (state.viewAs?.uid || state.user.uid) ? "me" : ""}"><span class="rank">${ar(i + 1)}</span><span>${esc(
                 r.name,
-              )}</span><span class="muted">مستوى ${ar(r.level)}</span><b>${ar(r.xp)}</b></li>`,
+              )}</span><span class="muted">المستوى ${ar(r.level)}</span><b>${ar(r.xp)} نقطة</b></li>`,
             )
             .join("")}</ol>`
         : `<p class="muted">كن أول من يتصدّر!</p>`;

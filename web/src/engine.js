@@ -86,7 +86,8 @@ export function dueReviews(review, now) {
     .map(([key, e]) => ({ key, ...e }));
 }
 
-export const xpForAnswer = (difficulty, correct) => (correct ? 10 + 10 * difficulty : 1);
+// أسئلة التدريب والمراجعة للتعلّم والإتقان، لا للنقاط (المستوى الموحّد من الإنجاز فقط، ديسمبر 2026)
+export const xpForAnswer = () => 0;
 
 /**
  * الحد الأدنى للنقاط الذي يستحقه المتعلم مما هو محفوظ في ملفه: إتمام الدروس، والإجابات

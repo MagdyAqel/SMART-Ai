@@ -1252,3 +1252,11 @@ input[type="search"] { padding: 0.45rem 0.7rem; border: 1px solid var(--border);
 .q-btn.on { background: var(--primary); border-color: var(--primary); color: var(--primary-ink, #fff); font-weight: 700; }
 .q-dl { margin-inline-start: auto; font-weight: 600; white-space: nowrap; }
 .q-tip { flex-basis: 100%; color: var(--bad); }
+
+/* المستوى الموحّد: شريط إنجاز البرنامج بعلامات المستويات العشرة */
+.program-bar { padding: 1rem 1.1rem; }
+.program-bar .big { font-size: 1.35rem; color: var(--primary); }
+.level-track { position: relative; height: 16px; margin: 0.7rem 0 0.4rem; border-radius: 999px; background: var(--border); overflow: hidden; }
+.level-track > i { position: absolute; inset-block: 0; inset-inline-start: 0; border-radius: 999px; background: linear-gradient(90deg, var(--primary), var(--ok)); }
+.level-track .tick { position: absolute; inset-block: 0; width: 2px; background: var(--surface); opacity: 0.8; }
+.program-bar p { margin: 0.2rem 0 0; }

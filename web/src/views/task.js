@@ -2,7 +2,7 @@ import { XP } from "../engine.js";
 import { ref, uploadBytesResumable } from "firebase/storage";
 import { FREE_PLAN, auth, callGradeSubmission, storage } from "../firebase.js";
 import { addDoc, collection, getDocs, query, serverTimestamp, where } from "firebase/firestore";
-import { gradingPolicy, submissionState } from "../store.js";
+import { POINTS, gradingPolicy, submissionState } from "../store.js";
 import { db } from "../firebase.js";
 import { findLesson, lessonTasks, loadCourses, loadPublicSettings, taskHidden, viewUid, loadSettings, resultView, saveProgress, serverAwardedXp, state, taskKey } from "../store.js";
 import { blockedInViewAs } from "../viewas.js";
@@ -581,7 +581,7 @@ export async function render(el, { courseId, lessonId, taskId }) {
       if (data.firstPass) serverAwardedXp(TASK_XP);
       state.progress = { ...state.progress, tasks };
       window.dispatchEvent(new Event("progress-changed"));
-      if (data.firstPass) toast(`أحسنت! اجتزت المهمة +${ar(TASK_XP)} نقطة`, "success");
+      if (data.firstPass) toast(`أحسنت! اجتزت المهمة +${ar(POINTS.task)} نقطة`, "success");
       result.innerHTML = gradeResultHtml(data);
       bindCopy(result, data.improved);
       result.scrollIntoView({ behavior: "smooth", block: "start" });

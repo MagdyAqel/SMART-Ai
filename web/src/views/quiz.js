@@ -1,6 +1,6 @@
 import { applyAnswer, completeLesson, lessonKey, mastery, pickNextQuestion, skillRating } from "../engine.js";
 import { FREE_PLAN } from "../firebase.js";
-import { logAttempt, saveProgress, state } from "../store.js";
+import { POINTS, logAttempt, saveProgress, state } from "../store.js";
 import { ar, esc, go, progressBar } from "../ui.js";
 
 const LESSON_QUIZ_LENGTH = 4;
@@ -194,7 +194,7 @@ function drawQuestion(el, s) {
       ${
         f
           ? `<div class="feedback ${f.correct ? "ok" : "bad"}" role="status">
-              <strong>${f.correct ? `أحسنت! +${ar(f.xp)} نقطة` : "ليست الإجابة الصحيحة"}</strong>
+              <strong>${f.correct ? "أحسنت! إجابة صحيحة" : "ليست الإجابة الصحيحة"}</strong>
               ${q.explanation ? `<p>${esc(q.explanation)}</p>` : ""}
               <p class="muted">إتقانك لهذه المهارة الآن: ${ar(f.masteryAfter)}%${f.correct ? "" : " · أضفنا السؤال إلى مراجعتك"}</p>
             </div>
@@ -220,8 +220,8 @@ function drawSummary(el, s) {
     <section class="card summary">
       <h1>${headline}</h1>
       <div class="score-ring" style="--p:${pct}"><span>${ar(pct)}%</span></div>
-      <p>${ar(score)} إجابات صحيحة من ${ar(total)} · <b>+${ar(s.xp + (s.bonus || 0))} نقطة</b></p>
-      ${s.mode === "lesson" ? `<p>${s.passed ? `✅ اجتزت الدرس${s.bonus ? ` (+${ar(s.bonus)} مكافأة أول إتمام)` : ""}` : "تحتاج 60% لاجتياز الدرس، راجع المحتوى وحاول مجدداً."}</p>` : ""}
+      <p>${ar(score)} إجابات صحيحة من ${ar(total)}</p>
+      ${s.mode === "lesson" ? `<p>${s.passed ? `✅ اجتزت الدرس (+${ar(POINTS.lesson)} نقاط في مستواك)` : "تحتاج 60% لاجتياز الدرس، راجع المحتوى وحاول مجدداً."}</p>` : ""}
       ${skill ? `<p class="muted">إتقان المهارة: ${ar(mastery(skill))}%</p>` : ""}
       ${
         wrong.length
