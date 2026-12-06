@@ -26,10 +26,6 @@ export const MODES = {
   audio: { label: "صوت فقط", icon: "🎧", hint: "أصغر بنحو ٣٠ مرة: تسمع الشرح دون صورة" },
 };
 
-const slowNet = () => {
-  const c = navigator.connection;
-  return Boolean(c && (c.saveData || ["slow-2g", "2g", "3g"].includes(c.effectiveType) || (c.downlink && c.downlink < 1.5)));
-};
 
 export function getMode() {
   try {
@@ -38,7 +34,8 @@ export function getMode() {
   } catch {
     /* لا تخزين */
   }
-  return slowNet() ? "lite" : "hd";
+  // الافتراضي «خفيفة» للجميع: تكفي للشرح، وتوفّر الإنترنت وحصة الاستضافة (يمكن اختيار «عالية» يدوياً)
+  return "lite";
 }
 
 /** هل للرابط نسخ خفيفة؟ (ملفات فيديو المنصة نفسها فقط) */
