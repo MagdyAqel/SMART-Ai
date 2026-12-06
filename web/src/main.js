@@ -239,7 +239,9 @@ if (!isConfigured) {
     } catch (err) {
       root.innerHTML = `<main class="center"><div class="card error narrow">${
         String(err?.code || "").startsWith("app/") ? "" : "تعذّر تحميل حسابك: "
-      }${esc(errorMessage(err))}<p><button class="btn" id="out">خروج</button></p></div></main>`;
+      }${esc(errorMessage(err))}${
+        String(err?.code || "").startsWith("app/") ? "" : `<p class="muted small" dir="ltr" style="word-break:break-all">${esc(`${err?.code || ""} ${err?.message || ""}`.trim().slice(0, 300))}</p>`
+      }<p><button class="btn" id="out">خروج</button></p></div></main>`;
       root.querySelector("#out").addEventListener("click", () => signOut(auth));
       return;
     }
