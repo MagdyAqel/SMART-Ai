@@ -212,13 +212,27 @@ export async function loadMyQuizzes() {
   return snap.docs.map((d) => ({ ...d.data(), id: d.id }));
 }
 
+// لوحة الصدارة: ١٠ صفوف فقط (صفوف النظام القديم يحذفها النشر)، وتُحفظ ١٠ دقائق في الجلسة لتوفير القراءات
+const LB_KEY = "smart-ai:leaderboard";
 export async function loadLeaderboard() {
-  // صفوف النظام القديم (قبل توحيد المستويات) لا تُعرض حتى يدخل أصحابها فتتحدّث
-  const snap = await getDocs(query(collection(db, "leaderboard"), orderBy("xp", "desc"), limit(300)));
-  return snap.docs
+  try {
+    const c = JSON.parse(sessionStorage.getItem(LB_KEY) || "null");
+    if (c && Date.now() - c.at < 10 * 60 * 1000) return c.rows;
+  } catch {
+    /* لا تخزين */
+  }
+  const snap = await getDocs(query(collection(db, "leaderboard"), orderBy("xp", "desc"), limit(12)));
+  const rows = snap.docs
     .map((d) => ({ ...d.data(), uid: d.id }))
     .filter((r) => (r.updatedAt?.toMillis?.() || 0) >= LEVELS_SINCE && r.level <= LEVELS)
-    .slice(0, 10);
+    .slice(0, 10)
+    .map(({ updatedAt, ...r }) => r);
+  try {
+    sessionStorage.setItem(LB_KEY, JSON.stringify({ at: Date.now(), rows }));
+  } catch {
+    /* لا تخزين */
+  }
+  return rows;
 }
 
 /**
@@ -260,7 +274,7 @@ export const lessonTasks = (settings, courseId, lesson) =>
 export const POINTS = { lesson: 10, task: 20, postTest: 50 };
 export const LEVELS = 10;
 /** تاريخ بدء النظام الجديد: صفوف لوحة الصدارة الأقدم منه بنقاط النظام القديم فلا تُعرض حتى تتحدّث. */
-export const LEVELS_SINCE = Date.parse("2026-12-06T00:00:00Z");
+export const LEVELS_SINCE = Date.parse("2026-12-06T10:30:00Z");
 
 export function programProgress(courses, p, settings) {
   const live = (courses || []).filter((c) => !c.comingSoon);

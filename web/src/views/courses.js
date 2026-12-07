@@ -12,7 +12,7 @@ const ICON = { passed: "✓", open: "▶", locked: "🔒", soon: "⏳" };
 
 export async function render(el) {
   el.innerHTML = spinner();
-  const [skills, settings] = await Promise.all([loadCourses(true), loadSettings()]);
+  const [skills, settings] = await Promise.all([loadCourses(), loadSettings()]);
   const statuses = skillStatuses(skills, state.progress, settings, state.isAdmin);
   const ordered = [...skills].sort((a, b) => (a.order ?? 0) - (b.order ?? 0));
   const active = ordered.filter((s) => !s.comingSoon);

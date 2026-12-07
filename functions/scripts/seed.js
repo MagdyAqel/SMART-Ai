@@ -198,6 +198,33 @@ for (const n of notes) {
 }
 await batch.commit();
 
+// لوحة الصدارة: حذف صفوف النظام القديم للنقاط (قبل توحيد المستويات) حتى تكفي قراءة ١٠ صفوف فقط.
+// صف المتعلم يُكتب من جديد بالنظام الموحّد حين يدخل المنصة.
+{
+  const CUTOFF = Date.parse("2026-12-06T10:30:00Z"); // نشر النظام الموحّد
+  let maxPoints = 0;
+  for (const entry of catalog) {
+    const file = new URL(`${entry.id}/skill.json`, CONTENT);
+    if (!existsSync(file)) continue;
+    const s = JSON.parse(readFileSync(file, "utf8"));
+    if (s.comingSoon) continue;
+    for (const l of s.lessons || []) maxPoints += 10 + 20 * (l.tasks || []).length;
+    if (s.postTest?.questions?.length) maxPoints += 50;
+  }
+  const rows = await db.collection("leaderboard").get();
+  const stale = rows.docs.filter((d) => {
+    const r = d.data();
+    const at = r.updatedAt?.toMillis?.() || 0;
+    return at < CUTOFF || !(r.level <= 10) || !(r.xp <= maxPoints);
+  });
+  for (let i = 0; i < stale.length; i += 400) {
+    const b = db.batch();
+    stale.slice(i, i + 400).forEach((d) => b.delete(d.ref));
+    await b.commit();
+  }
+  if (stale.length) console.log(`  لوحة الصدارة: حُذف ${stale.length} صفاً من النظام القديم.`);
+}
+
 const settingsRef = db.doc("settings/platform");
 if (!(await settingsRef.get()).exists) await settingsRef.set({ passScore: 70, sequential: true });
 // --free: الخطة المجانية بلا دوال سحابية (تصحيح الاختبار البعدي في المتصفح)

@@ -118,12 +118,33 @@ let cache = null;
 /** كل التحديثات (المضمَّنة وإعلانات المدرّب)، الأحدث أولاً. */
 export async function loadUpdates(force = false) {
   if (cache && !force) return cache;
-  let posted = [];
-  try {
-    const snap = await getDocs(query(collection(db, "announcements"), orderBy("date", "desc"), limit(30)));
-    posted = snap.docs.map((d) => ({ id: d.id, icon: "📣", ...d.data(), posted: true }));
-  } catch {
-    /* بلا اتصال أو بلا صلاحية: نكتفي بالسجل المضمَّن */
+  let posted = null;
+  // إعلانات المدرّب تُحفظ على الجهاز ثلاث ساعات توفيراً للقراءات (والمشرف يراها محدّثة دائماً)
+  const KEY = "smart-ai:announcements";
+  if (!force && !state.isAdmin) {
+    try {
+      const c = JSON.parse(localStorage.getItem(KEY) || "null");
+      if (c && Date.now() - c.at < 3 * 3600_000) posted = c.list;
+    } catch {
+      /* لا تخزين */
+    }
+  }
+  if (!posted) {
+    posted = [];
+    try {
+      const snap = await getDocs(query(collection(db, "announcements"), orderBy("date", "desc"), limit(20)));
+      posted = snap.docs.map((d) => {
+        const { createdAt, ...rest } = d.data();
+        return { id: d.id, icon: "📣", ...rest, posted: true };
+      });
+      try {
+        localStorage.setItem(KEY, JSON.stringify({ at: Date.now(), list: posted }));
+      } catch {
+        /* لا تخزين */
+      }
+    } catch {
+      /* بلا اتصال أو بلا صلاحية: نكتفي بالسجل المضمَّن */
+    }
   }
   cache = [...posted, ...BUILTIN].sort((a, b) => String(b.date).localeCompare(String(a.date)));
   return cache;

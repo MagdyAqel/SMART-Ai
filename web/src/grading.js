@@ -1,7 +1,7 @@
 import { XP } from "./engine.js";
 // التصحيح الآلي وحفظ النتيجة: يُستخدم في صفحة التصحيح، وفي المصحّح الخلفي الذي يعمل في متصفح المدرّب
 // ما دامت المنصة مفتوحة عنده (الخطة المجانية بلا خادم). النتيجة تُحفظ مباشرة ويراها المتعلم.
-import { collection, collectionGroup, doc, getDoc, getDocs, increment, query, serverTimestamp, updateDoc, where } from "firebase/firestore";
+import { collection, collectionGroup, doc, getDoc, getDocs, increment, limit, query, serverTimestamp, updateDoc, where } from "firebase/firestore";
 import { db } from "./firebase.js";
 import { gradingPolicy, loadCourses, loadSettings, state, submissionState } from "./store.js";
 import { geminiKey, gradeWithGemini, youtubeUrl } from "./gemini-grade.js";
@@ -213,6 +213,19 @@ export async function gradePending(onProgress = () => {}, { retryErrors = false 
   return { done, total: pending.length, error };
 }
 
+/**
+ * فحص رخيص قبل التصحيح: هل يوجد تسليم واحد على الأقل بانتظار التصحيح؟ (قراءة واحدة بدل قراءة كل التسليمات
+ * كل خمس دقائق، توفيراً لحصة القراءات اليومية). إن تعذّر الفحص (الفهرس قيد البناء) نصحّح كالمعتاد.
+ */
+async function hasWaiting() {
+  try {
+    const snap = await getDocs(query(collectionGroup(db, "submissions"), where("status", "==", "submitted"), limit(1)));
+    return !snap.empty;
+  } catch {
+    return true;
+  }
+}
+
 /** المصحّح الخلفي: يعمل عند دخول المدرّب وكل خمس دقائق ما دامت المنصة مفتوحة. */
 let timer = null;
 export function startAutoGrader() {
@@ -222,7 +235,7 @@ export function startAutoGrader() {
     if (document.visibilityState === "hidden") return;
     // اعتماد شهادات من أتمّوا البرنامج (يكتبها حساب المدرّب وحده)
     issueCertificatesSometimes();
-    if (geminiKey()) gradePending().catch(() => {});
+    if (geminiKey()) hasWaiting().then((yes) => yes && gradePending()).catch(() => {});
   };
   setTimeout(tick, 4000);
   timer = setInterval(tick, EVERY);

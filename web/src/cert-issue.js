@@ -10,7 +10,8 @@ import { certificateData, gradeLabel } from "./views/certificate.js";
 export const certCode = (uid) => `SA-${String(uid || "").slice(0, 8).toUpperCase()}`;
 
 /** رابط صفحة التحقق العامة. */
-export const verifyUrl = (code) => `${location.origin}/#/verify/${code}`;
+// على الموقع الذي فُتحت منه المنصة (الأصلي أو نسخة GitHub Pages ومسارها /SMART-Ai/)
+export const verifyUrl = (code) => `${location.origin}${import.meta.env.BASE_URL}#/verify/${code}`;
 
 /** يعتمد شهادات كل من أتمّ البرنامج، ويحدّث ما تغيّر (الاسم أو الدرجة). يعيد عدد ما كُتب. */
 export async function issueCertificates() {
@@ -47,7 +48,18 @@ export async function issueCertificates() {
 let lastRun = 0;
 /** يُستدعى من المصحّح الخلفي في متصفح المدرّب: مرة كل ربع ساعة على الأكثر. */
 export async function issueCertificatesSometimes() {
-  if (Date.now() - lastRun < 15 * 60_000) return;
+  // كل ساعتين (تقرأ ملفات كل المتعلمين): يُحفظ الوقت على الجهاز ليسري بين الجلسات
+  try {
+    lastRun = Math.max(lastRun, Number(localStorage.getItem("smart-ai:certs-at")) || 0);
+  } catch {
+    /* لا تخزين */
+  }
+  if (Date.now() - lastRun < 2 * 3600_000) return;
   lastRun = Date.now();
+  try {
+    localStorage.setItem("smart-ai:certs-at", String(lastRun));
+  } catch {
+    /* لا تخزين */
+  }
   await issueCertificates().catch(() => {});
 }
