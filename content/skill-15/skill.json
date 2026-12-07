@@ -271,6 +271,13 @@
           "height": 639,
           "title": "مشروع لكل صف",
           "caption": "مشروع «رياضيات الصف السادس» وتعليماته (يظهر في الواجهة الحديثة باسم «مساحة»)"
+        },
+        {
+          "url": "/media/skill-15/shots/chatgpt-dots.webp",
+          "width": 996,
+          "height": 186,
+          "title": "Dot",
+          "caption": "Dot: هدف واضح، وموعد ومدة محددان، وشرط للتوقف، ولا يُرسل شيئاً إن لم يجد ما طُلب"
         }
       ]
     },
@@ -638,6 +645,6 @@
     "captions": "/media/skill-15/tutorial-video.ar.vtt",
     "title": "شرح تطبيقي خطوة بخطوة: مساعد واجبات سقراطي في ChatGPT"
   },
-  "contentVersion": 7,
+  "contentVersion": 8,
   "added": "2026-12-01"
 }
