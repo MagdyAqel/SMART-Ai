@@ -233,6 +233,13 @@
           "height": 581,
           "title": "Consensus",
           "caption": "Consensus: الخلاصة، ومقياس الاتفاق بين الدراسات، وقائمة المراجع"
+        },
+        {
+          "url": "/media/skill-06/shots/semantic-scholar-results.webp",
+          "width": 1536,
+          "height": 639,
+          "title": "Semantic Scholar",
+          "caption": "Semantic Scholar: نتائج البحث بعناوينها وتواريخها، وعدد الاستشهادات، وملخص TLDR للدراسة"
         }
       ]
     },
@@ -470,5 +477,5 @@
       "title": "أشهر مواقع البحث العلمي بالذكاء الاصطناعي: Consensus وغيره"
     }
   ],
-  "contentVersion": 12
+  "contentVersion": 13
 }

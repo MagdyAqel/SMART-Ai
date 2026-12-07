@@ -139,7 +139,7 @@
 
 | الملف | المجلد | الخطوات | ما يجب أن يظهر | الحالة |
 |---|---|---|---|---|
-| `semantic-scholar-results.png` | `content/skill-06/raw/shots/` | www.semanticscholar.org ← ابحث: «flipped learning middle school science achievement» (لا يحتاج تسجيل دخول) | قائمة النتائج: العناوين، والسنوات، وعدد الاستشهادات، وملخص TLDR لنتيجة واحدة على الأقل | مطلوب |
+| `semantic-scholar-results.png` | `content/skill-06/raw/shots/` | www.semanticscholar.org ← ابحث: «flipped learning middle school science achievement» (لا يحتاج تسجيل دخول) | قائمة النتائج: العناوين، والسنوات، وعدد الاستشهادات، وملخص TLDR لنتيجة واحدة على الأقل | مرفوع (ديسمبر 2026) |
 | `chatgpt-dots.png` | `content/skill-15/raw/shots/` | chatgpt.com ← Dots (إن كانت متاحة في الحساب) ← أنشئ Dot بهدف: «تابع مستجدات منهج العلوم للصف السابع كل أسبوع وجهّز لي ملخصاً، ولا ترسل شيئاً لأحد» ← لا تفعّله | شاشة إنشاء الـ Dot وهدفه. إن لم تتح: `chatgpt-dots-NOT-AVAILABLE.png` | مطلوب |
 
 ## بعد الانتهاء
