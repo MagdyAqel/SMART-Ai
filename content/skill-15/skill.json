@@ -274,8 +274,8 @@
         },
         {
           "url": "/media/skill-15/shots/chatgpt-dots.webp",
-          "width": 996,
-          "height": 186,
+          "width": 990,
+          "height": 142,
           "title": "Dot",
           "caption": "Dot: هدف واضح، وموعد ومدة محددان، وشرط للتوقف، ولا يُرسل شيئاً إن لم يجد ما طُلب"
         }
@@ -645,6 +645,6 @@
     "captions": "/media/skill-15/tutorial-video.ar.vtt",
     "title": "شرح تطبيقي خطوة بخطوة: مساعد واجبات سقراطي في ChatGPT"
   },
-  "contentVersion": 8,
+  "contentVersion": 9,
   "added": "2026-12-01"
 }
