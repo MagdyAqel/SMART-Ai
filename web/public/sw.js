@@ -1,6 +1,10 @@
 // عامل الخدمة: يحفظ واجهة المنصة وصورها على الجهاز لتفتح بسرعة، وتعمل صفحاتها دون إنترنت.
 // لا يحفظ الفيديوهات (حجمها كبير، وتُبث عند المشاهدة). وبيانات المهارات يحفظها Firestore نفسه.
-const VERSION = "v2"; // v2: أيقونات وشعار جديد
+const VERSION = "v3"; // v3: التحويل التلقائي إلى النسخة الاحتياطية
+// النسخة الاحتياطية على GitHub Pages: إن تعذّر فتح الموقع الأصلي (مثلاً تجاوز حصة الاستضافة المجانية)
+// يُحوَّل المتعلم إليها تلقائياً، فيبقى الرابط الأصلي هو الرابط الوحيد الذي يستخدمه الطلبة.
+const BACKUP = "https://magdyaqel.github.io/SMART-Ai/?from=firebase";
+const APP_MARK = 'name="smart-ai-app"'; // علامة في صفحة المنصة نفسها (لا في صفحة خطأ الاستضافة)
 const SHELL = `shell-${VERSION}`;
 const ASSETS = `assets-${VERSION}`;
 const MEDIA = `media-${VERSION}`;
@@ -36,13 +40,21 @@ self.addEventListener("fetch", (event) => {
   // الصفحة: من الشبكة أولاً (لتصل التحديثات)، ومن النسخة المحفوظة دون اتصال
   if (req.mode === "navigate") {
     event.respondWith(
-      fetch(req)
-        .then((res) => {
-          const copy = res.clone();
-          caches.open(SHELL).then((c) => c.put("/", copy));
-          return res;
-        })
-        .catch(() => caches.match("/")),
+      (async () => {
+        let res;
+        try {
+          res = await fetch(req);
+        } catch {
+          // دون اتصال: النسخة المحفوظة من الواجهة
+          return (await caches.match("/")) || Response.error();
+        }
+        // وصلت صفحة المنصة فعلاً؟ (صفحة «تجاوز الحصة» أو أي خطأ من الاستضافة ليست هي)
+        const isApp = res.ok && (res.headers.get("content-type") || "").includes("text/html") && (await res.clone().text()).includes(APP_MARK);
+        if (!isApp) return Response.redirect(BACKUP, 302);
+        const copy = res.clone();
+        caches.open(SHELL).then((c) => c.put("/", copy));
+        return res;
+      })(),
     );
     return;
   }

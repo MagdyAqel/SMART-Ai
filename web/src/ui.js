@@ -10,7 +10,7 @@ export function go(path) {
 }
 
 let toastTimer;
-export function toast(message, kind = "info") {
+export function toast(message, kind = "info", ms = 4000) {
   let el = document.getElementById("toast");
   if (!el) {
     el = document.createElement("div");
@@ -21,7 +21,7 @@ export function toast(message, kind = "info") {
   el.textContent = message;
   el.className = `toast show ${kind}`;
   clearTimeout(toastTimer);
-  toastTimer = setTimeout(() => (el.className = "toast"), 4000);
+  toastTimer = setTimeout(() => (el.className = "toast"), ms);
 }
 
 /** رسالة خطأ مفهومة من أخطاء Firebase. */

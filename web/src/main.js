@@ -35,6 +35,12 @@ import { startUpdateCheck } from "./app-update.js";
 import { startVideoStats, stopVideoStats } from "./video-stats.js";
 import { installQuality } from "./quality.js";
 installQuality();
+
+// وصلنا من الموقع الأصلي لأنه متوقف مؤقتاً (حوّلنا إليه عامل الخدمة): نُعلم المتعلم ونُنظّف الرابط
+if (new URLSearchParams(location.search).get("from") === "firebase") {
+  history.replaceState(null, "", location.pathname + location.hash);
+  setTimeout(() => toast("الموقع الأصلي متوقف مؤقتاً، فنقلناك إلى النسخة الاحتياطية. حسابك وتقدّمك كما هما؛ ادخل بالبريد وكلمة المرور نفسيهما.", "info", 12000), 800);
+}
 import { lastPlace, rememberPlace } from "./last-place.js";
 import { newRequired, showNewContentOnce } from "./new-content.js";
 import * as tasksView from "./views/tasks.js";
