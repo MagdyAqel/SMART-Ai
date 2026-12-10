@@ -58,13 +58,20 @@ export async function loadProgress(user) {
       setDoc(ref, { email }, { merge: true }).catch(() => {});
     }
   } else {
+    // دعوة المشرف لهذا البريد (تُكتب قبل إنشاء الحساب)، ثم حالة التسجيل الذاتي
+    const invite = email ? await getDoc(doc(db, "invites", email)).then((d) => (d.exists() ? d.data() : null)).catch(() => null) : null;
     const auth = (await loadPublicSettings()).auth;
-    // التسجيل الذاتي مغلق: الحساب لم ينشئه المشرف، فلا يُنشأ له ملف
-    if (auth.signup === false) throw { code: "app/not-invited" };
-    state.progress = emptyProgress(state.pendingName || user.displayName || user.email?.split("@")[0] || "متدرب");
+    // التسجيل الذاتي مغلق والحساب لم يدعه المشرف، فلا يُنشأ له ملف
+    if (auth.signup === false && !invite) throw { code: "app/not-invited", email };
+    state.progress = emptyProgress(invite?.name || state.pendingName || user.displayName || user.email?.split("@")[0] || "متدرب");
     state.pendingName = null; // الاسم المكتوب عند التسجيل يخص هذا الحساب وحده
     state.progress.email = email;
-    await setDoc(ref, { ...state.progress, createdAt: serverTimestamp(), updatedAt: serverTimestamp() }).catch(tag("create"));
+    if (invite) state.progress.createdByAdmin = true;
+    await setDoc(ref, { ...state.progress, createdAt: serverTimestamp(), updatedAt: serverTimestamp() }).catch((e) => {
+      // القواعد رفضت الإنشاء: التسجيل مغلق والبريد غير مدعو (ولو تعذّرت قراءة الإعدادات هنا)
+      if (e?.code === "permission-denied") throw { code: "app/not-invited", email };
+      tag("create")(e);
+    });
     baseXp = state.progress.xp;
   }
   // إصلاح نقاط ضاعت سابقاً: لا تقل النقاط عن الحد الأدنى لما أنجزه المتعلم فعلاً

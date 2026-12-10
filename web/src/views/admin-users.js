@@ -30,11 +30,21 @@ export function tempPassword(len = 10) {
 
 /** ينشئ حساباً جديداً دون المساس بجلسة المشرف. */
 async function createTrainee({ name, email, password }) {
+  // الدعوة أولاً: إن انقطع الإنشاء بعد إنشاء الحساب وقبل كتابة ملفه (إغلاق الصفحة، انقطاع الشبكة)
+  // ينشئ المتدرب ملفه بنفسه عند أول دخول لأنه مدعو، حتى لو كان التسجيل الذاتي مغلقاً.
+  await setDoc(doc(db, "invites", email.toLowerCase()), { name, createdAt: serverTimestamp() });
   const sec = initializeApp(app.options, `create-${Date.now()}-${Math.random().toString(36).slice(2)}`);
   try {
     const secAuth = initializeAuth(sec, { persistence: inMemoryPersistence });
     if (useEmulators) connectAuthEmulator(secAuth, `http://${location.hostname}:9099`, { disableWarnings: true });
-    const cred = await createUserWithEmailAndPassword(secAuth, email, password);
+    let cred;
+    try {
+      cred = await createUserWithEmailAndPassword(secAuth, email, password);
+    } catch (err) {
+      // للبريد حساب سابق بلا ملف في المنصة: الدعوة تكفي ليدخل بكلمة مروره الحالية
+      if (err?.code === "auth/email-already-in-use") return null;
+      throw err;
+    }
     await updateProfile(cred.user, { displayName: name });
     await signOut(secAuth);
     await setDoc(doc(db, "users", cred.user.uid), {
@@ -144,8 +154,9 @@ export async function render(el) {
     const btn = addForm.querySelector("[type=submit]");
     btn.disabled = true;
     try {
-      await createTrainee({ name, email, password });
-      toast(`أُنشئ حساب ${name}. كلمة المرور المؤقتة: ${password}`, "success");
+      const uid = await createTrainee({ name, email, password });
+      if (uid) toast(`أُنشئ حساب ${name}. كلمة المرور المؤقتة: ${password}`, "success");
+      else toast(`لهذا البريد حساب سابق، وأُتيح له دخول المنصة الآن بكلمة مروره الحالية. إن نسيها فأرسل له رابط تغيير كلمة المرور 🔑.`, "success", 12000);
       render(el);
     } catch (err) {
       addErr.textContent = errorMessage(err);
@@ -202,9 +213,9 @@ export async function render(el) {
       else {
         if (it.password.length < 8) it.password = tempPassword();
         try {
-          await createTrainee(it);
+          const uid = await createTrainee(it);
           known.add(it.email);
-          status = "أُنشئ";
+          status = uid ? "أُنشئ" : "أُتيح الدخول لحساب سابق";
         } catch (err) {
           status = errorMessage(err);
         }

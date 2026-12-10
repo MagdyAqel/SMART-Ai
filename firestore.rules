@@ -33,6 +33,13 @@ service cloud.firestore {
         || get(/databases/$(database)/documents/settings/public).data.get('auth', {}).get('signup', true) == true;
     }
 
+    // بريد دعاه المشرف (يُكتب قبل إنشاء الحساب): ينشئ صاحبه ملفه ولو كان التسجيل الذاتي مغلقاً
+    function invited() {
+      return signedIn()
+        && request.auth.token.get('email', '') != ''
+        && exists(/databases/$(database)/documents/invites/$(request.auth.token.email.lower()));
+    }
+
     // الحساب الموقوف (حظره المشرف): لا يكتب شيئاً في المنصة
     function notBanned(uid) {
       return !exists(/databases/$(database)/documents/users/$(uid))
@@ -59,6 +66,12 @@ service cloud.firestore {
       allow write: if isAdmin();
     }
 
+    // دعوات المشرف: مفتاحها البريد بأحرف صغيرة، ويقرأ كل مستخدم دعوته فقط
+    match /invites/{email} {
+      allow read: if isAdmin() || (signedIn() && request.auth.token.get('email', '').lower() == email);
+      allow write: if isAdmin();
+    }
+
     // ملف تقدّم المتدرب: يخصّ صاحبه فقط.
     match /users/{uid} {
       // المشرف يقرأ ملفات المتدربين للتقارير وملف Excel، وينشئ حسابات المتدربين ويعدّلها
@@ -66,7 +79,7 @@ service cloud.firestore {
       allow create, update: if isAdmin();
       // نتائج المهام (tasks) والاختبارات البعدية (postTests) يكتبها الخادم فقط.
       allow create: if isOwner(uid)
-        && signupOpen()
+        && (signupOpen() || invited())
         && !('banned' in request.resource.data)
         && request.resource.data.xp is int
         && request.resource.data.xp >= 0
