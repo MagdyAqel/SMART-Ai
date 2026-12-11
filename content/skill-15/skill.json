@@ -57,6 +57,13 @@
           "poster": "/media/skill-15/lesson-chatgpt-teacher-poster.jpg",
           "captions": "/media/skill-15/lesson-chatgpt-teacher-video.ar.vtt",
           "caption": "شرح الدرس: ChatGPT للمعلم، بداية صحيحة وآمنة"
+        },
+        {
+          "type": "video",
+          "url": "/media/skill-15/lesson-chatgpt-teacher-demo.mp4",
+          "poster": "/media/skill-15/lesson-chatgpt-teacher-demo-poster.jpg",
+          "captions": "/media/skill-15/lesson-chatgpt-teacher-demo.ar.vtt",
+          "caption": "عرض عملي: ChatGPT للمعلم خطوة بخطوة"
         }
       ],
       "content": [
@@ -645,6 +652,6 @@
     "captions": "/media/skill-15/tutorial-video.ar.vtt",
     "title": "شرح تطبيقي خطوة بخطوة: مساعد واجبات سقراطي في ChatGPT"
   },
-  "contentVersion": 10,
+  "contentVersion": 11,
   "added": "2026-12-01"
 }

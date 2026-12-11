@@ -69,6 +69,13 @@
           "poster": "/media/skill-03/lesson-image-prompts-poster.jpg",
           "captions": "/media/skill-03/lesson-image-prompts-video.ar.vtt",
           "caption": "شرح الدرس: كتابة أوامر الصور التعليمية"
+        },
+        {
+          "type": "video",
+          "url": "/media/skill-03/lesson-image-prompts-demo.mp4",
+          "poster": "/media/skill-03/lesson-image-prompts-demo-poster.jpg",
+          "captions": "/media/skill-03/lesson-image-prompts-demo.ar.vtt",
+          "caption": "عرض عملي: كتابة أمر صورة تعليمية في Gemini"
         }
       ],
       "content": [
@@ -776,5 +783,5 @@
       "title": "التصميم التعليمي للوسائط وفق نموذج ADDIE (مع مثال)"
     }
   ],
-  "contentVersion": 13
+  "contentVersion": 14
 }
