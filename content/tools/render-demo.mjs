@@ -24,7 +24,7 @@ const { chromium } = require("playwright");
 const HERE = fileURLToPath(new URL(".", import.meta.url));
 const DIR = resolve(process.argv[2] || "../demos/session-chatgpt");
 const ID = process.argv[3];
-if (!ID) throw new Error("الاستخدام: node render-demo.mjs <مجلد الجلسة> <skill-XX__lesson>");
+if (!ID) throw new Error("الاستخدام: node render-demo.mjs <مجلد الجلسة> <skill-XX__lesson> [--say]");
 const [SKILL, LESSON] = ID.split("__");
 const OUT_DIR = resolve(HERE, "../../web/public/media", SKILL);
 const OUT = join(OUT_DIR, `lesson-${LESSON}-demo`);
@@ -42,15 +42,24 @@ const build = join(DIR, "_build", ID);
 mkdirSync(build, { recursive: true });
 mkdirSync(OUT_DIR, { recursive: true });
 
-const specRaw = JSON.parse(readFileSync(raw(`${ID}__steps.json`), "utf8"));
-const spec = Array.isArray(specRaw) ? { steps: specRaw } : specRaw;
-const steps = spec.steps.filter((s) => s.img);
-const intro = spec.intro || steps.find((s) => s.intro)?.intro || "";
-const url = spec.url || steps.find((s) => s.url)?.url || "";
-
-// عنوان الدرس من ملف المهارة
+// ملف الخطوات (صيغة build_video.py): أول عنصر intro { skill, title, tool, why[] }، ثم خطوة الرابط (url)، ثم الخطوات
+const all = JSON.parse(readFileSync(raw(`${ID}__steps.json`), "utf8"));
+const intro = all.find((s) => s.intro)?.intro || {};
+const urlStep = all.find((s) => s.url && s.img);
+const url = urlStep?.url || "";
+const steps = all.filter((s) => s.img && s !== urlStep);
 const skillJson = JSON.parse(readFileSync(resolve(HERE, `../${SKILL}/skill.json`), "utf8"));
-const lessonTitle = skillJson.lessons.find((l) => l.id === LESSON)?.title || LESSON;
+const lessonTitle = intro.title || skillJson.lessons.find((l) => l.id === LESSON)?.title || LESSON;
+const WHY = "لماذا تهمّ هذه المهارة في التعليم؟";
+// نص التعليق لكل مقطع (يُستخدم لتوليد الصوت وللترجمة)
+const introSay = `${WHY} ${(intro.why || []).join("، و")}.`;
+// --say: نصوص التعليق لكل مقطع (لتوليد الصوت قبل الرسم)
+if (process.argv[4] === "--say") {
+  const say = { intro: introSay, url: urlStep?.cap || "" };
+  steps.forEach((s, i) => (say[String(i + 1).padStart(2, "0")] = s.cap || s.say || ""));
+  console.log(JSON.stringify(say, null, 1));
+  process.exit(0);
+}
 
 const probe = (f) => Number(execFileSync("ffprobe", ["-v", "error", "-show_entries", "format=duration", "-of", "csv=p=0", f]).toString());
 const size = (f) => execFileSync("ffprobe", ["-v", "error", "-select_streams", "v:0", "-show_entries", "stream=width,height", "-of", "csv=p=0", f])
@@ -59,7 +68,7 @@ const size = (f) => execFileSync("ffprobe", ["-v", "error", "-select_streams", "
 // ---------- التمويه: نسخ مموّهة من اللقطات قبل الرسم ----------
 const blurCfg = existsSync(join(DIR, "blur.json")) ? JSON.parse(readFileSync(join(DIR, "blur.json"), "utf8")) : {};
 const imgs = {};
-for (const s of steps) {
+for (const s of [urlStep, ...steps].filter(Boolean)) {
   if (imgs[s.img]) continue;
   const src = raw(s.img);
   const [iw, ih] = size(src);
@@ -70,7 +79,7 @@ for (const s of steps) {
     const parts = [];
     let last = "0:v";
     regions.forEach(([x, y, w, h], i) => {
-      parts.push(`[0:v]crop=${w}:${h}:${x}:${y},boxblur=18:4[b${i}]`, `[${last}][b${i}]overlay=${x}:${y}[o${i}]`);
+      parts.push(`[0:v]crop=${w}:${h}:${x}:${y},gblur=sigma=14:steps=3[b${i}]`, `[${last}][b${i}]overlay=${x}:${y}[o${i}]`);
       last = `o${i}`;
     });
     execFileSync("ffmpeg", ["-v", "error", "-y", "-i", src, "-filter_complex", parts.join(";"), "-map", `[${last}]`, out]);
@@ -78,13 +87,8 @@ for (const s of steps) {
   imgs[s.img] = { file: out, w: iw, h: ih };
 }
 
-// المربع: [x,y,w,h]، أو [x1,y1,x2,y2] إذا تجاوز العرض حدود اللقطة
-const asBox = (b, im) => {
-  if (!b) return null;
-  let [x, y, a, c] = b;
-  if (x + a > im.w * 1.02 || y + c > im.h * 1.02) [a, c] = [a - x, c - y];
-  return { x, y, w: Math.max(a, 10), h: Math.max(c, 10) };
-};
+// المربع بصيغة build_video.py: [x0,y0,x1,y1]
+const asBox = (b) => (b ? { x: b[0], y: b[1], w: Math.max(b[2] - b[0], 10), h: Math.max(b[3] - b[1], 10) } : null);
 const asPt = (p) => (p ? (Array.isArray(p) ? { x: p[0], y: p[1] } : p) : null);
 
 // ---------- الجدول الزمني من مدة التعليق ----------
@@ -100,12 +104,11 @@ const push = (seg) => {
   segs.push({ ...seg, start: t, end: t + dur });
   t += dur;
 };
-push({ kind: "intro", audio: audio("intro"), text: intro });
-push({ kind: "url", audio: audio("url"), img: steps[0].img });
+push({ kind: "intro", audio: audio("intro"), text: introSay });
+push({ kind: "url", audio: audio("url"), img: (urlStep || steps[0]).img, cap: urlStep?.cap || "" });
 steps.forEach((s, i) => {
-  const im = imgs[s.img];
-  push({ kind: "step", n: i + 1, img: s.img, box: asBox(s.box, im), click: asPt(s.click), cap: s.cap || s.say || "",
-    hold: Number(s.hold) > 30 ? Number(s.hold) / 1000 : Number(s.hold) || 0, audio: audio(String(i + 1).padStart(2, "0")) });
+  push({ kind: "step", n: i + 1, img: s.img, box: asBox(s.box), click: asPt(s.click), cap: s.cap || s.say || "",
+    hold: Number(s.hold) || 0, audio: audio(String(i + 1).padStart(2, "0")) });
 });
 push({ kind: "end", hold: END });
 const TOTAL = t;
@@ -132,9 +135,14 @@ html,body{width:${W}px;height:${H}px;overflow:hidden;font-family:Plex,sans-serif
 .grid{position:absolute;inset:-40px;background-image:radial-gradient(rgba(45,212,191,.16) 1.5px,transparent 1.6px);background-size:44px 44px}
 .layer{position:absolute;inset:0;opacity:0}
 /* بطاقة الأهمية */
-.card{position:absolute;inset:150px 170px;display:flex;flex-direction:column;justify-content:center;gap:34px}
+.card{position:absolute;inset:90px 150px;display:flex;flex-direction:column;justify-content:center;gap:22px}
+.sk{font-size:32px;font-weight:700;color:var(--amber)} .tool{font-size:30px;color:var(--muted);direction:ltr;align-self:flex-end}
+.why{margin-top:14px;padding:30px 40px;border-radius:28px;background:rgba(255,255,255,.07);border:1.5px solid rgba(45,212,191,.35);display:flex;flex-direction:column;gap:20px}
+.why ul{list-style:none;padding:0;display:flex;flex-direction:column;gap:16px}
+.why li{font-size:40px;line-height:1.45;display:flex;gap:18px;align-items:baseline}
+.why li::before{content:"";flex:none;width:16px;height:16px;border-radius:50%;background:var(--teal);transform:translateY(-6px)}
 .kicker{align-self:flex-start;color:var(--bg1);background:var(--teal);font-weight:700;font-size:34px;padding:10px 30px;border-radius:99px}
-.card h1{font-size:76px;line-height:1.25;font-weight:700}
+.card h1{font-size:70px;line-height:1.25;font-weight:700}
 .card p{font-size:46px;line-height:1.65;color:#d8f3ee;max-width:1500px}
 .tag{align-self:flex-start;font-size:32px;font-weight:700;color:var(--amber);border:2px solid var(--amber);padding:8px 26px;border-radius:99px}
 /* نافذة المتصفح */
@@ -160,9 +168,11 @@ html,body{width:${W}px;height:${H}px;overflow:hidden;font-family:Plex,sans-serif
 .end h2{font-size:84px;font-weight:700}.end p{font-size:42px;color:#d8f3ee}.brand{font-size:40px;font-weight:700;color:var(--muted)}.brand i{font-style:normal;color:var(--teal)}
 </style></head><body><div class="stage"><div class="grid"></div>
 <div class="layer" id="intro"><div class="card">
-  <span class="kicker">لماذا تهمّ هذه المهارة في التعليم؟</span>
+  <span class="sk">${esc(intro.skill || "")}</span>
   <h1>${esc(lessonTitle)}</h1>
-  <p>${esc(intro)}</p>
+  <span class="tool">${esc(String(intro.tool || "").replace(/\s+/g, " "))}</span>
+  <div class="why"><span class="kicker">${WHY}</span>
+    <ul>${(intro.why || []).map((w, i) => `<li data-i="${i}">${esc(w)}</li>`).join("")}</ul></div>
   <span class="tag">▶ عرض عملي خطوة بخطوة</span>
 </div></div>
 <div class="layer" id="demo">
@@ -171,7 +181,6 @@ html,body{width:${W}px;height:${H}px;overflow:hidden;font-family:Plex,sans-serif
   <div class="win"><div class="bar"><b></b><b></b><b></b><span class="addr" id="addr">${esc(url)}</span></div>
     <div class="vp" id="vp"><img class="shot" id="shotA"><img class="shot" id="shotB">
       <div class="spot" id="spot"></div><div class="ring" id="ring"></div>
-      <svg class="cursor" id="cursor" viewBox="0 0 24 24"><path d="M4 2l15 11-6.5 1.2L16 21l-3 1.4-3.4-6.8L4 20z" fill="#fff" stroke="#0b1f1d" stroke-width="1.4" stroke-linejoin="round"/></svg>
     </div></div>
   <div class="cap" id="cap"><span class="n" id="num">١</span><span id="capt"></span></div>
 </div>
@@ -196,8 +205,14 @@ function cam(seg) {
   const im = D.imgs[seg.img];
   const s0 = Math.min(VW / im.w, VH / im.h);
   if (!seg.box) return { s: s0, x: (VW - im.w * s0) / 2, y: 0 };
-  const b = seg.box;
-  let s = Math.min((0.72 * VW) / b.w, (0.72 * VH) / b.h);
+  // منطقة الكاميرا: المربع مع موضع النقر، ولا تقل عن حد أدنى حتى لا يضيع السياق
+  let x0 = seg.box.x, y0 = seg.box.y, x1 = x0 + seg.box.w, y1 = y0 + seg.box.h;
+  if (seg.click) { x0 = Math.min(x0, seg.click.x - 40); y0 = Math.min(y0, seg.click.y - 40); x1 = Math.max(x1, seg.click.x + 40); y1 = Math.max(y1, seg.click.y + 40); }
+  const MINW = im.w * 0.42, MINH = im.h * 0.42;
+  if (x1 - x0 < MINW) { const m = (x0 + x1) / 2; x0 = m - MINW / 2; x1 = m + MINW / 2; }
+  if (y1 - y0 < MINH) { const m = (y0 + y1) / 2; y0 = m - MINH / 2; y1 = m + MINH / 2; }
+  const b = { x: x0, y: y0, w: x1 - x0, h: y1 - y0 };
+  let s = Math.min((0.8 * VW) / b.w, (0.8 * VH) / b.h);
   s = Math.max(s0, Math.min(s, s0 * 2.3));
   const cx = b.x + b.w / 2, cy = b.y + b.h / 2;
   let x = VW / 2 - cx * s, y = VH / 2 - cy * s;
@@ -213,6 +228,11 @@ window.render = (t) => {
   const fadeIn = (s, d = 0.45) => Math.min(1, Math.max(0, (t - s.start) / d));
   const fadeOut = (s, d = 0.4) => Math.min(1, Math.max(0, (s.end - t) / d));
   $("intro").style.opacity = seg.kind === "intro" ? Math.min(fadeIn(seg), fadeOut(seg)) : 0;
+  if (seg.kind === "intro") document.querySelectorAll(".why li").forEach((li, j, arr) => {
+    const at = seg.start + 1.6 + ((seg.end - seg.start - 2.6) * j) / arr.length;
+    const k = Math.min(1, Math.max(0, (t - at) / 0.5));
+    li.style.opacity = k; li.style.transform = "translateY(" + (1 - k) * 20 + "px)";
+  });
   $("end").style.opacity = seg.kind === "end" ? fadeIn(seg, 0.6) : 0;
   const demo = seg.kind === "url" || seg.kind === "step";
   const last = D.segs[D.segs.length - 1];
@@ -241,28 +261,23 @@ window.render = (t) => {
     sp.style.left = cur.box.x * c.s + c.x - 8 + "px"; sp.style.top = cur.box.y * c.s + c.y - 8 + "px";
     sp.style.width = cur.box.w * c.s + 16 + "px"; sp.style.height = cur.box.h * c.s + 16 + "px";
   } else sp.style.opacity = 0;
-  // المؤشر المحاكى: ينتقل من آخر موضع نقر إلى الموضع الجديد ثم ينقر
-  const segsBefore = D.segs.slice(0, D.segs.indexOf(cur)).filter((s) => s.click);
-  const from = segsBefore.length ? segsBefore[segsBefore.length - 1] : null;
-  const cu = $("cursor"), ring = $("ring");
+  // موضع النقر: نبضتان متتاليتان بعد استقرار الكاميرا (المؤشر الحقيقي ظاهر في اللقطة نفسها)
+  const ring = $("ring");
   if (cur.click) {
-    const p0 = from ? from.click : { x: cur.click.x + 260, y: cur.click.y + 180 };
-    const m = ease((local - D.MOVE * 0.6) / 0.9);
-    const px = lerp(p0.x, cur.click.x, m), py = lerp(p0.y, cur.click.y, m) - Math.sin(Math.PI * m) * 40;
-    cu.style.opacity = 1;
-    cu.style.left = px * c.s + c.x + "px"; cu.style.top = py * c.s + c.y + "px";
-    const r = (local - D.MOVE * 0.6 - 1.0) / 0.7;
-    ring.style.opacity = r > 0 && r < 1 ? 1 - r : 0;
-    const sz = 20 + 70 * Math.max(0, Math.min(1, r));
+    const r0 = (local - D.MOVE - 0.2) / 0.8;
+    const r = r0 > 1 && r0 < 2.2 ? r0 - 1.2 : r0;
+    const on = r > 0 && r < 1;
+    ring.style.opacity = on ? 1 - r * 0.85 : 0;
+    const sz = 24 + 80 * Math.max(0, Math.min(1, r));
     ring.style.width = ring.style.height = sz + "px"; ring.style.margin = -sz / 2 + "px 0 0 " + -sz / 2 + "px";
     ring.style.left = cur.click.x * c.s + c.x + "px"; ring.style.top = cur.click.y * c.s + c.y + "px";
-    cu.style.transform = r > 0 && r < 0.25 ? "scale(.85)" : "none";
-  } else { cu.style.opacity = 0; ring.style.opacity = 0; }
+  } else ring.style.opacity = 0;
   // شريط العنوان والترجمة
   $("addr").classList.toggle("hl", cur.kind === "url");
   $("pill").textContent = cur.kind === "url" ? "نفتح الأداة" : "الخطوة " + ar(cur.n) + " من " + ar(D.steps);
   document.querySelectorAll(".prog i").forEach((el, j) => el.classList.toggle("on", cur.kind === "step" && j < cur.n));
-  $("cap").style.display = cur.kind === "step" ? "flex" : "none";
+  $("cap").style.display = cur.cap ? "flex" : "none";
+  $("num").style.display = cur.kind === "step" ? "grid" : "none";
   $("num").textContent = ar(cur.n || 0);
   $("capt").textContent = cur.cap || "";
   $("cap").style.opacity = Math.min(1, local / 0.4);
@@ -313,6 +328,8 @@ console.log("\n  تم رسم الصورة");
 
 // ---------- الصوت: التعليق في مواضعه + الموسيقى نفسها تنخفض تحت الصوت + مؤثر انتقال ----------
 const voiced = segs.filter((s) => s.audio);
+const sayFile = join(DIR, "audio", `${ID}__say.json`);
+const SAY = existsSync(sayFile) ? JSON.parse(readFileSync(sayFile, "utf8")) : {};
 const music = resolve(HERE, "../skill-01/raw/music.wav");
 const whoosh = resolve(HERE, "../skill-01/raw/whoosh.mp3");
 const whooshAt = segs.filter((s) => s.kind !== "step" || s.n === 1).slice(1).map((s) => s.start);
@@ -349,7 +366,9 @@ const chunk = (text) => {
 };
 const cues = [];
 for (const s of voiced) {
-  const text = s.kind === "intro" ? s.text : s.kind === "url" ? spec.urlSay || `نفتح الأداة من الرابط ${url}` : s.cap;
+  // النص المنطوق (audio/<id>__say.json) إن وُجد، وإلا نص الخطوة
+  const key = s.kind === "intro" ? "intro" : s.kind === "url" ? "url" : String(s.n).padStart(2, "0");
+  const text = SAY[key] || (s.kind === "intro" ? s.text : s.cap);
   const parts = chunk(text);
   const total = parts.reduce((n, p) => n + p.length, 0) || 1;
   let x = s.start + LEAD;

@@ -1,0 +1,15 @@
+# جلسة ChatGPT: العروض العملية
+
+- `raw/`: اللقطات الخام (1536×639) وملفات الخطوات `…__steps.json` (صيغة `build_video.py`: المربع [x0,y0,x1,y1]).
+- `blur.json`: مناطق التمويه لكل لقطة (أسماء المحادثات والمشاريع، واسم الحساب وصورته).
+- `audio/`: تعليق كل مقطع بصوت المنصة (ElevenLabs، الصوت `EUojVLG1QfxaqqH4ce6s`، النموذج `eleven_v4`)، والنص المنطوق في `…__say.json`.
+
+البناء: `node content/tools/render-demo.mjs content/demos/session-chatgpt skill-15__chatgpt-teacher`
+ثم: `bash content/tools/make-lite-media.sh web/public/media/skill-15/lesson-chatgpt-teacher-demo.mp4`
+
+| الفيديو | اللقطات | التعليق |
+|---|---|---|
+| skill-15__chatgpt-teacher | ✓ (13 و14 لقطة واحدة) | 2 من 14 (نفد رصيد ElevenLabs حتى نحو 22 ديسمبر) |
+| skill-03__image-prompts | ✓ (09 مكررة من 08) | لم يبدأ |
+| skill-15__projects-gpts | ناقصة | لم يبدأ |
+| skill-15__khanmigo | ناقصة | لم يبدأ |
