@@ -124,17 +124,14 @@
   notebook-sources: إضافة مصادر إلى الدفتر
   audio-video: الملخص الصوتي والمرئي
   mindmap-reports: الخريطة الذهنية والتقارير
-  flashcards-quizzes: البطاقات والاختبارات
  skill-13 (tutorial: صمّم مساعدك المخصص وأول Skill)
   what-agent: الفرق بين المساعد والوكيل بمثال
-  gemini-gems: إنشاء Gem للمعلم
 
 الجلسة 3 — Microsoft (المجلد session-microsoft)، بحساب مجاني فقط:
  skill-05 (tutorial: من مستند الدرس إلى عرض واختبار)
   copilot: سؤال تعليمي في Microsoft Copilot
   doc-to-deck: تحويل مستند إلى عرض تقديمي
   reading: أداة القراءة (Reading Coach أو Reading Progress)
-  ms-learn: مسار تدريبي في Microsoft Learn
 
 الجلسة 4 — أدوات أخرى (المجلد session-other):
  skill-06 finding-sources: بحث في Semantic Scholar، ثم فتح ملخص دراسة
@@ -209,10 +206,10 @@ ChatGPT (session-chatgpt):
 Gemini وGemini Notebook (session-gemini):
  skill-03: storybook (قصة مصورة في Storybook)، music-lyria (مقطع موسيقي تعليمي)
  skill-04: tutorial (اختبار ذكي من مصدرك)، gemini (أسئلة من نص الدرس)، notebooklm (اختبار من مصدر في الدفتر)
- skill-12: tutorial (تعلّم وحدة كاملة)، notebook-sources، audio-video، mindmap-reports، flashcards-quizzes
- skill-13: tutorial (مساعد مخصص وأول Skill)، what-agent (المساعد مقابل الوكيل)، gemini-gems (إنشاء Gem للمعلم)
+ skill-12: tutorial (تعلّم وحدة كاملة)، notebook-sources، audio-video، mindmap-reports
+ skill-13: tutorial (مساعد مخصص وأول Skill)، what-agent (المساعد مقابل الوكيل)
 Microsoft بحساب مجاني (session-microsoft):
- skill-05: tutorial (من مستند الدرس إلى عرض واختبار)، copilot، doc-to-deck، reading (Reading Coach)، ms-learn
+ skill-05: tutorial (من مستند الدرس إلى عرض واختبار)، copilot، doc-to-deck، reading (Reading Coach)
 أدوات أخرى (session-other):
  skill-06: finding-sources (Semantic Scholar)  •  skill-13: claude-skills (صفحة Skills في Claude)  •  skill-15: magicschool (أداة مجانية مثل Rubric Generator)
 
