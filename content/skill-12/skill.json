@@ -58,6 +58,37 @@
           "poster": "/media/skill-12/lesson-notebook-sources-poster.jpg",
           "captions": "/media/skill-12/lesson-notebook-sources-video.ar.vtt",
           "caption": "شرح الدرس: Gemini Notebook: دفتر مصادرك الذكي"
+        },
+        {
+          "type": "gallery",
+          "url": "/media/skill-12/demo-notebook-sources/02.webp",
+          "caption": "عرض عملي: خطوة بخطوة",
+          "items": [
+            {
+              "url": "/media/skill-12/demo-notebook-sources/02.webp",
+              "width": 924,
+              "height": 573,
+              "caption": "في دفتر جديد نختار «إضافة مصادر»: ملفات أو مواقع أو Drive أو بحث في الويب أو نص منسوخ"
+            },
+            {
+              "url": "/media/skill-12/demo-notebook-sources/03.webp",
+              "width": 924,
+              "height": 573,
+              "caption": "نلصق نص الدرس (دورة الماء للصف الخامس) ثم نضغط «إدراج»"
+            },
+            {
+              "url": "/media/skill-12/demo-notebook-sources/04.webp",
+              "width": 924,
+              "height": 573,
+              "caption": "يظهر المصدر في الدفتر، ويقترح الدفتر عنواناً تلقائياً هو «رحلة الماء على الأرض»"
+            },
+            {
+              "url": "/media/skill-12/demo-notebook-sources/05.webp",
+              "width": 924,
+              "height": 573,
+              "caption": "في تبويب المحادثة يلخص الدفتر المصدر، ويذكر عدد المصادر بجانب مربع السؤال"
+            }
+          ]
         }
       ],
       "content": [
@@ -186,6 +217,43 @@
           "poster": "/media/skill-12/lesson-audio-video-poster.jpg",
           "captions": "/media/skill-12/lesson-audio-video-video.ar.vtt",
           "caption": "شرح الدرس: اسمع وشاهد: الملخص الصوتي والملخص المرئي"
+        },
+        {
+          "type": "gallery",
+          "url": "/media/skill-12/demo-audio-video/02.webp",
+          "caption": "عرض عملي: خطوة بخطوة",
+          "items": [
+            {
+              "url": "/media/skill-12/demo-audio-video/02.webp",
+              "width": 924,
+              "height": 573,
+              "caption": "من Studio نختار «ملخّص صوتي»: تنسيق «الملخّص» والعربية، ونكتب ما يركز عليه المضيفان"
+            },
+            {
+              "url": "/media/skill-12/demo-audio-video/03.webp",
+              "width": 924,
+              "height": 573,
+              "caption": "بعد دقائق يظهر الملخص الصوتي «دورة الماء وكيف نحمي المياه العذبة» ومدته دقيقتان و11 ثانية"
+            },
+            {
+              "url": "/media/skill-12/demo-audio-video/04.webp",
+              "width": 924,
+              "height": 573,
+              "caption": "مشغّل الصوت: تقديم وتأخير وسرعة تشغيل، ويمكن تنزيل الحلقة ومشاركتها مع الطلاب"
+            },
+            {
+              "url": "/media/skill-12/demo-audio-video/05.webp",
+              "width": 924,
+              "height": 573,
+              "caption": "«ملخّص بالفيديو»: نختار «مختصر» أو «فيديو الشرح»، والموضوع من اقتراحات جاهزة أو موضوع مخصص"
+            },
+            {
+              "url": "/media/skill-12/demo-audio-video/06.webp",
+              "width": 924,
+              "height": 573,
+              "caption": "إنشاء الفيديو يستغرق وقتاً أطول؛ نتابع العمل في الدفتر ونعود إليه حين يكتمل"
+            }
+          ]
         }
       ],
       "content": [
@@ -305,6 +373,43 @@
           "poster": "/media/skill-12/lesson-mindmap-reports-poster.jpg",
           "captions": "/media/skill-12/lesson-mindmap-reports-video.ar.vtt",
           "caption": "شرح الدرس: نظّم فهمك: الخرائط الذهنية والتقارير"
+        },
+        {
+          "type": "gallery",
+          "url": "/media/skill-12/demo-mindmap-reports/02.webp",
+          "caption": "عرض عملي: خطوة بخطوة",
+          "items": [
+            {
+              "url": "/media/skill-12/demo-mindmap-reports/02.webp",
+              "width": 924,
+              "height": 573,
+              "caption": "نختار «خريطة ذهنية» ونكتب موضوعها: مراحل دورة الماء وأهميتها وطرق ترشيدها"
+            },
+            {
+              "url": "/media/skill-12/demo-mindmap-reports/03.webp",
+              "width": 924,
+              "height": 573,
+              "caption": "تظهر الخريطة بثلاثة فروع رئيسة، وننقر السهم بجانب الفرع لتوسيعه"
+            },
+            {
+              "url": "/media/skill-12/demo-mindmap-reports/04.webp",
+              "width": 924,
+              "height": 573,
+              "caption": "يتوسع فرع «مراحل دورة الماء» إلى التبخر والنتح والتكاثف والهطول والتجمع"
+            },
+            {
+              "url": "/media/skill-12/demo-mindmap-reports/05.webp",
+              "width": 924,
+              "height": 573,
+              "caption": "نختار «تقارير»: تقرير تفاعلي أو مستند، بنموذج «نظرة عامة على التعلّم»"
+            },
+            {
+              "url": "/media/skill-12/demo-mindmap-reports/06.webp",
+              "width": 924,
+              "height": 573,
+              "caption": "التقرير درس مقروء بعنوان جذاب: مقدمة وأهداف «ستكون قادراً على…» ثم محاور الرحلة"
+            }
+          ]
         }
       ],
       "content": [
@@ -647,5 +752,36 @@
     "captions": "/media/skill-12/tutorial-video.ar.vtt",
     "title": "شرح تطبيقي خطوة بخطوة: تعلّم وحدة كاملة مع Gemini Notebook"
   },
-  "contentVersion": 11
+  "contentVersion": 12,
+  "tutorialGallery": {
+    "type": "gallery",
+    "url": "/media/skill-12/demo-tutorial/02.webp",
+    "caption": "عرض عملي: خطوة بخطوة",
+    "items": [
+      {
+        "url": "/media/skill-12/demo-tutorial/02.webp",
+        "width": 924,
+        "height": 573,
+        "caption": "نسأل الدفتر عن مراحل دورة الماء، فيجيب في جدول من المصدر فقط ومعه رقم الاستشهاد"
+      },
+      {
+        "url": "/media/skill-12/demo-tutorial/03.webp",
+        "width": 924,
+        "height": 573,
+        "caption": "في Studio أدوات الوحدة: ملخص صوتي وفيديو وشرائح وخريطة ذهنية وتقارير واختبار وبطاقات وقصص مصورة"
+      },
+      {
+        "url": "/media/skill-12/demo-tutorial/04.webp",
+        "width": 924,
+        "height": 573,
+        "caption": "نطلب عدة مواد معاً، ويعمل الدفتر عليها في الوقت نفسه"
+      },
+      {
+        "url": "/media/skill-12/demo-tutorial/05.webp",
+        "width": 924,
+        "height": 573,
+        "caption": "تكتمل المواد واحدة بعد الأخرى: الاختبار والتقرير والخريطة الذهنية، وتبقى محفوظة في الدفتر"
+      }
+    ]
+  }
 }

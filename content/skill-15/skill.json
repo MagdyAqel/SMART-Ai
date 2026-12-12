@@ -451,6 +451,37 @@
           "poster": "/media/skill-15/lesson-magicschool-poster.jpg",
           "captions": "/media/skill-15/lesson-magicschool-video.ar.vtt",
           "caption": "شرح الدرس: MagicSchool، أدوات جاهزة للمعلم"
+        },
+        {
+          "type": "gallery",
+          "url": "/media/skill-15/demo-magicschool/02.webp",
+          "caption": "عرض عملي: خطوة بخطوة",
+          "items": [
+            {
+              "url": "/media/skill-15/demo-magicschool/02.webp",
+              "width": 924,
+              "height": 573,
+              "caption": "نفتح Rubric Generator ونختار الصف وعدد مستويات الأداء"
+            },
+            {
+              "url": "/media/skill-15/demo-magicschool/03.webp",
+              "width": 924,
+              "height": 573,
+              "caption": "نكتب الهدف بالعربية ووصف المهمة: مقال إقناعي عن ترشيد استهلاك الماء في المدرسة، ونطلب في التخصيص سلماً بالعربية بأربعة معايير"
+            },
+            {
+              "url": "/media/skill-15/demo-magicschool/04.webp",
+              "width": 924,
+              "height": 573,
+              "caption": "يظهر سلم التقدير بالعربية بثلاثة مستويات: متقن ونامٍ وفي البداية"
+            },
+            {
+              "url": "/media/skill-15/demo-magicschool/05.webp",
+              "width": 924,
+              "height": 573,
+              "caption": "لكل معيار وصف أداء لكل مستوى؛ نراجع الصياغة ونعدّلها في مربع المحادثة أسفل الصفحة"
+            }
+          ]
         }
       ],
       "content": [
@@ -854,7 +885,7 @@
     "captions": "/media/skill-15/tutorial-video.ar.vtt",
     "title": "شرح تطبيقي خطوة بخطوة: مساعد واجبات سقراطي في ChatGPT"
   },
-  "contentVersion": 13,
+  "contentVersion": 14,
   "added": "2026-12-01",
   "tutorialGallery": {
     "type": "gallery",

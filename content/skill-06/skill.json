@@ -177,6 +177,31 @@
           "caption": "أشهر مواقع البحث العلمي بالذكاء الاصطناعي: Consensus وغيره",
           "poster": "/media/skill-06/research-tools-poster.jpg",
           "captions": "/media/skill-06/research-tools-video.ar.vtt"
+        },
+        {
+          "type": "gallery",
+          "url": "/media/skill-06/demo-finding-sources/02.webp",
+          "caption": "عرض عملي: خطوة بخطوة",
+          "items": [
+            {
+              "url": "/media/skill-06/demo-finding-sources/02.webp",
+              "width": 924,
+              "height": 573,
+              "caption": "نكتب كلمات البحث بالإنجليزية لأن أغلب الأوراق بها: التغذية الراجعة الفورية والرياضيات وطلاب المرحلة الأساسية"
+            },
+            {
+              "url": "/media/skill-06/demo-finding-sources/03.webp",
+              "width": 924,
+              "height": 573,
+              "caption": "النتائج مع المؤلفين والمجال والتاريخ، وملخص TLDR قصير، ومرشّحات للسنة ووجود PDF"
+            },
+            {
+              "url": "/media/skill-06/demo-finding-sources/04.webp",
+              "width": 924,
+              "height": 573,
+              "caption": "صفحة الدراسة: DOI والعنوان والمؤلفون والمجلة والملخص، مع أزرار عرض PDF والاقتباس"
+            }
+          ]
         }
       ],
       "content": [
@@ -539,7 +564,7 @@
       "title": "أشهر مواقع البحث العلمي بالذكاء الاصطناعي: Consensus وغيره"
     }
   ],
-  "contentVersion": 14,
+  "contentVersion": 15,
   "tutorialGallery": {
     "type": "gallery",
     "url": "/media/skill-06/demo-tutorial/02.webp",

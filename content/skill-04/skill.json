@@ -56,6 +56,31 @@
           "poster": "/media/skill-04/lesson-gemini-poster.jpg",
           "captions": "/media/skill-04/lesson-gemini-video.ar.vtt",
           "caption": "شرح الدرس: Gemini مساعدك للتحضير"
+        },
+        {
+          "type": "gallery",
+          "url": "/media/skill-04/demo-gemini/02.webp",
+          "caption": "عرض عملي: خطوة بخطوة",
+          "items": [
+            {
+              "url": "/media/skill-04/demo-gemini/02.webp",
+              "width": 924,
+              "height": 573,
+              "caption": "نلصق نص الدرس ونطلب خمسة أسئلة اختيار من متعدد متدرجة الصعوبة من النص فقط، مع مفتاح الإجابة"
+            },
+            {
+              "url": "/media/skill-04/demo-gemini/03.webp",
+              "width": 924,
+              "height": 573,
+              "caption": "كل سؤال معنون بمستواه، مثل «سهل — تذكر مباشر»، وله أربعة بدائل"
+            },
+            {
+              "url": "/media/skill-04/demo-gemini/04.webp",
+              "width": 924,
+              "height": 573,
+              "caption": "مفتاح الإجابة في جدول: رقم السؤال والإجابة الصحيحة ومستوى الصعوبة، فنراجعه مع النص قبل الطباعة"
+            }
+          ]
         }
       ],
       "content": [
@@ -149,6 +174,31 @@
           "poster": "/media/skill-04/lesson-notebooklm-poster.jpg",
           "captions": "/media/skill-04/lesson-notebooklm-video.ar.vtt",
           "caption": "شرح الدرس: NotebookLM (Gemini Notebook): اسأل مصادرك أنت"
+        },
+        {
+          "type": "gallery",
+          "url": "/media/skill-04/demo-notebooklm/02.webp",
+          "caption": "عرض عملي: خطوة بخطوة",
+          "items": [
+            {
+              "url": "/media/skill-04/demo-notebooklm/02.webp",
+              "width": 924,
+              "height": 573,
+              "caption": "من Studio نختار «اختبار»، ونحدد العدد والصعوبة وأنواع الأسئلة واللغة، ونكتب موضوع الاختبار"
+            },
+            {
+              "url": "/media/skill-04/demo-notebooklm/03.webp",
+              "width": 924,
+              "height": 573,
+              "caption": "يظهر اختبار من عشرة أسئلة مأخوذة من نص الدرس، أولها عن ترتيب مراحل دورة الماء"
+            },
+            {
+              "url": "/media/skill-04/demo-notebooklm/04.webp",
+              "width": 924,
+              "height": 573,
+              "caption": "عند الإجابة يظهر التصحيح وتفسيره، ويشرح لماذا كل بديل خاطئ"
+            }
+          ]
         }
       ],
       "content": [
@@ -387,5 +437,5 @@
     "captions": "/media/skill-04/tutorial-video.ar.vtt",
     "title": "شرح تطبيقي خطوة بخطوة: ابنِ اختباراً ذكياً من مصدرك"
   },
-  "contentVersion": 13
+  "contentVersion": 14
 }

@@ -57,6 +57,37 @@
           "poster": "/media/skill-13/lesson-what-agent-poster.jpg",
           "captions": "/media/skill-13/lesson-what-agent-video.ar.vtt",
           "caption": "شرح الدرس: من المساعد إلى الوكيل الذكي"
+        },
+        {
+          "type": "gallery",
+          "url": "/media/skill-13/demo-what-agent/02.webp",
+          "caption": "عرض عملي: خطوة بخطوة",
+          "items": [
+            {
+              "url": "/media/skill-13/demo-what-agent/02.webp",
+              "width": 924,
+              "height": 573,
+              "caption": "نسأل عن الفرق بين المساعد والوكيل في جدول بأربعة أوجه، مع مثال من عمل المعلم لكل منهما"
+            },
+            {
+              "url": "/media/skill-13/demo-what-agent/03.webp",
+              "width": 924,
+              "height": 573,
+              "caption": "المساعد يبدأ بطلب منك في كل مرة وبخطوة واحدة، والوكيل يبدأ بهدف وينفذ خطوات متعددة ويراجع نفسه"
+            },
+            {
+              "url": "/media/skill-13/demo-what-agent/04.webp",
+              "width": 924,
+              "height": 573,
+              "caption": "دور المعلم: مع المساعد يوجّه كل خطوة، ومع الوكيل يحدد الهدف والضوابط ثم يراجع المخرجات ويعتمدها"
+            },
+            {
+              "url": "/media/skill-13/demo-what-agent/05.webp",
+              "width": 924,
+              "height": 573,
+              "caption": "مثال المساعد: صياغة أسئلة اختبار بطلب واحد؛ ومثال الوكيل: دورة كاملة لتشخيص الفاقد التعليمي"
+            }
+          ]
         }
       ],
       "content": [
@@ -510,5 +541,30 @@
     "captions": "/media/skill-13/tutorial-video.ar.vtt",
     "title": "شرح تطبيقي خطوة بخطوة: صمّم مساعدك المخصص وأول Skill"
   },
-  "contentVersion": 13
+  "contentVersion": 14,
+  "tutorialGallery": {
+    "type": "gallery",
+    "url": "/media/skill-13/demo-tutorial/02.webp",
+    "caption": "عرض عملي: خطوة بخطوة",
+    "items": [
+      {
+        "url": "/media/skill-13/demo-tutorial/02.webp",
+        "width": 924,
+        "height": 573,
+        "caption": "من إعدادات Gemini نفتح «المهارات» ثم مهارة جديدة: اسم ووصف وتعليمات، وإضافة ملفات إن أردنا"
+      },
+      {
+        "url": "/media/skill-13/demo-tutorial/03.webp",
+        "width": 924,
+        "height": 573,
+        "caption": "نسمي المهارة «مصمّم بطاقات الخروج»، ونكتب في الوصف متى تُستخدم بمثال من طلب المعلم"
+      },
+      {
+        "url": "/media/skill-13/demo-tutorial/04.webp",
+        "width": 924,
+        "height": 573,
+        "caption": "التعليمات: ثلاثة أسئلة (تذكّر، تطبيق، تأمل) ولغة تناسب الصف ومفتاح إجابة، ثم نضغط «إنشاء» لحفظ المهارة"
+      }
+    ]
+  }
 }
