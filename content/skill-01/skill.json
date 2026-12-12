@@ -265,6 +265,37 @@
           "poster": "/media/skill-01/lesson-five-pillars-poster.jpg",
           "captions": "/media/skill-01/lesson-five-pillars-video.ar.vtt",
           "caption": "شرح الدرس: الأركان الخمسة للأمر الفعّال"
+        },
+        {
+          "type": "gallery",
+          "url": "/media/skill-01/demo-five-pillars/02.webp",
+          "caption": "عرض عملي: خطوة بخطوة",
+          "items": [
+            {
+              "url": "/media/skill-01/demo-five-pillars/02.webp",
+              "width": 1310,
+              "height": 581,
+              "caption": "خطأ شائع: أمر ناقص «اكتب أسئلة عن الكسور» بلا دور ولا صف ولا صيغة ولا قيود"
+            },
+            {
+              "url": "/media/skill-01/demo-five-pillars/03.webp",
+              "width": 1310,
+              "height": 581,
+              "caption": "الناتج عام وطويل: لا نعرف عدد الأسئلة ولا مستواها، فيحتاج تعديلاً كثيراً"
+            },
+            {
+              "url": "/media/skill-01/demo-five-pillars/04.webp",
+              "width": 1310,
+              "height": 581,
+              "caption": "التحسين: نضيف الأركان الخمسة — الدور، والمهمة، والسياق، والصيغة، والقيود"
+            },
+            {
+              "url": "/media/skill-01/demo-five-pillars/05.webp",
+              "width": 1310,
+              "height": 581,
+              "caption": "الناتج الآن جدول جاهز: 5 أسئلة بمستوى الصف الخامس، وكسور أقل من 1 كما طلبنا"
+            }
+          ]
         }
       ],
       "content": [
@@ -377,6 +408,37 @@
           "poster": "/media/skill-01/lesson-improve-prompts-poster.jpg",
           "captions": "/media/skill-01/lesson-improve-prompts-video.ar.vtt",
           "caption": "شرح الدرس: تقنيات لتحسين الأوامر"
+        },
+        {
+          "type": "gallery",
+          "url": "/media/skill-01/demo-improve-prompts/02.webp",
+          "caption": "عرض عملي: خطوة بخطوة",
+          "items": [
+            {
+              "url": "/media/skill-01/demo-improve-prompts/02.webp",
+              "width": 1310,
+              "height": 581,
+              "caption": "التقنية الأولى: نطلب من المساعد أن يسألنا 3 أسئلة توضيحية قبل أن يكتب"
+            },
+            {
+              "url": "/media/skill-01/demo-improve-prompts/03.webp",
+              "width": 1310,
+              "height": 581,
+              "caption": "سأل عن الصف والهدف وطريقة التنفيذ؛ وهي معلومات كنا سننساها في أمر سريع"
+            },
+            {
+              "url": "/media/skill-01/demo-improve-prompts/04.webp",
+              "width": 1310,
+              "height": 581,
+              "caption": "التقنية الثانية (Few-shot): نجيب ونعطيه مثالاً واحداً على الشكل المطلوب تماماً"
+            },
+            {
+              "url": "/media/skill-01/demo-improve-prompts/05.webp",
+              "width": 1310,
+              "height": 581,
+              "caption": "جاءت البطاقات الست على نمط المثال نفسه، جاهزة للطباعة. خطأ شائع: طلب «أمثلة» دون مثال يوضح الشكل"
+            }
+          ]
         }
       ],
       "content": [
@@ -626,5 +688,30 @@
       "title": "أنواع الذكاء الاصطناعي: من الضيق إلى التوليدي"
     }
   ],
-  "contentVersion": 11
+  "contentVersion": 12,
+  "tutorialGallery": {
+    "type": "gallery",
+    "url": "/media/skill-01/demo-tutorial/02.webp",
+    "caption": "عرض عملي: خطوة بخطوة",
+    "items": [
+      {
+        "url": "/media/skill-01/demo-tutorial/02.webp",
+        "width": 1310,
+        "height": 581,
+        "caption": "نكتب الأمر كاملاً: الدور، والدرس والصف، والمدة وعدد الطلبة والأدوات، والصيغة (جدول)، والقيد (نصف صفحة)"
+      },
+      {
+        "url": "/media/skill-01/demo-tutorial/03.webp",
+        "width": 1310,
+        "height": 581,
+        "caption": "بدأ الرد بالهدف والأدوات واستراتيجية التدريس كما طلبنا"
+      },
+      {
+        "url": "/media/skill-01/demo-tutorial/04.webp",
+        "width": 1310,
+        "height": 581,
+        "caption": "جدول زمني مجموعه 15 دقيقة، وسؤالان للتقويم. نراجع دائماً أن الأزمنة تساوي مدة النشاط"
+      }
+    ]
+  }
 }

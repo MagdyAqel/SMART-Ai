@@ -57,6 +57,31 @@
           "poster": "/media/skill-07/lesson-prepare-data-poster.jpg",
           "captions": "/media/skill-07/lesson-prepare-data-video.ar.vtt",
           "caption": "شرح الدرس: تجهيز البيانات وحماية الخصوصية"
+        },
+        {
+          "type": "gallery",
+          "url": "/media/skill-07/demo-prepare-data/02.webp",
+          "caption": "عرض عملي: خطوة بخطوة",
+          "items": [
+            {
+              "url": "/media/skill-07/demo-prepare-data/02.webp",
+              "width": 1310,
+              "height": 581,
+              "caption": "نرفع ملف درجات وهمياً (CSV) بأسماء «الطالب 1… الطالب 10»؛ لا نرفع بيانات طلبة حقيقيين"
+            },
+            {
+              "url": "/media/skill-07/demo-prepare-data/03.webp",
+              "width": 1310,
+              "height": 581,
+              "caption": "نطلب فحص البيانات أولاً دون تحليل: عدد الطلبة، والقيم الناقصة، والدرجات خارج المدى"
+            },
+            {
+              "url": "/media/skill-07/demo-prepare-data/04.webp",
+              "width": 1310,
+              "height": 581,
+              "caption": "نتيجة الفحص: لا قيم ناقصة ولا درجات خارج المدى؛ البيانات جاهزة للتحليل"
+            }
+          ]
         }
       ],
       "content": [
@@ -135,6 +160,31 @@
           "poster": "/media/skill-07/lesson-analyze-poster.jpg",
           "captions": "/media/skill-07/lesson-analyze-video.ar.vtt",
           "caption": "شرح الدرس: طلب التحليل والرسم البياني"
+        },
+        {
+          "type": "gallery",
+          "url": "/media/skill-07/demo-analyze/02.webp",
+          "caption": "عرض عملي: خطوة بخطوة",
+          "items": [
+            {
+              "url": "/media/skill-07/demo-analyze/02.webp",
+              "width": 1310,
+              "height": 581,
+              "caption": "نطلب المتوسط ونسبة النجاح لكل مجال، ومخططاً شريطياً يقارن الفهم والتطبيق لكل طالب"
+            },
+            {
+              "url": "/media/skill-07/demo-analyze/03.webp",
+              "width": 1310,
+              "height": 581,
+              "caption": "الخط الأحمر حدّ النجاح (5): يظهر أن التطبيق أقل من الفهم عند كل الطلبة"
+            },
+            {
+              "url": "/media/skill-07/demo-analyze/04.webp",
+              "width": 1310,
+              "height": 581,
+              "caption": "الخلاصة: فرق 1.7 درجة لصالح الفهم، و20 نقطة في نسب النجاح. نتحقق من الأرقام بأنفسنا قبل اعتمادها"
+            }
+          ]
         }
       ],
       "content": [
@@ -218,6 +268,25 @@
           "poster": "/media/skill-07/lesson-decisions-poster.jpg",
           "captions": "/media/skill-07/lesson-decisions-video.ar.vtt",
           "caption": "شرح الدرس: من النتائج إلى القرار التربوي"
+        },
+        {
+          "type": "gallery",
+          "url": "/media/skill-07/demo-decisions/02.webp",
+          "caption": "عرض عملي: خطوة بخطوة",
+          "items": [
+            {
+              "url": "/media/skill-07/demo-decisions/02.webp",
+              "width": 1310,
+              "height": 581,
+              "caption": "ننطلق من الخلاصة: الضعف في التطبيق لا في الفهم"
+            },
+            {
+              "url": "/media/skill-07/demo-decisions/03.webp",
+              "width": 1310,
+              "height": 581,
+              "caption": "القرار: 3 مجموعات حسب درجة التطبيق، ونشاط محدد وزمن لكل مجموعة، ثم بطاقة خروج. المجموعات مقترحة لا أحكام ثابتة"
+            }
+          ]
         }
       ],
       "content": [
@@ -427,5 +496,42 @@
     "captions": "/media/skill-07/tutorial-video.ar.vtt",
     "title": "شرح تطبيقي خطوة بخطوة: حلّل درجات صفك واتخذ قراراً"
   },
-  "contentVersion": 11
+  "contentVersion": 12,
+  "tutorialGallery": {
+    "type": "gallery",
+    "url": "/media/skill-07/demo-tutorial/02.webp",
+    "caption": "عرض عملي: خطوة بخطوة",
+    "items": [
+      {
+        "url": "/media/skill-07/demo-tutorial/02.webp",
+        "width": 1310,
+        "height": 581,
+        "caption": "1) نرفع ملف الدرجات الوهمي ونطلب فحصه أولاً"
+      },
+      {
+        "url": "/media/skill-07/demo-tutorial/03.webp",
+        "width": 1310,
+        "height": 581,
+        "caption": "2) البيانات سليمة"
+      },
+      {
+        "url": "/media/skill-07/demo-tutorial/04.webp",
+        "width": 1310,
+        "height": 581,
+        "caption": "3) نطلب الإحصاءات والمخطط الشريطي"
+      },
+      {
+        "url": "/media/skill-07/demo-tutorial/05.webp",
+        "width": 1310,
+        "height": 581,
+        "caption": "4) الخلاصة: الضعف في التطبيق"
+      },
+      {
+        "url": "/media/skill-07/demo-tutorial/06.webp",
+        "width": 1310,
+        "height": 581,
+        "caption": "5) القرار: مجموعات ونشاط لكل مجموعة في حصة الغد"
+      }
+    ]
+  }
 }

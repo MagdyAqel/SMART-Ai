@@ -154,6 +154,31 @@
           "poster": "/media/skill-14/lesson-how-it-errs-poster.jpg",
           "captions": "/media/skill-14/lesson-how-it-errs-video.ar.vtt",
           "caption": "شرح الدرس: كيف يعمل الذكاء الاصطناعي وكيف يخطئ"
+        },
+        {
+          "type": "gallery",
+          "url": "/media/skill-14/demo-how-it-errs/02.webp",
+          "caption": "عرض عملي: خطوة بخطوة",
+          "items": [
+            {
+              "url": "/media/skill-14/demo-how-it-errs/02.webp",
+              "width": 1310,
+              "height": 581,
+              "caption": "نطلب مراجع دقيقة جداً (دراسات عن غزة مع المجلة والصفحات)؛ وهذا أكثر طلب يُغري الأداة باختلاق المراجع"
+            },
+            {
+              "url": "/media/skill-14/demo-how-it-errs/03.webp",
+              "width": 1310,
+              "height": 581,
+              "caption": "أعطى دراسات «قريبة» بأسماء ومجلات وصفحات. خطأ شائع: نسخها في بحث دون تحقق (طمسنا أسماء الباحثين)"
+            },
+            {
+              "url": "/media/skill-14/demo-how-it-errs/04.webp",
+              "width": 1310,
+              "height": 581,
+              "caption": "التحقق: نطلب خطوات التحقق، والقاعدة الذهبية: لا نستشهد بمرجع قبل أن نطّلع على مصدره الأصلي"
+            }
+          ]
         }
       ],
       "content": [
@@ -576,6 +601,6 @@
     "captions": "/media/skill-14/tutorial-video.ar.vtt",
     "title": "شرح تطبيقي خطوة بخطوة: درس ثقافة ذكاء اصطناعي في حصة واحدة"
   },
-  "contentVersion": 6,
+  "contentVersion": 7,
   "added": "2026-12-01"
 }

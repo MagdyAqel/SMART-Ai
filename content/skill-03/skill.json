@@ -76,6 +76,37 @@
           "poster": "/media/skill-03/lesson-image-prompts-demo-poster.jpg",
           "captions": "/media/skill-03/lesson-image-prompts-demo.ar.vtt",
           "caption": "عرض عملي: كتابة أمر صورة تعليمية في Gemini"
+        },
+        {
+          "type": "gallery",
+          "url": "/media/skill-03/demo-image-prompts/02.webp",
+          "caption": "عرض عملي: خطوة بخطوة",
+          "items": [
+            {
+              "url": "/media/skill-03/demo-image-prompts/02.webp",
+              "width": 1310,
+              "height": 581,
+              "caption": "خطأ شائع: أمر قصير «ارسم دورة الماء» بلا صف ولا أسلوب ولا تحديد للنص"
+            },
+            {
+              "url": "/media/skill-03/demo-image-prompts/03.webp",
+              "width": 1310,
+              "height": 581,
+              "caption": "الناتج جميل لكنه مزدحم بفقرات صغيرة لا يقرؤها طالب الصف الثالث"
+            },
+            {
+              "url": "/media/skill-03/demo-image-prompts/04.webp",
+              "width": 1310,
+              "height": 581,
+              "caption": "التحسين: نحدد الصف، والأسلوب، والخلفية، وعدد المراحل، وكلمة عربية واحدة لكل مرحلة، والمقاس"
+            },
+            {
+              "url": "/media/skill-03/demo-image-prompts/05.webp",
+              "width": 1310,
+              "height": 581,
+              "caption": "الناتج المحسّن: بسيط وواضح وكلماته كبيرة، وجاهز للطباعة. نتحقق دائماً من صحة الكلمات العربية"
+            }
+          ]
         }
       ],
       "content": [
@@ -783,5 +814,42 @@
       "title": "التصميم التعليمي للوسائط وفق نموذج ADDIE (مع مثال)"
     }
   ],
-  "contentVersion": 14
+  "contentVersion": 15,
+  "tutorialGallery": {
+    "type": "gallery",
+    "url": "/media/skill-03/demo-tutorial/02.webp",
+    "caption": "عرض عملي: خطوة بخطوة",
+    "items": [
+      {
+        "url": "/media/skill-03/demo-tutorial/02.webp",
+        "width": 1310,
+        "height": 581,
+        "caption": "البداية: طلب صورة لدرس «دورة الماء»"
+      },
+      {
+        "url": "/media/skill-03/demo-tutorial/03.webp",
+        "width": 1310,
+        "height": 581,
+        "caption": "المحاولة الأولى: مزدحمة للصف الثالث"
+      },
+      {
+        "url": "/media/skill-03/demo-tutorial/04.webp",
+        "width": 1310,
+        "height": 581,
+        "caption": "التعديل الأول: نحدد الصف والأسلوب وكلمة واحدة لكل مرحلة"
+      },
+      {
+        "url": "/media/skill-03/demo-tutorial/05.webp",
+        "width": 1310,
+        "height": 581,
+        "caption": "النتيجة: صورة أبسط بكلمات كبيرة"
+      },
+      {
+        "url": "/media/skill-03/demo-tutorial/06.webp",
+        "width": 1310,
+        "height": 581,
+        "caption": "التعديل الثاني: قطرة ماء مبتسمة في الوسط وأسهم زرقاء؛ الصورة جاهزة للصف"
+      }
+    ]
+  }
 }

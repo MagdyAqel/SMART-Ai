@@ -179,7 +179,7 @@ export async function render(el, { courseId }) {
               <div class="media-preview">${renderMedia(m) || '<span class="muted small">رابط غير صالح</span>'}</div>
               <div class="grow">
                 <div class="grid-2 tight">
-                  <label class="field">النوع<select data-path="${base}.media.${mi}.type"><option value="video" ${m.type === "video" ? "selected" : ""}>فيديو</option><option value="image" ${m.type === "image" ? "selected" : ""}>صورة</option></select></label>
+                  <label class="field">النوع<select data-path="${base}.media.${mi}.type"><option value="video" ${m.type === "video" ? "selected" : ""}>فيديو</option><option value="image" ${m.type === "image" ? "selected" : ""}>صورة</option>${m.type === "gallery" ? '<option value="gallery" selected>معرض لقطات</option>' : ""}</select></label>
                   ${field(`${base}.media.${mi}.caption`, "وصف قصير")}
                 </div>
                 ${field(`${base}.media.${mi}.url`, "الرابط", { attrs: 'dir="ltr" data-rerender' })}
@@ -501,7 +501,7 @@ function clean(course) {
       skill: l.skill || `${course.id}-${l.id}`,
       minutes: Math.max(1, Number(l.minutes) || 10),
       content: l.content,
-      media: l.media.filter((m) => m.url.trim()).map((m) => ({ type: m.type, url: m.url.trim(), caption: (m.caption || "").trim() })),
+      media: l.media.filter((m) => m.url.trim()).map((m) => ({ ...m, url: m.url.trim(), caption: (m.caption || "").trim() })),
       questions: l.questions.map((q) => ({ ...q, q: q.q.trim(), options: q.options.map((o) => o.trim()), explanation: (q.explanation || "").trim() })),
       tasks: l.tasks.map((t) => ({
         id: t.id,

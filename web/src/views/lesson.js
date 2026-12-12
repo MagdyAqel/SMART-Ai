@@ -1,5 +1,5 @@
 import { FREE_PLAN } from "../firebase.js";
-import { renderMedia } from "../media.js";
+import { bindShotViewer, renderMedia } from "../media.js";
 import { toolLinksHtml, toolsIn } from "../tool-links.js";
 import { findLesson, lessonTasks, loadCourses, loadSettings, loadSubmissions, resultView, waitingKeys, skillStatuses, state, taskKey } from "../store.js";
 import { ar, esc, go, spinner } from "../ui.js";
@@ -74,16 +74,7 @@ export async function render(el, { courseId, lessonId }) {
       ${next ? `<a class="btn ghost" href="#/lesson/${esc(course.id)}/${esc(next.id)}">الدرس التالي ←</a>` : ""}
     </div>`;
   // تكبير لقطة الخطوة: نافذة بالحجم الكامل، وتُغلق بالضغط أو بزر Esc
-  const viewer = el.querySelector(".shot-viewer");
-  el.querySelectorAll(".step-shot").forEach((b) =>
-    b.addEventListener("click", () => {
-      viewer.querySelector("img").src = b.dataset.src;
-      viewer.querySelector("img").alt = b.dataset.caption;
-      viewer.querySelector(".cap").textContent = b.dataset.caption;
-      viewer.showModal();
-    }),
-  );
-  viewer.addEventListener("click", () => viewer.close());
+  bindShotViewer(el);
   el.querySelector("#to-task")?.addEventListener("click", () =>
     el.querySelector("#lesson-task")?.scrollIntoView({ behavior: "smooth", block: "start" }),
   );

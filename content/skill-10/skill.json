@@ -57,6 +57,31 @@
           "poster": "/media/skill-10/lesson-questions-poster.jpg",
           "captions": "/media/skill-10/lesson-questions-video.ar.vtt",
           "caption": "شرح الدرس: بناء أسئلة متنوعة المستويات"
+        },
+        {
+          "type": "gallery",
+          "url": "/media/skill-10/demo-questions/02.webp",
+          "caption": "عرض عملي: خطوة بخطوة",
+          "items": [
+            {
+              "url": "/media/skill-10/demo-questions/02.webp",
+              "width": 1310,
+              "height": 581,
+              "caption": "نحدد الصف والدرس، ونطلب سؤالاً لكل مستوى من مستويات بلوم الستة في جدول"
+            },
+            {
+              "url": "/media/skill-10/demo-questions/03.webp",
+              "width": 1310,
+              "height": 581,
+              "caption": "جاء الجدول: المستوى، والسؤال، والإجابة النموذجية؛ من التذكّر إلى التطبيق"
+            },
+            {
+              "url": "/media/skill-10/demo-questions/04.webp",
+              "width": 1310,
+              "height": 581,
+              "caption": "ثم التحليل والتقويم والإبداع. نراجع كل سؤال: هل يقيس المستوى المكتوب أمامه فعلاً؟"
+            }
+          ]
         }
       ],
       "content": [
@@ -135,6 +160,25 @@
           "poster": "/media/skill-10/lesson-rubrics-poster.jpg",
           "captions": "/media/skill-10/lesson-rubrics-video.ar.vtt",
           "caption": "شرح الدرس: معايير التصحيح (الروبريك)"
+        },
+        {
+          "type": "gallery",
+          "url": "/media/skill-10/demo-rubrics/02.webp",
+          "caption": "عرض عملي: خطوة بخطوة",
+          "items": [
+            {
+              "url": "/media/skill-10/demo-rubrics/02.webp",
+              "width": 1310,
+              "height": 581,
+              "caption": "نطلب روبريكاً: 4 معايير × 3 مستويات، بوصف سلوك قابل للملاحظة. خطأ شائع: مستويات مثل «جيد/ضعيف» بلا وصف"
+            },
+            {
+              "url": "/media/skill-10/demo-rubrics/03.webp",
+              "width": 1310,
+              "height": 581,
+              "caption": "كل خلية تصف ما يفعله الطالب فعلاً، مع آلية تصحيح واضحة للدرجة الكلية"
+            }
+          ]
         }
       ],
       "content": [
@@ -226,6 +270,25 @@
           "poster": "/media/skill-10/lesson-feedback-poster.jpg",
           "captions": "/media/skill-10/lesson-feedback-video.ar.vtt",
           "caption": "شرح الدرس: التغذية الراجعة والحكم النهائي"
+        },
+        {
+          "type": "gallery",
+          "url": "/media/skill-10/demo-feedback/02.webp",
+          "caption": "عرض عملي: خطوة بخطوة",
+          "items": [
+            {
+              "url": "/media/skill-10/demo-feedback/02.webp",
+              "width": 1310,
+              "height": 581,
+              "caption": "نعطي إجابة «الطالب أ» (اسم وهمي)، ونطلب تقويمها بالروبريك ثم تغذية راجعة في 3 جمل"
+            },
+            {
+              "url": "/media/skill-10/demo-feedback/03.webp",
+              "width": 1310,
+              "height": 581,
+              "caption": "الدرجة 5 من 12، ثم تغذية راجعة: نقطة قوة، وخطوة للتحسين، وسؤال يحفّز التفكير"
+            }
+          ]
         }
       ],
       "content": [
@@ -309,6 +372,25 @@
           "poster": "/media/skill-10/lesson-assessment-ai-era-poster.jpg",
           "captions": "/media/skill-10/lesson-assessment-ai-era-video.ar.vtt",
           "caption": "شرح الدرس: التقويم في عصر الذكاء الاصطناعي"
+        },
+        {
+          "type": "gallery",
+          "url": "/media/skill-10/demo-assessment-ai-era/02.webp",
+          "caption": "عرض عملي: خطوة بخطوة",
+          "items": [
+            {
+              "url": "/media/skill-10/demo-assessment-ai-era/02.webp",
+              "width": 1310,
+              "height": 581,
+              "caption": "المشكلة: سؤال «اشرح البناء الضوئي» يُنسخ جوابه من الذكاء الاصطناعي، فنطلب إعادة تصميمه"
+            },
+            {
+              "url": "/media/skill-10/demo-assessment-ai-era/03.webp",
+              "width": 1310,
+              "height": 581,
+              "caption": "مهمة أصيلة: ملاحظة من بيئة الطالب، وتوثيق أيام المتابعة، وتفسير بأسلوبه، ونقاش شفوي قصير"
+            }
+          ]
         }
       ],
       "content": [
@@ -538,5 +620,42 @@
     "captions": "/media/skill-10/tutorial-video.ar.vtt",
     "title": "شرح تطبيقي خطوة بخطوة: ابنِ روبريك وقدّم تغذية راجعة"
   },
-  "contentVersion": 12
+  "contentVersion": 13,
+  "tutorialGallery": {
+    "type": "gallery",
+    "url": "/media/skill-10/demo-tutorial/02.webp",
+    "caption": "عرض عملي: خطوة بخطوة",
+    "items": [
+      {
+        "url": "/media/skill-10/demo-tutorial/02.webp",
+        "width": 1310,
+        "height": 581,
+        "caption": "الخطوة 1: أسئلة بمستويات بلوم لدرس «النبات والبناء الضوئي»"
+      },
+      {
+        "url": "/media/skill-10/demo-tutorial/03.webp",
+        "width": 1310,
+        "height": 581,
+        "caption": "النتيجة: جدول أسئلة وإجابات نموذجية"
+      },
+      {
+        "url": "/media/skill-10/demo-tutorial/04.webp",
+        "width": 1310,
+        "height": 581,
+        "caption": "الخطوة 2: روبريك لسؤال الإبداع بأوصاف سلوكية"
+      },
+      {
+        "url": "/media/skill-10/demo-tutorial/05.webp",
+        "width": 1310,
+        "height": 581,
+        "caption": "الخطوة 3: تقويم إجابة «الطالب أ» بالروبريك"
+      },
+      {
+        "url": "/media/skill-10/demo-tutorial/06.webp",
+        "width": 1310,
+        "height": 581,
+        "caption": "الخطوة 4: تغذية راجعة محفّزة. القرار النهائي في الدرجة للمعلم دائماً"
+      }
+    ]
+  }
 }

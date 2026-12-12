@@ -64,6 +64,91 @@
           "poster": "/media/skill-15/lesson-chatgpt-teacher-demo-poster.jpg",
           "captions": "/media/skill-15/lesson-chatgpt-teacher-demo.ar.vtt",
           "caption": "عرض عملي: ChatGPT للمعلم خطوة بخطوة"
+        },
+        {
+          "type": "gallery",
+          "url": "/media/skill-15/demo-chatgpt-teacher/02.webp",
+          "caption": "عرض عملي: خطوة بخطوة",
+          "items": [
+            {
+              "url": "/media/skill-15/demo-chatgpt-teacher/02.webp",
+              "width": 1310,
+              "height": 545,
+              "caption": "نفتح ChatGPT من الرابط chatgpt.com ونضبط الإعدادات قبل أول أمر"
+            },
+            {
+              "url": "/media/skill-15/demo-chatgpt-teacher/03.webp",
+              "width": 1310,
+              "height": 545,
+              "caption": "عناصر التحكم في البيانات: أوقف «تحسين النموذج للجميع» إن أردت"
+            },
+            {
+              "url": "/media/skill-15/demo-chatgpt-teacher/04.webp",
+              "width": 1310,
+              "height": 545,
+              "caption": "التخصيص ← الذاكرة: مفيدة، لكن راجعها واحذف ما لا تريده"
+            },
+            {
+              "url": "/media/skill-15/demo-chatgpt-teacher/05.webp",
+              "width": 1310,
+              "height": 545,
+              "caption": "التعليمات المخصصة: تكتب فيها مرة واحدة من أنت وكيف تريد الإجابة"
+            },
+            {
+              "url": "/media/skill-15/demo-chatgpt-teacher/06.webp",
+              "width": 1310,
+              "height": 545,
+              "caption": "مثال: أنا معلم علوم للصف الخامس، أجب بالفصحى المبسطة"
+            },
+            {
+              "url": "/media/skill-15/demo-chatgpt-teacher/07.webp",
+              "width": 1310,
+              "height": 545,
+              "caption": "خطأ شائع: أمر غامض بلا صف ولا مدة ولا أدوات"
+            },
+            {
+              "url": "/media/skill-15/demo-chatgpt-teacher/08.webp",
+              "width": 1310,
+              "height": 545,
+              "caption": "الأداة خمّنت الصف والمدة بنفسها، فجاءت النتيجة عامة"
+            },
+            {
+              "url": "/media/skill-15/demo-chatgpt-teacher/09.webp",
+              "width": 1310,
+              "height": 545,
+              "caption": "الأمر بالأركان الخمسة: الدور، السياق، المهمة، الصيغة، القيود"
+            },
+            {
+              "url": "/media/skill-15/demo-chatgpt-teacher/10.webp",
+              "width": 1310,
+              "height": 545,
+              "caption": "جاء الناتج جدولاً من ثلاثة أعمدة كما طلبنا"
+            },
+            {
+              "url": "/media/skill-15/demo-chatgpt-teacher/11.webp",
+              "width": 1310,
+              "height": 545,
+              "caption": "راجع قبل الاستخدام: ذوبان الملح ليس تغيّراً في حالة الماء"
+            },
+            {
+              "url": "/media/skill-15/demo-chatgpt-teacher/12.webp",
+              "width": 1310,
+              "height": 545,
+              "caption": "نحسّن بالحوار: نحدد الخطأ ونطلب مثالاً من بيئة الطلاب"
+            },
+            {
+              "url": "/media/skill-15/demo-chatgpt-teacher/13.webp",
+              "width": 1310,
+              "height": 545,
+              "caption": "صار النشاط أربع خطوات، فيه التبخر بمثال الغسيل على السطح"
+            },
+            {
+              "url": "/media/skill-15/demo-chatgpt-teacher/14.webp",
+              "width": 1310,
+              "height": 545,
+              "caption": "القاعدة الذهبية: لا أسماء ولا درجات للطلاب، وراجع كل معلومة"
+            }
+          ]
         }
       ],
       "content": [
@@ -179,6 +264,73 @@
           "poster": "/media/skill-15/lesson-projects-gpts-poster.jpg",
           "captions": "/media/skill-15/lesson-projects-gpts-video.ar.vtt",
           "caption": "شرح الدرس: المشاريع وDots في ChatGPT"
+        },
+        {
+          "type": "gallery",
+          "url": "/media/skill-15/demo-projects-gpts/02.webp",
+          "caption": "عرض عملي: خطوة بخطوة",
+          "items": [
+            {
+              "url": "/media/skill-15/demo-projects-gpts/02.webp",
+              "width": 1310,
+              "height": 581,
+              "caption": "من الصفحة الرئيسية لـ ChatGPT نجد زر «اختر مشروع» تحت خانة الكتابة"
+            },
+            {
+              "url": "/media/skill-15/demo-projects-gpts/03.webp",
+              "width": 1310,
+              "height": 581,
+              "caption": "نختار «مشروع جديد» (طمسنا أسماء المشاريع الشخصية)"
+            },
+            {
+              "url": "/media/skill-15/demo-projects-gpts/04.webp",
+              "width": 1310,
+              "height": 581,
+              "caption": "تظهر نافذة «إنشاء مشروع»: المشروع يجمع الدردشات والملفات والتعليمات في مكان واحد"
+            },
+            {
+              "url": "/media/skill-15/demo-projects-gpts/05.webp",
+              "width": 1310,
+              "height": 581,
+              "caption": "نسمّي المشروع باسم الصف والمادة: «علوم الصف الخامس»، ثم «إنشاء مشروع»"
+            },
+            {
+              "url": "/media/skill-15/demo-projects-gpts/06.webp",
+              "width": 1310,
+              "height": 581,
+              "caption": "صار المشروع مختاراً، وكل دردشة جديدة هنا تحمل سياق الصف"
+            },
+            {
+              "url": "/media/skill-15/demo-projects-gpts/07.webp",
+              "width": 1310,
+              "height": 581,
+              "caption": "نكتب سياق الصف وأول طلب: مقدمة درس «دورة الماء» في 5 دقائق"
+            },
+            {
+              "url": "/media/skill-15/demo-projects-gpts/08.webp",
+              "width": 1310,
+              "height": 581,
+              "caption": "جاء الرد مناسباً للصف: لغة بسيطة ومثال من بيئة الطلبة"
+            },
+            {
+              "url": "/media/skill-15/demo-projects-gpts/09.webp",
+              "width": 1310,
+              "height": 581,
+              "caption": "صفحة المشروع تجمع دردشاته ومصادره في مكان واحد"
+            },
+            {
+              "url": "/media/skill-15/demo-projects-gpts/10.webp",
+              "width": 1310,
+              "height": 581,
+              "caption": "من زر «…» نفتح «إعدادات المشروع»"
+            },
+            {
+              "url": "/media/skill-15/demo-projects-gpts/11.webp",
+              "width": 1310,
+              "height": 581,
+              "caption": "نكتب تعليمات المشروع مرة واحدة فتُطبَّق على كل دردشاته. خطأ شائع: تعليمات عامة بلا صف ولا مادة"
+            }
+          ]
         }
       ],
       "content": [
@@ -421,6 +573,49 @@
           "poster": "/media/skill-15/lesson-khanmigo-demo-poster.jpg",
           "captions": "/media/skill-15/lesson-khanmigo-demo.ar.vtt",
           "caption": "عرض عملي: معلم سقراطي يسأل ولا يجيب"
+        },
+        {
+          "type": "gallery",
+          "url": "/media/skill-15/demo-khanmigo/02.webp",
+          "caption": "عرض عملي: خطوة بخطوة",
+          "items": [
+            {
+              "url": "/media/skill-15/demo-khanmigo/02.webp",
+              "width": 1310,
+              "height": 581,
+              "caption": "نفتح محادثة مؤقتة في ChatGPT من الرابط chatgpt.com"
+            },
+            {
+              "url": "/media/skill-15/demo-khanmigo/03.webp",
+              "width": 1310,
+              "height": 581,
+              "caption": "نسأل كأننا طالب: كم ناتج ثلاثة أرباع زائد ثلث؟ فيبدأ المساعد العادي الحل كاملاً"
+            },
+            {
+              "url": "/media/skill-15/demo-khanmigo/04.webp",
+              "width": 1310,
+              "height": 581,
+              "caption": "خطأ شائع: يصل المساعد العادي إلى الإجابة النهائية بنفسه، فلا يفكر الطالب"
+            },
+            {
+              "url": "/media/skill-15/demo-khanmigo/05.webp",
+              "width": 1310,
+              "height": 581,
+              "caption": "التحسين: تعليمات المعلم السقراطي — لا إجابة نهائية، سؤال واحد كل مرة، تلميح متدرج، مدح للخطوة الصحيحة"
+            },
+            {
+              "url": "/media/skill-15/demo-khanmigo/06.webp",
+              "width": 1310,
+              "height": 581,
+              "caption": "أجاب الطالب خطأً (7)، فقدّم تلميحاً صغيراً ولم يصحّح بدلاً منه"
+            },
+            {
+              "url": "/media/skill-15/demo-khanmigo/07.webp",
+              "width": 1310,
+              "height": 581,
+              "caption": "أجاب 12، فمدح الخطوة الصحيحة بكلمة، وانتقل إلى الخطوة التالية بسؤال واحد"
+            }
+          ]
         }
       ],
       "content": [
@@ -659,6 +854,37 @@
     "captions": "/media/skill-15/tutorial-video.ar.vtt",
     "title": "شرح تطبيقي خطوة بخطوة: مساعد واجبات سقراطي في ChatGPT"
   },
-  "contentVersion": 12,
-  "added": "2026-12-01"
+  "contentVersion": 13,
+  "added": "2026-12-01",
+  "tutorialGallery": {
+    "type": "gallery",
+    "url": "/media/skill-15/demo-tutorial/02.webp",
+    "caption": "عرض عملي: خطوة بخطوة",
+    "items": [
+      {
+        "url": "/media/skill-15/demo-tutorial/02.webp",
+        "width": 1310,
+        "height": 581,
+        "caption": "قبل: المساعد العادي يحل مسألة الطالب كاملة"
+      },
+      {
+        "url": "/media/skill-15/demo-tutorial/03.webp",
+        "width": 1310,
+        "height": 581,
+        "caption": "نبني المساعد السقراطي بأربع قواعد: لا إجابة نهائية، سؤال واحد، تلميح متدرج، مدح الخطوة الصحيحة"
+      },
+      {
+        "url": "/media/skill-15/demo-tutorial/04.webp",
+        "width": 1310,
+        "height": 581,
+        "caption": "نجرّبه بإجابة خاطئة من «طالب»: يلمّح ولا يصحّح بدلاً منه"
+      },
+      {
+        "url": "/media/skill-15/demo-tutorial/05.webp",
+        "width": 1310,
+        "height": 581,
+        "caption": "وعند الإجابة الصحيحة يمدح وينتقل بسؤال واحد. يمكن حفظ القواعد في تعليمات مشروع الصف"
+      }
+    ]
+  }
 }
