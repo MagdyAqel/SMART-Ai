@@ -59,6 +59,31 @@
           "poster": "/media/skill-01/lesson-what-is-ai-poster.jpg",
           "captions": "/media/skill-01/lesson-what-is-ai-video.ar.vtt",
           "caption": "شرح الدرس: ما الذكاء الاصطناعي؟ وكيف يعمل؟"
+        },
+        {
+          "type": "gallery",
+          "url": "/media/skill-01/demo-what-is-ai/02.webp",
+          "caption": "عرض عملي: خطوة بخطوة",
+          "items": [
+            {
+              "url": "/media/skill-01/demo-what-is-ai/02.webp",
+              "width": 924,
+              "height": 573,
+              "caption": "نفتح دردشة مؤقتة ونكتب سؤالاً معرفياً نحدّد فيه المادة والصف وشكل الإجابة"
+            },
+            {
+              "url": "/media/skill-01/demo-what-is-ai/03.webp",
+              "width": 924,
+              "height": 573,
+              "caption": "الإجابة: تعريف وطريقة عمل وفوائد ومثال من حديقة المدرسة، مع تنبيه بأنه قد يخطئ"
+            },
+            {
+              "url": "/media/skill-01/demo-what-is-ai/04.webp",
+              "width": 924,
+              "height": 573,
+              "caption": "نطلب مصدراً وطريقة التحقق منه: نفتح الرابط ونتأكد من الموقع والعنوان والعبارة بأنفسنا"
+            }
+          ]
         }
       ],
       "content": [
@@ -250,6 +275,31 @@
           "caption": "أنواع الذكاء الاصطناعي: من الضيق إلى التوليدي",
           "poster": "/media/skill-01/types-poster.jpg",
           "captions": "/media/skill-01/types-video.ar.vtt"
+        },
+        {
+          "type": "gallery",
+          "url": "/media/skill-01/demo-ai-types/02.webp",
+          "caption": "عرض عملي: خطوة بخطوة",
+          "items": [
+            {
+              "url": "/media/skill-01/demo-ai-types/02.webp",
+              "width": 924,
+              "height": 573,
+              "caption": "نطلب جدولاً قصيراً بأعمدة محددة، فيقارن النوعين بأمثلة من المدرسة وما يُحذر منه"
+            },
+            {
+              "url": "/media/skill-01/demo-ai-types/03.webp",
+              "width": 924,
+              "height": 573,
+              "caption": "التحسين: نحوّل الجدول إلى نشاط تصنيف لطلاب الصف الثامن مع مفتاح للإجابات"
+            },
+            {
+              "url": "/media/skill-01/demo-ai-types/04.webp",
+              "width": 924,
+              "height": 573,
+              "caption": "النتيجة نشاط جاهز: هدف وزمن ومواقف يختار فيها الطالب النوع ويكتب مبرره"
+            }
+          ]
         }
       ]
     },
@@ -688,7 +738,7 @@
       "title": "أنواع الذكاء الاصطناعي: من الضيق إلى التوليدي"
     }
   ],
-  "contentVersion": 12,
+  "contentVersion": 13,
   "tutorialGallery": {
     "type": "gallery",
     "url": "/media/skill-01/demo-tutorial/02.webp",

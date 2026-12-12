@@ -57,6 +57,31 @@
           "poster": "/media/skill-08/lesson-objectives-poster.jpg",
           "captions": "/media/skill-08/lesson-objectives-video.ar.vtt",
           "caption": "شرح الدرس: صياغة الأهداف التعليمية"
+        },
+        {
+          "type": "gallery",
+          "url": "/media/skill-08/demo-objectives/02.webp",
+          "caption": "عرض عملي: خطوة بخطوة",
+          "items": [
+            {
+              "url": "/media/skill-08/demo-objectives/02.webp",
+              "width": 924,
+              "height": 573,
+              "caption": "نطلب ستة أهداف للدرس، هدفاً لكل مستوى من بلوم المعدّل، في جدول يتضمن الفعل الإجرائي وطريقة القياس"
+            },
+            {
+              "url": "/media/skill-08/demo-objectives/03.webp",
+              "width": 924,
+              "height": 573,
+              "caption": "يحدد المبحث والصف والتصنيف، ثم يبدأ الجدول بمستوى التذكر وسؤال يقيسه"
+            },
+            {
+              "url": "/media/skill-08/demo-objectives/04.webp",
+              "width": 924,
+              "height": 573,
+              "caption": "الأهداف تتدرج حتى الإبداع، ولكل هدف شرط ومعيار أداء مثل «بدقة لا تقل عن 80%» وأداة قياس محددة"
+            }
+          ]
         }
       ],
       "content": [
@@ -135,6 +160,31 @@
           "poster": "/media/skill-08/lesson-backward-design-poster.jpg",
           "captions": "/media/skill-08/lesson-backward-design-video.ar.vtt",
           "caption": "شرح الدرس: تخطيط الوحدة بالتصميم العكسي"
+        },
+        {
+          "type": "gallery",
+          "url": "/media/skill-08/demo-backward-design/02.webp",
+          "caption": "عرض عملي: خطوة بخطوة",
+          "items": [
+            {
+              "url": "/media/skill-08/demo-backward-design/02.webp",
+              "width": 924,
+              "height": 573,
+              "caption": "نطلب مخططاً من ثلاث خطوات متتالية لوحدة الكسور العشرية، وسطراً يشرح لماذا لا نبدأ بالأنشطة"
+            },
+            {
+              "url": "/media/skill-08/demo-backward-design/03.webp",
+              "width": 924,
+              "height": 573,
+              "caption": "الخطوة الأولى النتائج المرغوبة، ثم أدلة التحقق: اختبار قصير ومهمة أدائية لحساب تكلفة مشتريات"
+            },
+            {
+              "url": "/media/skill-08/demo-backward-design/04.webp",
+              "width": 924,
+              "height": 573,
+              "caption": "الأنشطة تأتي أخيراً، والسبب: النشاط وسيلة لتحقيق النتائج وليس غاية في ذاته"
+            }
+          ]
         }
       ],
       "content": [
@@ -226,6 +276,43 @@
           "poster": "/media/skill-08/lesson-lesson-plan-poster.jpg",
           "captions": "/media/skill-08/lesson-lesson-plan-video.ar.vtt",
           "caption": "شرح الدرس: خطة الدرس اليومية"
+        },
+        {
+          "type": "gallery",
+          "url": "/media/skill-08/demo-lesson-plan/02.webp",
+          "caption": "عرض عملي: خطوة بخطوة",
+          "items": [
+            {
+              "url": "/media/skill-08/demo-lesson-plan/02.webp",
+              "width": 924,
+              "height": 573,
+              "caption": "نحدد المادة والصف والموضوع وزمن الحصة، ونطلب جدولاً زمنياً بخمسة أعمدة"
+            },
+            {
+              "url": "/media/skill-08/demo-lesson-plan/03.webp",
+              "width": 924,
+              "height": 573,
+              "caption": "تبدأ الخطة ببياناتها الأساسية: المبحث والصف والعنوان والمدة والاستراتيجيات والوسائل"
+            },
+            {
+              "url": "/media/skill-08/demo-lesson-plan/04.webp",
+              "width": 924,
+              "height": 573,
+              "caption": "الأهداف قابلة للقياس ومحددة بعدد ونسبة، مثل المطابقة بدقة لا تقل عن 80%"
+            },
+            {
+              "url": "/media/skill-08/demo-lesson-plan/05.webp",
+              "width": 924,
+              "height": 573,
+              "caption": "إجراءات التنفيذ بالدقيقة: لكل مرحلة دور المعلم ودور الطالب وأداة التقويم"
+            },
+            {
+              "url": "/media/skill-08/demo-lesson-plan/06.webp",
+              "width": 924,
+              "height": 573,
+              "caption": "الختام في الدقائق الأخيرة ببطاقة خروج والواجب، ثم نموذج حوار ثنائي يتدرب عليه الطلاب"
+            }
+          ]
         }
       ],
       "content": [
@@ -440,5 +527,42 @@
     "captions": "/media/skill-08/tutorial-video.ar.vtt",
     "title": "شرح تطبيقي خطوة بخطوة: خطّط وحدة دراسية بالتصميم العكسي"
   },
-  "contentVersion": 11
+  "contentVersion": 12,
+  "tutorialGallery": {
+    "type": "gallery",
+    "url": "/media/skill-08/demo-tutorial/02.webp",
+    "caption": "عرض عملي: خطوة بخطوة",
+    "items": [
+      {
+        "url": "/media/skill-08/demo-tutorial/02.webp",
+        "width": 924,
+        "height": 573,
+        "caption": "نحدد الوحدة والمادة والصف وعدد الحصص، ونطلب المراحل الثلاث للتصميم العكسي في جداول مختصرة"
+      },
+      {
+        "url": "/media/skill-08/demo-tutorial/03.webp",
+        "width": 924,
+        "height": 573,
+        "caption": "تبدأ الخطة ببطاقة الوحدة: المبحث والصف والوحدة وعدد الحصص والزمن"
+      },
+      {
+        "url": "/media/skill-08/demo-tutorial/04.webp",
+        "width": 924,
+        "height": 573,
+        "caption": "المرحلة الأولى: أهداف الانتقال والفهم الباقي والأسئلة الجوهرية والمعارف والمهارات والقيم"
+      },
+      {
+        "url": "/media/skill-08/demo-tutorial/05.webp",
+        "width": 924,
+        "height": 573,
+        "caption": "المرحلة الثانية: مهمة أدائية بنموذج GRASPS، الطالب فيها باحث بيئي يقدم حلولاً لهدر المياه في المدرسة"
+      },
+      {
+        "url": "/media/skill-08/demo-tutorial/06.webp",
+        "width": 924,
+        "height": 573,
+        "caption": "المرحلة الثالثة: خطة الحصص، لكل حصة موضوع ونواتج تعلم ونشاط وأداة تقويم"
+      }
+    ]
+  }
 }

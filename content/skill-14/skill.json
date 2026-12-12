@@ -57,6 +57,25 @@
           "poster": "/media/skill-14/lesson-student-literacy-poster.jpg",
           "captions": "/media/skill-14/lesson-student-literacy-video.ar.vtt",
           "caption": "شرح الدرس: ما ثقافة الذكاء الاصطناعي للطلاب؟"
+        },
+        {
+          "type": "gallery",
+          "url": "/media/skill-14/demo-student-literacy/02.webp",
+          "caption": "عرض عملي: خطوة بخطوة",
+          "items": [
+            {
+              "url": "/media/skill-14/demo-student-literacy/02.webp",
+              "width": 924,
+              "height": 573,
+              "caption": "نحدد الجمهور (طالب الصف السادس) والمفاهيم الستة، ونطلب جملة ومثالاً من حياة الطالب لكل مفهوم"
+            },
+            {
+              "url": "/media/skill-14/demo-student-literacy/03.webp",
+              "width": 924,
+              "height": 573,
+              "caption": "جدول بلغة بسيطة: البيانات صور حيوانات، والخوارزمية خطوات كوب الشاي، والهلوسة عنكبوت بستة أرجل"
+            }
+          ]
         }
       ],
       "content": [
@@ -276,6 +295,37 @@
           "poster": "/media/skill-14/lesson-responsible-use-poster.jpg",
           "captions": "/media/skill-14/lesson-responsible-use-video.ar.vtt",
           "caption": "شرح الدرس: الاستخدام المسؤول والتفكير الناقد والإفصاح"
+        },
+        {
+          "type": "gallery",
+          "url": "/media/skill-14/demo-responsible-use/02.webp",
+          "caption": "عرض عملي: خطوة بخطوة",
+          "items": [
+            {
+              "url": "/media/skill-14/demo-responsible-use/02.webp",
+              "width": 924,
+              "height": 573,
+              "caption": "نطلب نشاطاً فيه إجابة آلية بخطأين متعمدين عن النظام الشمسي، يكتشفهما الطلاب ويصححونهما، ثم نموذج إفصاح"
+            },
+            {
+              "url": "/media/skill-14/demo-responsible-use/03.webp",
+              "width": 924,
+              "height": 573,
+              "caption": "النص المقدم للطلاب يبدو مقنعاً، لكنه يجعل عطارد الأشد حرارة ويجعل سنة المريخ 365 يوماً"
+            },
+            {
+              "url": "/media/skill-14/demo-responsible-use/04.webp",
+              "width": 924,
+              "height": 573,
+              "caption": "المرحلة الأخيرة نقاش وإفصاح قصير عن دور الذكاء الاصطناعي، ثم ورقة عمل يدوّن فيها الطالب الخطأ وتصحيحه ومصدره"
+            },
+            {
+              "url": "/media/skill-14/demo-responsible-use/05.webp",
+              "width": 924,
+              "height": 573,
+              "caption": "مفتاح الإجابة للمعلم: الزهرة أشد الكواكب حرارة، وسنة المريخ نحو 687 يوماً، مع روابط تحقق من موقع ناسا"
+            }
+          ]
         }
       ],
       "content": [
@@ -373,6 +423,37 @@
           "poster": "/media/skill-14/lesson-integrate-subjects-poster.jpg",
           "captions": "/media/skill-14/lesson-integrate-subjects-video.ar.vtt",
           "caption": "شرح الدرس: دمج ثقافة الذكاء الاصطناعي في المواد"
+        },
+        {
+          "type": "gallery",
+          "url": "/media/skill-14/demo-integrate-subjects/02.webp",
+          "caption": "عرض عملي: خطوة بخطوة",
+          "items": [
+            {
+              "url": "/media/skill-14/demo-integrate-subjects/02.webp",
+              "width": 924,
+              "height": 573,
+              "caption": "نطلب نشاطاً من 15 دقيقة داخل درس كتابة القصة، بشرط ألا يكتب الذكاء الاصطناعي القصة بدل الطالب"
+            },
+            {
+              "url": "/media/skill-14/demo-integrate-subjects/03.webp",
+              "width": 924,
+              "height": 573,
+              "caption": "نشاط «أنا الكاتب والذكاء الاصطناعي مساعدي» ببطاقة تحدد الدرس والمدة والأدوات"
+            },
+            {
+              "url": "/media/skill-14/demo-integrate-subjects/04.webp",
+              "width": 924,
+              "height": 573,
+              "caption": "هدفان: قصة من 4 إلى 6 جمل، والتمييز بين الاستعانة بالذكاء الاصطناعي والاعتماد عليه؛ ثم إثارة التفكير بموقف قصصي"
+            },
+            {
+              "url": "/media/skill-14/demo-integrate-subjects/05.webp",
+              "width": 924,
+              "height": 573,
+              "caption": "المعلم يطلب من الأداة أسئلة لا قصة، فيختار الطالب منها أو يعدّلها، ثم يكتب قصته بأسلوبه دون الأداة"
+            }
+          ]
         }
       ],
       "content": [
@@ -601,6 +682,43 @@
     "captions": "/media/skill-14/tutorial-video.ar.vtt",
     "title": "شرح تطبيقي خطوة بخطوة: درس ثقافة ذكاء اصطناعي في حصة واحدة"
   },
-  "contentVersion": 7,
-  "added": "2026-12-01"
+  "contentVersion": 8,
+  "added": "2026-12-01",
+  "tutorialGallery": {
+    "type": "gallery",
+    "url": "/media/skill-14/demo-tutorial/02.webp",
+    "caption": "عرض عملي: خطوة بخطوة",
+    "items": [
+      {
+        "url": "/media/skill-14/demo-tutorial/02.webp",
+        "width": 924,
+        "height": 573,
+        "caption": "نطلب حصة كاملة لطلاب الصف السادس بعناصر محددة: أهداف ونشاط بلا أجهزة ونقاش عن التحيز وبطاقة خروج"
+      },
+      {
+        "url": "/media/skill-14/demo-tutorial/03.webp",
+        "width": 924,
+        "height": 573,
+        "caption": "بطاقة الحصة: الفئة والزمن والمجال والمفهوم الرئيس (تعلم الآلة) والاستراتيجية والمتطلبات"
+      },
+      {
+        "url": "/media/skill-14/demo-tutorial/04.webp",
+        "width": 924,
+        "height": 573,
+        "caption": "السؤال المحوري وأهداف التعلم: من بيانات التدريب والاختبار إلى أخطاء الذكاء الاصطناعي والتحقق من نتائجه"
+      },
+      {
+        "url": "/media/skill-14/demo-tutorial/05.webp",
+        "width": 924,
+        "height": 573,
+        "caption": "الجدول الزمني: «خمّن القاعدة» ثم «درّب حاسوبك» ثم نقاش الأخطاء والتحيز ثم بطاقة الخروج"
+      },
+      {
+        "url": "/media/skill-14/demo-tutorial/06.webp",
+        "width": 924,
+        "height": 573,
+        "caption": "النشاط التمهيدي: بطاقات مصورة يصنفها المعلم بقاعدة سرية، ويحاول الطلاب اكتشافها كما يتعلم الحاسوب من الأمثلة"
+      }
+    ]
+  }
 }

@@ -57,6 +57,43 @@
           "poster": "/media/skill-06/lesson-research-question-poster.jpg",
           "captions": "/media/skill-06/lesson-research-question-video.ar.vtt",
           "caption": "شرح الدرس: من الفكرة إلى السؤال البحثي"
+        },
+        {
+          "type": "gallery",
+          "url": "/media/skill-06/demo-research-question/02.webp",
+          "caption": "عرض عملي: خطوة بخطوة",
+          "items": [
+            {
+              "url": "/media/skill-06/demo-research-question/02.webp",
+              "width": 924,
+              "height": 573,
+              "caption": "نكتب الفكرة العامة ونطلب تحويلها إلى سؤال قابل للقياس مع المتغيرات والأداة والعينة والمدة والفرضية"
+            },
+            {
+              "url": "/media/skill-06/demo-research-question/03.webp",
+              "width": 924,
+              "height": 573,
+              "caption": "يشرح لماذا الفكرة واسعة، ثم يقترح سؤالاً محدداً: الألعاب الرقمية والمفردات والصف السابع وأربعة أسابيع"
+            },
+            {
+              "url": "/media/skill-06/demo-research-question/04.webp",
+              "width": 924,
+              "height": 573,
+              "caption": "عناصر الدراسة في جدول: المتغيران، وأداة القياس، والعينة ومجموعتاها، والمدة، والمنهج شبه التجريبي"
+            },
+            {
+              "url": "/media/skill-06/demo-research-question/05.webp",
+              "width": 924,
+              "height": 573,
+              "caption": "مخطط التصميم البحثي: مجموعة تجريبية وأخرى ضابطة، لكل منهما اختبار قبلي ثم بعدي"
+            },
+            {
+              "url": "/media/skill-06/demo-research-question/06.webp",
+              "width": 924,
+              "height": 573,
+              "caption": "الفرضية الصفرية، ثم تقييم السؤال بمعايير SMART: معيار «قابل للتحقيق» متحقق بشرط توفر الأجهزة"
+            }
+          ]
         }
       ],
       "content": [
@@ -254,6 +291,31 @@
           "poster": "/media/skill-06/lesson-verification-integrity-poster.jpg",
           "captions": "/media/skill-06/lesson-verification-integrity-video.ar.vtt",
           "caption": "شرح الدرس: التحقق والنزاهة البحثية"
+        },
+        {
+          "type": "gallery",
+          "url": "/media/skill-06/demo-verification-integrity/02.webp",
+          "caption": "عرض عملي: خطوة بخطوة",
+          "items": [
+            {
+              "url": "/media/skill-06/demo-verification-integrity/02.webp",
+              "width": 924,
+              "height": 573,
+              "caption": "نطلب ثلاثة مراجع دون بحث في الويب، مع درجة الثقة بوجود كل مرجع وطريقة التحقق منه"
+            },
+            {
+              "url": "/media/skill-06/demo-verification-integrity/03.webp",
+              "width": 924,
+              "height": 573,
+              "caption": "يعطي المرجع بنظام APA ودرجة ثقة، وينبّه إلى أنها تقدير من معرفته وليست نتيجة تحقق"
+            },
+            {
+              "url": "/media/skill-06/demo-verification-integrity/04.webp",
+              "width": 924,
+              "height": 573,
+              "caption": "نبحث بعنوان المرجع بين علامتي تنصيص في Google Scholar: المرجع موجود، والمؤلفان والمجلة والسنة مطابقة"
+            }
+          ]
         }
       ],
       "content": [
@@ -477,5 +539,36 @@
       "title": "أشهر مواقع البحث العلمي بالذكاء الاصطناعي: Consensus وغيره"
     }
   ],
-  "contentVersion": 13
+  "contentVersion": 14,
+  "tutorialGallery": {
+    "type": "gallery",
+    "url": "/media/skill-06/demo-tutorial/02.webp",
+    "caption": "عرض عملي: خطوة بخطوة",
+    "items": [
+      {
+        "url": "/media/skill-06/demo-tutorial/02.webp",
+        "width": 924,
+        "height": 573,
+        "caption": "نطلب البحث في الويب وتلخيص ثلاث دراسات محكّمة في جدول يتضمن المرجع بنظام APA والرابط أو DOI"
+      },
+      {
+        "url": "/media/skill-06/demo-tutorial/03.webp",
+        "width": 924,
+        "height": 573,
+        "caption": "يفكر ويبحث، ثم يعرض مقدمة قصيرة وجدول الدراسات السابقة"
+      },
+      {
+        "url": "/media/skill-06/demo-tutorial/04.webp",
+        "width": 924,
+        "height": 573,
+        "caption": "لكل دراسة عينتها ونتيجتها ومرجعها مع رابط DOI؛ افتح كل رابط وطابق العنوان والمؤلفين والسنة قبل الاقتباس"
+      },
+      {
+        "url": "/media/skill-06/demo-tutorial/05.webp",
+        "width": 924,
+        "height": 573,
+        "caption": "التحليل المقارن: ما تتفق عليه الدراسات وما تختلف فيه، ومنه أن التغذية الفورية لا تتفوق دائماً في الاحتفاظ بالتعلم"
+      }
+    ]
+  }
 }

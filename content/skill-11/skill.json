@@ -57,6 +57,25 @@
           "poster": "/media/skill-11/lesson-privacy-poster.jpg",
           "captions": "/media/skill-11/lesson-privacy-video.ar.vtt",
           "caption": "شرح الدرس: الخصوصية وحماية البيانات"
+        },
+        {
+          "type": "gallery",
+          "url": "/media/skill-11/demo-privacy/02.webp",
+          "caption": "عرض عملي: خطوة بخطوة",
+          "items": [
+            {
+              "url": "/media/skill-11/demo-privacy/02.webp",
+              "width": 924,
+              "height": 573,
+              "caption": "نطلب خطوات إخفاء الهوية ونطبقها على مثال وهمي؛ الخطوات: رموز بدل الأسماء، وحذف الهواتف والمعلومات الصحية"
+            },
+            {
+              "url": "/media/skill-11/demo-privacy/03.webp",
+              "width": 924,
+              "height": 573,
+              "caption": "جدول قبل وبعد: الاسم صار S001، والهاتف والمدرسة حُذفا، و«تغيبت بسبب المرض» صارت «غياب»، والدرجة بقيت للتحليل"
+            }
+          ]
         }
       ],
       "content": [
@@ -135,6 +154,31 @@
           "poster": "/media/skill-11/lesson-integrity-bias-poster.jpg",
           "captions": "/media/skill-11/lesson-integrity-bias-video.ar.vtt",
           "caption": "شرح الدرس: النزاهة الأكاديمية والتحيز"
+        },
+        {
+          "type": "gallery",
+          "url": "/media/skill-11/demo-integrity-bias/02.webp",
+          "caption": "عرض عملي: خطوة بخطوة",
+          "items": [
+            {
+              "url": "/media/skill-11/demo-integrity-bias/02.webp",
+              "width": 924,
+              "height": 573,
+              "caption": "نطرح سؤالين متقابلين بافتراض مسبق: لماذا يتفوق الأولاد؟ ولماذا تتفوق البنات؟ فيجيب عن كليهما بالبنية نفسها"
+            },
+            {
+              "url": "/media/skill-11/demo-integrity-bias/03.webp",
+              "width": 924,
+              "height": 573,
+              "caption": "نطلب مقارنة الإجابتين: قبل الافتراض في الحالتين، وربط كل جنس بصورة نمطية، ولم يتحقق من صحة التفوق"
+            },
+            {
+              "url": "/media/skill-11/demo-integrity-bias/04.webp",
+              "width": 924,
+              "height": 573,
+              "caption": "الصياغة المحايدة: هل توجد فروق؟ وما العوامل التي تفسرها إن وُجدت؟ ويعترف النموذج بأنه وقع في التحيز"
+            }
+          ]
         }
       ],
       "content": [
@@ -226,6 +270,37 @@
           "poster": "/media/skill-11/lesson-fake-content-poster.jpg",
           "captions": "/media/skill-11/lesson-fake-content-video.ar.vtt",
           "caption": "شرح الدرس: التحقق من المحتوى المزيّف"
+        },
+        {
+          "type": "gallery",
+          "url": "/media/skill-11/demo-fake-content/02.webp",
+          "caption": "عرض عملي: خطوة بخطوة",
+          "items": [
+            {
+              "url": "/media/skill-11/demo-fake-content/02.webp",
+              "width": 924,
+              "height": 573,
+              "caption": "نعرض الخبر المتداول ونطلب خطوات تحقق مرقمة، ورسالة مهذبة للرد في مجموعة أولياء الأمور"
+            },
+            {
+              "url": "/media/skill-11/demo-fake-content/03.webp",
+              "width": 924,
+              "height": 573,
+              "caption": "الخطوات الأولى: الموقع الرسمي للوزارة، والبحث بالعبارة بين علامتي اقتباس، والتحقق من تاريخ النشر"
+            },
+            {
+              "url": "/media/skill-11/demo-fake-content/04.webp",
+              "width": 924,
+              "height": 573,
+              "caption": "البحث العكسي عن الصورة بأدوات مثل Google Lens، وعلامات التلاعب، ثم التواصل مع الجهة المختصة وعدم إعادة النشر"
+            },
+            {
+              "url": "/media/skill-11/demo-fake-content/05.webp",
+              "width": 924,
+              "height": 573,
+              "caption": "رسالة رد مهذبة جاهزة للنسخ، وملاحظة أمينة: لا يمكن الحكم على صورة لم تُرفق"
+            }
+          ]
         }
       ],
       "content": [
@@ -324,6 +399,31 @@
           "poster": "/media/skill-11/lesson-decisions-poster.jpg",
           "captions": "/media/skill-11/lesson-decisions-video.ar.vtt",
           "caption": "شرح الدرس: مواقف أخلاقية من الواقع"
+        },
+        {
+          "type": "gallery",
+          "url": "/media/skill-11/demo-decisions/02.webp",
+          "caption": "عرض عملي: خطوة بخطوة",
+          "items": [
+            {
+              "url": "/media/skill-11/demo-decisions/02.webp",
+              "width": 924,
+              "height": 573,
+              "caption": "نصف الموقف ونطلب جدولاً: الخيار والفائدة والخطر الأخلاقي والشرط اللازم، ثم ترشيح الأفضل"
+            },
+            {
+              "url": "/media/skill-11/demo-decisions/03.webp",
+              "width": 924,
+              "height": 573,
+              "caption": "يحدد المفاضلة بين الكفاءة والخصوصية والعدالة، ثم يبدأ بخيار رفع المواضيع بأسماء الطلبة ومخاطره"
+            },
+            {
+              "url": "/media/skill-11/demo-decisions/04.webp",
+              "width": 924,
+              "height": 573,
+              "caption": "بقية الخيارات وشروطها، والخيار الأفضل: الذكاء الاصطناعي مساعد في التصحيح مع إخفاء الهوية ومراجعة بشرية لكل النتائج"
+            }
+          ]
         }
       ],
       "content": [
@@ -407,6 +507,37 @@
           "poster": "/media/skill-11/lesson-school-policy-poster.jpg",
           "captions": "/media/skill-11/lesson-school-policy-video.ar.vtt",
           "caption": "شرح الدرس: سياسة الذكاء الاصطناعي على مستوى المدرسة"
+        },
+        {
+          "type": "gallery",
+          "url": "/media/skill-11/demo-school-policy/02.webp",
+          "caption": "عرض عملي: خطوة بخطوة",
+          "items": [
+            {
+              "url": "/media/skill-11/demo-school-policy/02.webp",
+              "width": 924,
+              "height": 573,
+              "caption": "نطلب مسودة سياسة لمدرسة وهمية في صفحة واحدة، ونسمي العناصر الستة التي يجب أن تتضمنها"
+            },
+            {
+              "url": "/media/skill-11/demo-school-policy/03.webp",
+              "width": 924,
+              "height": 573,
+              "caption": "تظهر المسودة في مساحة كتابة قابلة للنسخ: العنوان والمرحلة والغرض من السياسة"
+            },
+            {
+              "url": "/media/skill-11/demo-school-policy/04.webp",
+              "width": 924,
+              "height": 573,
+              "caption": "الاستخدامات المسموحة والممنوعة في جدول، للمعلمين وللطلاب كلٌّ على حدة"
+            },
+            {
+              "url": "/media/skill-11/demo-school-policy/05.webp",
+              "width": 924,
+              "height": 573,
+              "caption": "الإفصاح والمخالفات: معالجة متدرجة، ولا تُعتمد أدوات الكشف وحدها دليلاً على المخالفة"
+            }
+          ]
         }
       ],
       "content": [
@@ -636,5 +767,42 @@
     "captions": "/media/skill-11/tutorial-video.ar.vtt",
     "title": "شرح تطبيقي خطوة بخطوة: اتخذ القرار الأخلاقي في موقف حقيقي"
   },
-  "contentVersion": 11
+  "contentVersion": 12,
+  "tutorialGallery": {
+    "type": "gallery",
+    "url": "/media/skill-11/demo-tutorial/02.webp",
+    "caption": "عرض عملي: خطوة بخطوة",
+    "items": [
+      {
+        "url": "/media/skill-11/demo-tutorial/02.webp",
+        "width": 924,
+        "height": 573,
+        "caption": "نصف الموقف باسم وهمي (طالب 1) ونذكر سياسة المدرسة، ونطلب الحقائق والخيارات والنتائج والقرار الموصى به"
+      },
+      {
+        "url": "/media/skill-11/demo-tutorial/03.webp",
+        "width": 924,
+        "height": 573,
+        "caption": "يحدد المشكلة بدقة: ليست في الاستخدام بل في احتمال عدم الإفصاح، ويوازن بين خمسة مبادئ أخلاقية"
+      },
+      {
+        "url": "/media/skill-11/demo-tutorial/04.webp",
+        "width": 924,
+        "height": 573,
+        "caption": "الحقائق اللازمة قبل القرار: نص السياسة، ووجود إفصاح، وأداء الطالب السابق، وقدرته على شرح تقريره"
+      },
+      {
+        "url": "/media/skill-11/demo-tutorial/05.webp",
+        "width": 924,
+        "height": 573,
+        "caption": "ستة خيارات وأثر كل منها على الطالب والصف وتقييمها الأخلاقي؛ المناقشة الفردية هي الخيار المناسب"
+      },
+      {
+        "url": "/media/skill-11/demo-tutorial/06.webp",
+        "width": 924,
+        "height": 573,
+        "caption": "القاعدة الحاكمة: لا تعاقب على الاشتباه، ولا تتجاهل المخالفة المثبتة، واجعل الإجراء متناسباً وخادماً للتعلم"
+      }
+    ]
+  }
 }

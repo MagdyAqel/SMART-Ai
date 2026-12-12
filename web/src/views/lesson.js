@@ -28,7 +28,7 @@ export async function render(el, { courseId, lessonId }) {
       <h1>${esc(lesson.title)}</h1>
       ${tasks.length ? `<button type="button" class="task-banner" id="to-task">📌 لهذا الدرس مهمة: <b>${esc(tasks[0].title)}</b> <span aria-hidden="true">↓</span></button>` : ""}
       ${(lesson.media || []).map(renderMedia).join("")}
-      ${renderSteps(lesson.steps)}
+      ${(lesson.media || []).some((m) => m.type === "gallery") ? "" : renderSteps(lesson.steps)}
       ${(lesson.content || []).map((para) => `<p>${esc(para)}</p>`).join("")}
       ${toolLinksHtml(toolsIn(lesson.title, lesson.content, (lesson.media || []).map((m) => m.caption), tasks.map((t) => [t.title, t.instructions, t.evidence])))}
     </article>

@@ -1190,6 +1190,8 @@ input[type="search"] { padding: 0.45rem 0.7rem; border: 1px solid var(--border);
 .upd-icon { font-size: 1.5rem; line-height: 1.2; }
 .upd-item p { margin: 4px 0; line-height: 1.8; }
 .upd-item .small { margin-inline-start: 6px; }
+.upd-item.upd-important { background: color-mix(in srgb, #f5b301 12%, transparent); border-radius: 10px; padding: 8px; }
+.upd-imp-tag { background: #f5b301; color: #222; }
 .upd-link { font-weight: 600; }
 .updates-modal .celebrate-card { width: min(94vw, 560px); max-height: 86vh; overflow: auto; }
 .upd-admin { list-style: none; padding: 0; margin: 8px 0 0; display: grid; gap: 6px; }

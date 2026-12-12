@@ -255,6 +255,37 @@
           "caption": "التصميم التعليمي للوسائط وفق نموذج ADDIE (مع مثال)",
           "poster": "/media/skill-03/addie-poster.jpg",
           "captions": "/media/skill-03/addie-video.ar.vtt"
+        },
+        {
+          "type": "gallery",
+          "url": "/media/skill-03/demo-design-principles/02.webp",
+          "caption": "عرض عملي: خطوة بخطوة",
+          "items": [
+            {
+              "url": "/media/skill-03/demo-design-principles/02.webp",
+              "width": 924,
+              "height": 573,
+              "caption": "نصف الشريحة كما هي: الألوان والنص والصور والخطوط، ونطلب مراجعتها وفق التباين والتكرار والمحاذاة والتقارب"
+            },
+            {
+              "url": "/media/skill-03/demo-design-principles/03.webp",
+              "width": 924,
+              "height": 573,
+              "caption": "جدول التقييم: لكل مبدأ المشكلة في الشريحة الحالية والتحسين المقترح"
+            },
+            {
+              "url": "/media/skill-03/demo-design-principles/04.webp",
+              "width": 924,
+              "height": 573,
+              "caption": "يضيف ملاحظة الحمل المعرفي، ثم يرسم الشريحة قبل التحسين: نص داكن على أزرق وصور متفرقة"
+            },
+            {
+              "url": "/media/skill-03/demo-design-principles/05.webp",
+              "width": 924,
+              "height": 573,
+              "caption": "بعد التحسين: عنوان واضح، ومراحل الدورة الأربع في بطاقات متساوية مرتبة بأسهم، ونص فاتح مقروء"
+            }
+          ]
         }
       ],
       "content": [
@@ -339,6 +370,31 @@
           "poster": "/media/skill-03/lesson-video-poster.jpg",
           "captions": "/media/skill-03/lesson-video-video.ar.vtt",
           "caption": "شرح الدرس: التخطيط لفيديو تعليمي قصير"
+        },
+        {
+          "type": "gallery",
+          "url": "/media/skill-03/demo-video/02.webp",
+          "caption": "عرض عملي: خطوة بخطوة",
+          "items": [
+            {
+              "url": "/media/skill-03/demo-video/02.webp",
+              "width": 924,
+              "height": 573,
+              "caption": "نحدد المدة والصف والموضوع، ونطلب جدولاً: الثواني، المشهد، الصورة على الشاشة، التعليق الصوتي"
+            },
+            {
+              "url": "/media/skill-03/demo-video/03.webp",
+              "width": 924,
+              "height": 573,
+              "caption": "يبدأ السيناريو بالفئة والمدة والهدف وأسلوب العرض، ثم مشهد التهيئة الذي يجذب الانتباه"
+            },
+            {
+              "url": "/media/skill-03/demo-video/04.webp",
+              "width": 924,
+              "height": 573,
+              "caption": "لكل جزء من النبات مشهد بثوانٍ محددة وصورة وتعليق، ويُختم بسؤال: ماذا يحدث للنبات إذا فقد جذوره؟"
+            }
+          ]
         }
       ],
       "content": [
@@ -431,6 +487,37 @@
           "poster": "/media/skill-03/lesson-storybook-poster.jpg",
           "captions": "/media/skill-03/lesson-storybook-video.ar.vtt",
           "caption": "شرح الدرس: قصص مصوّرة بـ Gemini Storybook"
+        },
+        {
+          "type": "gallery",
+          "url": "/media/skill-03/demo-storybook/02.webp",
+          "caption": "عرض عملي: خطوة بخطوة",
+          "items": [
+            {
+              "url": "/media/skill-03/demo-storybook/02.webp",
+              "width": 924,
+              "height": 573,
+              "caption": "نفتح Storybook في Gemini، ونطلب قصة من 10 صفحات لأطفال الصف الثاني عن قطرة ماء في دورة الماء"
+            },
+            {
+              "url": "/media/skill-03/demo-storybook/03.webp",
+              "width": 924,
+              "height": 573,
+              "caption": "بعد دقيقة تقريباً يظهر الكتاب بغلاف مرسوم وعنوان «رحلة قطور في دورة الماء»"
+            },
+            {
+              "url": "/media/skill-03/demo-storybook/04.webp",
+              "width": 924,
+              "height": 573,
+              "caption": "لكل صفحة رسم ونص قصير مشكول، ونقلّب الصفحات بالسهم أعلى الكتاب"
+            },
+            {
+              "url": "/media/skill-03/demo-storybook/05.webp",
+              "width": 924,
+              "height": 573,
+              "caption": "تتابع القصة مراحل الدورة بلغة الطفل، مثل «التبخر» هنا، ويمكن الاستماع إليها أو تنزيلها"
+            }
+          ]
         }
       ],
       "content": [
@@ -550,6 +637,31 @@
           "poster": "/media/skill-03/lesson-music-lyria-poster.jpg",
           "captions": "/media/skill-03/lesson-music-lyria-video.ar.vtt",
           "caption": "شرح الدرس: موسيقى تعليمية بـ Gemini"
+        },
+        {
+          "type": "gallery",
+          "url": "/media/skill-03/demo-music-lyria/02.webp",
+          "caption": "عرض عملي: خطوة بخطوة",
+          "items": [
+            {
+              "url": "/media/skill-03/demo-music-lyria/02.webp",
+              "width": 924,
+              "height": 573,
+              "caption": "نطلب مقطعاً موسيقياً مدته 30 ثانية بلحن مرح لأطفال الروضة، يرافق نشاط العدّ من 1 إلى 10 بلا كلمات"
+            },
+            {
+              "url": "/media/skill-03/demo-music-lyria/03.webp",
+              "width": 924,
+              "height": 573,
+              "caption": "يؤكد Gemini إنشاء المقطع ويسأل إن كنا نريد تعديل الإيقاع أو السرعة"
+            },
+            {
+              "url": "/media/skill-03/demo-music-lyria/04.webp",
+              "width": 924,
+              "height": 573,
+              "caption": "يظهر المقطع بغلاف مرسوم وزر تشغيل، فنستمع إليه ونطلب تعديله إن احتجنا"
+            }
+          ]
         }
       ],
       "content": [
@@ -814,7 +926,7 @@
       "title": "التصميم التعليمي للوسائط وفق نموذج ADDIE (مع مثال)"
     }
   ],
-  "contentVersion": 15,
+  "contentVersion": 16,
   "tutorialGallery": {
     "type": "gallery",
     "url": "/media/skill-03/demo-tutorial/02.webp",

@@ -10,6 +10,15 @@ import { esc } from "./ui.js";
 /** السجل المضمَّن: الأحدث أولاً. أضف هنا مع كل تحديث يلاحظه المتعلم. */
 export const BUILTIN = [
   {
+    id: "2026-12-12-demo-galleries",
+    date: "2026-12-12T12:00:00Z",
+    important: true,
+    icon: "🖼️",
+    title: "عرض عملي خطوة بخطوة في أكثر من ٤٠ درساً",
+    text: "صار في أغلب الدروس قسم «🖼️ عرض عملي: خطوة بخطوة»: لقطات حقيقية من الأداة (ChatGPT وGemini وغيرهما) بالترتيب، تحت كل لقطة شرح قصير لما تفعله. اضغط أي لقطة لتكبيرها، وطبّق الخطوات نفسها قبل أن تسلّم مهمة الدرس. وفي صفحة كل مهارة معرض للتطبيق الشامل تحت فيديو الشرح.",
+    link: "#/courses",
+  },
+  {
     id: "2026-12-06-lite-default",
     date: "2026-12-06T18:00:00Z",
     icon: "⚡",
@@ -168,21 +177,23 @@ export function markUpdatesSeen() {
   saveProgress({ ...state.progress, updatesSeenAt: latest });
 }
 
-export const updateItemHtml = (u, isNew = false) => `<li class="upd-item">
+export const updateItemHtml = (u, isNew = false) => `<li class="upd-item${u.important ? " upd-important" : ""}">
   <span class="upd-icon" aria-hidden="true">${esc(u.icon || "📣")}</span>
-  <div><b>${esc(u.title)}</b>${isNew ? ' <span class="tag d2">جديد</span>' : ""}
+  <div><b>${esc(u.title)}</b>${u.important ? ' <span class="tag upd-imp-tag">⭐ مهم</span>' : ""}${isNew ? ' <span class="tag d2">جديد</span>' : ""}
   <span class="muted small">${esc(new Date(u.date).toLocaleDateString("ar-EG", { day: "numeric", month: "long", year: "numeric" }))}</span>
   <p>${esc(u.text).replace(/\n/g, "<br>")}</p>${u.link ? `<a href="${esc(u.link)}" class="upd-link">اذهب إليه ←</a>` : ""}</div></li>`;
 
 /** نافذة الجديد عند فتح المنصة: تظهر مرة لكل دفعة جديدة. */
 export function showUpdatesOnce(list) {
-  const items = unreadUpdates(list);
+  // الأهم أولاً، ثم الأحدث
+  const items = unreadUpdates(list).sort((a, b) => (b.important ? 1 : 0) - (a.important ? 1 : 0));
   if (!items.length || document.querySelector(".celebrate")) return;
   const box = document.createElement("div");
   box.className = "celebrate updates-modal";
   box.innerHTML = `<div class="celebrate-card" role="dialog" aria-modal="true" aria-labelledby="upd-title">
     <div class="celebrate-emoji" aria-hidden="true">🔔</div>
     <h2 id="upd-title">${items.length === 1 ? "تحديث جديد في المنصة" : `${items.length.toLocaleString("ar-EG")} تحديثات جديدة في المنصة`}</h2>
+    ${items.some((u) => u.important) ? `<p class="muted small">⭐ أهم الجديد في الأعلى</p>` : ""}
     <ul class="upd-list">${items.slice(0, 4).map((u) => updateItemHtml(u)).join("")}</ul>
     ${items.length > 4 ? `<p><a href="#/updates">وكل التحديثات في صفحة «ما الجديد»</a></p>` : ""}
     <button class="btn primary" type="button">حسناً</button>
