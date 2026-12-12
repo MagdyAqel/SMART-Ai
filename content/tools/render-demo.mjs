@@ -213,7 +213,8 @@ function cam(seg) {
   if (y1 - y0 < MINH) { const m = (y0 + y1) / 2; y0 = m - MINH / 2; y1 = m + MINH / 2; }
   const b = { x: x0, y: y0, w: x1 - x0, h: y1 - y0 };
   let s = Math.min((0.8 * VW) / b.w, (0.8 * VH) / b.h);
-  s = Math.max(s0, Math.min(s, s0 * 2.3));
+  // المقاس يُقرأ من اللقطة نفسها؛ وسقف التكبير المطلق 2.8 حتى لا تتشوّه اللقطات الصغيرة (مثل 800×450)
+  s = Math.max(s0, Math.min(s, s0 * 2.3, 2.8));
   const cx = b.x + b.w / 2, cy = b.y + b.h / 2;
   let x = VW / 2 - cx * s, y = VH / 2 - cy * s;
   x = Math.min(0, Math.max(VW - im.w * s, x)); y = Math.min(0, Math.max(VH - im.h * s, y));
@@ -248,8 +249,8 @@ window.render = (t) => {
   // تبديل اللقطة بتلاشٍ متقاطع
   const sameImg = !prev || !prev.img || prev.img === cur.img;
   const A = $("shotA"), B = $("shotB");
-  B.src = D.imgs[cur.img].src;
-  A.src = D.imgs[(sameImg ? cur : prev).img].src;
+  B.src = D.imgs[cur.img].src; B.style.width = D.imgs[cur.img].w + "px";
+  A.src = D.imgs[(sameImg ? cur : prev).img].src; A.style.width = D.imgs[(sameImg ? cur : prev).img].w + "px";
   const xf = sameImg ? 1 : Math.min(1, local / 0.4);
   B.style.opacity = xf; A.style.opacity = 1;
   for (const el of [A, B]) el.style.transform = "translate(" + c.x + "px," + c.y + "px) scale(" + c.s + ")";
