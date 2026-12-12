@@ -163,3 +163,66 @@
    - الدروس التي ما زالت ناقصة؛
    - رابط الـ commit، ورابط معاينة لقطة من درس واحد.
 ```
+
+---
+
+## نسخة واحدة مختصرة (تُلصق مرة واحدة في Claude في Chrome)
+
+```
+أنت تساعد في «منصة التدريب الذكي» لتدريب المعلمين. صوّر لقطات شاشة حقيقية خطوة بخطوة لكل الدروس أدناه،
+أداةً بعد أداة، حتى تنتهي القائمة كلها دون أن تنتظر مني شيئاً. لقطات ثابتة فقط: لا فيديو ولا GIF ولا صوت.
+
+الخصوصية (إلزامي، المستودع عام):
+- قبل كل لقطة اطوِ القائمة الجانبية، واطمس داخل الصفحة بـ JavaScript صورة الحساب واسمه والبريد
+  وأي عنوان محادثة أو دفتر (مثل: element.style.filter='blur(10px)')، وأعد الطمس بعد كل تحديث للصفحة.
+- بيانات وهمية فقط (طالب 1، طالب 2، مدرسة النموذج). في ChatGPT استخدم «دردشة مؤقتة».
+- لا كلمة مرور، ولا CAPTCHA، ولا اشتراك أو تجربة مدفوعة. إن احتاجت خطوة ذلك فسجّل الدرس «غير متاح» وانتقل لغيره.
+- قبل رفع أي لقطة كبّرها وافحص زواياها الأربع والشريط العلوي؛ إن ظهرت معلومة شخصية فأعد التصوير بعد الطمس.
+
+اللقطات:
+- واجهة عربية، مقاس ثابت (الأفضل 1310×581)، JPG، من 2 إلى 6 لقطات لكل درس:
+  شاشة الأداة ← الأمر ← النتيجة ← التحسين. أوامر عربية بأمثلة صفية واقعية.
+- الاسم: skill-XX__<lesson-id>__NN.jpg والترقيم من 02.
+- لكل درس ملف skill-XX__<lesson-id>__steps.json:
+  [{"skill":"المهارة X — …","title":"…","tool":"الأداة · الموقع","why":["…","…","…","…"]},
+   {"img":"skill-XX__<lesson-id>__02.jpg","url":"رابط الأداة","hold":5,"box":[x0,y0,x1,y1],"click":null,"cap":"جملة عربية قصيرة تشرح اللقطة"},
+   {"img":"skill-XX__<lesson-id>__03.jpg","hold":5,"box":[x0,y0,x1,y1],"click":[x,y],"cap":"…"}]
+
+الرفع بعد كل درس:
+- https://github.com/MagdyAqel/SMART-Ai/tree/claude/upbeat-ramanujan-weryd0/content/demos
+  ← session-chatgpt أو session-gemini أو session-microsoft أو session-other ← raw ← Add file ← Upload files.
+- رسالة الـ commit تنتهي دائماً بـ [skip ci]، مثل: demo raw: skill-08 objectives (4 shots) [skip ci]
+- Commit directly to the claude/upbeat-ramanujan-weryd0 branch. لا فرع جديد، ولا طلب دمج، ولا تغيير إعدادات.
+
+الدروس (lesson-id: الفكرة). «tutorial» درس تطبيقي شامل للمهارة:
+ChatGPT (session-chatgpt):
+ skill-01: what-is-ai (سؤال معرفي ثم طلب مصدر والتحقق منه)، ai-types (جدول: الذكاء الضيق مقابل التوليدي)
+ skill-02: tutorial (درس متمايز لثلاثة مستويات)، fields (مجالات التوظيف لمعلم مادة)، opportunities-risks (جدول فرص/مخاطر/وقاية)،
+           choose-use-case (مشكلة صفية وأنسب استخدام)، when-not (متى لا يُستخدم)
+ skill-03: design-principles (مراجعة وسيلة وتحسينها)، video (سيناريو فيديو 90 ثانية)
+ skill-06: tutorial (تلخيص دراسات والتحقق من مراجعها)، research-question (سؤال بحثي قابل للقياس)، verification-integrity (التحقق من مرجع في Google Scholar)
+ skill-08: tutorial (وحدة بالتصميم العكسي)، objectives (أهداف وفق بلوم)، backward-design (النتائج ← الأدلة ← الأنشطة)، lesson-plan (خطة 45 دقيقة)
+ skill-09: tutorial (نشاط محطات لكل مستوى)، active-learning (نشاط تعلم نشط)، adapting (النشاط بثلاثة مستويات)، students-use (تعليمات آمنة للطلاب ونموذج إفصاح)
+ skill-11: tutorial (قرار أخلاقي في موقف حقيقي)، privacy (إخفاء هوية البيانات)، integrity-bias (سؤالان متقابلان لكشف التحيز)،
+           fake-content (التحقق من خبر أو صورة)، decisions (تحليل موقف أخلاقي)، school-policy (سياسة استخدام من صفحة)
+ skill-14: tutorial (حصة ثقافة ذكاء اصطناعي)، student-literacy (مفاهيم بلغة طالب سادس)، responsible-use (تفكير ناقد ونموذج إفصاح)، integrate-subjects (نشاط داخل درس علوم أو عربي)
+Gemini وGemini Notebook (session-gemini):
+ skill-03: storybook (قصة مصورة في Storybook)، music-lyria (مقطع موسيقي تعليمي)
+ skill-04: tutorial (اختبار ذكي من مصدرك)، gemini (أسئلة من نص الدرس)، notebooklm (اختبار من مصدر في الدفتر)
+ skill-12: tutorial (تعلّم وحدة كاملة)، notebook-sources، audio-video، mindmap-reports، flashcards-quizzes
+ skill-13: tutorial (مساعد مخصص وأول Skill)، what-agent (المساعد مقابل الوكيل)، gemini-gems (إنشاء Gem للمعلم)
+Microsoft بحساب مجاني (session-microsoft):
+ skill-05: tutorial (من مستند الدرس إلى عرض واختبار)، copilot، doc-to-deck، reading (Reading Coach)، ms-learn
+أدوات أخرى (session-other):
+ skill-06: finding-sources (Semantic Scholar)  •  skill-13: claude-skills (صفحة Skills في Claude)  •  skill-15: magicschool (أداة مجانية مثل Rubric Generator)
+
+في النهاية:
+1. حدّث جدول README.md في كل مجلد session-* (الدرس | عدد اللقطات والمقاس | ملاحظة) مع [skip ci].
+2. أعطني تقريراً: ما رُفع، وما تعذّر ولماذا، وما طُمس.
+3. ثم اكتب لي هذه الرسالة كما هي داخل مربع نص لأنسخها إلى Claude Code:
+   «اللقطات الجديدة جاهزة على الفرع claude/upbeat-ramanujan-weryd0 في content/demos/session-*/raw/.
+   اسحب آخر نسخة، وافحص كل لقطة بعينك (لا اسم ولا صورة حساب ولا بريد ولا عناوين محادثات، واطمس ما تجده وأخبرني)،
+   وتأكد من ملفات __steps.json، ثم شغّل content/tools/build-demo-galleries.py لإضافة معارض «عرض عملي: خطوة بخطوة».
+   لقطات فقط بلا فيديو أو صوت. لا تنشر على Firebase: ادفع مع [skip ci] وانشر GitHub Pages يدوياً، بلا فرع جديد ولا طلب دمج.
+   أعطني جدول الدروس المضافة وعدد لقطاتها، والدروس الناقصة، ورابط الـ commit ورابط معاينة لقطة.»
+```
