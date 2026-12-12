@@ -15,10 +15,10 @@
   "url": "https://gemini.google.com/gem/storybook",
   "hold": 5,
   "box": [
-   20,
-   300,
-   720,
-   445
+   25,
+   375,
+   900,
+   556
   ],
   "click": null,
   "cap": "نفتح Storybook في Gemini، ونطلب قصة من 10 صفحات لأطفال الصف الثاني عن قطرة ماء في دورة الماء"
