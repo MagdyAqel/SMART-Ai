@@ -59,29 +59,11 @@
           "caption": "شرح الدرس: مجالات توظيف الذكاء الاصطناعي في التعليم"
         },
         {
-          "type": "gallery",
-          "url": "/media/skill-02/demo-fields/02.webp",
-          "caption": "عرض عملي: خطوة بخطوة",
-          "items": [
-            {
-              "url": "/media/skill-02/demo-fields/02.webp",
-              "width": 924,
-              "height": 573,
-              "caption": "نحدّد المادة والصف والمجالات الخمسة، ونطلب مثالاً وأمراً جاهزاً لكل مجال"
-            },
-            {
-              "url": "/media/skill-02/demo-fields/03.webp",
-              "width": 924,
-              "height": 573,
-              "caption": "تظهر الخريطة: التخطيط والتدريس والتقويم ودعم الطلبة والمهام الإدارية حول معلم اللغة العربية"
-            },
-            {
-              "url": "/media/skill-02/demo-fields/04.webp",
-              "width": 924,
-              "height": 573,
-              "caption": "جدول التطبيقات: مثال عملي لكل مجال وأمر جاهز يُنسخ بزر «نسخ الأمر»"
-            }
-          ]
+          "type": "video",
+          "url": "/media/skill-02/lesson-fields-demo.mp4",
+          "poster": "/media/skill-02/lesson-fields-demo-poster.jpg",
+          "captions": "/media/skill-02/lesson-fields-demo.ar.vtt",
+          "caption": "عرض عملي: مجالات توظيف الذكاء الاصطناعي في التعليم خطوة بخطوة"
         }
       ],
       "content": [
@@ -180,29 +162,11 @@
           "caption": "شرح الدرس: الفرص والتحديات"
         },
         {
-          "type": "gallery",
-          "url": "/media/skill-02/demo-opportunities-risks/02.webp",
-          "caption": "عرض عملي: خطوة بخطوة",
-          "items": [
-            {
-              "url": "/media/skill-02/demo-opportunities-risks/02.webp",
-              "width": 924,
-              "height": 573,
-              "caption": "نطلب جدولاً بثلاثة أعمدة: الفرصة والخطر والإجراء الوقائي، ونحدد المجالات الخمسة"
-            },
-            {
-              "url": "/media/skill-02/demo-opportunities-risks/03.webp",
-              "width": 924,
-              "height": 573,
-              "caption": "كل صف يربط فرصة بخطرها وإجراء يمنعه: مراجعة المعلم، ومعايير التصحيح، والإفصاح عن الاستخدام"
-            },
-            {
-              "url": "/media/skill-02/demo-opportunities-risks/04.webp",
-              "width": 924,
-              "height": 573,
-              "caption": "في بيانات الطلاب: إخفاء الهوية وعدم إدخال البيانات الشخصية، والمبدأ الحاكم: الإشراف البشري أولاً"
-            }
-          ]
+          "type": "video",
+          "url": "/media/skill-02/lesson-opportunities-risks-demo.mp4",
+          "poster": "/media/skill-02/lesson-opportunities-risks-demo-poster.jpg",
+          "captions": "/media/skill-02/lesson-opportunities-risks-demo.ar.vtt",
+          "caption": "عرض عملي: الفرص والتحديات خطوة بخطوة"
         }
       ],
       "content": [
@@ -301,29 +265,11 @@
           "caption": "شرح الدرس: كيف تختار حالة الاستخدام المناسبة لصفّك؟"
         },
         {
-          "type": "gallery",
-          "url": "/media/skill-02/demo-choose-use-case/02.webp",
-          "caption": "عرض عملي: خطوة بخطوة",
-          "items": [
-            {
-              "url": "/media/skill-02/demo-choose-use-case/02.webp",
-              "width": 924,
-              "height": 573,
-              "caption": "نصف المشكلة بدقة: الصف والعدد ونوع الصعوبة، ونطلب ثلاثة استخدامات ثم اختيار الأنسب بمبرر"
-            },
-            {
-              "url": "/media/skill-02/demo-choose-use-case/03.webp",
-              "width": 924,
-              "height": 573,
-              "caption": "ثلاثة استخدامات مقترحة: التشخيص، وتبسيط المسائل وتمثيلها بصرياً، والتدريب التكيفي، مع آلية كل منها وفائدته"
-            },
-            {
-              "url": "/media/skill-02/demo-choose-use-case/04.webp",
-              "width": 924,
-              "height": 573,
-              "caption": "الاختيار: التمثيل البصري بعد تشخيص قصير، مع مثال من مكتبة المدرسة يحوّل النسبة إلى شكل يراه الطالب"
-            }
-          ]
+          "type": "video",
+          "url": "/media/skill-02/lesson-choose-use-case-demo.mp4",
+          "poster": "/media/skill-02/lesson-choose-use-case-demo-poster.jpg",
+          "captions": "/media/skill-02/lesson-choose-use-case-demo.ar.vtt",
+          "caption": "عرض عملي: كيف تختار حالة الاستخدام المناسبة لصفّك؟ خطوة بخطوة"
         }
       ],
       "content": [
@@ -409,29 +355,11 @@
           "caption": "شرح الدرس: متى لا أستخدم الذكاء الاصطناعي؟"
         },
         {
-          "type": "gallery",
-          "url": "/media/skill-02/demo-when-not/02.webp",
-          "caption": "عرض عملي: خطوة بخطوة",
-          "items": [
-            {
-              "url": "/media/skill-02/demo-when-not/02.webp",
-              "width": 924,
-              "height": 573,
-              "caption": "نسأل عن المواقف التي لا يُستخدم فيها الذكاء الاصطناعي، ونطلب جدولاً: الموقف، لماذا لا، البديل الآمن"
-            },
-            {
-              "url": "/media/skill-02/demo-when-not/03.webp",
-              "width": 924,
-              "height": 573,
-              "caption": "أول موقفين: بيانات الطلبة الشخصية والتقييم النهائي، ولكل منهما سبب واضح وبديل آمن"
-            },
-            {
-              "url": "/media/skill-02/demo-when-not/04.webp",
-              "width": 924,
-              "height": 573,
-              "caption": "بقية المواقف: الحالة النفسية، والقرارات التأديبية، والإبداع المستقل، والطوارئ، ثم القاعدة: الذكاء الاصطناعي يدعم المعلم ولا يحل محله"
-            }
-          ]
+          "type": "video",
+          "url": "/media/skill-02/lesson-when-not-demo.mp4",
+          "poster": "/media/skill-02/lesson-when-not-demo-poster.jpg",
+          "captions": "/media/skill-02/lesson-when-not-demo.ar.vtt",
+          "caption": "عرض عملي: متى لا أستخدم الذكاء الاصطناعي؟ خطوة بخطوة"
         }
       ],
       "content": [
@@ -661,42 +589,13 @@
     "captions": "/media/skill-02/tutorial-video.ar.vtt",
     "title": "شرح تطبيقي خطوة بخطوة: أعدّ درساً متمايزاً لثلاثة مستويات"
   },
-  "contentVersion": 14,
-  "tutorialGallery": {
-    "type": "gallery",
-    "url": "/media/skill-02/demo-tutorial/02.webp",
-    "caption": "عرض عملي: خطوة بخطوة",
-    "items": [
-      {
-        "url": "/media/skill-02/demo-tutorial/02.webp",
-        "width": 924,
-        "height": 573,
-        "caption": "نكتب الطلب بكل تفاصيله: المادة والصف والموضوع وزمن الحصة وعدد الطلاب والمستويات الثلاثة"
-      },
-      {
-        "url": "/media/skill-02/demo-tutorial/03.webp",
-        "width": 924,
-        "height": 573,
-        "caption": "تبدأ الخطة بالهدف العام، ثم جدول لكل مستوى: الهدف والنشاط وسؤال التقويم"
-      },
-      {
-        "url": "/media/skill-02/demo-tutorial/04.webp",
-        "width": 924,
-        "height": 573,
-        "caption": "المستوى المتقدم يحل مسائل حياتية ويصمم مسائل مشابهة؛ راجع الأرقام والإجابات قبل التطبيق"
-      },
-      {
-        "url": "/media/skill-02/demo-tutorial/05.webp",
-        "width": 924,
-        "height": 573,
-        "caption": "التحسين: نطلب توزيعاً زمنياً وبطاقة خروج، فيوزع الطلاب على المستويات ويخصص سؤالين لكل مستوى"
-      },
-      {
-        "url": "/media/skill-02/demo-tutorial/06.webp",
-        "width": 924,
-        "height": 573,
-        "caption": "التوزيع الزمني يغطي الحصة كاملة: تهيئة وعرض وأنشطة متمايزة ونقاش وبطاقة خروج في 45 دقيقة"
-      }
-    ]
-  }
+  "contentVersion": 15,
+  "videos": [
+    {
+      "url": "/media/skill-02/lesson-tutorial-demo.mp4",
+      "poster": "/media/skill-02/lesson-tutorial-demo-poster.jpg",
+      "captions": "/media/skill-02/lesson-tutorial-demo.ar.vtt",
+      "title": "عرض عملي بلقطات حقيقية: أعدّ درساً متمايزاً لثلاثة مستويات"
+    }
+  ]
 }

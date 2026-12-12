@@ -76,37 +76,6 @@
           "poster": "/media/skill-03/lesson-image-prompts-demo-poster.jpg",
           "captions": "/media/skill-03/lesson-image-prompts-demo.ar.vtt",
           "caption": "عرض عملي: كتابة أمر صورة تعليمية في Gemini"
-        },
-        {
-          "type": "gallery",
-          "url": "/media/skill-03/demo-image-prompts/02.webp",
-          "caption": "عرض عملي: خطوة بخطوة",
-          "items": [
-            {
-              "url": "/media/skill-03/demo-image-prompts/02.webp",
-              "width": 1310,
-              "height": 581,
-              "caption": "خطأ شائع: أمر قصير «ارسم دورة الماء» بلا صف ولا أسلوب ولا تحديد للنص"
-            },
-            {
-              "url": "/media/skill-03/demo-image-prompts/03.webp",
-              "width": 1310,
-              "height": 581,
-              "caption": "الناتج جميل لكنه مزدحم بفقرات صغيرة لا يقرؤها طالب الصف الثالث"
-            },
-            {
-              "url": "/media/skill-03/demo-image-prompts/04.webp",
-              "width": 1310,
-              "height": 581,
-              "caption": "التحسين: نحدد الصف، والأسلوب، والخلفية، وعدد المراحل، وكلمة عربية واحدة لكل مرحلة، والمقاس"
-            },
-            {
-              "url": "/media/skill-03/demo-image-prompts/05.webp",
-              "width": 1310,
-              "height": 581,
-              "caption": "الناتج المحسّن: بسيط وواضح وكلماته كبيرة، وجاهز للطباعة. نتحقق دائماً من صحة الكلمات العربية"
-            }
-          ]
         }
       ],
       "content": [
@@ -257,35 +226,11 @@
           "captions": "/media/skill-03/addie-video.ar.vtt"
         },
         {
-          "type": "gallery",
-          "url": "/media/skill-03/demo-design-principles/02.webp",
-          "caption": "عرض عملي: خطوة بخطوة",
-          "items": [
-            {
-              "url": "/media/skill-03/demo-design-principles/02.webp",
-              "width": 924,
-              "height": 573,
-              "caption": "نصف الشريحة كما هي: الألوان والنص والصور والخطوط، ونطلب مراجعتها وفق التباين والتكرار والمحاذاة والتقارب"
-            },
-            {
-              "url": "/media/skill-03/demo-design-principles/03.webp",
-              "width": 924,
-              "height": 573,
-              "caption": "جدول التقييم: لكل مبدأ المشكلة في الشريحة الحالية والتحسين المقترح"
-            },
-            {
-              "url": "/media/skill-03/demo-design-principles/04.webp",
-              "width": 924,
-              "height": 573,
-              "caption": "يضيف ملاحظة الحمل المعرفي، ثم يرسم الشريحة قبل التحسين: نص داكن على أزرق وصور متفرقة"
-            },
-            {
-              "url": "/media/skill-03/demo-design-principles/05.webp",
-              "width": 924,
-              "height": 573,
-              "caption": "بعد التحسين: عنوان واضح، ومراحل الدورة الأربع في بطاقات متساوية مرتبة بأسهم، ونص فاتح مقروء"
-            }
-          ]
+          "type": "video",
+          "url": "/media/skill-03/lesson-design-principles-demo.mp4",
+          "poster": "/media/skill-03/lesson-design-principles-demo-poster.jpg",
+          "captions": "/media/skill-03/lesson-design-principles-demo.ar.vtt",
+          "caption": "عرض عملي: مبادئ التصميم التعليمي للوسائط خطوة بخطوة"
         }
       ],
       "content": [
@@ -372,29 +317,11 @@
           "caption": "شرح الدرس: التخطيط لفيديو تعليمي قصير"
         },
         {
-          "type": "gallery",
-          "url": "/media/skill-03/demo-video/02.webp",
-          "caption": "عرض عملي: خطوة بخطوة",
-          "items": [
-            {
-              "url": "/media/skill-03/demo-video/02.webp",
-              "width": 924,
-              "height": 573,
-              "caption": "نحدد المدة والصف والموضوع، ونطلب جدولاً: الثواني، المشهد، الصورة على الشاشة، التعليق الصوتي"
-            },
-            {
-              "url": "/media/skill-03/demo-video/03.webp",
-              "width": 924,
-              "height": 573,
-              "caption": "يبدأ السيناريو بالفئة والمدة والهدف وأسلوب العرض، ثم مشهد التهيئة الذي يجذب الانتباه"
-            },
-            {
-              "url": "/media/skill-03/demo-video/04.webp",
-              "width": 924,
-              "height": 573,
-              "caption": "لكل جزء من النبات مشهد بثوانٍ محددة وصورة وتعليق، ويُختم بسؤال: ماذا يحدث للنبات إذا فقد جذوره؟"
-            }
-          ]
+          "type": "video",
+          "url": "/media/skill-03/lesson-video-demo.mp4",
+          "poster": "/media/skill-03/lesson-video-demo-poster.jpg",
+          "captions": "/media/skill-03/lesson-video-demo.ar.vtt",
+          "caption": "عرض عملي: التخطيط لفيديو تعليمي قصير خطوة بخطوة"
         }
       ],
       "content": [
@@ -489,35 +416,11 @@
           "caption": "شرح الدرس: قصص مصوّرة بـ Gemini Storybook"
         },
         {
-          "type": "gallery",
-          "url": "/media/skill-03/demo-storybook/02.webp",
-          "caption": "عرض عملي: خطوة بخطوة",
-          "items": [
-            {
-              "url": "/media/skill-03/demo-storybook/02.webp",
-              "width": 924,
-              "height": 573,
-              "caption": "نفتح Storybook في Gemini، ونطلب قصة من 10 صفحات لأطفال الصف الثاني عن قطرة ماء في دورة الماء"
-            },
-            {
-              "url": "/media/skill-03/demo-storybook/03.webp",
-              "width": 924,
-              "height": 573,
-              "caption": "بعد دقيقة تقريباً يظهر الكتاب بغلاف مرسوم وعنوان «رحلة قطور في دورة الماء»"
-            },
-            {
-              "url": "/media/skill-03/demo-storybook/04.webp",
-              "width": 924,
-              "height": 573,
-              "caption": "لكل صفحة رسم ونص قصير مشكول، ونقلّب الصفحات بالسهم أعلى الكتاب"
-            },
-            {
-              "url": "/media/skill-03/demo-storybook/05.webp",
-              "width": 924,
-              "height": 573,
-              "caption": "تتابع القصة مراحل الدورة بلغة الطفل، مثل «التبخر» هنا، ويمكن الاستماع إليها أو تنزيلها"
-            }
-          ]
+          "type": "video",
+          "url": "/media/skill-03/lesson-storybook-demo.mp4",
+          "poster": "/media/skill-03/lesson-storybook-demo-poster.jpg",
+          "captions": "/media/skill-03/lesson-storybook-demo.ar.vtt",
+          "caption": "عرض عملي: قصص مصوّرة بـ Gemini Storybook خطوة بخطوة"
         }
       ],
       "content": [
@@ -639,29 +542,11 @@
           "caption": "شرح الدرس: موسيقى تعليمية بـ Gemini"
         },
         {
-          "type": "gallery",
-          "url": "/media/skill-03/demo-music-lyria/02.webp",
-          "caption": "عرض عملي: خطوة بخطوة",
-          "items": [
-            {
-              "url": "/media/skill-03/demo-music-lyria/02.webp",
-              "width": 924,
-              "height": 573,
-              "caption": "نطلب مقطعاً موسيقياً مدته 30 ثانية بلحن مرح لأطفال الروضة، يرافق نشاط العدّ من 1 إلى 10 بلا كلمات"
-            },
-            {
-              "url": "/media/skill-03/demo-music-lyria/03.webp",
-              "width": 924,
-              "height": 573,
-              "caption": "يؤكد Gemini إنشاء المقطع ويسأل إن كنا نريد تعديل الإيقاع أو السرعة"
-            },
-            {
-              "url": "/media/skill-03/demo-music-lyria/04.webp",
-              "width": 924,
-              "height": 573,
-              "caption": "يظهر المقطع بغلاف مرسوم وزر تشغيل، فنستمع إليه ونطلب تعديله إن احتجنا"
-            }
-          ]
+          "type": "video",
+          "url": "/media/skill-03/lesson-music-lyria-demo.mp4",
+          "poster": "/media/skill-03/lesson-music-lyria-demo-poster.jpg",
+          "captions": "/media/skill-03/lesson-music-lyria-demo.ar.vtt",
+          "caption": "عرض عملي: موسيقى تعليمية بـ Gemini خطوة بخطوة"
         }
       ],
       "content": [
@@ -924,44 +809,13 @@
       "poster": "/media/skill-03/addie-poster.jpg",
       "captions": "/media/skill-03/addie-video.ar.vtt",
       "title": "التصميم التعليمي للوسائط وفق نموذج ADDIE (مع مثال)"
+    },
+    {
+      "url": "/media/skill-03/lesson-tutorial-demo.mp4",
+      "poster": "/media/skill-03/lesson-tutorial-demo-poster.jpg",
+      "captions": "/media/skill-03/lesson-tutorial-demo.ar.vtt",
+      "title": "عرض عملي بلقطات حقيقية: صمّم صورة تعليمية واضحة"
     }
   ],
-  "contentVersion": 17,
-  "tutorialGallery": {
-    "type": "gallery",
-    "url": "/media/skill-03/demo-tutorial/02.webp",
-    "caption": "عرض عملي: خطوة بخطوة",
-    "items": [
-      {
-        "url": "/media/skill-03/demo-tutorial/02.webp",
-        "width": 1310,
-        "height": 581,
-        "caption": "البداية: طلب صورة لدرس «دورة الماء»"
-      },
-      {
-        "url": "/media/skill-03/demo-tutorial/03.webp",
-        "width": 1310,
-        "height": 581,
-        "caption": "المحاولة الأولى: مزدحمة للصف الثالث"
-      },
-      {
-        "url": "/media/skill-03/demo-tutorial/04.webp",
-        "width": 1310,
-        "height": 581,
-        "caption": "التعديل الأول: نحدد الصف والأسلوب وكلمة واحدة لكل مرحلة"
-      },
-      {
-        "url": "/media/skill-03/demo-tutorial/05.webp",
-        "width": 1310,
-        "height": 581,
-        "caption": "النتيجة: صورة أبسط بكلمات كبيرة"
-      },
-      {
-        "url": "/media/skill-03/demo-tutorial/06.webp",
-        "width": 1310,
-        "height": 581,
-        "caption": "التعديل الثاني: قطرة ماء مبتسمة في الوسط وأسهم زرقاء؛ الصورة جاهزة للصف"
-      }
-    ]
-  }
+  "contentVersion": 18
 }

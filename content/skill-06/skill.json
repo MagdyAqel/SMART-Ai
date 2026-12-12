@@ -59,41 +59,11 @@
           "caption": "شرح الدرس: من الفكرة إلى السؤال البحثي"
         },
         {
-          "type": "gallery",
-          "url": "/media/skill-06/demo-research-question/02.webp",
-          "caption": "عرض عملي: خطوة بخطوة",
-          "items": [
-            {
-              "url": "/media/skill-06/demo-research-question/02.webp",
-              "width": 924,
-              "height": 573,
-              "caption": "نكتب الفكرة العامة ونطلب تحويلها إلى سؤال قابل للقياس مع المتغيرات والأداة والعينة والمدة والفرضية"
-            },
-            {
-              "url": "/media/skill-06/demo-research-question/03.webp",
-              "width": 924,
-              "height": 573,
-              "caption": "يشرح لماذا الفكرة واسعة، ثم يقترح سؤالاً محدداً: الألعاب الرقمية والمفردات والصف السابع وأربعة أسابيع"
-            },
-            {
-              "url": "/media/skill-06/demo-research-question/04.webp",
-              "width": 924,
-              "height": 573,
-              "caption": "عناصر الدراسة في جدول: المتغيران، وأداة القياس، والعينة ومجموعتاها، والمدة، والمنهج شبه التجريبي"
-            },
-            {
-              "url": "/media/skill-06/demo-research-question/05.webp",
-              "width": 924,
-              "height": 573,
-              "caption": "مخطط التصميم البحثي: مجموعة تجريبية وأخرى ضابطة، لكل منهما اختبار قبلي ثم بعدي"
-            },
-            {
-              "url": "/media/skill-06/demo-research-question/06.webp",
-              "width": 924,
-              "height": 573,
-              "caption": "الفرضية الصفرية، ثم تقييم السؤال بمعايير SMART: معيار «قابل للتحقيق» متحقق بشرط توفر الأجهزة"
-            }
-          ]
+          "type": "video",
+          "url": "/media/skill-06/lesson-research-question-demo.mp4",
+          "poster": "/media/skill-06/lesson-research-question-demo-poster.jpg",
+          "captions": "/media/skill-06/lesson-research-question-demo.ar.vtt",
+          "caption": "عرض عملي: من الفكرة إلى السؤال البحثي خطوة بخطوة"
         }
       ],
       "content": [
@@ -179,29 +149,11 @@
           "captions": "/media/skill-06/research-tools-video.ar.vtt"
         },
         {
-          "type": "gallery",
-          "url": "/media/skill-06/demo-finding-sources/02.webp",
-          "caption": "عرض عملي: خطوة بخطوة",
-          "items": [
-            {
-              "url": "/media/skill-06/demo-finding-sources/02.webp",
-              "width": 924,
-              "height": 573,
-              "caption": "نكتب كلمات البحث بالإنجليزية لأن أغلب الأوراق بها: التغذية الراجعة الفورية والرياضيات وطلاب المرحلة الأساسية"
-            },
-            {
-              "url": "/media/skill-06/demo-finding-sources/03.webp",
-              "width": 924,
-              "height": 573,
-              "caption": "النتائج مع المؤلفين والمجال والتاريخ، وملخص TLDR قصير، ومرشّحات للسنة ووجود PDF"
-            },
-            {
-              "url": "/media/skill-06/demo-finding-sources/04.webp",
-              "width": 924,
-              "height": 573,
-              "caption": "صفحة الدراسة: DOI والعنوان والمؤلفون والمجلة والملخص، مع أزرار عرض PDF والاقتباس"
-            }
-          ]
+          "type": "video",
+          "url": "/media/skill-06/lesson-finding-sources-demo.mp4",
+          "poster": "/media/skill-06/lesson-finding-sources-demo-poster.jpg",
+          "captions": "/media/skill-06/lesson-finding-sources-demo.ar.vtt",
+          "caption": "عرض عملي: البحث عن الدراسات وتلخيصها خطوة بخطوة"
         }
       ],
       "content": [
@@ -318,29 +270,11 @@
           "caption": "شرح الدرس: التحقق والنزاهة البحثية"
         },
         {
-          "type": "gallery",
-          "url": "/media/skill-06/demo-verification-integrity/02.webp",
-          "caption": "عرض عملي: خطوة بخطوة",
-          "items": [
-            {
-              "url": "/media/skill-06/demo-verification-integrity/02.webp",
-              "width": 924,
-              "height": 573,
-              "caption": "نطلب ثلاثة مراجع دون بحث في الويب، مع درجة الثقة بوجود كل مرجع وطريقة التحقق منه"
-            },
-            {
-              "url": "/media/skill-06/demo-verification-integrity/03.webp",
-              "width": 924,
-              "height": 573,
-              "caption": "يعطي المرجع بنظام APA ودرجة ثقة، وينبّه إلى أنها تقدير من معرفته وليست نتيجة تحقق"
-            },
-            {
-              "url": "/media/skill-06/demo-verification-integrity/04.webp",
-              "width": 924,
-              "height": 573,
-              "caption": "نبحث بعنوان المرجع بين علامتي تنصيص في Google Scholar: المرجع موجود، والمؤلفان والمجلة والسنة مطابقة"
-            }
-          ]
+          "type": "video",
+          "url": "/media/skill-06/lesson-verification-integrity-demo.mp4",
+          "poster": "/media/skill-06/lesson-verification-integrity-demo-poster.jpg",
+          "captions": "/media/skill-06/lesson-verification-integrity-demo.ar.vtt",
+          "caption": "عرض عملي: التحقق والنزاهة البحثية خطوة بخطوة"
         }
       ],
       "content": [
@@ -562,38 +496,13 @@
       "poster": "/media/skill-06/research-tools-poster.jpg",
       "captions": "/media/skill-06/research-tools-video.ar.vtt",
       "title": "أشهر مواقع البحث العلمي بالذكاء الاصطناعي: Consensus وغيره"
+    },
+    {
+      "url": "/media/skill-06/lesson-tutorial-demo.mp4",
+      "poster": "/media/skill-06/lesson-tutorial-demo-poster.jpg",
+      "captions": "/media/skill-06/lesson-tutorial-demo.ar.vtt",
+      "title": "عرض عملي بلقطات حقيقية: لخّص الدراسات وتحقّق من مراجعها"
     }
   ],
-  "contentVersion": 16,
-  "tutorialGallery": {
-    "type": "gallery",
-    "url": "/media/skill-06/demo-tutorial/02.webp",
-    "caption": "عرض عملي: خطوة بخطوة",
-    "items": [
-      {
-        "url": "/media/skill-06/demo-tutorial/02.webp",
-        "width": 924,
-        "height": 573,
-        "caption": "نطلب البحث في الويب وتلخيص ثلاث دراسات محكّمة في جدول يتضمن المرجع بنظام APA والرابط أو DOI"
-      },
-      {
-        "url": "/media/skill-06/demo-tutorial/03.webp",
-        "width": 924,
-        "height": 573,
-        "caption": "يفكر ويبحث، ثم يعرض مقدمة قصيرة وجدول الدراسات السابقة"
-      },
-      {
-        "url": "/media/skill-06/demo-tutorial/04.webp",
-        "width": 924,
-        "height": 573,
-        "caption": "لكل دراسة عينتها ونتيجتها ومرجعها مع رابط DOI؛ افتح كل رابط وطابق العنوان والمؤلفين والسنة قبل الاقتباس"
-      },
-      {
-        "url": "/media/skill-06/demo-tutorial/05.webp",
-        "width": 924,
-        "height": 573,
-        "caption": "التحليل المقارن: ما تتفق عليه الدراسات وما تختلف فيه، ومنه أن التغذية الفورية لا تتفوق دائماً في الاحتفاظ بالتعلم"
-      }
-    ]
-  }
+  "contentVersion": 17
 }

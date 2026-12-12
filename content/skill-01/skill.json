@@ -61,29 +61,11 @@
           "caption": "شرح الدرس: ما الذكاء الاصطناعي؟ وكيف يعمل؟"
         },
         {
-          "type": "gallery",
-          "url": "/media/skill-01/demo-what-is-ai/02.webp",
-          "caption": "عرض عملي: خطوة بخطوة",
-          "items": [
-            {
-              "url": "/media/skill-01/demo-what-is-ai/02.webp",
-              "width": 924,
-              "height": 573,
-              "caption": "نفتح دردشة مؤقتة ونكتب سؤالاً معرفياً نحدّد فيه المادة والصف وشكل الإجابة"
-            },
-            {
-              "url": "/media/skill-01/demo-what-is-ai/03.webp",
-              "width": 924,
-              "height": 573,
-              "caption": "الإجابة: تعريف وطريقة عمل وفوائد ومثال من حديقة المدرسة، مع تنبيه بأنه قد يخطئ"
-            },
-            {
-              "url": "/media/skill-01/demo-what-is-ai/04.webp",
-              "width": 924,
-              "height": 573,
-              "caption": "نطلب مصدراً وطريقة التحقق منه: نفتح الرابط ونتأكد من الموقع والعنوان والعبارة بأنفسنا"
-            }
-          ]
+          "type": "video",
+          "url": "/media/skill-01/lesson-what-is-ai-demo.mp4",
+          "poster": "/media/skill-01/lesson-what-is-ai-demo-poster.jpg",
+          "captions": "/media/skill-01/lesson-what-is-ai-demo.ar.vtt",
+          "caption": "عرض عملي: ما الذكاء الاصطناعي؟ وكيف يعمل؟ خطوة بخطوة"
         }
       ],
       "content": [
@@ -277,29 +259,11 @@
           "captions": "/media/skill-01/types-video.ar.vtt"
         },
         {
-          "type": "gallery",
-          "url": "/media/skill-01/demo-ai-types/02.webp",
-          "caption": "عرض عملي: خطوة بخطوة",
-          "items": [
-            {
-              "url": "/media/skill-01/demo-ai-types/02.webp",
-              "width": 924,
-              "height": 573,
-              "caption": "نطلب جدولاً قصيراً بأعمدة محددة، فيقارن النوعين بأمثلة من المدرسة وما يُحذر منه"
-            },
-            {
-              "url": "/media/skill-01/demo-ai-types/03.webp",
-              "width": 924,
-              "height": 573,
-              "caption": "التحسين: نحوّل الجدول إلى نشاط تصنيف لطلاب الصف الثامن مع مفتاح للإجابات"
-            },
-            {
-              "url": "/media/skill-01/demo-ai-types/04.webp",
-              "width": 924,
-              "height": 573,
-              "caption": "النتيجة نشاط جاهز: هدف وزمن ومواقف يختار فيها الطالب النوع ويكتب مبرره"
-            }
-          ]
+          "type": "video",
+          "url": "/media/skill-01/lesson-ai-types-demo.mp4",
+          "poster": "/media/skill-01/lesson-ai-types-demo-poster.jpg",
+          "captions": "/media/skill-01/lesson-ai-types-demo.ar.vtt",
+          "caption": "عرض عملي: أنواع الذكاء الاصطناعي: من الضيق إلى التوليدي خطوة بخطوة"
         }
       ]
     },
@@ -317,35 +281,11 @@
           "caption": "شرح الدرس: الأركان الخمسة للأمر الفعّال"
         },
         {
-          "type": "gallery",
-          "url": "/media/skill-01/demo-five-pillars/02.webp",
-          "caption": "عرض عملي: خطوة بخطوة",
-          "items": [
-            {
-              "url": "/media/skill-01/demo-five-pillars/02.webp",
-              "width": 1310,
-              "height": 581,
-              "caption": "خطأ شائع: أمر ناقص «اكتب أسئلة عن الكسور» بلا دور ولا صف ولا صيغة ولا قيود"
-            },
-            {
-              "url": "/media/skill-01/demo-five-pillars/03.webp",
-              "width": 1310,
-              "height": 581,
-              "caption": "الناتج عام وطويل: لا نعرف عدد الأسئلة ولا مستواها، فيحتاج تعديلاً كثيراً"
-            },
-            {
-              "url": "/media/skill-01/demo-five-pillars/04.webp",
-              "width": 1310,
-              "height": 581,
-              "caption": "التحسين: نضيف الأركان الخمسة — الدور، والمهمة، والسياق، والصيغة، والقيود"
-            },
-            {
-              "url": "/media/skill-01/demo-five-pillars/05.webp",
-              "width": 1310,
-              "height": 581,
-              "caption": "الناتج الآن جدول جاهز: 5 أسئلة بمستوى الصف الخامس، وكسور أقل من 1 كما طلبنا"
-            }
-          ]
+          "type": "video",
+          "url": "/media/skill-01/lesson-five-pillars-demo.mp4",
+          "poster": "/media/skill-01/lesson-five-pillars-demo-poster.jpg",
+          "captions": "/media/skill-01/lesson-five-pillars-demo.ar.vtt",
+          "caption": "عرض عملي: هندسة الأوامر: الأركان الخمسة للأمر الفعّال خطوة بخطوة"
         }
       ],
       "content": [
@@ -460,35 +400,11 @@
           "caption": "شرح الدرس: تقنيات لتحسين الأوامر"
         },
         {
-          "type": "gallery",
-          "url": "/media/skill-01/demo-improve-prompts/02.webp",
-          "caption": "عرض عملي: خطوة بخطوة",
-          "items": [
-            {
-              "url": "/media/skill-01/demo-improve-prompts/02.webp",
-              "width": 1310,
-              "height": 581,
-              "caption": "التقنية الأولى: نطلب من المساعد أن يسألنا 3 أسئلة توضيحية قبل أن يكتب"
-            },
-            {
-              "url": "/media/skill-01/demo-improve-prompts/03.webp",
-              "width": 1310,
-              "height": 581,
-              "caption": "سأل عن الصف والهدف وطريقة التنفيذ؛ وهي معلومات كنا سننساها في أمر سريع"
-            },
-            {
-              "url": "/media/skill-01/demo-improve-prompts/04.webp",
-              "width": 1310,
-              "height": 581,
-              "caption": "التقنية الثانية (Few-shot): نجيب ونعطيه مثالاً واحداً على الشكل المطلوب تماماً"
-            },
-            {
-              "url": "/media/skill-01/demo-improve-prompts/05.webp",
-              "width": 1310,
-              "height": 581,
-              "caption": "جاءت البطاقات الست على نمط المثال نفسه، جاهزة للطباعة. خطأ شائع: طلب «أمثلة» دون مثال يوضح الشكل"
-            }
-          ]
+          "type": "video",
+          "url": "/media/skill-01/lesson-improve-prompts-demo.mp4",
+          "poster": "/media/skill-01/lesson-improve-prompts-demo-poster.jpg",
+          "captions": "/media/skill-01/lesson-improve-prompts-demo.ar.vtt",
+          "caption": "عرض عملي: تقنيات لتحسين الأوامر خطوة بخطوة"
         }
       ],
       "content": [
@@ -736,32 +652,13 @@
       "poster": "/media/skill-01/types-poster.jpg",
       "captions": "/media/skill-01/types-video.ar.vtt",
       "title": "أنواع الذكاء الاصطناعي: من الضيق إلى التوليدي"
+    },
+    {
+      "url": "/media/skill-01/lesson-tutorial-demo.mp4",
+      "poster": "/media/skill-01/lesson-tutorial-demo-poster.jpg",
+      "captions": "/media/skill-01/lesson-tutorial-demo.ar.vtt",
+      "title": "عرض عملي بلقطات حقيقية: اكتب أمراً فعّالاً بالأركان الخمسة"
     }
   ],
-  "contentVersion": 13,
-  "tutorialGallery": {
-    "type": "gallery",
-    "url": "/media/skill-01/demo-tutorial/02.webp",
-    "caption": "عرض عملي: خطوة بخطوة",
-    "items": [
-      {
-        "url": "/media/skill-01/demo-tutorial/02.webp",
-        "width": 1310,
-        "height": 581,
-        "caption": "نكتب الأمر كاملاً: الدور، والدرس والصف، والمدة وعدد الطلبة والأدوات، والصيغة (جدول)، والقيد (نصف صفحة)"
-      },
-      {
-        "url": "/media/skill-01/demo-tutorial/03.webp",
-        "width": 1310,
-        "height": 581,
-        "caption": "بدأ الرد بالهدف والأدوات واستراتيجية التدريس كما طلبنا"
-      },
-      {
-        "url": "/media/skill-01/demo-tutorial/04.webp",
-        "width": 1310,
-        "height": 581,
-        "caption": "جدول زمني مجموعه 15 دقيقة، وسؤالان للتقويم. نراجع دائماً أن الأزمنة تساوي مدة النشاط"
-      }
-    ]
-  }
+  "contentVersion": 14
 }

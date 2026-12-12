@@ -59,35 +59,11 @@
           "caption": "شرح الدرس: تصميم أنشطة التعلّم النشط"
         },
         {
-          "type": "gallery",
-          "url": "/media/skill-09/demo-active-learning/02.webp",
-          "caption": "عرض عملي: خطوة بخطوة",
-          "items": [
-            {
-              "url": "/media/skill-09/demo-active-learning/02.webp",
-              "width": 924,
-              "height": 573,
-              "caption": "نسمي الاستراتيجية والدرس والصف والزمن، ونطلب السؤال المحفز وتعليمات المعلم حرفياً وطريقة التحقق من المشاركة"
-            },
-            {
-              "url": "/media/skill-09/demo-active-learning/03.webp",
-              "width": 924,
-              "height": 573,
-              "caption": "بطاقة النشاط: المبحث والصف والموضوع والزمن والأدوات"
-            },
-            {
-              "url": "/media/skill-09/demo-active-learning/04.webp",
-              "width": 924,
-              "height": 573,
-              "caption": "المراحل على شريط زمني مجموعه 15 دقيقة، ثم تعليمات التهيئة كما يقولها المعلم للطلاب"
-            },
-            {
-              "url": "/media/skill-09/demo-active-learning/05.webp",
-              "width": 924,
-              "height": 573,
-              "caption": "مرحلة «زاوج»: لكل طالب دور (أ) و(ب) ودقيقة محددة للشرح، فيشارك الجميع"
-            }
-          ]
+          "type": "video",
+          "url": "/media/skill-09/lesson-active-learning-demo.mp4",
+          "poster": "/media/skill-09/lesson-active-learning-demo-poster.jpg",
+          "captions": "/media/skill-09/lesson-active-learning-demo.ar.vtt",
+          "caption": "عرض عملي: تصميم أنشطة التعلّم النشط خطوة بخطوة"
         }
       ],
       "content": [
@@ -173,35 +149,11 @@
           "caption": "شرح الدرس: تكييف النشاط للفروق الفردية"
         },
         {
-          "type": "gallery",
-          "url": "/media/skill-09/demo-adapting/02.webp",
-          "caption": "عرض عملي: خطوة بخطوة",
-          "items": [
-            {
-              "url": "/media/skill-09/demo-adapting/02.webp",
-              "width": 924,
-              "height": 573,
-              "caption": "نكتب النشاط الأصلي ونطلب تكييفه لثلاثة مستويات بالهدف نفسه: النص والأسئلة والدعم وشكل الإجابة"
-            },
-            {
-              "url": "/media/skill-09/demo-adapting/03.webp",
-              "width": 924,
-              "height": 573,
-              "caption": "يثبت الهدف المشترك والاستراتيجية، ثم يبدأ بالمستوى الداعم لطالب يجد صعوبة في القراءة"
-            },
-            {
-              "url": "/media/skill-09/demo-adapting/04.webp",
-              "width": 924,
-              "height": 573,
-              "caption": "المستوى الداعم: نص قصير مشكول، وأسئلة باختيارين، ودعم مثل تقسيم النص إلى جمل قصيرة"
-            },
-            {
-              "url": "/media/skill-09/demo-adapting/05.webp",
-              "width": 924,
-              "height": 573,
-              "caption": "المستوى المتقدم: نص أطول عن دور النحل في الطبيعة، وأسئلة مفتوحة تطلب الاستدلال من النص"
-            }
-          ]
+          "type": "video",
+          "url": "/media/skill-09/lesson-adapting-demo.mp4",
+          "poster": "/media/skill-09/lesson-adapting-demo-poster.jpg",
+          "captions": "/media/skill-09/lesson-adapting-demo.ar.vtt",
+          "caption": "عرض عملي: تكييف النشاط للفروق الفردية خطوة بخطوة"
         }
       ],
       "content": [
@@ -282,35 +234,11 @@
           "caption": "شرح الدرس: الطلاب يستخدمون الذكاء الاصطناعي في الصف"
         },
         {
-          "type": "gallery",
-          "url": "/media/skill-09/demo-students-use/02.webp",
-          "caption": "عرض عملي: خطوة بخطوة",
-          "items": [
-            {
-              "url": "/media/skill-09/demo-students-use/02.webp",
-              "width": 924,
-              "height": 573,
-              "caption": "نطلب تعليمات قصيرة لطلاب الصف العاشر بصيغة افعل ولا تفعل، ونموذج إفصاح بخمسة عناصر"
-            },
-            {
-              "url": "/media/skill-09/demo-students-use/03.webp",
-              "width": 924,
-              "height": 573,
-              "caption": "يظهر الدليل في مساحة كتابة يمكن نسخها أو تكبيرها: الاستخدام الآمن والمسؤول في المشاريع البحثية"
-            },
-            {
-              "url": "/media/skill-09/demo-students-use/04.webp",
-              "width": 924,
-              "height": 573,
-              "caption": "جدول افعل ولا تفعل: تحقق من المعلومات، ولا تنسخ الإجابات، ولا تدخل بيانات شخصية أو كلمات مرور"
-            },
-            {
-              "url": "/media/skill-09/demo-students-use/05.webp",
-              "width": 924,
-              "height": 573,
-              "caption": "نموذج الإفصاح يملؤه الطالب: بياناته، والأداة التي استخدمها، والغرض من الاستخدام باختيارات جاهزة"
-            }
-          ]
+          "type": "video",
+          "url": "/media/skill-09/lesson-students-use-demo.mp4",
+          "poster": "/media/skill-09/lesson-students-use-demo-poster.jpg",
+          "captions": "/media/skill-09/lesson-students-use-demo.ar.vtt",
+          "caption": "عرض عملي: الطلاب يستخدمون الذكاء الاصطناعي في الصف خطوة بخطوة"
         }
       ],
       "content": [
@@ -525,42 +453,13 @@
     "captions": "/media/skill-09/tutorial-video.ar.vtt",
     "title": "شرح تطبيقي خطوة بخطوة: صمّم نشاط محطات وكيّفه لكل مستوى"
   },
-  "contentVersion": 13,
-  "tutorialGallery": {
-    "type": "gallery",
-    "url": "/media/skill-09/demo-tutorial/02.webp",
-    "caption": "عرض عملي: خطوة بخطوة",
-    "items": [
-      {
-        "url": "/media/skill-09/demo-tutorial/02.webp",
-        "width": 924,
-        "height": 573,
-        "caption": "نحدد عدد المحطات وزمن كل محطة والدرس والصف، ونطلب تكييف كل محطة لثلاثة مستويات في جدول"
-      },
-      {
-        "url": "/media/skill-09/demo-tutorial/03.webp",
-        "width": 924,
-        "height": 573,
-        "caption": "بطاقة النشاط: الصف والاستراتيجية والمدة ونمط العمل، ثم الأهداف"
-      },
-      {
-        "url": "/media/skill-09/demo-tutorial/04.webp",
-        "width": 924,
-        "height": 573,
-        "caption": "جدول المحطات: لكل محطة مهمة واحدة بثلاث صيغ للداعم والمتوسط والمتقدم، والمواد اللازمة"
-      },
-      {
-        "url": "/media/skill-09/demo-tutorial/05.webp",
-        "width": 924,
-        "height": 573,
-        "caption": "المحطتان الأخيرتان: المقارنة والاستنتاج، ثم تطبيق حياتي بتصميم حديقة مدرسية"
-      },
-      {
-        "url": "/media/skill-09/demo-tutorial/06.webp",
-        "width": 924,
-        "height": 573,
-        "caption": "التحسين: خطة تدوير المجموعات بأسماء وهمية (طالب 1 إلى طالب 24)، أربع مجموعات لكل منها لون"
-      }
-    ]
-  }
+  "contentVersion": 14,
+  "videos": [
+    {
+      "url": "/media/skill-09/lesson-tutorial-demo.mp4",
+      "poster": "/media/skill-09/lesson-tutorial-demo-poster.jpg",
+      "captions": "/media/skill-09/lesson-tutorial-demo.ar.vtt",
+      "title": "عرض عملي بلقطات حقيقية: صمّم نشاط محطات وكيّفه لكل مستوى"
+    }
+  ]
 }
