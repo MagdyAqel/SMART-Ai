@@ -44,7 +44,7 @@ mkdirSync(OUT_DIR, { recursive: true });
 
 // ملف الخطوات (صيغة build_video.py): أول عنصر intro { skill, title, tool, why[] }، ثم خطوة الرابط (url)، ثم الخطوات
 const all = JSON.parse(readFileSync(raw(`${ID}__steps.json`), "utf8"));
-const intro = all.find((s) => s.intro)?.intro || {};
+const intro = all.find((s) => s.intro)?.intro || all.find((s) => s.why && !s.img) || {};
 const urlStep = all.find((s) => s.url && s.img);
 const url = urlStep?.url || "";
 const steps = all.filter((s) => s.img && s !== urlStep);

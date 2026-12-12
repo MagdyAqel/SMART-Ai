@@ -24,7 +24,7 @@
     "title": "فيديو تعريفي: أدوات الذكاء الاصطناعي من Google"
   },
   "infographic": {
-    "url": "/media/skill-04/infographic.png",
+    "url": "/media/skill-04/infographic.png?v=2",
     "alt": "إنفوجرافيك: أدوات Google الذكية للمعلم وسير عمل بناء اختبار ذكي من مصدر موثوق."
   },
   "examples": [
@@ -437,5 +437,5 @@
     "captions": "/media/skill-04/tutorial-video.ar.vtt",
     "title": "شرح تطبيقي خطوة بخطوة: ابنِ اختباراً ذكياً من مصدرك"
   },
-  "contentVersion": 14
+  "contentVersion": 15
 }

@@ -25,7 +25,7 @@
     "title": "فيديو تعريفي: الذكاء الاصطناعي في التصميم والتنفيذ التربوي"
   },
   "infographic": {
-    "url": "/media/skill-09/infographic.png",
+    "url": "/media/skill-09/infographic.png?v=2",
     "alt": "إنفوجرافيك: تصميم أنشطة التعلّم النشط بالذكاء الاصطناعي وتكييفها للفروق الفردية."
   },
   "examples": [
@@ -525,7 +525,7 @@
     "captions": "/media/skill-09/tutorial-video.ar.vtt",
     "title": "شرح تطبيقي خطوة بخطوة: صمّم نشاط محطات وكيّفه لكل مستوى"
   },
-  "contentVersion": 12,
+  "contentVersion": 13,
   "tutorialGallery": {
     "type": "gallery",
     "url": "/media/skill-09/demo-tutorial/02.webp",

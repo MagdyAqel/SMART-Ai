@@ -25,7 +25,7 @@
     "title": "فيديو تعريفي: تعليم الطلاب ثقافة الذكاء الاصطناعي"
   },
   "infographic": {
-    "url": "/media/skill-14/infographic.png",
+    "url": "/media/skill-14/infographic.png?v=2",
     "alt": "إنفوجرافيك: تعليم الطلاب ثقافة الذكاء الاصطناعي، الأبعاد والخطوات ومستويات الاستخدام."
   },
   "examples": [
@@ -682,7 +682,7 @@
     "captions": "/media/skill-14/tutorial-video.ar.vtt",
     "title": "شرح تطبيقي خطوة بخطوة: درس ثقافة ذكاء اصطناعي في حصة واحدة"
   },
-  "contentVersion": 8,
+  "contentVersion": 9,
   "added": "2026-12-01",
   "tutorialGallery": {
     "type": "gallery",

@@ -15,6 +15,8 @@ const SKILL_DIR = resolve(process.argv[2] || "../skill-01");
 const SKILL = basename(SKILL_DIR);
 const OUT_DIR = resolve(HERE, "../../web/public/media", SKILL);
 const d = JSON.parse(readFileSync(join(SKILL_DIR, "infographic.json"), "utf8"));
+// «قارن بنفسك: أمر ضعيف/أمر فعّال» خاص بمهارة كتابة الأمر (المهارة 1) ولا يتكرر في غيرها (طلب صاحب المشروع، ديسمبر 2026)
+const SHOW_COMPARE = d.showCompare ?? SKILL === "skill-01";
 
 const fontDir = join(HERE, "node_modules/@fontsource/ibm-plex-sans-arabic/files");
 const font = (w, subset) => `file://${join(fontDir, `ibm-plex-sans-arabic-${subset}-${w}-normal.woff2`)}`;
@@ -79,14 +81,14 @@ footer{display:flex;justify-content:space-between;margin-top:26px;font-size:16px
       <h3>${esc(p.name)}<small>${esc(p.question)}</small></h3><p>${esc(p.tip)}<q>${esc(p.example)}</q></p></div>`,
   )
   .join("")}</div>
-<h2><span>2</span>${esc(d.compareTitle)}</h2>
+${SHOW_COMPARE ? `<h2><span>2</span>${esc(d.compareTitle)}</h2>
 <div class="compare">
   <div class="pc weak"><h4><i>${icon("x")}</i>أمر ضعيف</h4><p>«${esc(d.weak)}»</p></div>
   <div class="pc strong"><h4><i>${icon("check")}</i>أمر فعّال</h4><p>«${d.strong
     .map((s) => `<span class="seg" style="--c:${s.color}">${esc(s.text)}</span>`)
     .join(" ")}»</p></div>
-</div>
-<h2><span>3</span>${esc(d.techTitle)}</h2>
+</div>` : ""}
+<h2><span>${SHOW_COMPARE ? 3 : 2}</span>${esc(d.techTitle)}</h2>
 <div class="techs">${d.techniques.map((t) => `<div class="tech"><i>${icon(t.icon)}</i><h4>${esc(t.name)}</h4><p>${esc(t.text)}</p></div>`).join("")}</div>
 <div class="check"><h3>${esc(d.checkTitle)}</h3>${d.checklist.map((c) => `<div><i>${icon("circle-check")}</i>${esc(c)}</div>`).join("")}</div>
 <footer><span>${esc(d.footer)}</span><span>${esc(d.badge)} · ${esc(d.skillName)}</span></footer>

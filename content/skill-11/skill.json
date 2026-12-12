@@ -25,7 +25,7 @@
     "title": "فيديو تعريفي: أخلاقيات التعامل مع الذكاء الاصطناعي"
   },
   "infographic": {
-    "url": "/media/skill-11/infographic.png",
+    "url": "/media/skill-11/infographic.png?v=2",
     "alt": "إنفوجرافيك: مبادئ أخلاقيات الذكاء الاصطناعي في التعليم وأسئلة القرار الأخلاقي."
   },
   "examples": [
@@ -767,7 +767,7 @@
     "captions": "/media/skill-11/tutorial-video.ar.vtt",
     "title": "شرح تطبيقي خطوة بخطوة: اتخذ القرار الأخلاقي في موقف حقيقي"
   },
-  "contentVersion": 12,
+  "contentVersion": 13,
   "tutorialGallery": {
     "type": "gallery",
     "url": "/media/skill-11/demo-tutorial/02.webp",

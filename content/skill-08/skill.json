@@ -25,7 +25,7 @@
     "title": "فيديو تعريفي: الذكاء الاصطناعي في التخطيط التربوي"
   },
   "infographic": {
-    "url": "/media/skill-08/infographic.png",
+    "url": "/media/skill-08/infographic.png?v=2",
     "alt": "إنفوجرافيك: التخطيط التربوي بالذكاء الاصطناعي وخطوات التصميم العكسي للوحدة."
   },
   "examples": [
@@ -527,7 +527,7 @@
     "captions": "/media/skill-08/tutorial-video.ar.vtt",
     "title": "شرح تطبيقي خطوة بخطوة: خطّط وحدة دراسية بالتصميم العكسي"
   },
-  "contentVersion": 12,
+  "contentVersion": 13,
   "tutorialGallery": {
     "type": "gallery",
     "url": "/media/skill-08/demo-tutorial/02.webp",

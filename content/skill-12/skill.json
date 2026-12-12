@@ -26,7 +26,7 @@
     "title": "فيديو تعريفي: كيف أتعلم بالذكاء الاصطناعي"
   },
   "infographic": {
-    "url": "/media/skill-12/infographic.png",
+    "url": "/media/skill-12/infographic.png?v=2",
     "alt": "إنفوجرافيك: خدمات Gemini Notebook للتعلّم ودورة التعلّم الذكي من المصادر إلى المراجعة."
   },
   "examples": [
@@ -752,7 +752,7 @@
     "captions": "/media/skill-12/tutorial-video.ar.vtt",
     "title": "شرح تطبيقي خطوة بخطوة: تعلّم وحدة كاملة مع Gemini Notebook"
   },
-  "contentVersion": 12,
+  "contentVersion": 13,
   "tutorialGallery": {
     "type": "gallery",
     "url": "/media/skill-12/demo-tutorial/02.webp",

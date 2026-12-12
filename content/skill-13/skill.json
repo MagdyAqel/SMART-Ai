@@ -25,7 +25,7 @@
     "title": "فيديو تعريفي: الوكيل الذكي"
   },
   "infographic": {
-    "url": "/media/skill-13/infographic.png",
+    "url": "/media/skill-13/infographic.png?v=2",
     "alt": "إنفوجرافيك: الوكيل الذكي للمعلم وخطوات تصميم مساعد مخصص في Gemini وClaude."
   },
   "examples": [
@@ -541,7 +541,7 @@
     "captions": "/media/skill-13/tutorial-video.ar.vtt",
     "title": "شرح تطبيقي خطوة بخطوة: صمّم مساعدك المخصص وأول Skill"
   },
-  "contentVersion": 14,
+  "contentVersion": 15,
   "tutorialGallery": {
     "type": "gallery",
     "url": "/media/skill-13/demo-tutorial/02.webp",

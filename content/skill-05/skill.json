@@ -26,7 +26,7 @@
     "title": "فيديو تعريفي: أدوات الذكاء الاصطناعي من Microsoft"
   },
   "infographic": {
-    "url": "/media/skill-05/infographic.png",
+    "url": "/media/skill-05/infographic.png?v=2",
     "alt": "إنفوجرافيك: أدوات Microsoft الذكية للمعلم وسير عمل من المستند إلى العرض والاختبار."
   },
   "examples": [
@@ -561,5 +561,5 @@
       "title": "Microsoft Learn: تعلّم منظّم وشارات مجانية للمعلمين"
     }
   ],
-  "contentVersion": 11
+  "contentVersion": 12
 }

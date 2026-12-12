@@ -25,7 +25,7 @@
     "title": "فيديو تعريفي: الذكاء الاصطناعي في البحث العلمي"
   },
   "infographic": {
-    "url": "/media/skill-06/infographic.png",
+    "url": "/media/skill-06/infographic.png?v=2",
     "alt": "إنفوجرافيك: توظيف الذكاء الاصطناعي في البحث العلمي وخطوات التحقق من المراجع."
   },
   "examples": [
@@ -564,7 +564,7 @@
       "title": "أشهر مواقع البحث العلمي بالذكاء الاصطناعي: Consensus وغيره"
     }
   ],
-  "contentVersion": 15,
+  "contentVersion": 16,
   "tutorialGallery": {
     "type": "gallery",
     "url": "/media/skill-06/demo-tutorial/02.webp",

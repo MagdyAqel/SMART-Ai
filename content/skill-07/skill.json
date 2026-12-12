@@ -25,7 +25,7 @@
     "title": "فيديو تعريفي: الذكاء الاصطناعي وتحليل البيانات"
   },
   "infographic": {
-    "url": "/media/skill-07/infographic.png",
+    "url": "/media/skill-07/infographic.png?v=2",
     "alt": "إنفوجرافيك: خطوات تحليل البيانات التعليمية بالذكاء الاصطناعي من التجهيز إلى القرار."
   },
   "examples": [
@@ -496,7 +496,7 @@
     "captions": "/media/skill-07/tutorial-video.ar.vtt",
     "title": "شرح تطبيقي خطوة بخطوة: حلّل درجات صفك واتخذ قراراً"
   },
-  "contentVersion": 12,
+  "contentVersion": 13,
   "tutorialGallery": {
     "type": "gallery",
     "url": "/media/skill-07/demo-tutorial/02.webp",

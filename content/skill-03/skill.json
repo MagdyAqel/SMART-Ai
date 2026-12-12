@@ -27,7 +27,7 @@
     "title": "فيديو تعريفي: تصميم الوسائط التعليمية بالذكاء الاصطناعي"
   },
   "infographic": {
-    "url": "/media/skill-03/infographic.png",
+    "url": "/media/skill-03/infographic.png?v=2",
     "alt": "إنفوجرافيك: خطوات تصميم صورة تعليمية بالذكاء الاصطناعي ومبادئ الوسيلة الناجحة."
   },
   "examples": [
@@ -926,7 +926,7 @@
       "title": "التصميم التعليمي للوسائط وفق نموذج ADDIE (مع مثال)"
     }
   ],
-  "contentVersion": 16,
+  "contentVersion": 17,
   "tutorialGallery": {
     "type": "gallery",
     "url": "/media/skill-03/demo-tutorial/02.webp",

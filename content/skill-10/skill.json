@@ -25,7 +25,7 @@
     "title": "فيديو تعريفي: الذكاء الاصطناعي في التقويم التربوي"
   },
   "infographic": {
-    "url": "/media/skill-10/infographic.png",
+    "url": "/media/skill-10/infographic.png?v=2",
     "alt": "إنفوجرافيك: التقويم التربوي بالذكاء الاصطناعي، خطوات بناء الروبريك ومكونات التغذية الراجعة."
   },
   "examples": [
@@ -620,7 +620,7 @@
     "captions": "/media/skill-10/tutorial-video.ar.vtt",
     "title": "شرح تطبيقي خطوة بخطوة: ابنِ روبريك وقدّم تغذية راجعة"
   },
-  "contentVersion": 13,
+  "contentVersion": 14,
   "tutorialGallery": {
     "type": "gallery",
     "url": "/media/skill-10/demo-tutorial/02.webp",

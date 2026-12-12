@@ -25,7 +25,7 @@
     "title": "فيديو تعريفي: مقدمة في الذكاء الاصطناعي في التعليم"
   },
   "infographic": {
-    "url": "/media/skill-02/infographic.png",
+    "url": "/media/skill-02/infographic.png?v=2",
     "alt": "إنفوجرافيك: مجالات توظيف الذكاء الاصطناعي في التعليم وخطوات اختيار حالة الاستخدام المناسبة."
   },
   "examples": [
@@ -661,7 +661,7 @@
     "captions": "/media/skill-02/tutorial-video.ar.vtt",
     "title": "شرح تطبيقي خطوة بخطوة: أعدّ درساً متمايزاً لثلاثة مستويات"
   },
-  "contentVersion": 13,
+  "contentVersion": 14,
   "tutorialGallery": {
     "type": "gallery",
     "url": "/media/skill-02/demo-tutorial/02.webp",
