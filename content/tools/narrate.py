@@ -49,14 +49,19 @@ def silences(mp3):
     return list(zip(st, en)), dur
 
 
-def split(session, lid, mp3):
+def split(session, lid, mp3, manual=None):
     segs = segments(session, lid)
     sil, total = silences(mp3)
     inner = [(a, b) for a, b in sil if a > 0.3 and b < total - 0.3]
     k = len(segs)
-    if len(inner) < k - 1:
+    if manual:  # نقاط قطع يدوية (ثوانٍ مفصولة بفواصل) من الطوابع الزمنية للكلمات
+        cuts = [(float(t), float(t)) for t in manual.split(",")]
+        if len(cuts) != k - 1:
+            sys.exit(f"✗ {lid}: عدد نقاط القطع {len(cuts)} والمطلوب {k - 1}")
+    elif len(inner) < k - 1:
         sys.exit(f"✗ {lid}: فترات صمت {len(inner)} أقل من المطلوب {k - 1}")
-    cuts = sorted(sorted(inner, key=lambda x: x[1] - x[0], reverse=True)[: k - 1])
+    else:
+        cuts = sorted(sorted(inner, key=lambda x: x[1] - x[0], reverse=True)[: k - 1])
     bounds = [0.0] + [(a + b) / 2 for a, b in cuts] + [total]
     durs = [bounds[i + 1] - bounds[i] for i in range(k)]
     # تحقق: نسبة المدة إلى عدد الحروف متقاربة بين المقاطع (لا تقسيم داخل جملة)
@@ -64,7 +69,7 @@ def split(session, lid, mp3):
     med = sorted(rates)[len(rates) // 2]
     bad = [segs[i][0] for i, r in enumerate(rates) if r < med * 0.5 or r > med * 1.9]
     shortest = min(b - a for a, b in cuts)
-    if bad:
+    if bad and not manual:
         sys.exit(f"✗ {lid}: مقاطع غير متناسبة {bad} (المدد {[round(d, 1) for d in durs]})")
     for (key, _), a, b in zip(segs, bounds, bounds[1:]):
         out = os.path.join(session, "audio", f"{lid}__{key}.mp3")
@@ -79,4 +84,4 @@ if __name__ == "__main__":
     if cmd == "prep":
         prep(session, lid)
     else:
-        split(session, lid, sys.argv[4])
+        split(session, lid, sys.argv[4], sys.argv[5] if len(sys.argv) > 5 else None)
