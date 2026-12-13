@@ -46,9 +46,9 @@
 
 الرفع:
 - https://github.com/MagdyAqel/SMART-Ai/tree/claude/upbeat-ramanujan-weryd0/content/demos/session-gemini/raw
-  ← Add file ← Upload files.
+  ← زر «إضافة ملف» (Add file) ← «رفع ملفات» (Upload files).
 - رسالة الـ commit تنتهي بـ [skip ci]، مثل: demo raw: skill-12 flashcards-quizzes (6 shots) [skip ci]
-- Commit directly to the claude/upbeat-ramanujan-weryd0 branch. لا فرع جديد، ولا طلب دمج، ولا تغيير إعدادات.
+- عند الحفظ اختر «الحفظ مباشرة في الفرع claude/upbeat-ramanujan-weryd0» (Commit directly to the branch). لا فرع جديد، ولا طلب دمج، ولا تغيير إعدادات.
 
 في النهاية:
 1. حدّث جدول README.md في المجلد session-gemini (الدرس | عدد اللقطات والمقاس | ملاحظة) مع [skip ci].

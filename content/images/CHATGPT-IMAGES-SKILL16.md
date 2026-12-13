@@ -21,13 +21,13 @@
 
 بعد التوليد: افحص كل صورة، وأعد توليد أي صورة ظهر فيها نص أو حروف أو شعار أو وجه مشوّه.
 
-الرفع إلى GitHub (Add file ← Upload files) على الفرع claude/upbeat-ramanujan-weryd0 مباشرة، مع استبدال الملفات الموجودة:
+الرفع إلى GitHub (زر «إضافة ملف» Add file ← «رفع ملفات» Upload files) على الفرع claude/upbeat-ramanujan-weryd0 مباشرة، مع استبدال الملفات الموجودة:
 - skill-16.jpg ← المجلد content/images/covers/
   https://github.com/MagdyAqel/SMART-Ai/tree/claude/upbeat-ramanujan-weryd0/content/images/covers
 - ex1.jpg وex2.jpg وex3.jpg وclosing.jpg ← المجلد content/skill-16/raw/
   https://github.com/MagdyAqel/SMART-Ai/tree/claude/upbeat-ramanujan-weryd0/content/skill-16/raw
 - رسالة الـ commit: Add images: skill-16 cover, examples 1-3, closing [skip ci]
-- Commit directly to the claude/upbeat-ramanujan-weryd0 branch. لا فرع جديد، ولا طلب دمج.
+- عند الحفظ اختر «الحفظ مباشرة في الفرع claude/upbeat-ramanujan-weryd0» (Commit directly to the branch). لا فرع جديد، ولا طلب دمج.
 
 إن لم تستطع الرفع بنفسك فأعطني الصور الخمس ملفات قابلة للتنزيل (أو ZIP) بالأسماء نفسها لأرفعها أنا.
 في النهاية اكتب: «صور المهارة 16 مرفوعة على الفرع claude/upbeat-ramanujan-weryd0: الغلاف وex1-3 وclosing.»

@@ -30,9 +30,9 @@
 
 الرفع بعد كل درس (لا في آخر الجلسة):
 - https://github.com/MagdyAqel/SMART-Ai/tree/claude/upbeat-ramanujan-weryd0/content/demos
-  ← أنشئ المجلد بالمسار session-creative/raw/ (Add file ← Upload files، واكتب المسار في اسم الملف إن لزم).
+  ← أنشئ المجلد بالمسار session-creative/raw/ (زر «إضافة ملف» Add file ← «رفع ملفات» Upload files، واكتب المسار في اسم الملف إن لزم).
 - رسالة الـ commit تنتهي دائماً بـ [skip ci]، مثل: demo raw: skill-16 natural-voice (5 shots) [skip ci]
-- Commit directly to the claude/upbeat-ramanujan-weryd0 branch. لا فرع جديد، ولا طلب دمج، ولا تغيير إعدادات.
+- عند الحفظ اختر «الحفظ مباشرة في الفرع claude/upbeat-ramanujan-weryd0» (Commit directly to the branch). لا فرع جديد، ولا طلب دمج، ولا تغيير إعدادات.
 
 الدروس (lesson-id: الفكرة):
 
