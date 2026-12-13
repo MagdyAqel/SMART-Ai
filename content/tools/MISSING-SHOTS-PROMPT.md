@@ -1,10 +1,10 @@
-# طلب Claude في Chrome: لقطات الدروس الستة الباقية
+# طلب Claude في Chrome: لقطات الدروس الثمانية الباقية
 
-الدروس الباقية بلا «عرض عملي» (ديسمبر 2026): المهارة 4 tutorial، والمهارة 5 (tutorial وcopilot وdoc-to-deck وreading)، والمهارة 13 claude-skills.
+الدروس الباقية بلا «عرض عملي» (ديسمبر 2026): المهارة 4 tutorial، والمهارة 5 (tutorial وcopilot وdoc-to-deck وreading وms-learn)، والمهارة 13 (gemini-gems وclaude-skills).
 تُلصق النسخة أدناه مرة واحدة في Claude في Chrome. في آخرها رسالة جاهزة تُنسخ إلى Claude Code ليحوّل اللقطات إلى فيديو بصوت مشروح.
 
 ```
-أنت تساعد في «منصة التدريب الذكي» لتدريب المعلمين. صوّر لقطات شاشة حقيقية خطوة بخطوة للدروس الستة أدناه،
+أنت تساعد في «منصة التدريب الذكي» لتدريب المعلمين. صوّر لقطات شاشة حقيقية خطوة بخطوة للدروس الثمانية أدناه،
 أداةً بعد أداة، حتى تنتهي القائمة كلها دون أن تنتظر مني شيئاً. لقطات ثابتة فقط: لا فيديو ولا GIF ولا صوت
 (سيُصنع منها لاحقاً فيديو بصوت مشروح، لذلك يهمّ ترتيب اللقطات ووضوح الشرح تحت كل لقطة).
 
@@ -32,14 +32,16 @@
 - رسالة الـ commit تنتهي دائماً بـ [skip ci]، مثل: demo raw: skill-05 copilot (4 shots) [skip ci]
 - Commit directly to the claude/upbeat-ramanujan-weryd0 branch. لا فرع جديد، ولا طلب دمج، ولا تغيير إعدادات.
 
-الدروس الستة (lesson-id: الفكرة):
+الدروس الثمانية (lesson-id: الفكرة):
 Microsoft بحساب مجاني (المجلد session-microsoft):
  skill-05 «كيف أتعلم وأُعِدّ بأدوات Microsoft»:
   copilot: سؤال تعليمي في Microsoft Copilot (copilot.microsoft.com)، مثل شرح مفهوم لطلاب الصف الخامس، ثم طلب تبسيطه
   doc-to-deck: مستند درس قصير في Word للويب، ثم تحويله إلى عرض تقديمي في PowerPoint للويب (Designer أو Copilot إن كان مجانياً)
   reading: أداة القراءة (Reading Coach أو Reading Progress أو Immersive Reader) على نص قصير بالعربية
+  ms-learn: موقع Microsoft Learn للمعلمين (learn.microsoft.com/training/educator-center) يُتصفح بلا تسجيل: البحث عن مسار تدريبي ثم فتح وحدة
   tutorial: من مستند الدرس إلى عرض واختبار: مستند ← عرض ← اختبار قصير في Microsoft Forms
 Gemini Notebook (المجلد session-gemini):
+ skill-13 gemini-gems «Gemini Gems»: إنشاء Gem جديد في Gemini (gemini.google.com ← Gems): الاسم والتعليمات لمساعد يصمم بطاقات خروج ← تجربته بطلب واحد
  skill-04 tutorial «ابنِ اختباراً ذكياً من مصدرك»: دفتر بنص درس (دورة الماء مثلاً) ← Studio ← «اختبار» بإعدادات العدد والصعوبة
   ← الاختبار الناتج ← تصحيح إجابة مع تفسيرها. (لا تكرر درس notebooklm حرفياً: ركّز على الدورة كاملة من المصدر إلى المراجعة)
 Claude (المجلد session-other):
@@ -50,7 +52,7 @@ Claude (المجلد session-other):
 1. حدّث جدول README.md في كل مجلد session-* لمسته (الدرس | عدد اللقطات والمقاس | ملاحظة) مع [skip ci].
 2. أعطني تقريراً: ما رُفع، وما تعذّر ولماذا، وما طُمس.
 3. ثم اكتب لي هذه الرسالة كما هي داخل مربع نص لأنسخها إلى Claude Code:
-   «اللقطات الجديدة للدروس الستة الباقية جاهزة على الفرع claude/upbeat-ramanujan-weryd0 في content/demos/session-*/raw/.
+   «اللقطات الجديدة للدروس الثمانية الباقية جاهزة على الفرع claude/upbeat-ramanujan-weryd0 في content/demos/session-*/raw/.
    اسحب آخر نسخة، وافحص كل لقطة بعينك (لا اسم ولا صورة حساب ولا بريد ولا عناوين محادثات، واطمس ما تجده وأخبرني)،
    وتأكد من ملفات __steps.json وعنصر المقدمة فيها. ثم حوّل كل درس إلى فيديو «عرض عملي» بصوت مشروح كما فعلت مع بقية الدروس
    (narrate.py ثم render-demo.mjs ثم make-lite-media.sh ثم link-demo-videos.py)، بلا معرض صور مكرر.
