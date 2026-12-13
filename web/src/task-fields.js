@@ -195,6 +195,12 @@ export const TASK_FIELDS = {
     { label: "أهم تعديلاتك", rows: 3 },
   ],
   "skill-05/ms-learn": [{ label: "ثلاث أفكار تعلّمتها", rows: 4 }],
+  "skill-05/ms-advanced": [
+    { label: "الأمر", rows: 5 },
+    { label: "الخطة الناتجة", rows: 8, out: true },
+    { label: "التكييف لطالب يحتاج دعماً", rows: 5, out: true },
+    { label: "ما عدّلته قبل الاعتماد", rows: 3 },
+  ],
   "skill-08/backward-design": [{ label: "الأمر الذي استخدمته", rows: 5 }],
   "skill-08/lesson-plan": [{ label: "أهم تعديلاتك", rows: 3 }],
   "skill-13/claude-skills": [{ label: "نتيجة تجربة واحدة (إن جرّبته)", rows: 4, opt: true }],
