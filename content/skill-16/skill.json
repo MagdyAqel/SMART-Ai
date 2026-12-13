@@ -50,7 +50,15 @@
       "id": "natural-voice",
       "title": "صوت طبيعي لدرسك: ChatGPT ثم ElevenLabs",
       "minutes": 20,
-      "media": [],
+      "media": [
+        {
+          "type": "video",
+          "url": "/media/skill-16/lesson-natural-voice-demo.mp4",
+          "poster": "/media/skill-16/lesson-natural-voice-demo-poster.jpg",
+          "captions": "/media/skill-16/lesson-natural-voice-demo.ar.vtt",
+          "caption": "عرض عملي: صوت طبيعي لدرسك: ChatGPT ثم ElevenLabs خطوة بخطوة"
+        }
+      ],
       "content": [
         "الفكرة: نص جيد بصوت طبيعي يصنع فرقاً كبيراً، خاصة لطلاب الصفوف الأولى، ولمن يجد صعوبة في القراءة، وللدروس التي تُشاهد في البيت. والسلسلة بسيطة: ChatGPT يكتب النص، وElevenLabs يحوّله إلى صوت قريب من الصوت البشري.",
         "الخطوة الأولى في ChatGPT: اطلب نص تعليق صوتي محدداً: الموضوع، والصف، والمدة (دقيقة تقريباً = نحو 120 كلمة)، والأسلوب (حكواتي، أو مذيع علمي)، وجملاً قصيرة بفصحى مبسطة. واطلب علامات الوقف، وتجنّب الرموز والاختصارات لأن الصوت يقرؤها كما هي.",
@@ -538,5 +546,6 @@
       }
     ]
   },
-  "added": "2026-12-13"
+  "added": "2026-12-13",
+  "contentVersion": 1
 }
