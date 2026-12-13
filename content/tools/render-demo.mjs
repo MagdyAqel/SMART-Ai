@@ -105,9 +105,11 @@ const push = (seg) => {
   t += dur;
 };
 push({ kind: "intro", audio: audio("intro"), text: introSay });
-push({ kind: "url", audio: audio("url"), img: (urlStep || steps[0]).img, cap: urlStep?.cap || "" });
+push({ kind: "url", audio: audio("url"), img: (urlStep || steps[0]).img, cap: urlStep?.cap || "", addr: url });
+let curAddr = url;
 steps.forEach((s, i) => {
-  push({ kind: "step", n: i + 1, img: s.img, box: asBox(s.box), click: asPt(s.click), cap: s.cap || s.say || "",
+  if (s.url) curAddr = s.url; // عنوان الأداة يتبع الخطوة عند الانتقال إلى أداة أخرى
+  push({ kind: "step", n: i + 1, addr: curAddr, img: s.img, box: asBox(s.box), click: asPt(s.click), cap: s.cap || s.say || "",
     hold: Number(s.hold) || 0, audio: audio(String(i + 1).padStart(2, "0")) });
 });
 push({ kind: "end", hold: END });
@@ -275,6 +277,7 @@ window.render = (t) => {
   } else ring.style.opacity = 0;
   // شريط العنوان والترجمة
   $("addr").classList.toggle("hl", cur.kind === "url");
+  if (cur.addr && $("addr").textContent !== cur.addr) $("addr").textContent = cur.addr;
   $("pill").textContent = cur.kind === "url" ? "نفتح الأداة" : "الخطوة " + ar(cur.n) + " من " + ar(D.steps);
   document.querySelectorAll(".prog i").forEach((el, j) => el.classList.toggle("on", cur.kind === "step" && j < cur.n));
   $("cap").style.display = cur.cap ? "flex" : "none";
