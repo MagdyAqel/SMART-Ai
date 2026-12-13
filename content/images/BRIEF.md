@@ -18,7 +18,7 @@
 | `content/skill-15/raw/ex2.jpg` | ChatGPT ومنصات المعلمين: معلم يجهّز سلّم تقدير بأداة جاهزة (مؤقتاً) | مرفوع |
 | `content/skill-15/raw/ex3.jpg` | ChatGPT ومنصات المعلمين: طالبة تتعلم بالحوار مع معلم سقراطي (مؤقتاً) | مرفوع |
 | `content/skill-15/raw/closing.jpg` | ChatGPT ومنصات المعلمين: خلفية مشهد الختام (مؤقتاً) | مرفوع |
-| `content/images/covers/skill-16.jpg` و`content/skill-16/raw/ex1.jpg` و`ex2.jpg` و`ex3.jpg` و`closing.jpg` | أفكار إبداعية (ديسمبر 2026): الطلب الجاهز في `CHATGPT-IMAGES-SKILL16.md` (حالياً صور مؤقتة من مهارات أخرى) | مطلوب |
+| `content/images/covers/skill-16.jpg` و`content/skill-16/raw/ex1.jpg` و`ex2.jpg` و`ex3.jpg` و`closing.jpg` | أفكار إبداعية (ديسمبر 2026): الطلب الجاهز في `CHATGPT-IMAGES-SKILL16.md` (حالياً صور مؤقتة من مهارات أخرى) | مرفوع |
 
 | `content/skill-02/raw/ex1.jpg` | مقدمة في الذكاء الاصطناعي في التعليم: معلمة تعدّ نصاً واحداً بثلاثة مستويات قراءة | مرفوع |
 | `content/skill-02/raw/ex2.jpg` | مقدمة في الذكاء الاصطناعي في التعليم: طلاب يناقشون مخرج الذكاء الاصطناعي وينقدونه | مرفوع |
