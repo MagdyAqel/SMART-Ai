@@ -321,10 +321,14 @@ export function syncLeaderboard(progress = state.progress) {
 
 // ---------- المهارات والانتقال بينها ----------
 
+// تُعاد قراءة الإعدادات كل بضع دقائق، فيصل تغيير المشرف (مثل شرط المهام) إلى المتعلم دون إعادة فتح المنصة
+const SETTINGS_TTL = 3 * 60 * 1000;
+let settingsAt = 0;
 export async function loadSettings(force = false) {
-  if (state.settings && !force) return state.settings;
+  if (state.settings && !force && Date.now() - settingsAt < SETTINGS_TTL) return state.settings;
   const snap = await getDoc(doc(db, "settings", "platform"));
   state.settings = { passScore: 70, sequential: true, ...(snap.exists() ? snap.data() : {}) };
+  settingsAt = Date.now();
   return state.settings;
 }
 
