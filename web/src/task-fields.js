@@ -195,6 +195,22 @@ export const TASK_FIELDS = {
     { label: "أهم تعديلاتك", rows: 3 },
   ],
   "skill-05/ms-learn": [{ label: "ثلاث أفكار تعلّمتها", rows: 4 }],
+  "skill-16/natural-voice": [
+    { label: "الأمر الذي كتبته في ChatGPT", rows: 5 },
+    { label: "ما عدّلته في النص قبل تحويله", rows: 3 },
+  ],
+  "skill-16/avatar-video": [{ label: "متى ستعرضه، وما النشاط الذي يليه", rows: 3 }],
+  "skill-16/image-motion": [
+    { label: "أمر الصورة", rows: 4 },
+    { label: "أمر الحركة", rows: 3 },
+    { label: "سؤالان للطلاب بعد المشاهدة", rows: 3 },
+  ],
+  "skill-16/idea-bank": [
+    { label: "الهدف التربوي", rows: 2 },
+    { label: "السلسلة: الأدوات بالترتيب وناتج كل منها", rows: 6 },
+    { label: "دور الطلاب", rows: 3 },
+    { label: "ضوابط الأخلاقيات", rows: 4 },
+  ],
   "skill-05/ms-advanced": [
     { label: "الأمر", rows: 5 },
     { label: "الخطة الناتجة", rows: 8, out: true },
