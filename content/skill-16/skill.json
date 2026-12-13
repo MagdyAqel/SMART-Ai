@@ -563,5 +563,11 @@
     ]
   },
   "added": "2026-12-13",
-  "contentVersion": 3
+  "contentVersion": 3,
+  "tutorial": {
+    "url": "/media/skill-16/tutorial-video.mp4",
+    "poster": "/media/skill-16/tutorial-poster.jpg",
+    "captions": "/media/skill-16/tutorial-video.ar.vtt",
+    "title": "شرح تطبيقي خطوة بخطوة: حصة علوم بثلاث أدوات إبداعية"
+  }
 }
