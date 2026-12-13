@@ -40,7 +40,7 @@ Microsoft بحساب مجاني (المجلد session-microsoft):
   reading: أداة القراءة (Reading Coach أو Reading Progress أو Immersive Reader) على نص قصير بالعربية
   ms-learn: موقع Microsoft Learn للمعلمين (learn.microsoft.com/training/educator-center) يُتصفح بلا تسجيل: البحث عن مسار تدريبي ثم فتح وحدة
   tutorial: من مستند الدرس إلى عرض واختبار: مستند ← عرض ← اختبار قصير في Microsoft Forms
-Gemini Notebook (المجلد session-gemini):
+Gemini وGemini Notebook (المجلد session-gemini):
  skill-13 gemini-gems «Gemini Gems»: إنشاء Gem جديد في Gemini (gemini.google.com ← Gems): الاسم والتعليمات لمساعد يصمم بطاقات خروج ← تجربته بطلب واحد
  skill-04 tutorial «ابنِ اختباراً ذكياً من مصدرك»: دفتر بنص درس (دورة الماء مثلاً) ← Studio ← «اختبار» بإعدادات العدد والصعوبة
   ← الاختبار الناتج ← تصحيح إجابة مع تفسيرها. (لا تكرر درس notebooklm حرفياً: ركّز على الدورة كاملة من المصدر إلى المراجعة)
