@@ -161,6 +161,13 @@
           "poster": "/media/skill-13/lesson-gemini-gems-poster.jpg",
           "captions": "/media/skill-13/lesson-gemini-gems-video.ar.vtt",
           "caption": "شرح الدرس: صمّم مساعدك المخصص في Gemini"
+        },
+        {
+          "type": "video",
+          "url": "/media/skill-13/lesson-gemini-gems-demo.mp4",
+          "poster": "/media/skill-13/lesson-gemini-gems-demo-poster.jpg",
+          "captions": "/media/skill-13/lesson-gemini-gems-demo.ar.vtt",
+          "caption": "عرض عملي: صمّم مساعدك المخصص في Gemini (المهارات، Gems سابقاً) خطوة بخطوة"
         }
       ],
       "content": [
@@ -517,7 +524,7 @@
     "captions": "/media/skill-13/tutorial-video.ar.vtt",
     "title": "شرح تطبيقي خطوة بخطوة: صمّم مساعدك المخصص وأول Skill"
   },
-  "contentVersion": 16,
+  "contentVersion": 17,
   "videos": [
     {
       "url": "/media/skill-13/lesson-tutorial-demo.mp4",

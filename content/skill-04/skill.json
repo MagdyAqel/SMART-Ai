@@ -401,5 +401,13 @@
     "captions": "/media/skill-04/tutorial-video.ar.vtt",
     "title": "شرح تطبيقي خطوة بخطوة: ابنِ اختباراً ذكياً من مصدرك"
   },
-  "contentVersion": 16
+  "contentVersion": 17,
+  "videos": [
+    {
+      "url": "/media/skill-04/lesson-tutorial-demo.mp4",
+      "poster": "/media/skill-04/lesson-tutorial-demo-poster.jpg",
+      "captions": "/media/skill-04/lesson-tutorial-demo.ar.vtt",
+      "title": "عرض عملي بلقطات حقيقية: ابنِ اختباراً ذكياً من مصدرك"
+    }
+  ]
 }

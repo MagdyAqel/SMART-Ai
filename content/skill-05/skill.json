@@ -58,6 +58,13 @@
           "poster": "/media/skill-05/lesson-copilot-poster.jpg",
           "captions": "/media/skill-05/lesson-copilot-video.ar.vtt",
           "caption": "شرح الدرس: Copilot: المساعد داخل برامجك"
+        },
+        {
+          "type": "video",
+          "url": "/media/skill-05/lesson-copilot-demo.mp4",
+          "poster": "/media/skill-05/lesson-copilot-demo-poster.jpg",
+          "captions": "/media/skill-05/lesson-copilot-demo.ar.vtt",
+          "caption": "عرض عملي: Copilot: المساعد داخل برامجك خطوة بخطوة"
         }
       ],
       "content": [
@@ -385,6 +392,13 @@
           "caption": "Microsoft Learn: تعلّم منظّم وشارات مجانية للمعلمين",
           "poster": "/media/skill-05/mslearn-poster.jpg",
           "captions": "/media/skill-05/mslearn-video.ar.vtt"
+        },
+        {
+          "type": "video",
+          "url": "/media/skill-05/lesson-ms-learn-demo.mp4",
+          "poster": "/media/skill-05/lesson-ms-learn-demo-poster.jpg",
+          "captions": "/media/skill-05/lesson-ms-learn-demo.ar.vtt",
+          "caption": "عرض عملي: Microsoft Learn: تعلّم منظّم وشارات مجانية خطوة بخطوة"
         }
       ],
       "steps": [
@@ -561,5 +575,5 @@
       "title": "Microsoft Learn: تعلّم منظّم وشارات مجانية للمعلمين"
     }
   ],
-  "contentVersion": 12
+  "contentVersion": 13
 }
