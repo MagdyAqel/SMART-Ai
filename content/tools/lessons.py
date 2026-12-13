@@ -1409,8 +1409,7 @@ SPECS = {
     "mindmap-reports": ("skill-12", NB_MINDMAP),
     "flashcards-quizzes": ("skill-12", NB_FLASH),
     "copilot": ("skill-05", COPILOT_L),
-    "doc-to-deck": ("skill-05", DOC_TO_DECK),
-    "reading": ("skill-05", READING_L),
+    # درسا doc-to-deck وreading حُذفا (ديسمبر 2026) بطلب صاحب المشروع: يتطلبان اشتراك Microsoft 365
     "gemini-gems": ("skill-13", GEMS_L),
     "claude-skills": ("skill-13", CLAUDE_SKILLS_L),
     # درس Dots حُذف من المهارة (نوفمبر 2026) بطلب صاحب المشروع

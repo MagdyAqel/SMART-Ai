@@ -70,7 +70,6 @@ export const TASK_FIELDS = {
     { label: "ملاحظتك: هل كانت الإحالات دقيقة؟", rows: 3 },
   ],
   "skill-12/flashcards-quizzes": [{ label: "الخطة (150–250 كلمة)", rows: 12, out: true }],
-  "skill-05/reading": [{ label: "الخطة (120–200 كلمة)", rows: 10, out: true }],
   "skill-06/finding-sources": [
     { label: "الدراسات الثلاث: عنوان كل دراسة ورابطها وملخصها", rows: 10, out: true },
     { label: "كيف تحققت منها", rows: 3 },
@@ -189,10 +188,6 @@ export const TASK_FIELDS = {
   "skill-12/audio-video": [
     { label: "التوجيه الذي كتبته (الجمهور والتركيز)", rows: 4 },
     { label: "ملاحظة عن دقة المحتوى", rows: 3 },
-  ],
-  "skill-05/doc-to-deck": [
-    { label: "الأمر الذي استخدمته", rows: 4 },
-    { label: "أهم تعديلاتك", rows: 3 },
   ],
   "skill-05/ms-learn": [{ label: "ثلاث أفكار تعلّمتها", rows: 4 }],
   "skill-16/natural-voice": [
