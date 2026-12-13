@@ -393,6 +393,8 @@ export function skillStatuses(skills, progress, settings, isAdmin = false) {
     // فتح المهارة التالية: اجتياز الاختبار البعدي، ومعه (حسب إعداد المشرف) إنجاز مهام هذه المهارة
     const missing = missingTasks(s, progress, settings);
     const unwatched = missingVideos(s, progress, settings);
+    // ما بقي في مهارة اجتيز اختبارها (مهام أو فيديوهات) فيُظهره المتعلم بدل «مكتملة» حتى لا يحار في قفل التالية
+    out.get(s.id).pending = passed && (missing || unwatched) ? { tasks: missing, videos: unwatched, mode: requireTasksMode(settings) } : null;
     prevDone = passed && missing === 0 && unwatched === 0;
     prevNeed = { test: !passed, tasks: missing, mode: requireTasksMode(settings), videos: unwatched };
     prevSkill = s;
