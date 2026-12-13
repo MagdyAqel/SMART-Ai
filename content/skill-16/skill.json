@@ -147,7 +147,15 @@
       "id": "avatar-video",
       "title": "معلم افتراضي يقدّم الدرس: ElevenLabs ثم HeyGen",
       "minutes": 20,
-      "media": [],
+      "media": [
+        {
+          "type": "video",
+          "url": "/media/skill-16/lesson-avatar-video-demo.mp4",
+          "poster": "/media/skill-16/lesson-avatar-video-demo-poster.jpg",
+          "captions": "/media/skill-16/lesson-avatar-video-demo.ar.vtt",
+          "caption": "عرض عملي: معلم افتراضي يقدّم الدرس: ElevenLabs ثم HeyGen خطوة بخطوة"
+        }
+      ],
       "content": [
         "الفكرة: بعد أن صار عندك صوت طبيعي، أعطه وجهاً. HeyGen (heygen.com) يحرّك شخصية افتراضية (Avatar) فتتكلم بالصوت الذي ترفعه، مع حركة شفاه مطابقة، فتحصل على فيديو تمهيدي أو ملخص لدرس دون كاميرا ولا استوديو.",
         "الخطوات: أنشئ فيديو جديداً، واختر شخصية جاهزة من المكتبة تناسب جمهورك، ثم اختر رفع ملف صوتي بدل كتابة النص، وارفع ملف ElevenLabs. أضف خلفية بسيطة (صف أو لون هادئ) وعنواناً قصيراً، ثم ولّد الفيديو وانتظر دقائق.",
@@ -547,5 +555,5 @@
     ]
   },
   "added": "2026-12-13",
-  "contentVersion": 1
+  "contentVersion": 2
 }
