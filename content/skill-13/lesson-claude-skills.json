@@ -5,13 +5,13 @@
   "scenes": [
     {
       "id": "l1",
-      "text": "علّم Claude طريقتك مرة",
+      "text": "كم مرة كتبت لـ",
       "type": "hook",
       "image": "ex2.jpg",
       "kicker": "المهارة الثانية عشرة · شرح الدرس",
       "title": "Skills في Claude",
       "subtitle": "علّمه مرة… واستفد كل مرة",
-      "subtitleAt": "هذا ما"
+      "subtitleAt": "مع Skills"
     },
     {
       "id": "l2",
@@ -19,7 +19,7 @@
       "type": "definition",
       "icon": "file-code-2",
       "term": "Skill في Claude",
-      "definition": "مجلد وملف SKILL.md… يستخدمه Claude تلقائياً عند الحاجة",
+      "definition": "مجلد وملف SKILL.md… يفتحه Claude عند الحاجة فقط",
       "chips": [
         {
           "label": "SKILL.md",
@@ -40,104 +40,245 @@
     },
     {
       "id": "l3",
-      "text": "في أعلى الملف اسم،",
-      "type": "screen",
-      "step": 0,
-      "stepLabel": "محتوى الملف",
-      "title": "ملف SKILL.md",
-      "tip": "اسم · وصف · تعليمات",
-      "icon": "file-code-2",
-      "window": "SKILL.md",
-      "outputAt": "في أعلى",
-      "output": [
+      "text": "ولماذا تهمّك؟ أولاً الثبات:",
+      "type": "cards",
+      "title": "لماذا تهمّ المعلم؟",
+      "icon": "lightbulb",
+      "cards": [
         {
-          "text": "SKILL.md",
-          "head": true
+          "title": "الثبات",
+          "text": "المعايير نفسها في كل مرة.",
+          "icon": "badge-check",
+          "at": "أولاً الثبات",
+          "tone": "teal"
         },
-        "name: worksheet-science-7",
-        "description: استخدمها عند تجهيز أوراق عمل العلوم للصف السابع",
         {
-          "text": "التعليمات · المعايير · شكل المخرج · مثال",
-          "mark": "ok",
-          "markAt": "ثم التعليمات"
+          "title": "توفير الوقت",
+          "text": "لا تعيد كتابة التعليمات.",
+          "icon": "timer",
+          "at": "وثانياً توفير",
+          "tone": "amber"
+        },
+        {
+          "title": "عمل الفريق",
+          "text": "مهارة واحدة يشاركها القسم.",
+          "icon": "users",
+          "at": "وثالثاً العمل",
+          "tone": ""
+        },
+        {
+          "title": "الخفة",
+          "text": "يُحمَّل ما تحتاجه المهمة فقط.",
+          "icon": "feather",
+          "at": "ورابعاً الخفة",
+          "tone": "teal"
         }
       ]
     },
     {
       "id": "l4",
-      "text": "ثم نضغط المجلد ملف",
-      "type": "screen",
-      "step": 0,
-      "stepLabel": "الرفع والتفعيل",
-      "title": "إعدادات Claude",
-      "tip": "ZIP ← المهارات",
-      "icon": "upload",
-      "window": "Claude · الإعدادات",
-      "shot": "claude-skill.png",
-      "focus": {
-        "x": 21.5,
-        "y": 38.5,
-        "w": 77.5,
-        "h": 10.5
-      },
-      "focusAt": "وتأكد",
-      "caption": "القدرات: فعّل «إنشاء الملفات» فالمهارات تحتاجه",
-      "outputAt": "ثم نضغط",
-      "output": [
+      "text": "وتأتي المهارات غالباً داخل",
+      "type": "pillars",
+      "title": "الإضافة (Plugin) حزمة واحدة",
+      "pillars": [
         {
-          "text": "الإعدادات ← المهارات",
-          "head": true
+          "name": "المهارات",
+          "example": "الطريقة والمعايير",
+          "icon": "file-code-2",
+          "color": "#2dd4bf",
+          "at": "فيها المهارات"
         },
-        "رفع: worksheet-science-7.zip",
         {
-          "text": "إنشاء الملفات: مفعّل",
-          "mark": "ok",
-          "markAt": "وتأكد"
+          "name": "موصلات MCP",
+          "example": "الوصول إلى أدواتك",
+          "icon": "plug",
+          "color": "#60a5fa",
+          "at": "موصلات MCP"
+        },
+        {
+          "name": "أوامر مختصرة",
+          "example": "/ورقة-عمل",
+          "icon": "square-slash",
+          "color": "#fbbf24",
+          "at": "أوامر مختصرة"
+        },
+        {
+          "name": "وكلاء فرعيون",
+          "example": "مهام محددة",
+          "icon": "bot",
+          "color": "#c084fc",
+          "at": "ووكلاء فرعيون"
         }
       ]
     },
     {
       "id": "l5",
-      "text": "ونصائح ثلاث. اجعل كل",
-      "type": "checklist",
-      "icon": "shield-check",
-      "title": "Skill ناجحة",
-      "items": [
+      "text": "وMCP معيار مفتوح يصل",
+      "type": "definition",
+      "icon": "plug",
+      "term": "MCP: بروتوكول سياق النموذج",
+      "definition": "المهارة: كيف يعمل… والموصل: على ماذا يعمل",
+      "chips": [
         {
-          "text": "مهمة واحدة لكل Skill",
-          "at": "اجعل كل Skill لمهمة واحدة."
+          "label": "معيار مفتوح",
+          "icon": "globe",
+          "at": "معيار مفتوح"
         },
         {
-          "text": "اختبرها على حالات مختلفة",
-          "at": "واختبرها على حالات مختلفة."
+          "label": "موصل لكل تطبيق",
+          "icon": "plug",
+          "at": "يصل Claude"
         },
         {
-          "text": "حدّثها وشاركها",
-          "at": "وحدّثها حين تتغير معاييرك، وشاركها مع فريقك."
+          "label": "صلاحيات تحددها أنت",
+          "icon": "shield-check",
+          "at": "والموصل يمنحه"
         }
       ]
     },
     {
       "id": "l6",
-      "text": "علّم Claude طريقتك مرة،",
+      "text": "أمثلة من عمل المعلم:",
+      "type": "cards",
+      "title": "أمثلة على موصلات MCP في عمل المعلم",
+      "icon": "plug",
+      "cards": [
+        {
+          "title": "Google Drive",
+          "text": "يقرأ ملف الوحدة من مجلدك.",
+          "icon": "hard-drive",
+          "at": "موصل Google",
+          "tone": "teal"
+        },
+        {
+          "title": "Gmail",
+          "text": "مسودة رسالة للأهالي… لا يرسلها.",
+          "icon": "mail",
+          "at": "وموصل Gmail",
+          "tone": "amber"
+        },
+        {
+          "title": "التقويم",
+          "text": "يقترح مواعيد الاختبارات.",
+          "icon": "calendar",
+          "at": "وموصل التقويم",
+          "tone": ""
+        },
+        {
+          "title": "Canva",
+          "text": "ورقة العمل تصميماً للطباعة.",
+          "icon": "palette",
+          "at": "وموصل Canva",
+          "tone": "teal"
+        }
+      ]
+    },
+    {
+      "id": "l7",
+      "text": "لنقارن. بالمهارة وحدها تلصق",
+      "type": "compare",
+      "title": "مهارة وحدها… أم مهارة وموصل؟",
+      "weak": {
+        "label": "مهارة وحدها",
+        "text": "تلصق نص الدرس، ثم يكتب ورقة العمل بأسلوبك",
+        "at": "بالمهارة وحدها"
+      },
+      "strong": {
+        "label": "مهارة + موصل Drive",
+        "at": "ومع موصل",
+        "parts": [
+          {
+            "text": "«جهّز ورقة عمل للدرس الثالث",
+            "color": "#fbbf24",
+            "tag": "الطلب"
+          },
+          {
+            "text": "من ملف الوحدة في Drive»",
+            "color": "#60a5fa",
+            "tag": "MCP"
+          },
+          {
+            "text": "← بمعاييري: ثلاثة مستويات، ومفتاح إجابة",
+            "color": "#2dd4bf",
+            "tag": "Skill"
+          }
+        ]
+      },
+      "moral": "من النسخ واللصق… إلى طلب واحد",
+      "moralAt": "الفرق أن"
+    },
+    {
+      "id": "l8",
+      "text": "وطريقة البدء ثلاث خطوات.",
+      "type": "steps",
+      "title": "ابدأ في ثلاث خطوات",
+      "icon": "list-checks",
+      "steps": [
+        {
+          "title": "اكتب المهارة",
+          "text": "SKILL.md أو اطلبها من Claude",
+          "icon": "file-code-2",
+          "at": "أولًا",
+          "color": "#2dd4bf"
+        },
+        {
+          "title": "فعّلها",
+          "text": "الإعدادات ← المهارات، أو ثبّت إضافة",
+          "icon": "upload",
+          "at": "ثانيًا",
+          "color": "#60a5fa"
+        },
+        {
+          "title": "صِلها بأدواتك",
+          "text": "الموصلات ← أضف ما تحتاجه فقط",
+          "icon": "plug",
+          "at": "ثالثًا",
+          "color": "#fbbf24"
+        }
+      ]
+    },
+    {
+      "id": "l9",
+      "text": "وانتبه لثلاثة أمور. امنح",
+      "type": "checklist",
+      "icon": "shield-check",
+      "title": "استخدام آمن",
+      "items": [
+        {
+          "text": "أقل صلاحية ممكنة",
+          "at": "امنح كل موصل أقل صلاحية ممكنة."
+        },
+        {
+          "text": "لا بيانات حقيقية للطلاب",
+          "at": "ولا تضع بيانات طلاب حقيقية في المهارات أو الملفات المتصلة."
+        },
+        {
+          "text": "راجع قبل الإرسال",
+          "at": "وراجع كل ما يجهّزه Claude قبل أن يُرسل أو يُنشر."
+        }
+      ]
+    },
+    {
+      "id": "l10",
+      "text": "المهارة تعلّم Claude طريقتك،",
       "type": "closing",
       "image": "closing.jpg",
       "title": "علّمه مرة… واستفد كل مرة",
       "steps": [
         {
-          "label": "اكتب",
+          "label": "مهارة",
           "icon": "file-code-2",
-          "at": "علم Claude"
+          "at": "المهارة تعلم"
         },
         {
-          "label": "ارفع",
-          "icon": "upload",
-          "at": "طريقتك مرة"
+          "label": "موصل",
+          "icon": "plug",
+          "at": "والموصل يصله"
         },
         {
-          "label": "استفد",
-          "icon": "sparkles",
-          "at": "واستفد منها"
+          "label": "إضافة",
+          "icon": "package",
+          "at": "والإضافة تجمعهما"
         }
       ]
     }
