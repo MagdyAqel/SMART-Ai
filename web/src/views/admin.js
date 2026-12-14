@@ -71,11 +71,12 @@ export async function render(el) {
           <p class="setting-label">📝 حجم المهام المطلوبة</p>
           <div class="option-list" role="radiogroup" aria-label="حجم المهام">${[
             ["full", "تفصيلية (كما هي الآن)", "مهمة لكل درس: ٥٨ مهمة"],
+            ["medium", "متوسطة", "مهمتان مهمتان من كل مهارة: ٣٢ مهمة"],
             ["essential", "الحد الأدنى", "مهمة أساسية واحدة لكل مهارة: ١٦ مهمة، فيقل التصحيح الآلي"],
           ]
             .map(([k, label, hint]) => `<label class="opt"><input type="radio" name="taskMode" value="${k}" ${(settings.taskMode || "full") === k ? "checked" : ""} /><span><b>${label}</b><small>${hint}</small></span></label>`)
             .join("")}</div>
-          <p class="muted small">في «الحد الأدنى» تختفي بقية المهام عن المتعلمين ولا تُشترط ولا تدخل في الدرجة النهائية، وتبقى درجات ما سلّموه منها محفوظة. ويمكن الرجوع إلى «تفصيلية» في أي وقت.</p>
+          <p class="muted small">في «متوسطة» و«الحد الأدنى» تختفي بقية المهام عن المتعلمين ولا تُشترط ولا تدخل في الدرجة النهائية، وتبقى درجات ما سلّموه منها محفوظة. ويمكن الرجوع إلى «تفصيلية» في أي وقت.</p>
         </section>
 
         <section class="card setting-card">
@@ -294,7 +295,7 @@ export async function render(el) {
         (settings.sequential !== false) !== sForm.sequential.checked && (sForm.sequential.checked ? "• الانتقال بين المهارات صار بالتسلسل: تُفتح المهارة بعد إتمام التي قبلها." : "• المهارات كلها مفتوحة الآن دون تسلسل."),
         (settings.requireTasks || "graded") !== reqNew && `• شرط المهام لإتمام المهارة: ${{ off: "لا شرط غير الاختبار البعدي", graded: "تسليم كل المهام وتصحيحها", passed: "اجتياز كل المهام" }[reqNew]}.`,
         (settings.taskMode || "full") !== (sForm.taskMode.value || "full") &&
-          (sForm.taskMode.value === "essential" ? "• المهام المطلوبة صارت مهمة أساسية واحدة لكل مهارة؛ تجدها في صفحة كل مهارة." : "• المهام المطلوبة صارت تفصيلية: مهمة لكل درس."),
+          ({ essential: "• المهام المطلوبة صارت مهمة أساسية واحدة لكل مهارة؛ تجدها في صفحة كل مهارة.", medium: "• المهام المطلوبة صارت مهمتين من كل مهارة؛ تجدهما في صفحة كل مهارة." }[sForm.taskMode.value] || "• المهام المطلوبة صارت تفصيلية: مهمة لكل درس."),
         videoRule(settings) !== requireVideos &&
           `• مشاهدة الفيديوهات كاملة: ${{ off: "لم تعد شرطاً", task: "صارت شرطاً قبل تسليم مهمة كل درس", skill: "صارت شرطاً لفتح المهارة التالية", both: "صارت شرطاً قبل تسليم مهمة كل درس ولفتح المهارة التالية" }[requireVideos]}.`,
         (settings.allowDownload !== false) !== sForm.allowDownload.checked &&
