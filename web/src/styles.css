@@ -308,6 +308,7 @@ textarea { resize: vertical; }
 .course-progress .cp-count { font-size: 0.85rem; color: var(--muted); white-space: nowrap; }
 .leaders li { display: grid; grid-template-columns: 2rem 1fr auto auto; gap: 0.75rem; padding: 0.45rem 0.5rem; border-radius: 8px; align-items: center; }
 .leaders li.me { background: var(--primary-soft); }
+.leaders li.gap { display: block; text-align: center; padding: 0; color: var(--muted, #888); }
 .rank { font-weight: 700; color: var(--muted); }
 
 /* ---------- الدورات ---------- */

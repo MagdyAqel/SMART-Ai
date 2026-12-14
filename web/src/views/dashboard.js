@@ -5,7 +5,7 @@ import { loadPublicSettings } from "../store.js";
 import { lastLesson } from "../last-place.js";
 import { loadWaiting, skillGaps } from "../skill-gaps.js";
 import { activeStreak, courseCompletion, dueReviews, mastery, recommendNext } from "../engine.js";
-import { LEVELS, POINTS, loadCourses, loadLeaderboard, loadSettings, programProgress, skillLabels, skillStatuses, state } from "../store.js";
+import { LEVELS, POINTS, loadCourses, loadLeaderboard, loadSettings, myLeaderboardRank, programProgress, skillLabels, skillStatuses, state } from "../store.js";
 import { ar, esc, progressBar, spinner } from "../ui.js";
 
 const REASON = {
@@ -46,14 +46,14 @@ export async function render(el) {
         <i style="width:${lvl.pct}%"></i>${Array.from({ length: LEVELS - 1 }, (_, k) => `<span class="tick" style="inset-inline-start:${(k + 1) * 10}%"></span>`).join("")}
       </div>
       <p class="muted small">${ar(lvl.lessons.done)}/${ar(lvl.lessons.total)} دروس · ${ar(lvl.tasks.done)}/${ar(lvl.tasks.total)} مهام ناجحة · ${ar(lvl.tests.done)}/${ar(lvl.tests.total)} اختبارات بعدية${
-        lvl.done ? "" : ` · المستوى التالي عند ${ar(lvl.nextPct)}٪`
+        lvl.done ? "" : lvl.level >= LEVELS ? " · يكتمل البرنامج عند ١٠٠٪" : ` · المستوى التالي عند ${ar(lvl.nextPct)}٪`
       }</p>
     </section>
     <section class="stats" aria-label="إحصاءاتك">
       <div class="stat">
         <span class="stat-label">المستوى</span>
         <span class="stat-value">${lvl.done ? "🎓" : ar(lvl.level)} <small class="muted">/ ${ar(LEVELS)}</small></span>
-        <span class="stat-note">${lvl.done ? "أتممت البرنامج كاملاً" : `باقٍ <b>${ar(lvl.toNext)}</b> نقطة للمستوى ${ar(lvl.level + 1)}`}</span>
+        <span class="stat-note">${lvl.done ? "أتممت البرنامج كاملاً" : `باقٍ <b>${ar(lvl.toNext)}</b> نقطة ${lvl.level >= LEVELS ? "لإتمام البرنامج" : `للمستوى ${ar(lvl.level + 1)}`}`}</span>
         <button type="button" class="stat-note xp-link">كيف يُحسب؟ ↓</button>
       </div>
       <div class="stat">
@@ -154,18 +154,23 @@ export async function render(el) {
       </section>
     </div>`;
 
+  const myUid = state.viewAs?.uid || state.user.uid;
+  const row = (r, rank) =>
+    `<li class="${r.uid === myUid ? "me" : ""}"><span class="rank">${ar(rank)}</span><span>${esc(
+      r.name,
+    )}</span><span class="muted">المستوى ${ar(r.level)}</span><b>${ar(r.xp)} نقطة</b></li>`;
   loadLeaderboard()
-    .then((rows) => {
+    .then(async (rows) => {
       const box = el.querySelector("#leaderboard");
       if (!box) return;
-      box.innerHTML = rows.length
-        ? `<ol class="leaders">${rows
-            .map(
-              (r, i) => `<li class="${r.uid === (state.viewAs?.uid || state.user.uid) ? "me" : ""}"><span class="rank">${ar(i + 1)}</span><span>${esc(
-                r.name,
-              )}</span><span class="muted">المستوى ${ar(r.level)}</span><b>${ar(r.xp)} نقطة</b></li>`,
-            )
-            .join("")}</ol>`
+      // المتعلم خارج العشرة الأوائل: يظهر سطره بترتيبه الفعلي تحتها
+      let mine = "";
+      if (!(state.isAdmin && !state.viewAs) && lvl.points > 0 && !rows.some((r) => r.uid === myUid)) {
+        const rank = await myLeaderboardRank(lvl.points).catch(() => null);
+        if (rank) mine = `<li class="gap" aria-hidden="true">⋯</li>${row({ uid: myUid, name: p.name || "أنت", level: lvl.level, xp: lvl.points }, rank)}`;
+      }
+      box.innerHTML = rows.length || mine
+        ? `<ol class="leaders">${rows.map((r, i) => row(r, i + 1)).join("")}${mine}</ol>`
         : `<p class="muted">كن أول من يتصدّر!</p>`;
     })
     .catch(() => {

@@ -7,6 +7,7 @@ import {
   getDoc,
   getDocs,
   getDocsFromCache,
+  getCountFromServer,
   getDocsFromServer,
   increment,
   limit,
@@ -15,6 +16,7 @@ import {
   query,
   serverTimestamp,
   setDoc,
+  where,
 } from "firebase/firestore";
 import { FREE_PLAN, db } from "./firebase.js";
 import { emptyProgress, xpFloor } from "./engine.js";
@@ -308,6 +310,12 @@ export function programProgress(courses, p, settings) {
   const nextPct = level >= LEVELS ? 100 : level * 10;
   const toNext = Math.max(0, Math.ceil((nextPct / 100) * max) - points);
   return { points, max, pct, level, nextPct, toNext, done: pct >= 100, lessons, tasks, tests };
+}
+
+/** ترتيب المتعلم في لوحة الصدارة حين لا يكون ضمن العشرة الأوائل (قراءة واحدة لكل ١٠٠٠ صف). */
+export async function myLeaderboardRank(xp) {
+  const snap = await getCountFromServer(query(collection(db, "leaderboard"), where("xp", ">", xp)));
+  return snap.data().count + 1;
 }
 
 /** سطر المتعلم في لوحة الصدارة بنقاط الإنجاز ومستواه (يُستدعى بعد تحميل المهارات والإعدادات). */
