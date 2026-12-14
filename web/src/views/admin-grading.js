@@ -341,6 +341,20 @@ export async function render(el, _params, qs) {
         toast(errorMessage(er));
       }
     });
+    // محاولة إضافية لهذا المتدرب في هذه المهمة: لا يُحسب هذا التسليم من المرات، وتبقى درجته وأفضل نتيجة في ملفه
+    node.querySelector(".grant")?.addEventListener("click", async (e) => {
+      const btn = e.currentTarget;
+      if (!confirm(`منح ${s.name || "المتدرب"} محاولة تسليم إضافية في هذه المهمة؟ تبقى درجة هذا التسليم ظاهرة له، لكنه لا يُحسب من مرات التسليم.`)) return;
+      btn.disabled = true;
+      try {
+        await updateDoc(s.ref, { status: "superseded", retryGranted: true });
+        s.status = "superseded";
+        btn.replaceWith(Object.assign(document.createElement("span"), { className: "muted small", textContent: "✓ مُنح محاولة إضافية" }));
+      } catch (er) {
+        btn.disabled = false;
+        toast(errorMessage(er));
+      }
+    });
     node.querySelector(".del").addEventListener("click", async () => {
       if (!confirm(`حذف تسليم ${s.name || "المتدرب"} نهائياً؟${s.status === "graded" ? " الدرجة المحفوظة في ملفه تبقى." : " لم يُصحَّح بعد، وسيحتاج المتدرب إلى إعادة التسليم."}`)) return;
       try {
@@ -450,6 +464,12 @@ function card(s, i, { c, l, t }, key) {
       ${
         s.status === "graded"
           ? `<span class="tag ${s.passed ? "d1" : "d3"}">${ar(s.pct)} / ١٠٠ ${s.passed ? "· ناجح" : "· لم يجتز"}</span>`
+          : s.retryGranted
+          ? `<span class="tag">➕ مُنح محاولة إضافية${s.pct != null ? ` · كانت ${ar(s.pct)} / ١٠٠` : ""}</span>`
+          : s.status === "superseded"
+          ? `<span class="tag">↩︎ استُبدل بتسليم أحدث</span>`
+          : s.status === "closed"
+          ? `<span class="tag">🔒 لم يُصحَّح: استُنفدت المرات</span>`
           : `<span class="tag">⏳ بانتظار التصحيح الآلي</span>`
       }
     </div>
@@ -479,6 +499,7 @@ function card(s, i, { c, l, t }, key) {
     <div class="row wrap">
       <button class="btn small regrade" type="button" ${key && (!s.link || youtubeUrl(s.link)) ? "" : "disabled"}>🤖 ${s.status === "graded" ? "إعادة التصحيح" : "صحّح الآن"}</button>
       ${s.status === "graded" && !s.reviewed ? `<button class="btn small reviewed" type="button">✓ راجعتُه</button>` : ""}
+      ${s.status === "graded" && !s.gradeFailed ? `<button class="btn small grant" type="button" title="تبقى الدرجة، ولا يُحسب هذا التسليم من مرات التسليم">➕ منح محاولة إضافية</button>` : ""}
       <button class="btn ghost small del" type="button">🗑️ حذف</button>
       <span class="muted small ai-status" role="status"></span>
     </div>

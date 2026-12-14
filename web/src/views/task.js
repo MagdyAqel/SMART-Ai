@@ -222,7 +222,9 @@ export async function render(el, { courseId, lessonId, taskId }) {
       paintPolicy(policy, st);
       const when = (ms) => new Date(ms).toLocaleString("ar-EG", { weekday: "long", hour: "numeric", minute: "2-digit" });
       const head = (x) =>
-        x.status === "superseded"
+        x.retryGranted
+          ? `🎁 منحك المدرّب محاولة إضافية${v.total && x.pct != null ? ` · كانت درجتك ${ar(x.pct)} / ١٠٠` : ""}`
+          : x.status === "superseded"
           ? "↩︎ استُبدل بتسليم أحدث"
           : x.status === "closed"
           ? "🔒 لم يُصحَّح: استُنفدت مرات التسليم"
