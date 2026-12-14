@@ -28,6 +28,35 @@ function rowOf(u, tasks, skills) {
   };
 }
 
+// الدرجة النهائية من ١٠٠ للسجل: لكل مهارة = متوسط مهامها (غير المسلّمة صفر) × وزن المهام + أفضل درجة في اختبارها البعدي × وزن الاختبار،
+// والمجموع = متوسط درجات المهارات. مهارة بلا مهام تُحسب باختبارها وحده، وبلا اختبار بمهامها وحدها.
+const W_KEY = "smart-ai:grade-weights";
+function loadWeights() {
+  try {
+    const w = JSON.parse(localStorage.getItem(W_KEY) || "null");
+    if (w && w.tasks >= 0 && w.tasks <= 100) return { tasks: w.tasks, test: 100 - w.tasks };
+  } catch {
+    /* لا تخزين */
+  }
+  return { tasks: 70, test: 30 };
+}
+function finalOf(u, tasks, skills, w) {
+  const res = u.tasks || {};
+  const tests = u.postTests || {};
+  const perSkill = skills.map((c) => {
+    const ts = tasks.filter((x) => x.c.id === c.id);
+    const tAvg = ts.length ? ts.reduce((a, x) => a + (res[x.key]?.best ?? 0), 0) / ts.length : null;
+    const hasTest = Boolean(c.postTest?.questions?.length);
+    const pt = hasTest ? tests[c.id]?.best ?? 0 : null;
+    if (tAvg == null && pt == null) return null;
+    if (tAvg == null) return Math.round(pt);
+    if (pt == null) return Math.round(tAvg);
+    return Math.round((tAvg * w.tasks + pt * w.test) / 100);
+  });
+  const vals = perSkill.filter((v) => v != null);
+  return { perSkill, total: vals.length ? Math.round((vals.reduce((a, b) => a + b, 0) / vals.length) * 10) / 10 : 0 };
+}
+
 const cls = (v) => (v == null ? "" : v >= 70 ? "g-ok" : "g-bad");
 
 export async function render(el) {
@@ -36,6 +65,9 @@ export async function render(el) {
   const tasks = allTasks(courses, settings);
   const skills = courses.filter((c) => !c.comingSoon).sort((a, b) => (a.order ?? 0) - (b.order ?? 0));
   const rows = users.filter((u) => !u.admin).map((u) => rowOf(u, tasks, skills)).sort((a, b) => b.submitted - a.submitted || a.name.localeCompare(b.name, "ar"));
+  let w = loadWeights();
+  const finals = () => rows.forEach((r) => (r.final = finalOf(r.u, tasks, skills, w)));
+  finals();
   const graded = rows.filter((r) => r.avg != null);
   const overall = graded.length ? Math.round(graded.reduce((a, r) => a + r.avg, 0) / graded.length) : null;
 
@@ -53,8 +85,15 @@ export async function render(el) {
       <input id="g-q" type="search" placeholder="ابحث بالاسم أو البريد" aria-label="بحث" style="flex:1;min-width:220px" />
       <button class="btn primary" id="g-export" type="button">⬇️ تصدير Excel</button>
     </div>
+    <section class="card">
+      <h2>🎓 الدرجة النهائية من ١٠٠ (للسجل الجامعي)</h2>
+      <p class="small">درجة كل مهارة = متوسط مهامها، والمهمة غير المسلّمة صفر، × <b>وزن المهام</b> + أفضل درجة في اختبارها البعدي × <b>وزن الاختبار</b>.
+        المجموع من ١٠٠ = متوسط درجات المهارات كلها. تظهر في عمود «النهائية» وفي أول ورقة من ملف Excel.</p>
+      <label class="row wrap">وزن المهام ٪ <input id="g-wt" type="number" min="0" max="100" step="5" value="${w.tasks}" style="width:6rem" />
+        <span class="muted">ووزن الاختبار البعدي <b id="g-wp">${ar(w.test)}</b>٪</span></label>
+    </section>
     <div class="table-wrap"><table class="data-table grades-table">
-      <thead><tr><th>المتدرب</th><th>المسلّمة</th><th>المجتازة</th><th>المتوسط</th>${skills
+      <thead><tr><th>المتدرب</th><th>المسلّمة</th><th>المجتازة</th><th>المتوسط</th><th title="الدرجة النهائية من ١٠٠">النهائية</th>${skills
         .map((c, i) => `<th title="${esc(c.title)}">م${ar(i + 1)}</th>`)
         .join("")}</tr></thead>
       <tbody>${rows
@@ -64,9 +103,10 @@ export async function render(el) {
             <td>${ar(r.submitted)} / ${ar(tasks.length)}</td>
             <td>${ar(r.passed)}</td>
             <td class="${cls(r.avg)}"><b>${r.avg == null ? "—" : ar(r.avg)}</b></td>
+            <td class="g-final ${cls(r.final.total)}"><b>${ar(r.final.total)}</b></td>
             ${r.perSkill.map((v) => `<td class="${cls(v)}">${v == null ? "—" : ar(v)}</td>`).join("")}
           </tr>
-          <tr class="g-detail" data-for="${i}" hidden><td colspan="${4 + skills.length}">${detail(r, tasks)}</td></tr>`,
+          <tr class="g-detail" data-for="${i}" hidden><td colspan="${5 + skills.length}">${detail(r, tasks)}</td></tr>`,
         )
         .join("")}</tbody>
     </table></div>
@@ -97,10 +137,27 @@ export async function render(el) {
       if (!hit) tbody.querySelector(`.g-detail[data-for="${i}"]`).hidden = true;
     });
   });
+  el.querySelector("#g-wt").addEventListener("change", (e) => {
+    const t = Math.max(0, Math.min(100, Math.round(Number(e.target.value) || 0)));
+    e.target.value = t;
+    w = { tasks: t, test: 100 - t };
+    try {
+      localStorage.setItem(W_KEY, JSON.stringify(w));
+    } catch {
+      /* لا تخزين */
+    }
+    el.querySelector("#g-wp").textContent = ar(w.test);
+    finals();
+    rows.forEach((r, i) => {
+      const td = tbody.querySelector(`.g-row[data-i="${i}"] .g-final`);
+      td.className = `g-final ${cls(r.final.total)}`;
+      td.innerHTML = `<b>${ar(r.final.total)}</b>`;
+    });
+  });
   el.querySelector("#g-export").addEventListener("click", async (e) => {
     e.currentTarget.disabled = true;
     try {
-      await exportGrades(rows, tasks, skills);
+      await exportGrades(rows, tasks, skills, w);
     } catch (er) {
       toast(errorMessage(er));
     }
@@ -120,10 +177,16 @@ function detail(r, tasks) {
   return `<ul class="grade-detail">${items}</ul>`;
 }
 
-async function exportGrades(rows, tasks, skills) {
+async function exportGrades(rows, tasks, skills, w) {
   const { default: writeXlsxFile } = await import("write-excel-file");
   const H = (value) => ({ value, fontWeight: "bold", backgroundColor: "#E6F4F1" });
   const num = (v) => (v == null ? null : { type: Number, value: v });
+  const finalSheet = [
+    [H("الاسم"), H("البريد الإلكتروني"), ...skills.map((c, i) => H(`${i + 1}. ${c.title}`)), H("المجموع من ١٠٠")],
+    ...rows.map((r) => [{ value: r.name }, { value: r.email }, ...r.final.perSkill.map(num), { type: Number, value: r.final.total, fontWeight: "bold" }]),
+    [null],
+    [{ value: `طريقة الحساب: درجة المهارة = متوسط مهامها (غير المسلّمة صفر) × ${w.tasks}٪ + أفضل درجة في الاختبار البعدي × ${w.test}٪. المجموع = متوسط درجات المهارات.` }],
+  ];
   const summary = [
     [H("الاسم"), H("البريد الإلكتروني"), H("المهام المصحّحة"), H("المجتازة"), H("المتوسط"), ...skills.map((c, i) => H(`${i + 1}. ${c.title}`))],
     ...rows.map((r) => [{ value: r.name }, { value: r.email }, num(r.submitted), num(r.passed), num(r.avg), ...r.perSkill.map(num)]),
@@ -132,9 +195,10 @@ async function exportGrades(rows, tasks, skills) {
     [H("الاسم"), H("البريد الإلكتروني"), ...tasks.map((x) => H(`م${x.ci + 1} · ${x.t.title}`))],
     ...rows.map((r) => [{ value: r.name }, { value: r.email }, ...tasks.map((x) => num(r.res[x.key]?.best ?? null))]),
   ];
-  await writeXlsxFile([summary, all], {
-    sheets: ["ملخص الدرجات", "درجات كل المهام"],
+  await writeXlsxFile([finalSheet, summary, all], {
+    sheets: ["الدرجة النهائية من ١٠٠", "ملخص الدرجات", "درجات كل المهام"],
     columns: [
+      [{ width: 26 }, { width: 32 }, ...skills.map(() => ({ width: 20 })), { width: 16 }],
       [{ width: 26 }, { width: 32 }, { width: 14 }, { width: 12 }, { width: 12 }, ...skills.map(() => ({ width: 24 }))],
       [{ width: 26 }, { width: 32 }, ...tasks.map(() => ({ width: 22 }))],
     ],
