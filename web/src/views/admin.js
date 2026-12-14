@@ -2,7 +2,7 @@ import { callGenerateCourse } from "../firebase.js";
 import { addDoc, collection, deleteDoc, doc, serverTimestamp, setDoc } from "firebase/firestore";
 import { BUILTIN, loadUpdates } from "../updates.js";
 import { FREE_PLAN, db } from "../firebase.js";
-import { gradingPolicy, loadCourses, loadSettings, resultView, taskHidden, taskKey } from "../store.js";
+import { gradingPolicy, lessonTasks, loadCourses, loadSettings, resultView, taskHidden, taskKey } from "../store.js";
 import { loadAllUsers } from "../admin-data.js";
 import { loadSubmissions } from "../grading.js";
 import { ar, errorMessage, esc, go, spinner, toast } from "../ui.js";
@@ -22,7 +22,7 @@ export async function render(el) {
   const avg = graded.length ? Math.round(graded.reduce((a, x) => a + (Number(x.pct) || 0), 0) / graded.length) : null;
   const live = courses.filter((c) => !c.comingSoon);
   const allTasks = live.flatMap((c) => (c.lessons || []).flatMap((l) => (l.tasks || []).map((t) => taskKey(c.id, l.id, t.id))));
-  const activeTasks = allTasks.filter((k) => !taskHidden(settings, k)).length;
+  const activeTasks = live.reduce((n, c) => n + (c.lessons || []).reduce((m, l) => m + lessonTasks(settings, c.id, l).length, 0), 0);
   const learners = users ? users.filter((u) => !u.banned).length : null;
   const num = (v) => (v == null ? "—" : ar(v));
   const { delayH, maxSub } = gradingPolicy(settings);
@@ -68,6 +68,14 @@ export async function render(el) {
             .map(([k, label, hint]) => `<label class="opt"><input type="radio" name="requireTasks" value="${k}" ${(settings.requireTasks || "graded") === k ? "checked" : ""} /><span><b>${label}</b><small>${hint}</small></span></label>`)
             .join("")}</div>
           <p class="muted small">تنطبق على كل المهارات، إلا مهارة حدّدت لها نسبة خاصة. المهام المحذوفة لا تُحسب.</p>
+          <p class="setting-label">📝 حجم المهام المطلوبة</p>
+          <div class="option-list" role="radiogroup" aria-label="حجم المهام">${[
+            ["full", "تفصيلية (كما هي الآن)", "مهمة لكل درس: ٥٨ مهمة"],
+            ["essential", "الحد الأدنى", "مهمة أساسية واحدة لكل مهارة: ١٦ مهمة، فيقل التصحيح الآلي"],
+          ]
+            .map(([k, label, hint]) => `<label class="opt"><input type="radio" name="taskMode" value="${k}" ${(settings.taskMode || "full") === k ? "checked" : ""} /><span><b>${label}</b><small>${hint}</small></span></label>`)
+            .join("")}</div>
+          <p class="muted small">في «الحد الأدنى» تختفي بقية المهام عن المتعلمين ولا تُشترط ولا تدخل في الدرجة النهائية، وتبقى درجات ما سلّموه منها محفوظة. ويمكن الرجوع إلى «تفصيلية» في أي وقت.</p>
         </section>
 
         <section class="card setting-card">
@@ -268,7 +276,7 @@ export async function render(el) {
       const results = Object.fromEntries(["total", "pass", "criteria", "reasons", "feedback"].map((k) => [k, sForm[`rv-${k}`].checked]));
       await setDoc(
         doc(db, "settings", "platform"),
-        { passScore, sequential: sForm.sequential.checked, requireTasks: sForm.requireTasks.value || "graded", strictness: sForm.strictness.value || "hard", results, gradeDelayHours, maxSubmissions, requireVideos, videoWeight: videoWeightNew, allowDownload: sForm.allowDownload.checked },
+        { passScore, sequential: sForm.sequential.checked, requireTasks: sForm.requireTasks.value || "graded", taskMode: sForm.taskMode.value || "full", strictness: sForm.strictness.value || "hard", results, gradeDelayHours, maxSubmissions, requireVideos, videoWeight: videoWeightNew, allowDownload: sForm.allowDownload.checked },
         { merge: true },
       );
       // تغيّر شيء من نظام التدريب: إعلان تلقائي للمتعلمين في «ما الجديد» يشرح الجديد
@@ -285,6 +293,8 @@ export async function render(el) {
         Number(settings.passScore ?? 70) !== passScore && `• نسبة النجاح في الاختبار البعدي: ${passScore}٪.`,
         (settings.sequential !== false) !== sForm.sequential.checked && (sForm.sequential.checked ? "• الانتقال بين المهارات صار بالتسلسل: تُفتح المهارة بعد إتمام التي قبلها." : "• المهارات كلها مفتوحة الآن دون تسلسل."),
         (settings.requireTasks || "graded") !== reqNew && `• شرط المهام لإتمام المهارة: ${{ off: "لا شرط غير الاختبار البعدي", graded: "تسليم كل المهام وتصحيحها", passed: "اجتياز كل المهام" }[reqNew]}.`,
+        (settings.taskMode || "full") !== (sForm.taskMode.value || "full") &&
+          (sForm.taskMode.value === "essential" ? "• المهام المطلوبة صارت مهمة أساسية واحدة لكل مهارة؛ تجدها في صفحة كل مهارة." : "• المهام المطلوبة صارت تفصيلية: مهمة لكل درس."),
         videoRule(settings) !== requireVideos &&
           `• مشاهدة الفيديوهات كاملة: ${{ off: "لم تعد شرطاً", task: "صارت شرطاً قبل تسليم مهمة كل درس", skill: "صارت شرطاً لفتح المهارة التالية", both: "صارت شرطاً قبل تسليم مهمة كل درس ولفتح المهارة التالية" }[requireVideos]}.`,
         (settings.allowDownload !== false) !== sForm.allowDownload.checked &&
@@ -298,7 +308,7 @@ export async function render(el) {
           text: changes.join("\n"),
           link: "#/rules", icon: "📋", date: new Date().toISOString(), auto: true, createdAt: serverTimestamp(),
         }).catch(() => {});
-        Object.assign(settings, { gradeDelayHours, maxSubmissions, strictness: strictNew, passScore, sequential: sForm.sequential.checked, requireTasks: reqNew, requireVideos, videoWeight: videoWeightNew, allowDownload: sForm.allowDownload.checked });
+        Object.assign(settings, { gradeDelayHours, maxSubmissions, strictness: strictNew, passScore, sequential: sForm.sequential.checked, requireTasks: reqNew, taskMode: sForm.taskMode.value || "full", requireVideos, videoWeight: videoWeightNew, allowDownload: sForm.allowDownload.checked });
       }
       await loadSettings(true);
       toast(`حُفظت الإعدادات: نسبة النجاح ${ar(passScore)}% · ${gradeDelayHours ? `التصحيح بعد ${ar(gradeDelayHours)} ساعة` : "تصحيح فوري"} · ${maxSubmissions ? `${ar(maxSubmissions)} مرة للتسليم` : "تسليم غير محدود"}`, "success");

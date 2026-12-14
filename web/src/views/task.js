@@ -37,7 +37,7 @@ export async function render(el, { courseId, lessonId, taskId }) {
   const { course, lesson } = await findLesson(courseId, lessonId);
   const settings = await loadSettings();
   const task = lesson?.tasks?.find((t) => t.id === taskId);
-  if (!task || (!state.isAdmin && taskHidden(settings, taskKey(courseId, lessonId, taskId)))) {
+  if (!task || (!state.isAdmin && !lessonTasks(settings, courseId, lesson).some((t) => t.id === taskId))) {
     el.innerHTML = `<div class="card">لم نجد هذه المهمة. <a href="#/tasks">عودة إلى «مهامي»</a></div>`;
     return;
   }

@@ -274,8 +274,23 @@ export const taskKey = (courseId, lessonId, taskId) => `${courseId}__${lessonId}
 
 /** المهام التي حذفها المشرف (settings/platform.hiddenTasks): لا تظهر للمتعلمين، ويمكن استرجاعها. */
 export const taskHidden = (settings, key) => (settings?.hiddenTasks || []).includes(key);
+// «الحد الأدنى» (settings/platform.taskMode = "essential"): مهمة واحدة أساسية لكل مهارة، أهم ما تقيسه المهارة،
+// لتقليل التصحيح الآلي. «التفصيلي» (الافتراضي): كل المهام كما هي.
+export const ESSENTIAL_TASKS = new Set([
+  "skill-01__five-pillars__a1", "skill-02__choose-use-case__a1", "skill-03__image-prompts__a1", "skill-04__notebooklm__a1",
+  "skill-12__notebook-sources__a1", "skill-05__ms-advanced__a1", "skill-06__verification-integrity__a1", "skill-07__analyze__a1",
+  "skill-08__lesson-plan__a1", "skill-09__adapting__a1", "skill-10__rubrics__a1", "skill-13__gemini-gems__a1",
+  "skill-11__privacy__a1", "skill-14__responsible-use__a1", "skill-15__projects-gpts__a1", "skill-16__idea-bank__a1",
+]);
+export const essentialMode = (settings) => settings?.taskMode === "essential";
 export const lessonTasks = (settings, courseId, lesson) =>
-  (lesson?.tasks || []).filter((t) => !taskHidden(settings, taskKey(courseId, lesson.id, t.id)));
+  (lesson?.tasks || []).filter((t) => {
+    const k = taskKey(courseId, lesson.id, t.id);
+    if (taskHidden(settings, k)) return false;
+    // مهارة جديدة لم تُحدَّد لها مهمة أساسية: تبقى مهامها كلها
+    if (essentialMode(settings) && [...ESSENTIAL_TASKS].some((e) => e.startsWith(courseId + "__"))) return ESSENTIAL_TASKS.has(k);
+    return true;
+  });
 
 // ---------- المستوى الموحّد: نسبة إنجاز البرنامج (ديسمبر 2026) ----------
 // نقاط الإنجاز فقط: درس مكتمل ١٠ · مهمة ناجحة ٢٠ · اختبار بعدي ناجح ٥٠. أسئلة التدريب لا تمنح نقاطاً
