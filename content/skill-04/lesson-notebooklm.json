@@ -1,5 +1,5 @@
 {
-  "badge": "المهارة 5 · Gemini Notebook",
+  "badge": "المهارة 8 · Gemini Notebook",
   "sting": "Gemini Notebook",
   "posterAt": 4.2,
   "scenes": [
@@ -8,7 +8,7 @@
       "text": "ماذا لو أجابك الذكاء",
       "type": "hook",
       "image": "ex2.jpg",
-      "kicker": "المهارة الخامسة · شرح الدرس",
+      "kicker": "المهارة الثامنة · شرح الدرس",
       "title": "اسأل مصادرك أنت",
       "subtitle": "إجابات من مصادرك… موثّقة",
       "subtitleAt": "هذا ما"

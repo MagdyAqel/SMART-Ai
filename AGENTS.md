@@ -37,7 +37,7 @@
 **لا توجد صور مولّدة مطلوبة حالياً.**
 **مطلوب الآن: لقطات شاشة حقيقية** (نحو 24 لقطة) في `content/images/SHOTS.md` لفيديوهات الدروس.
 
-ملاحظة: معرّفات المجلدات ثابتة ولا تطابق الترتيب الظاهر (منذ 14 ديسمبر 2026، `content/tools/renumber_2026_12.py`): 1 `skill-01`، 2 `skill-02`، 3 `skill-11` (الأخلاقيات)، 4 `skill-03`، 5 `skill-04`، 6 `skill-12`، 7 `skill-05`، 8 `skill-06`، 9 `skill-07`، 10 `skill-08`، 11 `skill-09`، 12 `skill-10`، 13 `skill-13`، 14 `skill-14`، 15 `skill-15`، 16 `skill-16`.
+ملاحظة: معرّفات المجلدات ثابتة ولا تطابق الترتيب الظاهر (منذ 14 ديسمبر 2026، `content/tools/renumber_2026_12.py`): 1 `skill-01`، 2 `skill-02`، 3 `skill-11` (الأخلاقيات)، 4 `skill-12`، 5 `skill-14`، 6 `skill-15`، 7 `skill-03`، 8 `skill-04`، 9 `skill-05`، 10 `skill-06`، 11 `skill-07`، 12 `skill-08`، 13 `skill-09`، 14 `skill-10`، 15 `skill-13`، 16 `skill-16`.
 ولقطات الشاشة الجديدة المطلوبة (ChatGPT وMagicSchool وKhanmigo) في `content/images/SHOTS.md`.
 
 آخر تحديث: 2026-12-01

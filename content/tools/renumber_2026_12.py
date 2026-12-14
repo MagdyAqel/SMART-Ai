@@ -1,4 +1,5 @@
-# نقل «أخلاقيات التعامل مع الذكاء الاصطناعي» (skill-11) إلى المرتبة 3 (ديسمبر 2026)، وإزاحة المهارات 3–12 درجة.
+# الترتيب الجديد (ديسمبر 2026): الأخلاقيات (skill-11) ثالثة، ثم «كيف أتعلم» (skill-12) ثم «ثقافة الطلاب» (skill-14)
+# ثم «ChatGPT ومنصات المعلمين» (skill-15)، ثم بقية المهارات بترتيبها السابق.
 # يحدّث: content/skills.json، ورقم المهارة وترتيبها في skill.json، والشارات والعناوين الصغيرة وافتتاحيات الفيديو
 # (badge / kicker / sting) في مواصفات الفيديو، وتسمية المهارة في العروض العملية (demos/*/raw/*__steps.json).
 # آمن لإعادة التشغيل. يطبع قائمة المواصفات التي تغيّرت لإعادة تصييرها.
@@ -11,9 +12,9 @@ import re
 from lessons import NTH
 
 ROOT = os.path.join(os.path.dirname(__file__), "..")
-NEW = {"skill-01": 1, "skill-02": 2, "skill-11": 3, "skill-03": 4, "skill-04": 5, "skill-12": 6, "skill-05": 7,
-       "skill-06": 8, "skill-07": 9, "skill-08": 10, "skill-09": 11, "skill-10": 12, "skill-13": 13,
-       "skill-14": 14, "skill-15": 15, "skill-16": 16}
+NEW = {"skill-01": 1, "skill-02": 2, "skill-11": 3, "skill-12": 4, "skill-14": 5, "skill-15": 6, "skill-03": 7,
+       "skill-04": 8, "skill-05": 9, "skill-06": 10, "skill-07": 11, "skill-08": 12, "skill-09": 13, "skill-10": 14,
+       "skill-13": 15, "skill-16": 16}
 ORD = "|".join(sorted(NTH[1:], key=len, reverse=True))
 RE_NUM = re.compile(r"^المهارة [0-9]+")
 RE_ORD = re.compile(rf"^المهارة ({ORD})(?=$| ·)")
