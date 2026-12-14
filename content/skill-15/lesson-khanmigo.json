@@ -1,5 +1,5 @@
 {
-  "badge": "المهارة 6 · Khanmigo",
+  "badge": "المهارة 5 · Khanmigo",
   "sting": "Khanmigo",
   "posterAt": 4.2,
   "scenes": [
@@ -8,7 +8,7 @@
       "text": "طالب يطلب حل المسألة،",
       "type": "hook",
       "image": "ex3.jpg",
-      "kicker": "المهارة السادسة · شرح الدرس",
+      "kicker": "المهارة الخامسة · شرح الدرس",
       "title": "Khanmigo",
       "subtitle": "يسأل… ولا يعطي الإجابة",
       "subtitleAt": "هذا ليس"
