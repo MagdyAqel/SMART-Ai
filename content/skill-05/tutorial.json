@@ -69,8 +69,16 @@
         "أمثلة: الثلج، الماء، البخار"
       ],
       "outputAt": "الأهداف، والمفاهيم",
-      "window": "مستند الدرس",
-      "url": "office.com"
+      "window": "Microsoft Copilot",
+      "url": "office.com",
+      "shot": "copilot-03.jpg",
+      "focus": {
+        "x": 24.9,
+        "y": 34.9,
+        "w": 64.9,
+        "h": 47.1
+      },
+      "caption": "يقدّم Copilot درساً منظماً"
     },
     {
       "id": "t4",
@@ -150,7 +158,16 @@
       "prompt": "اقترح ٥ أسئلة اختيار من متعدد من هذا الدرس، بمستويات متنوعة، مع الإجابات.",
       "typeAt": "نكتب: اقترح",
       "outputAt": "ثم ننقلها",
-      "url": "forms.office.com"
+      "url": "forms.office.com",
+      "shot": "ms-advanced-05.jpg",
+      "window": "Microsoft Copilot",
+      "focus": {
+        "x": 5.8,
+        "y": 18.3,
+        "w": 83.1,
+        "h": 63.7
+      },
+      "caption": "ويضيف تقويماً ختامياً للوحدة"
     },
     {
       "id": "t7",

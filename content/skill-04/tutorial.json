@@ -78,8 +78,16 @@
         "١٢ صفحة · جاهز للأسئلة"
       ],
       "outputAt": "فصل الكتاب",
-      "window": "مصادري",
-      "url": "notebooklm.google.com"
+      "window": "Gemini Notebook",
+      "url": "notebooklm.google.com",
+      "shot": "tutorial-02.jpg",
+      "focus": {
+        "x": 64.9,
+        "y": 57.6,
+        "w": 33.0,
+        "h": 5.6
+      },
+      "caption": "نبدأ بدفتر فيه مصدر واحد"
     },
     {
       "id": "t4",
@@ -102,7 +110,16 @@
       "prompt": "من الفصل المرفق فقط، اكتب ٨ أسئلة اختيار من متعدد للصف السابع بمستويات متنوعة، مع الإجابة الصحيحة وموضعها في الفصل.",
       "typeAt": "نكتب: من",
       "outputAt": "مع الإجابة",
-      "url": "notebooklm.google.com"
+      "url": "notebooklm.google.com",
+      "shot": "tutorial-04.jpg",
+      "window": "Gemini Notebook",
+      "focus": {
+        "x": 6.7,
+        "y": 17.5,
+        "w": 88.5,
+        "h": 64.6
+      },
+      "caption": "نحدد عدداً أقل من الأسئلة ومستوى سهلاً"
     },
     {
       "id": "t5",
@@ -132,8 +149,16 @@
         }
       ],
       "outputAt": "نحذف السؤال",
-      "window": "مسودة الاختبار",
-      "url": "notebooklm.google.com"
+      "window": "Gemini",
+      "url": "notebooklm.google.com",
+      "shot": "gemini-04.jpg",
+      "focus": {
+        "x": 4.1,
+        "y": 15.4,
+        "w": 93.6,
+        "h": 59.9
+      },
+      "caption": "مفتاح الإجابة في جدول"
     },
     {
       "id": "t6",
