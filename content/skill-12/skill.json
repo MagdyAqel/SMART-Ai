@@ -675,7 +675,7 @@
     "captions": "/media/skill-12/tutorial-video.ar.vtt",
     "title": "شرح تطبيقي خطوة بخطوة: تعلّم وحدة كاملة مع Gemini Notebook"
   },
-  "contentVersion": 15,
+  "contentVersion": 16,
   "videos": [
     {
       "url": "/media/skill-12/lesson-tutorial-demo.mp4",
