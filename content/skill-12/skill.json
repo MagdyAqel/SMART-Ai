@@ -418,6 +418,13 @@
           "poster": "/media/skill-12/lesson-flashcards-quizzes-poster.jpg",
           "captions": "/media/skill-12/lesson-flashcards-quizzes-video.ar.vtt",
           "caption": "شرح الدرس: اختبر نفسك: البطاقات التعليمية والاختبارات القصيرة"
+        },
+        {
+          "type": "video",
+          "url": "/media/skill-12/lesson-flashcards-quizzes-demo.mp4",
+          "poster": "/media/skill-12/lesson-flashcards-quizzes-demo-poster.jpg",
+          "captions": "/media/skill-12/lesson-flashcards-quizzes-demo.ar.vtt",
+          "caption": "عرض عملي: اختبر نفسك: البطاقات التعليمية والاختبارات القصيرة خطوة بخطوة"
         }
       ],
       "content": [
@@ -668,7 +675,7 @@
     "captions": "/media/skill-12/tutorial-video.ar.vtt",
     "title": "شرح تطبيقي خطوة بخطوة: تعلّم وحدة كاملة مع Gemini Notebook"
   },
-  "contentVersion": 14,
+  "contentVersion": 15,
   "videos": [
     {
       "url": "/media/skill-12/lesson-tutorial-demo.mp4",
