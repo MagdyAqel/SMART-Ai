@@ -16,8 +16,10 @@ MAP = {
            "حدّد التكوين": ("chatgpt", "tutorial", "06"), "أضف القيود": ("chatgpt", "image-prompts", "04"),
            "راجع وحسّن": ("chatgpt", "image-prompts", "05")},
     "04": {"ارفع المصدر": ("gemini", "tutorial", "02"), "ولّد الأسئلة": ("gemini", "tutorial", "04"),
-           "راجع بخبرتك": ("gemini", "gemini", "04")},
-    "05": {"اجمع محتوى الدرس": ("microsoft", "copilot", "03"), "ابنِ اختباراً ذاتي التصحيح": ("microsoft", "ms-advanced", "05")},
+           "راجع بخبرتك": ("gemini", "gemini", "04"), "انشر لطلابك": ("gemini", "tutorial-forms", "03"),
+           "حلّل النتائج": ("gemini", "tutorial-forms", "05")},
+    "05": {"اجمع محتوى الدرس": ("microsoft", "copilot", "03"), "حوّله إلى عرض": ("microsoft", "tutorial-deck", "02"),
+           "راجع وأضف التفاعل": ("microsoft", "tutorial-deck", "04"), "ابنِ اختباراً ذاتي التصحيح": ("microsoft", "ms-advanced", "05")},
     "06": {"صُغ سؤالك البحثي": ("chatgpt", "research-question", "03"), "ابحث في قواعد حقيقية": ("other", "finding-sources", "03"),
            "قارن من المرفقات فقط": ("chatgpt", "tutorial", "05"), "تحقّق من كل مرجع": ("chatgpt", "verification-integrity", "04")},
     "07": {"رمّز البيانات": ("chatgpt", "prepare-data", "02"), "حدّد سؤالك": ("chatgpt", "analyze", "02"),
@@ -50,6 +52,7 @@ CAP = {
     ("08", "tutorial", "04"): "المرحلة الأولى: أهداف الانتقال والفهم الباقي",
     ("09", "tutorial", "04"): "جدول المحطات: لكل محطة مهمة بثلاث صيغ",
     ("11", "integrity-bias", "03"): "نقارن الإجابتين: كلتاهما قبلت الافتراض المسبق",
+    ("04", "tutorial-forms", "05"): "الأسئلة الشائعة غير الصائبة: الثالث أصعبها، فنعيد شرحه",
     ("14", "tutorial", "05"): "الجدول الزمني: «خمّن القاعدة» ثم «درّب حاسوبك»",
 }
 

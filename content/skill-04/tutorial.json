@@ -181,8 +181,16 @@
         }
       ],
       "outputAt": "ونحدد الإجابات",
-      "window": "نموذج الاختبار",
-      "url": "forms.google.com"
+      "window": "نماذج Google",
+      "url": "forms.google.com",
+      "shot": "tutorial-forms-03.jpg",
+      "focus": {
+        "x": 22.0,
+        "y": 9.6,
+        "w": 36.5,
+        "h": 27.1
+      },
+      "caption": "بعد النشر ننسخ رابط المجيب"
     },
     {
       "id": "t7",
@@ -206,8 +214,16 @@
         "القرار: إعادة شرح تحوّل الطاقة بنشاط"
       ],
       "outputAt": "أخطأ فيه",
-      "window": "الردود",
-      "url": "forms.google.com"
+      "window": "نماذج Google",
+      "url": "forms.google.com",
+      "shot": "tutorial-forms-05.jpg",
+      "focus": {
+        "x": 11.9,
+        "y": 22.7,
+        "w": 77.9,
+        "h": 27.1
+      },
+      "caption": "الأسئلة الشائعة غير الصائبة: الثالث أصعبها، فنعيد شرحه"
     },
     {
       "id": "t8",
