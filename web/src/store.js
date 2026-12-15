@@ -430,10 +430,13 @@ export function skillStatuses(skills, progress, settings, isAdmin = false) {
     // فتح المهارة التالية: اجتياز الاختبار البعدي، ومعه (حسب إعداد المشرف) إنجاز مهام هذه المهارة
     const missing = missingTasks(s, progress, settings);
     const unwatched = missingVideos(s, progress, settings);
-    // ما بقي في مهارة اجتيز اختبارها (مهام أو فيديوهات) فيُظهره المتعلم بدل «مكتملة» حتى لا يحار في قفل التالية
-    out.get(s.id).pending = passed && (missing || unwatched) ? { tasks: missing, videos: unwatched, mode: requireTasksMode(settings) } : null;
-    prevDone = passed && missing === 0 && unwatched === 0;
-    prevNeed = { test: !passed, tasks: missing, mode: requireTasksMode(settings), videos: unwatched };
+    // ما يقفل التالية: لا يُحسب فيه درس أُضيف بعد اجتياز المتعلم هذه المهارة
+    const gateTasks = missingTasks(s, progress, settings, true);
+    const gateVideos = missingVideos(s, progress, settings, true);
+    // ما بقي في مهارة اجتيز اختبارها (مهام أو فيديوهات) فيُظهره المتعلم بدل «مكتملة»
+    out.get(s.id).pending = passed && (missing || unwatched) ? { tasks: missing, videos: unwatched, mode: requireTasksMode(settings), blocks: Boolean(gateTasks || gateVideos) } : null;
+    prevDone = passed && gateTasks === 0 && gateVideos === 0;
+    prevNeed = { test: !passed, tasks: gateTasks, mode: requireTasksMode(settings), videos: gateVideos };
     prevSkill = s;
   }
   return out;
@@ -443,19 +446,33 @@ export function skillStatuses(skills, progress, settings, isAdmin = false) {
 export const requireTasksMode = (settings) => settings?.requireTasks || "graded";
 
 /** عدد مهام المهارة التي لم يحقق فيها المتعلم شرط الانتقال بعد. */
-export function missingTasks(skill, progress, settings) {
+/**
+ * دروس أُضيفت إلى المهارة بعد أن اجتاز المتعلم اختبارها: تبقى مطلوبة لإكمال البرنامج،
+ * لكنها لا تقفل المهارة التالية عليه (قرار صاحب المشروع، ديسمبر 2026).
+ * وقت الاجتياز: passedAt، وللنتائج الأقدم lastAt.
+ */
+export function lessonsForGate(skill, progress) {
+  const t = progress?.postTests?.[skill.id];
+  const passAt = t?.passed ? t.passedAt ?? t.lastAt ?? null : null;
+  const lessons = skill.lessons || [];
+  if (!passAt) return lessons;
+  return lessons.filter((l) => !l.added || Date.parse(l.added) <= passAt);
+}
+
+export function missingTasks(skill, progress, settings, forGate = false) {
   const mode = requireTasksMode(settings);
   if (mode === "off") return 0;
   const res = progress?.tasks || {};
-  return (skill.lessons || [])
+  return (forGate ? lessonsForGate(skill, progress) : skill.lessons || [])
     .flatMap((l) => lessonTasks(settings, skill.id, l).map((t) => res[taskKey(skill.id, l.id, t.id)]))
     .filter((r) => !r || (mode === "passed" && !r.passed)).length;
 }
 
 /** عدد فيديوهات المهارة التي لم تكتمل مشاهدتها، إن اشترط المدرّب مشاهدتها لفتح المهارة التالية. */
-export function missingVideos(skill, progress, settings) {
+export function missingVideos(skill, progress, settings, forGate = false) {
   if (!videosBeforeNextSkill(settings)) return 0;
-  return videoWatch(allSkillVideos(skill), progress).missing.length;
+  const sk = forGate ? { ...skill, lessons: lessonsForGate(skill, progress) } : skill;
+  return videoWatch(allSkillVideos(sk), progress).missing.length;
 }
 
 /** سبب قفل المهارة بالعربية، لبطاقات المهارات وصفحتها و«مهامي». */

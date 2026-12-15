@@ -143,7 +143,7 @@ export async function render(el) {
             const s = st?.status;
             // مهارة اجتيز اختبارها وبقي فيها جديد (درس أو مهمة أو فيديو أُضيف لاحقاً) يقفل التالية: يُذكر ذلك بدل «مجتازة» وحدها
             const pend = s === "passed" && st.pending;
-            const label = pend ? "⚠️ بقي فيها جديد" : s === "passed" ? "✓ مجتازة" : s === "locked" ? "🔒" : `${ar(cc.done)}/${ar(cc.total)}`;
+            const label = pend ? (st.pending.blocks ? "⚠️ بقي فيها جديد" : "✓ مجتازة · درس جديد") : s === "passed" ? "✓ مجتازة" : s === "locked" ? "🔒" : `${ar(cc.done)}/${ar(cc.total)}`;
   el.querySelector(".xp-link")?.addEventListener("click", () => el.querySelector("#xp-card")?.scrollIntoView({ behavior: "smooth", block: "start" }));
             const num = c.number ?? c.order;
             return `<li><a href="#/course/${esc(c.id)}" title="${esc(c.title)}"><span class="cp-icon" aria-hidden="true">${esc(c.icon || "📘")}</span><span class="cp-name">${num ? `<b class="cp-num">${ar(num)}.</b> ` : ""}${esc(c.title)}</span></a>${progressBar(s === "passed" && !pend ? 100 : cc.pct, c.title)}<span class="cp-count">${label}</span></li>`;

@@ -101,7 +101,7 @@ export async function render(el, { courseId }) {
       // نحدّث النسخة المحلية بنتيجة الخادم
       const tests = { ...(state.progress.postTests || {}) };
       const prev = tests[courseId];
-      tests[courseId] = { best: Math.max(prev?.best ?? 0, data.pct), passed: Boolean(prev?.passed) || data.passed, attempts: (prev?.attempts ?? 0) + 1, lastAt: Date.now() };
+      tests[courseId] = { best: Math.max(prev?.best ?? 0, data.pct), passed: Boolean(prev?.passed) || data.passed, attempts: (prev?.attempts ?? 0) + 1, lastAt: Date.now(), ...(prev?.passed ? { passedAt: prev.passedAt ?? prev.lastAt } : data.passed ? { passedAt: Date.now() } : {}) };
       if (inBrowser) saveProgress({ ...state.progress, postTests: tests, xp: state.progress.xp + (data.firstPass ? POSTTEST_XP : 0) });
       else {
         if (data.firstPass) serverAwardedXp(POSTTEST_XP);
@@ -185,7 +185,7 @@ function showResult(el, skill, skills, r) {
   if (r.firstPass) toast(`مبارك! اجتزت المهارة +${ar(POINTS.postTest)} نقطة`, "success");
   const box = el.querySelector("#pt-result");
   const blockedNext =
-    state.settings?.sequential !== false && Boolean(missingTasks(skill, state.progress, state.settings) || missingVideos(skill, state.progress, state.settings));
+    state.settings?.sequential !== false && Boolean(missingTasks(skill, state.progress, state.settings, true) || missingVideos(skill, state.progress, state.settings, true));
   box.innerHTML = `<section class="card summary">
     <h1>${r.passed ? "🎉 اجتزت المهارة" : "لم تصل إلى نسبة الاجتياز بعد"}</h1>
     <div class="score-ring" style="--p:${r.pct}"><span>${ar(r.pct)}%</span></div>
@@ -194,8 +194,8 @@ function showResult(el, skill, skills, r) {
       r.passed
         ? blockedNext
           ? `<p>اجتزت الاختبار. لتُفتح المهارة التالية ${[
-              missingTasks(skill, state.progress, state.settings) && `أنجز مهام هذه المهارة الباقية (${ar(missingTasks(skill, state.progress, state.settings))}) من <a href="#/tasks">«مهامي»</a>`,
-              missingVideos(skill, state.progress, state.settings) && `أكمل مشاهدة فيديوهاتها الباقية (${ar(missingVideos(skill, state.progress, state.settings))}) من <a href="#/course/${esc(skill.id)}">صفحة المهارة</a>`,
+              missingTasks(skill, state.progress, state.settings, true) && `أنجز مهام هذه المهارة الباقية (${ar(missingTasks(skill, state.progress, state.settings, true))}) من <a href="#/tasks">«مهامي»</a>`,
+              missingVideos(skill, state.progress, state.settings, true) && `أكمل مشاهدة فيديوهاتها الباقية (${ar(missingVideos(skill, state.progress, state.settings, true))}) من <a href="#/course/${esc(skill.id)}">صفحة المهارة</a>`,
             ].filter(Boolean).join("، و")}. راجع الشرح تحت كل سؤال.</p>`
           : `<p>أصبحت المهارة التالية متاحة لك. راجع الشرح تحت كل سؤال.</p>`
         : `<p>أخطأت في ${ar(wrong)} أسئلة (مُعلّمة باللون الأحمر). راجع الدروس والإنفوجرافيك، ثم أعد المحاولة؛ تتغيّر ترتيب الأسئلة في كل محاولة.</p>`

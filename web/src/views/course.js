@@ -126,11 +126,11 @@ export async function render(el, { courseId }) {
         </div>
         ${
           test?.passed
-            ? (missingTasks(skill, p, settings) || missingVideos(skill, p, settings)) && settings.sequential !== false
+            ? (missingTasks(skill, p, settings, true) || missingVideos(skill, p, settings, true)) && settings.sequential !== false
               ? `<div class="alert-important small-alert">✅ اجتزت الاختبار البعدي. ${[
-                  missingTasks(skill, p, settings) &&
-                    `بقي ${ar(missingTasks(skill, p, settings))} من مهام هذه المهارة ${requireTasksMode(settings) === "passed" ? "لم تجتزها" : "لم تسلّمها"} بعد. <a href="#/tasks">📌 افتح «مهامي»</a>`,
-                  missingVideos(skill, p, settings) && `بقي ${ar(missingVideos(skill, p, settings))} من فيديوهات المهارة لم تكمل مشاهدتها (انظر قائمة الفيديوهات أعلاه).`,
+                  missingTasks(skill, p, settings, true) &&
+                    `بقي ${ar(missingTasks(skill, p, settings, true))} من مهام هذه المهارة ${requireTasksMode(settings) === "passed" ? "لم تجتزها" : "لم تسلّمها"} بعد. <a href="#/tasks">📌 افتح «مهامي»</a>`,
+                  missingVideos(skill, p, settings, true) && `بقي ${ar(missingVideos(skill, p, settings, true))} من فيديوهات المهارة لم تكمل مشاهدتها (انظر قائمة الفيديوهات أعلاه).`,
                 ].filter(Boolean).join(" ")} أنجز ذلك لتُفتح المهارة التالية.</div>`
               : `<div class="passed-box">✅ اجتزت هذه المهارة${next ? `<a class="btn primary" href="#/course/${esc(next.id)}">المهارة التالية ←</a>` : ""}</div>`
             : skill.postTest?.questions?.length

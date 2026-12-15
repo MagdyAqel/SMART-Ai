@@ -274,6 +274,7 @@ function grade_(cfg, uid, sid, settings) {
       update: { name: doc("users/" + uid), fields: { tasks: toValue_({ [sub.taskKey]: {
         best: Math.max(old.best || 0, pct), passed: Boolean(old.passed) || passed,
         attempts: (old.attempts || 0) + 1, lastAt: Date.now(),
+        passedAt: old.passed ? (old.passedAt || old.lastAt || Date.now()) : passed ? Date.now() : null,
       } }) } },
       updateMask: { fieldPaths: ["tasks." + quote_(sub.taskKey)] },
       updateTransforms: firstPass ? [{ fieldPath: "xp", increment: { integerValue: String(TASK_XP) } }] : [],
@@ -363,7 +364,10 @@ function postTest_(cfg, uid, courseId, answers) {
         const hidden = settings.hiddenTasks || [];
         const res = user.tasks || {};
         const missing = [];
-        (prev.lessons || []).forEach((l) => (l.tasks || []).forEach((t) => {
+        // درس أُضيف بعد اجتياز المتعلم المهارة السابقة لا يقفل هذه المهارة عليه (يبقى مطلوباً لإكمال البرنامج)
+        const pt = tests[prev.id] || {};
+        const passAt = pt.passedAt || pt.lastAt || 0;
+        (prev.lessons || []).filter((l) => !l.added || !passAt || Date.parse(l.added) <= passAt).forEach((l) => (l.tasks || []).forEach((t) => {
           const key = prev.id + "__" + l.id + "__" + t.id;
           if (hidden.indexOf(key) >= 0) return;
           const r = res[key];
@@ -396,6 +400,7 @@ function postTest_(cfg, uid, courseId, answers) {
       update: { name: doc("users/" + uid), fields: { postTests: toValue_({ [courseId]: {
         best: Math.max(old.best || 0, pct), passed: Boolean(old.passed) || passed,
         attempts: (old.attempts || 0) + 1, lastAt: Date.now(),
+        passedAt: old.passed ? (old.passedAt || old.lastAt || Date.now()) : passed ? Date.now() : null,
       } }) } },
       updateMask: { fieldPaths: ["postTests." + quote_(courseId)] },
       updateTransforms: firstPass ? [{ fieldPath: "xp", increment: { integerValue: String(POSTTEST_XP) } }] : [],
