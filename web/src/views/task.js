@@ -6,6 +6,7 @@ import { POINTS, gradingPolicy, submissionState } from "../store.js";
 import { db } from "../firebase.js";
 import { findLesson, lessonTasks, loadCourses, loadPublicSettings, taskHidden, viewUid, loadSettings, resultView, saveProgress, serverAwardedXp, state, taskKey } from "../store.js";
 import { blockedInViewAs } from "../viewas.js";
+import { actsAsVisitor, visitorCard } from "../visitor.js";
 import { gapsHtml, loadWaiting, skillGaps } from "../skill-gaps.js";
 import { taskVideos, videoWatch, videoWeight, videosBeforeTask } from "../video-watch.js";
 import { clearDraft, enableDrop, showFileChip, enableTablePaste, loadDraft, saveDraft } from "../task-helpers.js";
@@ -207,6 +208,13 @@ export async function render(el, { courseId, lessonId, taskId }) {
       <button class="btn primary" type="submit">${isPrompt ? "شغّل البرومبت وصحّحه" : "صحّح إجابتي"}</button>
     </form>
     <div id="result"></div>`;
+
+  // الزائر: يقرأ المهمة ومعاييرها، ولا يسلّم
+  if (actsAsVisitor()) {
+    for (const s of ["#manual-form", "#submit-form", "#video-gate", "#mine", "#result"]) el.querySelector(s)?.remove();
+    el.querySelector("#policy").innerHTML = visitorCard("تسليم المهام");
+    return;
+  }
 
   // ---------- التسليم للتصحيح من المدرّب
   const mine = el.querySelector("#mine");

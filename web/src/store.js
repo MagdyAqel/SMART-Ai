@@ -69,6 +69,8 @@ export async function loadProgress(user) {
     state.pendingName = null; // الاسم المكتوب عند التسجيل يخص هذا الحساب وحده
     state.progress.email = email;
     if (invite) state.progress.createdByAdmin = true;
+    // نوع الحساب الذي اختاره المشرف عند الإضافة (زائر أو متدرب)
+    if (invite?.role === "visitor") state.progress.role = "visitor";
     await setDoc(ref, { ...state.progress, createdAt: serverTimestamp(), updatedAt: serverTimestamp() }).catch((e) => {
       // القواعد رفضت الإنشاء: التسجيل مغلق والبريد غير مدعو (ولو تعذّرت قراءة الإعدادات هنا)
       if (e?.code === "permission-denied") throw { code: "app/not-invited", email };
@@ -98,9 +100,10 @@ export function startProgressSync(uid) {
     (snap) => {
       if (!snap.exists() || snap.metadata.hasPendingWrites || !state.progress || state.user?.uid !== uid || state.viewAs) return;
       const d = snap.data();
-      const changed = d.xp !== state.progress.xp || JSON.stringify(d.tasks || {}) !== JSON.stringify(state.progress.tasks || {});
+      const roleChanged = (d.role || null) !== (state.progress.role || null);
+      const changed = roleChanged || d.xp !== state.progress.xp || JSON.stringify(d.tasks || {}) !== JSON.stringify(state.progress.tasks || {});
       baseXp = d.xp || 0;
-      state.progress = { ...state.progress, xp: d.xp || 0, tasks: d.tasks || {}, postTests: d.postTests || state.progress.postTests || {} };
+      state.progress = { ...state.progress, xp: d.xp || 0, tasks: d.tasks || {}, postTests: d.postTests || state.progress.postTests || {}, role: d.role || null };
       if (changed) {
         window.dispatchEvent(new Event("progress-changed"));
         syncLeaderboard();
@@ -140,7 +143,8 @@ export function saveProgress(progress) {
   // tasks وpostTests يكتبها الخادم فقط، فلا نرسلها من المتصفح.
   // stats يكتبها قياس النشاط بزيادات، وmustChangePassword تُغيَّر عند تغيير كلمة المرور فقط
   // videos يكتبها قياس مشاهدة الفيديو بزيادات (video-stats.js)، فلا نكتب فوقها نسخة قديمة
-  const { createdAt, updatedAt, tasks, postTests, stats, videos, mustChangePassword, ...rest } = progress;
+  // role (زائر أو متدرب) يكتبه المشرف وحده
+  const { createdAt, updatedAt, tasks, postTests, stats, videos, mustChangePassword, role, ...rest } = progress;
   // في الخطة المجانية يحفظ المتصفح نتيجة الاختبار البعدي (لا خادم يصحّحها)
   // إلا إذا صار الخادم يصحّحه (secureTests): عندها يكتب الخادم النتيجة وحده
   const data = FREE_PLAN && postTests && !state.settings?.secureTests ? { ...rest, postTests } : rest;
@@ -420,7 +424,8 @@ export function skillStatuses(skills, progress, settings, isAdmin = false) {
       continue;
     }
     const passed = Boolean(tests[s.id]?.passed);
-    const open = isAdmin || settings?.sequential === false || prevDone;
+    // الزائر: كل المهارات مفتوحة له (يشاهد ولا يسلّم)
+    const open = isAdmin || progress?.role === "visitor" || settings?.sequential === false || prevDone;
     out.set(s.id, {
       status: passed ? "passed" : open ? "open" : "locked",
       result: tests[s.id] || null,

@@ -346,6 +346,7 @@ function postTest_(cfg, uid, courseId, answers) {
   const user = getDoc_(cfg, "users/" + uid);
   if (!user) throw new Error("لم نجد ملف المتعلم.");
   if (user.banned || user.deleted) throw new Error("هذا الحساب موقوف.");
+  if (user.role === "visitor") throw new Error("حساب الزائر يشاهد المحتوى فقط، ولا يدخل الاختبارات البعدية.");
   const settings = getDoc_(cfg, "settings/platform") || {};
   const skills = listDocsWithId_(cfg, "courses").sort((a, b) => (a.order || 0) - (b.order || 0));
   const skill = skills.filter((s) => s.id === courseId)[0];

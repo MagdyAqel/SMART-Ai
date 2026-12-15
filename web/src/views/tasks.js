@@ -6,6 +6,7 @@ import { newContentBanner, newRequired } from "../new-content.js";
 import { rulesSummaryHtml } from "../training-rules.js";
 import { loadPublicSettings } from "../store.js";
 import { gapsSummary, skillGaps } from "../skill-gaps.js";
+import { isVisitor, visitorCard } from "../visitor.js";
 
 const KIND = { written: "📝 تقرير مكتوب", prompt: "💬 أمر ونتيجته", image: "🖼️ تصميم صورة", video: "🎬 فيديو", file: "📎 ملف" };
 const FILTERS = [
@@ -75,7 +76,8 @@ export async function render(el) {
   const total = count.todo + count.wait + count.done + count.locked;
   el.innerHTML = `
     <h1 class="page-title">📌 مهامي</h1>
-    ${state.isAdmin && !state.viewAs ? "" : newContentBanner(newRequired(skills, state.progress, settings))}
+    ${isVisitor() && (!state.isAdmin || state.viewAs) ? visitorCard("تسليم المهام") : ""}
+    ${(state.isAdmin && !state.viewAs) || isVisitor() ? "" : newContentBanner(newRequired(skills, state.progress, settings))}
     ${rulesSummaryHtml(settings, await loadPublicSettings())}
     <p class="lead">لكل درس مهمة واحدة. هنا كل مهامك وحالة كل منها. المتاحة الآن هي مهام المهارات المفتوحة لك.</p>
     <div class="task-summary">

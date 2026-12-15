@@ -12,7 +12,7 @@ import {
   signOut,
   updateProfile,
 } from "firebase/auth";
-import { doc, serverTimestamp, setDoc, updateDoc } from "firebase/firestore";
+import { deleteField, doc, serverTimestamp, setDoc, updateDoc } from "firebase/firestore";
 import { app, auth, db, useEmulators } from "../firebase.js";
 import { emptyProgress } from "../engine.js";
 import { AUTH_DEFAULTS, loadCourses, loadPublicSettings, state } from "../store.js";
@@ -29,10 +29,11 @@ export function tempPassword(len = 10) {
 }
 
 /** ينشئ حساباً جديداً دون المساس بجلسة المشرف. */
-async function createTrainee({ name, email, password }) {
+async function createTrainee({ name, email, password, role = "trainee" }) {
+  const visitor = role === "visitor";
   // الدعوة أولاً: إن انقطع الإنشاء بعد إنشاء الحساب وقبل كتابة ملفه (إغلاق الصفحة، انقطاع الشبكة)
   // ينشئ المتدرب ملفه بنفسه عند أول دخول لأنه مدعو، حتى لو كان التسجيل الذاتي مغلقاً.
-  await setDoc(doc(db, "invites", email.toLowerCase()), { name, createdAt: serverTimestamp() });
+  await setDoc(doc(db, "invites", email.toLowerCase()), { name, ...(visitor ? { role: "visitor" } : {}), createdAt: serverTimestamp() });
   const sec = initializeApp(app.options, `create-${Date.now()}-${Math.random().toString(36).slice(2)}`);
   try {
     const secAuth = initializeAuth(sec, { persistence: inMemoryPersistence });
@@ -52,6 +53,7 @@ async function createTrainee({ name, email, password }) {
       email: email.toLowerCase(),
       mustChangePassword: true,
       createdByAdmin: true,
+      ...(visitor ? { role: "visitor" } : {}),
       createdAt: serverTimestamp(),
       updatedAt: serverTimestamp(),
     });
@@ -60,6 +62,19 @@ async function createTrainee({ name, email, password }) {
     await deleteApp(sec).catch(() => {});
   }
 }
+
+/** اختيار نوع الحساب: متدرب (يسلّم المهام ويختبر وينال الشهادة) أو زائر (يشاهد المحتوى كله ولا يسلّم). */
+const roleRadios = (name, legend = "نوع الحساب") => `<fieldset class="role-pick"><legend>${legend}</legend>
+  <label class="check"><input type="radio" name="${name}" value="trainee" checked /> 🎓 متدرب: يسلّم المهام ويختبر وينال الشهادة</label>
+  <label class="check"><input type="radio" name="${name}" value="visitor" /> 👀 زائر: يشاهد كل المحتوى والمهارات مفتوحة له، ولا يسلّم مهام</label>
+</fieldset>`;
+/** نوع الصف في ملف الاستيراد («زائر» أو visitor)، وإلا النوع الافتراضي. */
+const parseRole = (v, fallback = "trainee") => {
+  const t = String(v ?? "").trim().toLowerCase();
+  if (/زائر|visitor|guest/.test(t)) return "visitor";
+  if (/متدرب|trainee|learner/.test(t)) return "trainee";
+  return fallback === "visitor" ? "visitor" : "trainee";
+};
 
 const dateStr = (d) => (d ? d.toLocaleDateString("ar-EG", { day: "numeric", month: "short", year: "numeric" }) : "—");
 
@@ -84,7 +99,7 @@ export async function render(el) {
     </form>
 
     <form class="card form" id="add-user" novalidate>
-      <h2>➕ إضافة متدرب</h2>
+      <h2>➕ إضافة مستخدم</h2>
       <div class="grid-2 tight">
         <label class="field">الاسم<input name="name" required maxlength="60" /></label>
         <label class="field">البريد الإلكتروني<input name="email" type="email" dir="ltr" required /></label>
@@ -93,15 +108,17 @@ export async function render(el) {
         <span class="row"><input name="password" dir="ltr" minlength="8" required value="${tempPassword()}" />
         <button class="btn small" type="button" id="regen">توليد</button></span>
       </label>
-      <p class="muted small">أعطِ المتدرب البريد وكلمة المرور المؤقتة؛ وسيُطلب منه اختيار كلمة مرور جديدة في أول دخول.</p>
+      ${roleRadios("role")}
+      <p class="muted small">أعطِ المستخدم البريد وكلمة المرور المؤقتة؛ وسيُطلب منه اختيار كلمة مرور جديدة في أول دخول.</p>
       <p class="form-error" role="alert"></p>
       <button class="btn primary" type="submit">إنشاء الحساب</button>
     </form>
 
     <section class="card form">
       <h2>📥 استيراد متدربين من Excel</h2>
-      <p class="muted">ملف ‎.xlsx‎ أعمدته بالترتيب: <b>الاسم</b>، <b>البريد الإلكتروني</b>، <b>كلمة المرور المؤقتة</b> (اختيارية؛ إن تُركت فارغة نولّدها).
-        الصف الأول عناوين.</p>
+      <p class="muted">ملف ‎.xlsx‎ أعمدته بالترتيب: <b>الاسم</b>، <b>البريد الإلكتروني</b>، <b>كلمة المرور المؤقتة</b> (اختيارية؛ إن تُركت فارغة نولّدها)،
+        <b>النوع</b> (اختياري: «متدرب» أو «زائر»؛ إن تُرك فارغاً يُؤخذ النوع المختار أدناه). الصف الأول عناوين.</p>
+      <div id="import-role">${roleRadios("import-role", "النوع الافتراضي للمستوردين")}</div>
       <div class="row wrap">
         <button class="btn small" id="template">⬇️ تنزيل نموذج فارغ</button>
         <label class="btn primary small">اختر ملف Excel<input type="file" id="import-file" accept=".xlsx" hidden /></label>
@@ -111,15 +128,21 @@ export async function render(el) {
 
     <section class="card">
       <div class="row wrap between">
-        <h2>قائمة المتدربين (${ar(rows.length)})</h2>
+        <h2>قائمة المستخدمين (${ar(rows.length)}) <span class="muted small">· متدربون ${ar(rows.filter((r) => r.role !== "visitor").length)} · زوار ${ar(rows.filter((r) => r.role === "visitor").length)}</span></h2>
         <span class="row wrap">
           <input type="search" id="q" placeholder="ابحث بالاسم أو البريد" aria-label="بحث" />
+          <select id="role-filter" aria-label="نوع الحساب"><option value="">الكل</option><option value="trainee">المتدربون</option><option value="visitor">الزوار</option></select>
           <button class="btn primary small" id="export">⬇️ تصدير Excel</button>
           <a class="btn small" href="#/admin/reports">📊 التقارير</a>
         </span>
       </div>
+      <div class="row wrap bulk-bar">
+        <span class="muted small" id="sel-count">حدّد مستخدمين لتغيير نوعهم معاً:</span>
+        <button class="btn small" id="bulk-visitor" disabled>👀 تحويل المحدد إلى زوار</button>
+        <button class="btn small" id="bulk-trainee" disabled>🎓 تحويل المحدد إلى متدربين</button>
+      </div>
       <div class="table-wrap"><table class="data-table">
-        <thead><tr><th>المتدرب</th><th>التقدّم</th><th>المهارات المجتازة</th><th>المهام</th><th>مرات الفتح</th><th>مدة النشاط</th><th>آخر ظهور</th><th></th></tr></thead>
+        <thead><tr><th><input type="checkbox" id="sel-all" aria-label="تحديد الكل" /></th><th>المتدرب</th><th>التقدّم</th><th>المهارات المجتازة</th><th>المهام</th><th>مرات الفتح</th><th>مدة النشاط</th><th>آخر ظهور</th><th></th></tr></thead>
         <tbody></tbody>
       </table></div>
     </section>`;
@@ -148,14 +171,15 @@ export async function render(el) {
     const name = addForm.name.value.trim();
     const email = addForm.email.value.trim();
     const password = addForm.password.value.trim();
-    if (!name) return (addErr.textContent = "اكتب اسم المتدرب.");
+    const role = addForm.role.value;
+    if (!name) return (addErr.textContent = "اكتب اسم المستخدم.");
     if (!EMAIL_RE.test(email)) return (addErr.textContent = "صيغة البريد الإلكتروني غير صحيحة.");
     if (password.length < 8) return (addErr.textContent = "كلمة المرور المؤقتة ثمانية أحرف على الأقل.");
     const btn = addForm.querySelector("[type=submit]");
     btn.disabled = true;
     try {
-      const uid = await createTrainee({ name, email, password });
-      if (uid) toast(`أُنشئ حساب ${name}. كلمة المرور المؤقتة: ${password}`, "success");
+      const uid = await createTrainee({ name, email, password, role });
+      if (uid) toast(`أُنشئ حساب ${name} (${role === "visitor" ? "زائر" : "متدرب"}). كلمة المرور المؤقتة: ${password}`, "success");
       else toast(`لهذا البريد حساب سابق، وأُتيح له دخول المنصة الآن بكلمة مروره الحالية. إن نسيها فأرسل له رابط تغيير كلمة المرور 🔑.`, "success", 12000);
       render(el);
     } catch (err) {
@@ -167,10 +191,10 @@ export async function render(el) {
   // ---- نموذج Excel واستيراده
   el.querySelector("#template").addEventListener("click", async () => {
     const { default: writeXlsxFile } = await import("write-excel-file");
-    const head = ["الاسم", "البريد الإلكتروني", "كلمة المرور المؤقتة (اختياري)"].map((value) => ({ value, fontWeight: "bold" }));
-    await writeXlsxFile([head, [{ value: "مثال: أحمد علي" }, { value: "ahmad@example.com" }, { value: "" }]], {
-      fileName: "نموذج-استيراد-المتدربين.xlsx",
-      columns: [{ width: 28 }, { width: 34 }, { width: 30 }],
+    const head = ["الاسم", "البريد الإلكتروني", "كلمة المرور المؤقتة (اختياري)", "النوع (متدرب أو زائر)"].map((value) => ({ value, fontWeight: "bold" }));
+    await writeXlsxFile([head, [{ value: "مثال: أحمد علي" }, { value: "ahmad@example.com" }, { value: "" }, { value: "متدرب" }]], {
+      fileName: "نموذج-استيراد-المستخدمين.xlsx",
+      columns: [{ width: 28 }, { width: 34 }, { width: 30 }, { width: 22 }],
       rightToLeft: true,
     });
   });
@@ -196,6 +220,7 @@ export async function render(el) {
         name: String(r[0] ?? "").trim(),
         email: String(r[1] ?? "").trim().toLowerCase(),
         password: String(r[2] ?? "").trim(),
+        role: parseRole(r[3], el.querySelector("#import-role input:checked")?.value),
       }))
       .filter((x) => x.name || x.email);
     if (!items.length) {
@@ -229,10 +254,10 @@ export async function render(el) {
       ${results.some((r) => r.status !== "أُنشئ") ? `<ul class="small">${results.filter((r) => r.status !== "أُنشئ").map((r) => `<li>الصف ${ar(r.row)}: ${esc(r.email || r.name)} ← ${esc(r.status)}</li>`).join("")}</ul>` : ""}`;
     log.querySelector("#dl-results").addEventListener("click", async () => {
       const { default: writeXlsxFile } = await import("write-excel-file");
-      const head = ["الاسم", "البريد الإلكتروني", "كلمة المرور المؤقتة", "النتيجة"].map((value) => ({ value, fontWeight: "bold" }));
+      const head = ["الاسم", "البريد الإلكتروني", "كلمة المرور المؤقتة", "النوع", "النتيجة"].map((value) => ({ value, fontWeight: "bold" }));
       await writeXlsxFile(
-        [head, ...results.map((r) => [r.name, r.email, r.status === "أُنشئ" ? r.password : "", r.status].map((value) => ({ value })))],
-        { fileName: "نتائج-الاستيراد.xlsx", columns: [{ width: 28 }, { width: 34 }, { width: 22 }, { width: 30 }], rightToLeft: true },
+        [head, ...results.map((r) => [r.name, r.email, r.status === "أُنشئ" ? r.password : "", r.role === "visitor" ? "زائر" : "متدرب", r.status].map((value) => ({ value })))],
+        { fileName: "نتائج-الاستيراد.xlsx", columns: [{ width: 28 }, { width: 34 }, { width: 22 }, { width: 14 }, { width: 30 }], rightToLeft: true },
       );
     });
     if (ok.length) {
@@ -247,12 +272,15 @@ export async function render(el) {
   const tbody = el.querySelector("tbody");
   function paint() {
     const q = el.querySelector("#q").value.trim().toLowerCase();
-    const list = rows.filter((r) => !q || r.name.toLowerCase().includes(q) || r.email.includes(q));
+    const rf = el.querySelector("#role-filter").value;
+    const list = rows.filter((r) => (!q || r.name.toLowerCase().includes(q) || r.email.includes(q)) && (!rf || r.role === rf));
+    shown = list;
     tbody.innerHTML = list.length
       ? list
           .map(
             (r) => `<tr>
-        <td><b>${esc(r.name)}</b><div class="muted small" dir="ltr">${esc(r.email)}</div>${r.mustChangePassword ? '<span class="tag">لم يدخل بعد</span>' : ""}${
+        <td>${r.uid === state.user.uid ? "" : `<input type="checkbox" class="sel" data-uid="${esc(r.uid)}" ${selected.has(r.uid) ? "checked" : ""} aria-label="تحديد ${esc(r.name)}" />`}</td>
+        <td><b>${esc(r.name)}</b>${r.role === "visitor" ? ' <span class="tag d2">👀 زائر</span>' : ""}<div class="muted small" dir="ltr">${esc(r.email)}</div>${r.mustChangePassword ? '<span class="tag">لم يدخل بعد</span>' : ""}${
           r.banned ? '<span class="tag d3">🚫 محظور</span>' : ""
         }</td>
         <td><div class="bar small" role="progressbar" aria-valuenow="${r.progress}" aria-valuemin="0" aria-valuemax="100"><span style="width:${r.progress}%"></span></div>
@@ -266,16 +294,63 @@ export async function render(el) {
           r.uid === state.user.uid
             ? ""
             : `<button class="btn ghost small view-as" data-uid="${esc(r.uid)}" title="شاهد المنصة كما يراها هذا المتدرب (قراءة فقط)">👁️</button>
+               <button class="btn ghost small role" data-uid="${esc(r.uid)}" title="${r.role === "visitor" ? "تحويل إلى متدرب" : "تحويل إلى زائر"}">${r.role === "visitor" ? "🎓 متدرب" : "👀 زائر"}</button>
                <button class="btn ghost small ban" data-uid="${esc(r.uid)}" title="${r.banned ? "رفع الحظر" : "حظر"}">${r.banned ? "✓ رفع الحظر" : "🚫 حظر"}</button>
                <button class="btn ghost small del-user" data-uid="${esc(r.uid)}" title="حذف المتدرب وبياناته">🗑️</button>`
         }</td>
       </tr>`,
           )
           .join("")
-      : `<tr><td colspan="8" class="muted">لا نتائج.</td></tr>`;
+      : `<tr><td colspan="9" class="muted">لا نتائج.</td></tr>`;
+    paintSel();
   }
+  // تحديد المستخدمين وتغيير نوعهم (فرداً أو مجموعة)
+  let shown = [];
+  const selected = new Set();
+  function paintSel() {
+    const n = selected.size;
+    el.querySelector("#sel-count").textContent = n ? `المحدد: ${ar(n)}` : "حدّد مستخدمين لتغيير نوعهم معاً:";
+    el.querySelector("#bulk-visitor").disabled = el.querySelector("#bulk-trainee").disabled = !n;
+    const boxes = shown.filter((r) => r.uid !== state.user.uid);
+    el.querySelector("#sel-all").checked = boxes.length > 0 && boxes.every((r) => selected.has(r.uid));
+  }
+  async function setRole(list, role) {
+    const label = role === "visitor" ? "زائر" : "متدرب";
+    const todo = list.filter((r) => r.role !== role);
+    if (!todo.length) return toast(`كلهم ${role === "visitor" ? "زوار" : "متدربون"} أصلاً.`);
+    const msg = role === "visitor"
+      ? `تحويل ${todo.length === 1 ? todo[0].name : `${todo.length} مستخدمين`} إلى ${label}؟\nسيشاهد المحتوى كله وتُفتح له المهارات كلها، ولن يستطيع تسليم المهام أو دخول الاختبارات البعدية. تبقى نتائجه السابقة محفوظة، ويمكنك إعادته متدرباً متى شئت.`
+      : `تحويل ${todo.length === 1 ? todo[0].name : `${todo.length} مستخدمين`} إلى ${label}؟\nسيعود إليه تسلسل المهارات وتسليم المهام والاختبارات، وتبقى نتائجه السابقة كما هي.`;
+    if (!confirm(msg)) return;
+    let ok = 0;
+    for (const r of todo) {
+      try {
+        await updateDoc(doc(db, "users", r.uid), { role: role === "visitor" ? "visitor" : deleteField() });
+        r.role = role;
+        ok++;
+      } catch (err) {
+        toast(`${r.name}: ${errorMessage(err)}`);
+      }
+    }
+    selected.clear();
+    paint();
+    if (ok) toast(`حُوّل ${ok === 1 ? todo[0].name : `${ar(ok)} مستخدمين`} إلى ${label}.`, "success");
+  }
+  el.querySelector("#bulk-visitor").addEventListener("click", () => setRole(rows.filter((r) => selected.has(r.uid)), "visitor"));
+  el.querySelector("#bulk-trainee").addEventListener("click", () => setRole(rows.filter((r) => selected.has(r.uid)), "trainee"));
+  el.querySelector("#sel-all").addEventListener("change", (e) => {
+    for (const r of shown) if (r.uid !== state.user.uid) e.target.checked ? selected.add(r.uid) : selected.delete(r.uid);
+    paint();
+  });
+  tbody.addEventListener("change", (e) => {
+    const c = e.target.closest(".sel");
+    if (!c) return;
+    c.checked ? selected.add(c.dataset.uid) : selected.delete(c.dataset.uid);
+    paintSel();
+  });
   paint();
   el.querySelector("#q").addEventListener("input", paint);
+  el.querySelector("#role-filter").addEventListener("change", paint);
   tbody.addEventListener("click", async (e) => {
     // حظر أو رفع الحظر
     const viewBtn = e.target.closest(".view-as");
@@ -288,6 +363,11 @@ export async function render(el) {
         toast(errorMessage(er));
       }
       return;
+    }
+    const roleBtn = e.target.closest(".role");
+    if (roleBtn) {
+      const r = rows.find((x) => x.uid === roleBtn.dataset.uid);
+      return setRole([r], r.role === "visitor" ? "trainee" : "visitor");
     }
     const ban = e.target.closest(".ban");
     if (ban) {
@@ -341,11 +421,12 @@ export async function exportUsers(rows, courses) {
   const live = courses.filter((c) => !c.comingSoon).sort((a, b) => (a.order ?? 0) - (b.order ?? 0));
   const H = (value) => ({ value, fontWeight: "bold", backgroundColor: "#E6F4F1" });
   const summary = [
-    ["الاسم", "البريد الإلكتروني", "نسبة التقدّم %", "الدروس المكتملة", "المهارات المجتازة", "المهام المرفوعة", "المهام المجتازة",
+    ["الاسم", "البريد الإلكتروني", "النوع", "نسبة التقدّم %", "الدروس المكتملة", "المهارات المجتازة", "المهام المرفوعة", "المهام المجتازة",
       "نقاط الخبرة", "مرات فتح المنصة", "مدة النشاط (دقيقة)", "آخر ظهور", "تاريخ الإنشاء"].map(H),
     ...rows.map((r) => [
       { value: r.name },
       { value: r.email },
+      { value: r.role === "visitor" ? "زائر" : "متدرب" },
       { type: Number, value: r.progress },
       { type: Number, value: r.lessonsDone },
       { type: Number, value: r.skillsPassed },
@@ -366,7 +447,7 @@ export async function exportUsers(rows, courses) {
   await writeXlsxFile([summary, skills], {
     sheets: ["تقدّم المتدربين", "المهارات المجتازة"],
     columns: [
-      [{ width: 26 }, { width: 32 }, ...Array(10).fill({ width: 16 })],
+      [{ width: 26 }, { width: 32 }, { width: 10 }, ...Array(10).fill({ width: 16 })],
       [{ width: 26 }, { width: 32 }, ...live.map(() => ({ width: 22 }))],
     ],
     fileName: `تقرير-المتدربين-${stamp}.xlsx`,

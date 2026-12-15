@@ -44,6 +44,7 @@ export function summarize(u, courses) {
     createdAt: toDate(u.createdAt),
     mustChangePassword: Boolean(u.mustChangePassword),
     banned: Boolean(u.banned),
+    role: u.role === "visitor" ? "visitor" : "trainee",
   };
 }
 

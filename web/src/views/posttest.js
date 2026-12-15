@@ -4,6 +4,7 @@ import { FREE_PLAN, auth, callSubmitPostTest } from "../firebase.js";
 import { POINTS, loadCourses, loadPublicSettings, loadSettings, loadSkillKeys, missingTasks, missingVideos, saveProgress, serverAwardedXp, skillPassScore, skillStatuses, state } from "../store.js";
 import { ar, errorMessage, esc, go, spinner, toast } from "../ui.js";
 import { blockedInViewAs } from "../viewas.js";
+import { actsAsVisitor, visitorCard } from "../visitor.js";
 import { gapsHtml, loadWaiting, skillGaps } from "../skill-gaps.js";
 
 const LETTERS = ["أ", "ب", "ج", "د", "هـ", "و"];
@@ -24,6 +25,10 @@ export async function render(el, { courseId }) {
   const skill = skills.find((s) => s.id === courseId);
   const st = skill && skillStatuses(skills, state.progress, settings, state.isAdmin).get(courseId);
   if (!skill || !st || st.status === "locked" || st.status === "soon") return go(`/course/${courseId}`);
+  if (actsAsVisitor()) {
+    el.innerHTML = `<a class="back" href="#/course/${esc(courseId)}">→ ${esc(skill.title)}</a>${visitorCard("الاختبار البعدي والشهادة")}`;
+    return;
+  }
   const questions = shuffle(skill.postTest?.questions || []);
   const passScore = skillPassScore(skill, settings);
   const answers = {};

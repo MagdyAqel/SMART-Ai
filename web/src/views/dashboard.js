@@ -7,6 +7,7 @@ import { loadWaiting, skillGaps } from "../skill-gaps.js";
 import { activeStreak, courseCompletion, dueReviews, mastery, recommendNext } from "../engine.js";
 import { LEVELS, POINTS, loadCourses, loadLeaderboard, loadSettings, myLeaderboardRank, programProgress, skillLabels, skillStatuses, state } from "../store.js";
 import { ar, esc, progressBar, spinner } from "../ui.js";
+import { actsAsVisitor, isVisitor, visitorCard } from "../visitor.js";
 
 const REASON = {
   weak: "إتقانك لهذه المهارة منخفض؛ مراجعتها الآن ستثبّتها.",
@@ -37,9 +38,10 @@ export async function render(el) {
 
   el.innerHTML = `
     <h1 class="page-title">أهلاً ${esc(firstName)} 👋</h1>
-    ${state.isAdmin && !state.viewAs ? "" : newContentBanner(newRequired(allSkills, p, settings))}
+    ${actsAsVisitor() || (state.viewAs && isVisitor()) ? visitorCard("تسليم المهام والاختبارات البعدية والشهادة") : ""}
+    ${(state.isAdmin && !state.viewAs) || isVisitor() ? "" : newContentBanner(newRequired(allSkills, p, settings))}
     ${tourVideoHtml()}
-    ${state.isAdmin && !state.viewAs ? "" : rulesSummaryHtml(settings, await loadPublicSettings())}
+    ${(state.isAdmin && !state.viewAs) || isVisitor() ? "" : rulesSummaryHtml(settings, await loadPublicSettings())}
     <section class="card program-bar" aria-label="تقدّمك في البرنامج">
       <div class="row between wrap"><b>📈 تقدّمك في البرنامج</b><span><b class="big">${ar(lvl.pct)}٪</b> · ${lvl.done ? "🎓 أتممت البرنامج" : `المستوى ${ar(lvl.level)} من ${ar(LEVELS)}`}</span></div>
       <div class="level-track" role="progressbar" aria-valuemin="0" aria-valuemax="100" aria-valuenow="${lvl.pct}" aria-label="نسبة إنجاز البرنامج">

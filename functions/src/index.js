@@ -168,6 +168,8 @@ export const gradeSubmission = onCall({ ...aiOptions, timeoutSeconds: 300 }, asy
   const rawTask = found?.lesson.tasks?.find((t) => t.id === input.taskId);
   const task = rawTask ? normalizeTask(rawTask) : null;
   if (!task) throw new HttpsError("not-found", "لم نجد هذه المهمة.");
+  // الزائر يشاهد المحتوى ولا يسلّم مهام
+  if ((await db.doc(`users/${uid}`).get()).get("role") === "visitor") throw new HttpsError("permission-denied", "حساب الزائر لا يسلّم مهام.");
 
   // تشغيل البرومبت ثم تقييمه طلبان للنموذج.
   await consumeQuota(uid, task.runPrompt ? 2 : 1);
@@ -279,6 +281,7 @@ export const submitPostTest = onCall({ timeoutSeconds: 60 }, async (request) => 
   const settings = settingsSnap.exists ? settingsSnap.data() : {};
   const userRef = db.doc(`users/${uid}`);
   const userSnap = await userRef.get();
+  if (userSnap.get("role") === "visitor") throw new HttpsError("permission-denied", "حساب الزائر لا يدخل الاختبارات البعدية.");
   const postTests = userSnap.get("postTests") ?? {};
   const skills = skillsSnap.docs.map((d) => ({ id: d.id, ...d.data() }));
   const admin = request.auth.token.admin === true;
