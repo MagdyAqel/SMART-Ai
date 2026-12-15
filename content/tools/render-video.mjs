@@ -165,6 +165,23 @@ const SITES = [
 const siteOf = (text) => (SITES.find(([re]) => re.test(String(text || ""))) || [])[1] || null;
 const sceneUrl = (s) => (s.url !== undefined ? s.url : siteOf(s.window));
 const urlPill = (u, d) => (u ? `<div class="url-pill in" ${at(d)}><i>${icon("link")}</i><b>${esc(u)}</b></div>` : "");
+// لحظة ذكر الموقع في التعليق: اسم الأداة أو نطاقها أو كلمة «الرابط/الموقع» داخل المشهد؛ وإلا بعد ظهور النافذة بقليل.
+// يمكن تحديدها يدوياً بالحقل urlAt (عبارة من التعليق أو نسبة من مدة المشهد).
+function urlCue(s, u) {
+  if (s.urlAt !== undefined) return cue(s, s.urlAt, 0.1);
+  const re = (SITES.find(([, d]) => d === u) || [])[0];
+  const label = u.split(".")[0].toLowerCase();
+  for (let i = s.wordIndex; i <= s.lastWord && i < W_.length; i++) {
+    const w = W_[i].text;
+    if ((re && re.test(w)) || w.toLowerCase().includes(label) || /^(ال)?(رابط|موقع)/.test(W_[i].n)) {
+      const t = LEAD_IN + W_[i].start - 0.1;
+      if (t > s.start + 0.6) return t;
+    }
+  }
+  return s.start + 1.1;
+}
+// مؤشر فأرة محاكى (اللقطات نفسها بلا مؤشر)
+const CURSOR_SVG = `<svg viewBox="0 0 24 24" width="100%" height="100%"><path d="M4 2.5v17.2l4.6-4.3 2.9 6.6 3.1-1.4-2.9-6.5h6.4z" fill="#fff" stroke="#0b1f1c" stroke-width="1.6" stroke-linejoin="round"/></svg>`;
 
 // ---------- قوالب المشاهد ----------
 
@@ -320,20 +337,31 @@ const templates = {
         <div class="win in" ${at(s.start + 0.35)}>
           <div class="win-bar"><span></span><span></span><span></span>${
             sceneUrl(s)
-              ? `<div class="addr"><i>${icon("lock")}</i>${esc(sceneUrl(s))}</div><em class="win-label">${esc(s.window || "")}</em>`
+              ? `<div class="addr addr-hl" style="--d:${urlCue(s, sceneUrl(s)).toFixed(2)}s"><i>${icon("lock")}</i>${esc(sceneUrl(s))}<b class="addr-ring"></b></div><em class="win-label">${esc(s.window || "")}</em>`
               : `<em>${esc(s.window || "مساعد الذكاء الاصطناعي")}</em>`
           }</div>
           ${
             shotLayers(s).length
               ? // لقطات شاشة حقيقية متتالية: كل لقطة تظهر عند ذكر خطوتها، مع تقريب بطيء وإطار يبرز الجزء المهم
                 `<div class="shot">${shotLayers(s)
-                  .map((L) => {
+                  .map((L, li, all) => {
                     const fz = L.focus;
                     const zoom = fz ? Math.max(1.06, Math.min(1.6, 80 / fz.w)).toFixed(2) : 1.1;
-                    const fAt = L.focusAt ? cue(s, L.focusAt, 0.4) : L.t0 + 1;
+                    let fAt = L.focusAt ? cue(s, L.focusAt, 0.4) : L.t0 + 1;
+                    // المؤشر: يظهر بعد ظهور اللقطة، ينتقل إلى موضع النقر (click أو مركز الإطار) ثم ينقر، وبعدها يُرسم الإطار
+                    const tgt = fz ? (L.click || { x: fz.x + fz.w / 2, y: fz.y + fz.h / 2 }) : null;
+                    const prevT = li > 0 && all[li - 1].focus ? (all[li - 1].click || { x: all[li - 1].focus.x + all[li - 1].focus.w / 2, y: all[li - 1].focus.y + all[li - 1].focus.h / 2 }) : null;
+                    const from = prevT || { x: tgt ? (tgt.x > 50 ? tgt.x - 30 : tgt.x + 30) : 50, y: tgt ? Math.min(92, tgt.y + 30) : 80 };
+                    const appear = L.t0 + 0.45;
+                    if (fz) fAt = Math.max(fAt, appear + 1.1);
+                    const mv = Math.min(1.0, Math.max(0.55, fAt - 0.2 - appear - 0.25));
+                    const mv0 = fAt - 0.2 - mv;
+                    const cursorHtml = tgt
+                      ? `<div class="cur" style="--d:${appear.toFixed(2)}s;--m0:${mv0.toFixed(2)}s;--mv:${mv.toFixed(2)}s;--c:${(fAt - 0.2).toFixed(2)}s;--sx:${from.x}%;--sy:${from.y}%;--ex:${tgt.x}%;--ey:${tgt.y}%">${CURSOR_SVG}</div><div class="click-ring" style="--c:${(fAt - 0.15).toFixed(2)}s;left:${tgt.x}%;top:${tgt.y}%"></div><div class="click-ring r2" style="--c:${(fAt + 0.15).toFixed(2)}s;left:${tgt.x}%;top:${tgt.y}%"></div>`
+                      : "";
                     return `<div class="shot-layer fade" style="--d:${L.t0.toFixed(2)}s"><div class="shot-inner" style="--z:${zoom};--ar:${L.ratio};--d:${L.t0.toFixed(2)}s;--len:${(L.t1 - L.t0).toFixed(2)}s;--fx:${((fz ? fz.x + fz.w / 2 : 50) / 100).toFixed(3)};--fy:${((fz ? fz.y + fz.h / 2 : 50) / 100).toFixed(3)}"><img class="shot-img" src="${L.src}" />${
                       fz ? `<div class="shot-focus" style="--d:${fAt.toFixed(2)}s;left:${fz.x}%;top:${fz.y}%;width:${fz.w}%;height:${fz.h}%"></div>` : ""
-                    }</div>${L.caption ? `<div class="shot-cap in" ${at(Math.max(L.t0 + 0.3, fAt + 0.3))}>${esc(L.caption)}</div>` : ""}</div>`;
+                    }${cursorHtml}</div>${L.caption ? `<div class="shot-cap in" ${at(Math.max(L.t0 + 0.3, fAt + 0.3))}>${esc(L.caption)}</div>` : ""}</div>`;
                   })
                   .join("")}</div>
         </div>
@@ -574,7 +602,22 @@ svg{display:block}
   animation:shotZoom var(--len) ease-in-out var(--d) both}
 .shot-img{position:absolute;inset:0;width:100%;height:100%;display:block}
 @keyframes shotZoom{0%,35%{--zz:1}70%,100%{--zz:var(--z)}}
-.shot-focus{position:absolute;border:4px solid #fbbf24;border-radius:14px;box-shadow:0 0 0 2000px rgba(8,20,18,.38),0 0 28px rgba(251,191,36,.7);opacity:0;animation:fade .6s ease var(--d) both}
+.shot-focus{position:absolute;border:4px solid #fbbf24;border-radius:14px;box-shadow:0 0 0 2000px rgba(8,20,18,.38),0 0 28px rgba(251,191,36,.7);opacity:0;animation:focusIn .55s cubic-bezier(.2,.8,.2,1) var(--d) both,focusPulse 1.1s ease-in-out calc(var(--d) + .55s) 2}
+@keyframes focusIn{from{opacity:0;transform:scale(1.18)}to{opacity:1;transform:none}}
+@keyframes focusPulse{0%,100%{box-shadow:0 0 0 2000px rgba(8,20,18,.38),0 0 28px rgba(251,191,36,.7)}50%{box-shadow:0 0 0 2000px rgba(8,20,18,.38),0 0 0 10px rgba(251,191,36,.35),0 0 46px rgba(251,191,36,.95)}}
+/* مؤشر الفأرة: يظهر، ثم ينتقل بسلاسة إلى الهدف، ثم ينقر (ينضغط قليلاً) مع حلقتين متسعتين */
+.cur{position:absolute;width:46px;height:46px;margin:-3px 0 0 -9px;z-index:3;filter:drop-shadow(0 4px 6px rgba(0,0,0,.45));left:var(--sx);top:var(--sy);opacity:0;
+  animation:fade .35s ease var(--d) both,curMove var(--mv) cubic-bezier(.45,0,.2,1) var(--m0) both,curClick .3s ease var(--c) both}
+@keyframes curMove{from{left:var(--sx);top:var(--sy)}to{left:var(--ex);top:var(--ey)}}
+@keyframes curClick{0%,100%{transform:none}45%{transform:scale(.8)}}
+.click-ring{position:absolute;z-index:2;width:22px;height:22px;margin:-11px 0 0 -11px;border-radius:50%;border:5px solid #fbbf24;opacity:0;animation:ring .75s ease-out var(--c) both}
+.click-ring.r2{border-color:#fff}
+@keyframes ring{0%{opacity:1;transform:scale(.4)}100%{opacity:0;transform:scale(4.2)}}
+/* إبراز شريط العنوان عند ذكر الموقع */
+.addr-hl{position:relative;animation:addrHl 2.6s ease var(--d) both}
+@keyframes addrHl{0%{box-shadow:inset 0 0 0 2px #bfd8d2}12%,80%{box-shadow:inset 0 0 0 3px #fbbf24,0 0 0 7px rgba(251,191,36,.38),0 0 26px rgba(251,191,36,.75);background:#fffbea}100%{box-shadow:inset 0 0 0 3px #fbbf24,0 0 0 3px rgba(251,191,36,.25)}}
+.addr-ring{position:absolute;inset:-6px;border-radius:999px;border:4px solid #fbbf24;opacity:0;animation:addrRing 1.2s ease-out var(--d) 2}
+@keyframes addrRing{0%{opacity:.95;transform:scale(1)}100%{opacity:0;transform:scale(1.12,1.6)}}
 .shot-cap{position:absolute;bottom:18px;inset-inline:18px;background:rgba(8,20,18,.86);color:#fff;font-size:26px;font-weight:600;padding:12px 18px;border-radius:12px;text-align:center}
 .win-body{flex:1;padding:30px 34px;display:flex;flex-direction:column;gap:24px;overflow:hidden}
 .msg{display:flex;gap:18px;align-items:flex-start}
