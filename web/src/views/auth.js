@@ -11,11 +11,15 @@ import { FREE_PLAN, auth } from "../firebase.js";
 import { loadPublicSettings, state } from "../store.js";
 import { errorMessage, toast } from "../ui.js";
 import { sitePath } from "../base.js";
+import { signupWindow, signupWindowText } from "../signup-window.js";
 
 export async function render(root) {
   let mode = "signin";
   // طرق الدخول التي فعّلها المشرف من لوحة التحكم
   const { auth: opts } = await loadPublicSettings();
+  // التسجيل الذاتي مفتوح فقط داخل المدة التي حدّدها المشرف
+  const win = signupWindow(opts);
+  const signupNow = win.open;
   root.innerHTML = `
   <main class="auth">
     <section class="auth-hero">
@@ -25,11 +29,11 @@ export async function render(root) {
       ${tourVideoHtml({ open: true })}
     </section>
     <section class="card auth-card">
-      <div class="tabs" role="tablist" ${opts.signup && opts.email ? "" : "hidden"}>
+      <div class="tabs" role="tablist" ${signupNow && opts.email ? "" : "hidden"}>
         <button role="tab" data-mode="signin" aria-selected="true">تسجيل الدخول</button>
         <button role="tab" data-mode="signup" aria-selected="false">حساب جديد</button>
       </div>
-      ${opts.signup ? "" : `<p class="muted small">الحسابات ينشئها مشرف المنصة. إن لم يكن لديك حساب فتواصل معه.</p>`}
+      ${signupNow ? (win.lastDay ? `<p class="muted small">${signupWindowText(win)}</p>` : "") : `<p class="muted small">${win.state === "before" || win.state === "after" ? `${signupWindowText(win)} ` : ""}الحسابات ينشئها مشرف المنصة. إن لم يكن لديك حساب فتواصل معه.</p>`}
       <form id="auth-form" novalidate ${opts.email ? "" : "hidden"}>
         <label class="field signup-only" hidden>الاسم
           <input name="name" autocomplete="name" maxlength="60" />

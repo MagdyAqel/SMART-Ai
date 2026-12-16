@@ -1269,3 +1269,9 @@ input[type="search"] { padding: 0.45rem 0.7rem; border: 1px solid var(--border);
 .level-track > i { position: absolute; inset-block: 0; inset-inline-start: 0; border-radius: 999px; background: linear-gradient(90deg, var(--primary), var(--ok)); }
 .level-track .tick { position: absolute; inset-block: 0; width: 2px; background: var(--surface); opacity: 0.8; }
 .program-bar p { margin: 0.2rem 0 0; }
+
+/* مدة التسجيل الذاتي في خيارات الدخول */
+.signup-window { border: 1px solid var(--border, #ddd); border-radius: 10px; padding: 0.6rem 0.9rem; margin: 0 0 0.9rem; }
+.signup-window legend { padding: 0 0.4rem; font-weight: 600; }
+.signup-window .row { display: flex; flex-wrap: wrap; gap: 0.8rem; align-items: center; }
+.signup-window input[type="date"] { margin-inline-start: 0.3rem; }

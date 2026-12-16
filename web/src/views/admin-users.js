@@ -18,6 +18,7 @@ import { emptyProgress } from "../engine.js";
 import { AUTH_DEFAULTS, loadCourses, loadPublicSettings, state } from "../store.js";
 import { deleteTrainee, duration, loadAllUsers, summarize } from "../admin-data.js";
 import { ar, errorMessage, esc, spinner, toast } from "../ui.js";
+import { dateInput, dayStart, signupWindow, signupWindowText } from "../signup-window.js";
 
 const EMAIL_RE = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
 
@@ -82,6 +83,11 @@ export async function render(el) {
   el.innerHTML = spinner();
   const [pub, courses, users] = await Promise.all([loadPublicSettings(), loadCourses(true), loadAllUsers()]);
   const opts = { ...AUTH_DEFAULTS, ...pub.auth };
+  // مدة التسجيل المحفوظة بصيغة حقول التاريخ (آخر يوم = اليوم السابق لـ signupUntil)
+  const asDate = (v) => (v?.toDate ? v.toDate() : v ? new Date(v) : null);
+  const savedFrom = asDate(opts.signupFrom), savedUntil = asDate(opts.signupUntil);
+  const fromVal = savedFrom ? dateInput(0, savedFrom) : "";
+  const toVal = savedUntil ? dateInput(-1, savedUntil) : "";
   let rows = users.map((u) => summarize(u, courses)).sort((a, b) => b.progress - a.progress || a.name.localeCompare(b.name, "ar"));
 
   el.innerHTML = `
@@ -93,6 +99,17 @@ export async function render(el) {
       <label class="check"><input type="checkbox" name="email" ${opts.email ? "checked" : ""}/> الدخول بالبريد الإلكتروني وكلمة المرور</label>
       <label class="check"><input type="checkbox" name="google" ${opts.google ? "checked" : ""}/> الدخول بحساب Google</label>
       <label class="check"><input type="checkbox" name="signup" ${opts.signup ? "checked" : ""}/> السماح بإنشاء حساب جديد من صفحة الدخول</label>
+      <fieldset class="signup-window" ${opts.signup ? "" : "hidden"}>
+        <legend>📅 مدة التسجيل</legend>
+        <div class="row">
+          <label>من <input type="date" name="from" value="${fromVal}"/></label>
+          <label>إلى <input type="date" name="to" value="${toVal}"/></label>
+          <button type="button" class="btn small" id="week-now">أسبوع من اليوم</button>
+        </div>
+        <p class="muted small">عند تفعيل السماح يبدأ التسجيل من يوم التفعيل تلقائياً ويستمر أسبوعاً، ويمكنك تعديل التاريخين. وتغيير تاريخ البدء يجعل الانتهاء بعده بأسبوع تلقائياً.
+          ويُغلق التسجيل بنهاية يوم «إلى». اترك التاريخين فارغين لتسجيل بلا مدة. انتهاء المدة لا يمنع من لديهم حسابات من الدخول.</p>
+        <p class="small" id="window-status"></p>
+      </fieldset>
       <p class="muted small">عند إلغاء «إنشاء حساب جديد» لا يدخل المنصة إلا من أضفته أنت هنا أو استوردته من Excel.
         وطرق الدخول نفسها يجب أن تكون مفعّلة كذلك في Firebase Console ← Authentication ← Sign-in method.</p>
       <button class="btn primary" type="submit">حفظ خيارات الدخول</button>
@@ -149,13 +166,39 @@ export async function render(el) {
 
   // ---- خيارات الدخول
   const optsForm = el.querySelector("#auth-opts");
+  const winBox = optsForm.querySelector(".signup-window");
+  const winStatus = optsForm.querySelector("#window-status");
+  const showWindow = () => {
+    const signup = optsForm.signup.checked;
+    winStatus.textContent = signupWindowText(
+      signupWindow({ signup, signupFrom: dayStart(optsForm.from.value), signupUntil: dayStart(optsForm.to.value, 1) }), true);
+  };
+  const weekFrom = (fromValue) => {
+    optsForm.from.value = fromValue;
+    optsForm.to.value = dateInput(7, dayStart(fromValue));
+    showWindow();
+  };
+  optsForm.signup.addEventListener("change", () => {
+    winBox.hidden = !optsForm.signup.checked;
+    // التفعيل يبدأ المدة من اليوم ولمدة أسبوع تلقائياً
+    if (optsForm.signup.checked) weekFrom(dateInput(0));
+    showWindow();
+  });
+  optsForm.from.addEventListener("change", () => (optsForm.from.value ? weekFrom(optsForm.from.value) : showWindow()));
+  optsForm.to.addEventListener("change", showWindow);
+  optsForm.querySelector("#week-now").addEventListener("click", () => weekFrom(dateInput(0)));
+  showWindow();
   optsForm.addEventListener("submit", async (e) => {
     e.preventDefault();
-    const next = { email: optsForm.email.checked, google: optsForm.google.checked, signup: optsForm.signup.checked };
+    const signup = optsForm.signup.checked;
+    const from = signup ? dayStart(optsForm.from.value) : null;
+    const until = signup ? dayStart(optsForm.to.value, 1) : null;
+    if (from && until && until <= from) return toast("تاريخ «إلى» يجب أن يكون في يوم «من» أو بعده.");
+    const next = { email: optsForm.email.checked, google: optsForm.google.checked, signup, signupFrom: from, signupUntil: until };
     if (!next.email && !next.google && !confirm("أوقفت كل طرق الدخول، فلن يستطيع أحد الدخول (ولا أنت بعد خروجك). متأكد؟")) return;
     try {
       await setDoc(doc(db, "settings", "public"), { auth: next }, { merge: true });
-      toast("حُفظت خيارات الدخول.", "success");
+      toast(`حُفظت خيارات الدخول. ${signupWindowText(signupWindow(next), true)}`, "success");
     } catch (err) {
       toast(errorMessage(err));
     }

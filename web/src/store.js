@@ -1,4 +1,5 @@
 // طبقة البيانات: قراءة وكتابة Firestore، مع حالة مشتركة بسيطة في الذاكرة.
+import { signupWindow } from "./signup-window.js";
 import { allSkillVideos, videoWatch, videosBeforeNextSkill } from "./video-watch.js";
 import {
   addDoc,
@@ -64,7 +65,7 @@ export async function loadProgress(user) {
     const invite = email ? await getDoc(doc(db, "invites", email)).then((d) => (d.exists() ? d.data() : null)).catch(() => null) : null;
     const auth = (await loadPublicSettings()).auth;
     // التسجيل الذاتي مغلق والحساب لم يدعه المشرف، فلا يُنشأ له ملف
-    if (auth.signup === false && !invite) throw { code: "app/not-invited", email };
+    if (!signupWindow(auth).open && !invite) throw { code: "app/not-invited", email };
     state.progress = emptyProgress(invite?.name || state.pendingName || user.displayName || user.email?.split("@")[0] || "متدرب");
     state.pendingName = null; // الاسم المكتوب عند التسجيل يخص هذا الحساب وحده
     state.progress.email = email;

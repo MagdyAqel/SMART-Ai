@@ -28,9 +28,15 @@ service cloud.firestore {
 
     // التسجيل الذاتي (حساب جديد من صفحة الدخول): يغلقه المشرف من لوحة التحكم،
     // فلا يُنشئ ملفاً في المنصة إلا من أضافه المشرف.
+    // التسجيل الذاتي: مفعّل، وضمن المدة إن حدّدها المشرف (signupFrom ≤ الآن < signupUntil)
     function signupOpen() {
       return !exists(/databases/$(database)/documents/settings/public)
-        || get(/databases/$(database)/documents/settings/public).data.get('auth', {}).get('signup', true) == true;
+        || signupWindowOpen(get(/databases/$(database)/documents/settings/public).data.get('auth', {}));
+    }
+    function signupWindowOpen(a) {
+      return a.get('signup', true) == true
+        && (a.get('signupFrom', null) == null || request.time >= a.signupFrom)
+        && (a.get('signupUntil', null) == null || request.time < a.signupUntil);
     }
 
     // بريد دعاه المشرف (يُكتب قبل إنشاء الحساب): ينشئ صاحبه ملفه ولو كان التسجيل الذاتي مغلقاً
