@@ -5,7 +5,7 @@
 // تُنتج النسخ بالأمر: bash content/tools/make-lite-media.sh
 import { esc } from "./ui.js";
 import { loadSettings, state } from "./store.js";
-import { NO_HD, rootPath } from "./base.js";
+import { NO_HD, mediaUrl, rootPath } from "./base.js";
 
 /** هل يسمح المدرّب بتنزيل الفيديوهات؟ (لوحة التحكم ← مشاهدة الفيديوهات). غير معروف بعد = مخفي حتى تُقرأ الإعدادات. */
 export const downloadAllowed = () => Boolean(state.settings) && state.settings.allowDownload !== false;
@@ -50,7 +50,7 @@ export const hasLite = (url) => {
 /** رابط النسخة المطلوبة من الفيديو (مع رقم الإصدار نفسه ليتجدد مع الأصل). */
 export function srcFor(url, mode = getMode()) {
   if (!hasLite(url) || mode === "hd") return url;
-  return String(url).replace(/\.mp4(?=[?#]|$)/, mode === "audio" ? ".audio.mp3" : ".lite.mp4");
+  return mediaUrl(String(url).replace(/\.mp4(?=[?#]|$)/, mode === "audio" ? ".audio.mp3" : ".lite.mp4"));
 }
 export const typeFor = (url, mode = getMode()) => (hasLite(url) && mode === "audio" ? "audio/mpeg" : "video/mp4");
 

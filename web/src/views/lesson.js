@@ -88,7 +88,7 @@ export async function render(el, { courseId, lessonId }) {
 
 /** خطوات العمل بلقطات حقيقية من الأداة نفسها، مرقّمة، وتُكبَّر بالضغط. */
 export function renderSteps(steps) {
-  const list = (steps || []).filter((s) => /^\/(?!\/)/.test(String(s.url || "")));
+  const list = (steps || []).filter((s) => /^\/(?!\/)|^https:\/\//.test(String(s.url || "")));
   if (!list.length) return "";
   return `<section class="steps-gallery" aria-label="خطوات العمل بالصور">
     <h2>🖼️ الخطوات بلقطات حقيقية من الأداة</h2>

@@ -44,7 +44,7 @@ export function resolveMedia(item) {
 
 /** معرض «عرض عملي: خطوة بخطوة»: لقطات مرقّمة بالترتيب وتحت كل لقطة نصّها، وتُكبَّر بالضغط. */
 export function renderGallery(item) {
-  const list = (item?.items || []).filter((s) => /^\/(?!\/)/.test(String(s.url || "")));
+  const list = (item?.items || []).filter((s) => /^\/(?!\/)|^https:\/\//.test(String(s.url || "")));
   if (!list.length) return "";
   return `<figure class="media steps-gallery demo-gallery">
     <h2>🖼️ ${esc(item.caption || "عرض عملي: خطوة بخطوة")}</h2>
@@ -108,7 +108,7 @@ export function renderMedia(item, { tab, next } = {}) {
   const nextBtn = next
     ? `<button type="button" class="v-next btn primary small" data-next="${tab + 1}" hidden>التالي: ${esc(next)} ▶</button>`
     : "";
-  return `<figure class="media"${attrs}><div class="v-wrap"><video controls preload="none" controlsList="nodownload" playsinline${poster} data-orig="${esc(r.src)}">${sourceTag(r.src)}${track}</video>${playBadge(r.src)}${nextBtn}</div>${qualityBarHtml(r.src)}${caption}</figure>`;
+  return `<figure class="media"${attrs}><div class="v-wrap"><video controls preload="none" crossorigin="anonymous" controlsList="nodownload" playsinline${poster} data-orig="${esc(r.src)}">${sourceTag(r.src)}${track}</video>${playBadge(r.src)}${nextBtn}</div>${qualityBarHtml(r.src)}${caption}</figure>`;
 }
 
 /** نوع فيديو الدرس من وصفه: شرح أم عرض عملي. */

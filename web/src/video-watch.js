@@ -7,7 +7,8 @@ import { rootPath } from "./base.js";
 /** مفتاح ثابت لكل فيديو من مساره: /media/skill-01/intro-video.mp4 → skill-01_intro-video */
 export const videoKey = (url) => {
   try {
-    const path = rootPath(new URL(url, location.href).pathname);
+    // من Firebase أو من GitHub Pages (/SMART-Ai/media/...): المفتاح نفسه
+    const path = rootPath(new URL(url, location.href).pathname).replace(/^\/SMART-Ai(?=\/media\/)/, "");
     if (!path.startsWith("/media/")) return null;
     return path.slice(7).replace(/\.\w+$/, "").replace(/\.(lite|audio)$/, "").replace(/[^A-Za-z0-9_-]/g, "_");
   } catch {

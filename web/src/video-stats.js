@@ -13,7 +13,7 @@ const pending = new Map(); // key → { sec, max, dur }
 const last = new WeakMap(); // عنصر الفيديو → آخر موضع رُصد
 
 function add(v) {
-  const key = videoKey(v.currentSrc || v.src);
+  const key = videoKey(v.dataset.orig || v.currentSrc || v.src);
   if (!key || !uid) return;
   const prev = last.get(v);
   const now = v.currentTime;

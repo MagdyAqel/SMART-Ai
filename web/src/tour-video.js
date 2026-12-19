@@ -6,7 +6,7 @@ const SRC = sitePath("/media/platform-tour/tour-video.mp4");
 
 /** بطاقة الفيديو. open: تُعرض مفتوحة (صفحة الدخول) أو مطوية بزر (الرئيسية). */
 export function tourVideoHtml({ open = false } = {}) {
-  const video = `<video controls preload="none" playsinline controlsList="nodownload" poster="${sitePath("/media/platform-tour/tour-poster.jpg")}" data-orig="${SRC}">
+  const video = `<video controls preload="none" crossorigin="anonymous" playsinline controlsList="nodownload" poster="${sitePath("/media/platform-tour/tour-poster.jpg")}" data-orig="${SRC}">
       ${sourceTag(SRC)}
       <track kind="captions" srclang="ar" label="العربية" src="${sitePath("/media/platform-tour/tour-video.ar.vtt")}" />
     </video>${qualityBarHtml(SRC)}`;

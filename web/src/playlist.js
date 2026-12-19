@@ -42,7 +42,7 @@ export function playlistHtml(videos) {
   const many = videos.length > 1;
   return `<div class="playlist" data-count="${videos.length}">
     <div class="pl-stage">
-      <video controls preload="none" playsinline controlsList="nodownload" ${v0.poster ? `poster="${esc(v0.poster)}"` : ""} data-orig="${esc(v0.url)}">
+      <video controls preload="none" crossorigin="anonymous" playsinline controlsList="nodownload" ${v0.poster ? `poster="${esc(v0.poster)}"` : ""} data-orig="${esc(v0.url)}">
         ${sourceTag(v0.url)}
         ${v0.captions ? `<track kind="captions" srclang="ar" label="العربية" src="${esc(v0.captions)}" />` : ""}
       </video>
