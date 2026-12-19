@@ -5,7 +5,8 @@ import { videoCatalog } from "../video-stats.js";
 import { loadCourses } from "../store.js";
 import { duration, loadAllUsers, summarize } from "../admin-data.js";
 import { exportUsers } from "./admin-users.js";
-import { ar, errorMessage, esc, spinner } from "../ui.js";
+import { ar, errorMessage, esc, spinner, toast } from "../ui.js";
+import { weeklyData, weeklyHtml, weeklyText } from "../weekly-report.js";
 
 const DAY = 86_400_000;
 
@@ -95,6 +96,7 @@ export async function render(el) {
   });
 
 
+  const weekly = weeklyData(users, rows, now);
   el.innerHTML = `
     <a class="back" href="#/admin">→ لوحة التحكم</a>
     <div class="row wrap between">
@@ -111,6 +113,8 @@ export async function render(el) {
       ${tile("المهام المرفوعة", ar(tasksTotal))}
       ${tile("مجموع النشاط", duration(activeTotal))}
     </section>
+
+    ${weeklyHtml(weekly)}
 
     <section class="card">
       <h2>النشاط اليومي: دقائق الاستخدام في آخر ٣٠ يوماً</h2>
@@ -176,6 +180,12 @@ export async function render(el) {
     </section>`;
 
   el.querySelector("#export").addEventListener("click", () => exportUsers(rows, courses));
+  el.querySelector("#wk-copy").addEventListener("click", () =>
+    navigator.clipboard.writeText(weeklyText(weekly)).then(
+      () => toast("نُسخ التقرير. الصقه في واتساب أو في بريد.", "success"),
+      () => toast("تعذّر النسخ من هذا المتصفح.", "error"),
+    ),
+  );
   el.querySelector("#issue-certs").addEventListener("click", async (e) => {
     const btn = e.currentTarget;
     const st = el.querySelector("#certs-status");

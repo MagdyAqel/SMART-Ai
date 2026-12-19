@@ -3,6 +3,7 @@
 import { ar, esc } from "./ui.js";
 import { hasLite, qualityBarHtml, sourceTag, srcFor } from "./quality.js";
 import { durationOf, fmtDur, playBadge } from "./media.js";
+import { offlineUrl } from "./offline-index.js";
 
 const KIND = { video: "فيديو تعريفي", tutorial: "شرح تطبيقي" };
 const WATCHED = "watched-videos";
@@ -44,7 +45,7 @@ export function playlistHtml(videos) {
     <div class="pl-stage">
       <video controls preload="none" crossorigin="anonymous" playsinline controlsList="nodownload" ${v0.poster ? `poster="${esc(v0.poster)}"` : ""} data-orig="${esc(v0.url)}">
         ${sourceTag(v0.url)}
-        ${v0.captions ? `<track kind="captions" srclang="ar" label="العربية" src="${esc(v0.captions)}" />` : ""}
+        ${v0.captions ? `<track kind="captions" srclang="ar" label="العربية" src="${esc(offlineUrl(v0.captions))}" />` : ""}
       </video>
       ${playBadge(v0.url)}
       <div class="pl-next" hidden>
@@ -116,7 +117,7 @@ export function mountPlaylist(root, videos, { onWatched } = {}) {
       bar.querySelector(".q-dl").href = srcFor(v.url);
     }
     video.innerHTML = `${sourceTag(v.url)}${
-      v.captions ? `<track kind="captions" srclang="ar" label="العربية" src="${esc(v.captions)}" />` : ""
+      v.captions ? `<track kind="captions" srclang="ar" label="العربية" src="${esc(offlineUrl(v.captions))}" />` : ""
     }`;
     if (v.poster) video.poster = v.poster;
     else video.removeAttribute("poster");

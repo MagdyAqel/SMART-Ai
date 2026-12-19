@@ -4,6 +4,7 @@ import { toolLinksHtml, toolsIn } from "../tool-links.js";
 import { lessonKey } from "../engine.js";
 import { lessonTasks, lockReason, missingTasks, missingVideos, requireTasksMode, loadCourses, loadSettings, markStep, resultView, skillPassScore, skillStatuses, state, taskKey } from "../store.js";
 import { mountPlaylist, playlistHtml, skillVideos } from "../playlist.js";
+import { bindOfflineBox } from "../offline.js";
 import { gapsHtml, loadWaiting, skillGaps } from "../skill-gaps.js";
 import { allSkillVideos, videoRule, videoWatch, videoWeight, videosBeforeNextSkill, videosBeforeTask } from "../video-watch.js";
 import { ar, esc, progressBar, spinner } from "../ui.js";
@@ -74,7 +75,7 @@ export async function render(el, { courseId }) {
       <p class="muted small">⏱️ المدة التقديرية: ${ar(intro.minutes || 30)} دقيقة · ${ar(lessons.length)} دروس · اختبار بعدي من ${ar(
         skill.postTest?.questions?.length || 0,
       )} أسئلة</p>`,
-    video: playlistHtml(videos) + (skill.tutorialGallery ? renderGallery(skill.tutorialGallery) : "") + `<div id="watch-box">${watchBoxHtml(skill, p, settings)}</div>`,
+    video: playlistHtml(videos) + `<div id="offline-slot"></div>` + (skill.tutorialGallery ? renderGallery(skill.tutorialGallery) : "") + `<div id="watch-box">${watchBoxHtml(skill, p, settings)}</div>`,
     infographic: skill.infographic?.url
       ? `<figure class="infographic">
           <a href="${esc(skill.infographic.url)}" target="_blank" rel="noopener"><img src="${esc(skill.infographic.url)}" alt="${esc(
@@ -181,6 +182,7 @@ export async function render(el, { courseId }) {
   // تسجيل المراحل التي اطّلع عليها المتدرب
   markStep(skill.id, "intro");
   mountPlaylist(el.querySelector(".step-video"), videos, { onWatched: () => markStep(skill.id, "video") });
+  bindOfflineBox(el, skill); // «احفظ المهارة للمشاهدة دون إنترنت»
   bindShotViewer(el);
   // انتهى فيديو: يتحدّث مربع المشاهدة فوراً
   const repaintWatch = () => {

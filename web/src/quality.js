@@ -6,6 +6,7 @@
 import { esc } from "./ui.js";
 import { loadSettings, state } from "./store.js";
 import { NO_HD, mediaUrl, rootPath } from "./base.js";
+import { isSaved, offlineUrl } from "./offline-index.js";
 
 /** هل يسمح المدرّب بتنزيل الفيديوهات؟ (لوحة التحكم ← مشاهدة الفيديوهات). غير معروف بعد = مخفي حتى تُقرأ الإعدادات. */
 export const downloadAllowed = () => Boolean(state.settings) && state.settings.allowDownload !== false;
@@ -48,14 +49,26 @@ export const hasLite = (url) => {
 };
 
 /** رابط النسخة المطلوبة من الفيديو (مع رقم الإصدار نفسه ليتجدد مع الأصل). */
-export function srcFor(url, mode = getMode()) {
-  if (!hasLite(url) || mode === "hd") return url;
-  return mediaUrl(String(url).replace(/\.mp4(?=[?#]|$)/, mode === "audio" ? ".audio.mp3" : ".lite.mp4"));
+const variant = (url, mode) =>
+  !hasLite(url) || mode === "hd" ? url : mediaUrl(String(url).replace(/\.mp4(?=[?#]|$)/, mode === "audio" ? ".audio.mp3" : ".lite.mp4"));
+/** raw: الرابط نفسه دون علامة الحفظ على الجهاز (للتنزيل). */
+export function srcFor(url, mode = getMode(), raw = false) {
+  const want = variant(url, mode);
+  if (raw) return want;
+  if (isSaved(want)) return offlineUrl(want);
+  // دون اتصال: أي نسخة محفوظة من هذا الفيديو على الجهاز
+  if (hasLite(url) && typeof navigator !== "undefined" && navigator.onLine === false)
+    for (const m of ["lite", "audio"]) if (isSaved(variant(url, m))) return offlineUrl(variant(url, m));
+  return want;
 }
-export const typeFor = (url, mode = getMode()) => (hasLite(url) && mode === "audio" ? "audio/mpeg" : "video/mp4");
+const typeOfSrc = (src) => (/\.mp3(?=[?#]|$)/.test(src) ? "audio/mpeg" : "video/mp4");
+export const typeFor = (url, mode = getMode()) => typeOfSrc(srcFor(url, mode));
 
 /** وسم المصدر لعنصر الفيديو. */
-export const sourceTag = (url) => `<source src="${esc(srcFor(url))}" type="${typeFor(url)}" />`;
+export const sourceTag = (url) => {
+  const src = srcFor(url);
+  return `<source src="${esc(src)}" type="${typeOfSrc(src)}" />`;
+};
 
 /** شريط الجودة والتنزيل تحت المشغّل. */
 export function qualityBarHtml(url) {
@@ -133,6 +146,8 @@ export function installQuality() {
   );
   // اتصال ضعيف: «خفيفة» هي الافتراضية أصلاً؛ ومن اختار «عالية» نقترح عليه الخفيفة أو الصوت فقط فوراً
   if (slowNet()) document.documentElement.classList.add("slow-net");
+  // حُفظت مهارة على الجهاز: المشغّلات المفتوحة تتحوّل إلى الملفات المحفوظة
+  window.addEventListener("offline-saved", () => document.querySelectorAll("video[data-orig]").forEach(applyTo));
   document.addEventListener("click", (e) => {
     const b = e.target.closest(".q-bar [data-q]");
     if (b) setMode(b.dataset.q);

@@ -1,4 +1,5 @@
 import { tourVideoHtml } from "../tour-video.js";
+import { announceBadges, badgesHtml } from "../badges.js";
 import { newContentBanner, newRequired } from "../new-content.js";
 import { rulesSummaryHtml } from "../training-rules.js";
 import { loadPublicSettings } from "../store.js";
@@ -74,6 +75,7 @@ export async function render(el) {
         <span class="stat-note">${due ? "ابدأ المراجعة الآن ←" : "تظهر هنا أسئلة أخطأت فيها حين يحين موعد مراجعتها"}</span>
       </a>
     </section>
+    ${state.isAdmin && !state.viewAs ? "" : badgesHtml(allSkills)}
         <section class="card xp-card" id="xp-card"><h2>⭐ كيف يُحسب مستواك؟</h2>
           <p>المستوى يقيس <b>ما أنجزته من البرنامج</b>، وهو موحّد للجميع: ${ar(LEVELS)} مستويات، كل ١٠٪ من البرنامج مستوى، ومن يُنجز كل شيء يصل إلى ١٠٠٪ ويُتمّ البرنامج.</p>
           <table class="xp-table"><tbody>
@@ -182,6 +184,7 @@ export async function render(el) {
       const box = el.querySelector("#leaderboard");
       if (box) box.innerHTML = `<p class="muted">تعذّر تحميل لوحة الصدارة.</p>`;
     });
+  announceBadges(allSkills); // تهنئة بشارة جديدة
 }
 
 /** الخطوة التالية بعد إتمام دروس المهارات المفتوحة: أول مهمة باقية، ثم الفيديوهات، ثم الاختبار البعدي، ثم انتظار التصحيح. */

@@ -1311,3 +1311,26 @@ input[type="search"] { padding: 0.45rem 0.7rem; border: 1px solid var(--border);
 .media-tab.on { background: var(--primary); border-color: var(--primary); color: var(--primary-ink); }
 .mt-dur { font-weight: 400; opacity: 0.8; font-size: 0.85em; }
 .q-slow { flex-basis: 100%; }
+
+/* ---------- تقرير الأسبوع للمدرّب ---------- */
+.weekly .wk-group { border-top: 1px solid var(--border); padding: 0.5rem 0; }
+.weekly .wk-group summary { cursor: pointer; display: flex; gap: 0.5rem; align-items: center; }
+.weekly .wk-list { margin: 0.4rem 0 0; padding-inline-start: 1.2rem; display: grid; gap: 0.2rem; }
+
+/* ---------- الشارات ---------- */
+.badges-card h2 { margin: 0; }
+.badge-next { display: flex; flex-wrap: wrap; align-items: center; gap: 0.4rem 0.6rem; }
+.badge-bar { flex: 1 1 120px; height: 8px; background: var(--border); border-radius: 99px; overflow: hidden; }
+.badge-bar i { display: block; height: 100%; background: var(--primary); }
+.badge-grid { list-style: none; margin: 0.6rem 0 0; padding: 0; display: grid; grid-template-columns: repeat(auto-fill, minmax(118px, 1fr)); gap: 0.5rem; }
+.bdg { display: grid; justify-items: center; text-align: center; gap: 0.15rem; padding: 0.6rem 0.4rem; border: 1px dashed var(--border); border-radius: 12px; opacity: 0.6; }
+.bdg.on { opacity: 1; border-style: solid; border-color: var(--primary); background: var(--primary-soft); }
+.b-icon { font-size: 1.7rem; line-height: 1.2; }
+.b-title { font-weight: 700; font-size: 0.9rem; }
+.bdg.on .b-desc { color: var(--text); }
+
+/* ---------- حفظ المهارة للمشاهدة دون إنترنت ---------- */
+.offline-box { margin: 0.75rem 0; padding: 0.75rem 0.9rem; border: 1px solid var(--border); border-radius: 12px; background: var(--surface); display: grid; gap: 0.5rem; }
+.offline-box p { margin: 0; }
+.offline-box.saved { border-color: var(--ok); background: var(--ok-soft); color: var(--text); }
+.offline-prog { display: flex; align-items: center; gap: 0.5rem; }

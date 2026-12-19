@@ -2,10 +2,14 @@
 import { ar, esc } from "./ui.js";
 import { qualityBarHtml, sourceTag } from "./quality.js";
 import { rootPath } from "./base.js";
+import { offlineUrl } from "./offline-index.js";
 import DURATIONS from "./media-durations.json";
 
 /** مدة فيديو من فيديوهات المنصة بالثواني (من media-durations.json، دون تحميل أي جزء منه). */
-export const durationOf = (url) => DURATIONS[rootPath(String(url || "").replace(/^https?:\/\/[^/]+/, "").split(/[?#]/)[0])] || 0;
+const infoOf = (url) => DURATIONS[rootPath(String(url || "").replace(/^https?:\/\/[^/]+/, "").split(/[?#]/)[0])] || [];
+export const durationOf = (url) => infoOf(url)[0] || 0;
+/** حجم النسخة بالبايت: mode = lite أو audio (للحفظ دون إنترنت). */
+export const sizeOf = (url, mode = "lite") => infoOf(url)[mode === "audio" ? 2 : 1] || 0;
 /** ٢:١٢ */
 export const fmtDur = (s) => (s ? `${ar(Math.floor(s / 60))}:${ar(Math.round(s % 60)).padStart(2, ar(0))}` : "");
 /** شارة التشغيل فوق الغلاف: «▶ ٢:١٢». لا يُحمَّل الفيديو قبل الضغط عليها. */
@@ -103,7 +107,7 @@ export function renderMedia(item, { tab, next } = {}) {
   }
   const local = (u) => typeof u === "string" && /^\/(?!\/)|^https:\/\//.test(u);
   const poster = local(item.poster) ? ` poster="${esc(item.poster)}"` : "";
-  const track = local(item.captions) ? `<track kind="captions" srclang="ar" label="العربية" src="${esc(item.captions)}" />` : "";
+  const track = local(item.captions) ? `<track kind="captions" srclang="ar" label="العربية" src="${esc(offlineUrl(item.captions))}" />` : "";
   const attrs = tab === undefined ? "" : ` data-tab="${tab}"${tab ? " hidden" : ""}`;
   const nextBtn = next
     ? `<button type="button" class="v-next btn primary small" data-next="${tab + 1}" hidden>التالي: ${esc(next)} ▶</button>`

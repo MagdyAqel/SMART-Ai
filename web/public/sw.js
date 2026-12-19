@@ -1,6 +1,9 @@
 // عامل الخدمة: يحفظ واجهة المنصة وصورها على الجهاز لتفتح بسرعة، وتعمل صفحاتها دون إنترنت.
 // لا يحفظ الفيديوهات (حجمها كبير، وتُبث عند المشاهدة). وبيانات المهارات يحفظها Firestore نفسه.
-const VERSION = "v3"; // v3: التحويل التلقائي إلى النسخة الاحتياطية
+const VERSION = "v4"; // v3: التحويل التلقائي إلى النسخة الاحتياطية · v4: حفظ المهارة للمشاهدة دون إنترنت
+// الملفات التي يحفظها المتدرب بزر «احفظ المهارة» (sw-media.js): تُقدَّم من الجهاز قبل أي معالجة أخرى
+self.SMART_MAIN_SW = true;
+importScripts("/sw-media.js");
 // النسخة الاحتياطية على GitHub Pages: إن تعذّر فتح الموقع الأصلي (مثلاً تجاوز حصة الاستضافة المجانية)
 // يُحوَّل المتعلم إليها تلقائياً، فيبقى الرابط الأصلي هو الرابط الوحيد الذي يستخدمه الطلبة.
 const BACKUP = "https://magdyaqel.github.io/SMART-Ai/?from=firebase";
@@ -20,7 +23,7 @@ self.addEventListener("activate", (event) => {
   event.waitUntil(
     caches
       .keys()
-      .then((keys) => Promise.all(keys.filter((k) => ![SHELL, ASSETS, MEDIA].includes(k)).map((k) => caches.delete(k))))
+      .then((keys) => Promise.all(keys.filter((k) => ![SHELL, ASSETS, MEDIA, OFFLINE_MEDIA].includes(k)).map((k) => caches.delete(k))))
       .then(() => self.clients.claim()),
   );
 });
@@ -35,6 +38,7 @@ self.addEventListener("fetch", (event) => {
   const req = event.request;
   if (req.method !== "GET") return;
   const url = new URL(req.url);
+  if (url.searchParams.get("off") === "1") return; // ملف محفوظ للمشاهدة دون إنترنت: يقدّمه sw-media.js
   if (url.origin !== location.origin) return; // Firestore وFirebase Auth وغيرها: كما هي
 
   // الصفحة: من الشبكة أولاً (لتصل التحديثات)، ومن النسخة المحفوظة دون اتصال

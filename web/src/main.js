@@ -4,6 +4,7 @@ import { onAuthStateChanged, signOut } from "firebase/auth";
 import { FREE_PLAN, auth, db, isConfigured } from "./firebase.js";
 import { collection, getDocs, query, where } from "firebase/firestore";
 import { dueReviews } from "./engine.js";
+import { announceBadges } from "./badges.js";
 import { gradingPolicy, loadCourses, loadProgress, loadPublicSettings, loadSettings, startProgressSync, state, stopProgressSync, syncLeaderboard } from "./store.js";
 import { startActivity, stopActivity } from "./activity.js";
 import { startAutoGrader, stopAutoGrader } from "./grading.js";
@@ -96,7 +97,10 @@ const NAV = [
 const root = document.getElementById("app");
 let cleanup = null;
 let currentNav = null;
-window.addEventListener("progress-changed", () => renderNav(currentNav));
+window.addEventListener("progress-changed", () => {
+  renderNav(currentNav);
+  announceBadges(state.courses); // شارة جديدة بعد درس أو مهمة أو اختبار
+});
 // وصلت نسخة أحدث من المهارات من الخادم: نعيد عرض صفحات التصفّح فقط (لا نقطع درساً أو اختباراً جارياً)
 window.addEventListener("courses-changed", () => {
   const path = location.hash.slice(1).split("?")[0] || "/";
@@ -202,6 +206,10 @@ startUpdateCheck();
 // تطبيق قابل للتثبيت: عامل الخدمة يحفظ الواجهة والصور على الجهاز (في النسخة المنشورة فقط)
 if ("serviceWorker" in navigator && import.meta.env.PROD && import.meta.env.BASE_URL === "/") {
   window.addEventListener("load", () => navigator.serviceWorker.register("/sw.js").catch(() => {}));
+} else if ("serviceWorker" in navigator && import.meta.env.PROD) {
+  // النسخة الاحتياطية: عامل خدمة صغير يقدّم الفيديوهات المحفوظة للمشاهدة دون إنترنت فقط
+  const base = import.meta.env.BASE_URL;
+  window.addEventListener("load", () => navigator.serviceWorker.register(`${base}sw-media.js`, { scope: base }).catch(() => {}));
 }
 
 if (!isConfigured) {
