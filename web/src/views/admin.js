@@ -71,7 +71,7 @@ export async function render(el) {
           <p class="setting-label">📝 حجم المهام المطلوبة</p>
           <div class="option-list" role="radiogroup" aria-label="حجم المهام">${[
             ["full", "تفصيلية (كما هي الآن)", "مهمة لكل درس: ٥٨ مهمة"],
-            ["medium", "متوسطة", "مهمتان مهمتان من كل مهارة: ٣٢ مهمة"],
+            ["medium", "متوسطة", "مهمتان من كل مهارة: ٣٢ مهمة"],
             ["essential", "الحد الأدنى", "مهمة أساسية واحدة لكل مهارة: ١٦ مهمة، فيقل التصحيح الآلي"],
           ]
             .map(([k, label, hint]) => `<label class="opt"><input type="radio" name="taskMode" value="${k}" ${(settings.taskMode || "full") === k ? "checked" : ""} /><span><b>${label}</b><small>${hint}</small></span></label>`)
