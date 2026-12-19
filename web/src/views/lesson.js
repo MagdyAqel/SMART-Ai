@@ -1,5 +1,5 @@
 import { FREE_PLAN } from "../firebase.js";
-import { bindShotViewer, renderMedia } from "../media.js";
+import { bindMediaTabs, bindShotViewer, renderMediaList } from "../media.js";
 import { toolLinksHtml, toolsIn } from "../tool-links.js";
 import { findLesson, lessonTasks, loadCourses, loadSettings, loadSubmissions, resultView, waitingKeys, skillStatuses, state, taskKey } from "../store.js";
 import { ar, esc, go, spinner } from "../ui.js";
@@ -27,7 +27,7 @@ export async function render(el, { courseId, lessonId }) {
       <p class="muted">المهارة ${ar(course.number ?? course.order)} · الدرس ${ar(idx + 1)} من ${ar(course.lessons.length)}</p>
       <h1>${esc(lesson.title)}</h1>
       ${tasks.length ? `<button type="button" class="task-banner" id="to-task">📌 لهذا الدرس مهمة: <b>${esc(tasks[0].title)}</b> <span aria-hidden="true">↓</span></button>` : ""}
-      ${(lesson.media || []).map(renderMedia).join("")}
+      ${renderMediaList(lesson.media || [])}
       ${(lesson.media || []).some((m) => m.type === "gallery") ? "" : renderSteps(lesson.steps)}
       ${(lesson.content || []).map((para) => `<p>${esc(para)}</p>`).join("")}
       ${toolLinksHtml(toolsIn(lesson.title, lesson.content, (lesson.media || []).map((m) => m.caption), tasks.map((t) => [t.title, t.instructions, t.evidence])))}
@@ -75,6 +75,7 @@ export async function render(el, { courseId, lessonId }) {
     </div>`;
   // تكبير لقطة الخطوة: نافذة بالحجم الكامل، وتُغلق بالضغط أو بزر Esc
   bindShotViewer(el);
+  bindMediaTabs(el);
   el.querySelector("#to-task")?.addEventListener("click", () =>
     el.querySelector("#lesson-task")?.scrollIntoView({ behavior: "smooth", block: "start" }),
   );

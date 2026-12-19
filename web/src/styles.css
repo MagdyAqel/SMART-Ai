@@ -1296,3 +1296,18 @@ input[type="search"] { padding: 0.45rem 0.7rem; border: 1px solid var(--border);
 .upd-group { font-size: 1rem; margin: 14px 0 4px; color: var(--muted, #777); }
 .upd-group:first-child { margin-top: 0; }
 #upd-all { margin-top: 10px; width: 100%; }
+
+/* ---------- فيديوهات الدرس: لا تحميل قبل الضغط، وتبويبات لفيديو واحد في كل مرة ---------- */
+.v-wrap { position: relative; }
+.v-badge { position: absolute; top: 50%; left: 50%; transform: translate(-50%, -50%); pointer-events: none; direction: ltr;
+  background: rgb(0 0 0 / 0.72); color: #fff; font-weight: 700; font-size: 1.05rem; padding: 0.45rem 0.95rem; border-radius: 999px; }
+.started > .v-badge { display: none; }
+.v-next { position: absolute; inset-block-start: 0.75rem; inset-inline-end: 0.75rem; box-shadow: 0 4px 16px rgb(0 0 0 / 0.35); }
+.media-tabs-box { margin: 0 0 1.25rem; }
+.media-tabs-box .media { margin-bottom: 0; }
+.media-tabs { display: flex; gap: 0.4rem; flex-wrap: wrap; margin-bottom: 0.5rem; }
+.media-tab { flex: 1 1 0; min-width: 0; border: 1px solid var(--border); background: var(--surface); color: inherit; font: inherit;
+  font-weight: 600; padding: 0.55rem 0.7rem; border-radius: 10px; cursor: pointer; }
+.media-tab.on { background: var(--primary); border-color: var(--primary); color: var(--primary-ink); }
+.mt-dur { font-weight: 400; opacity: 0.8; font-size: 0.85em; }
+.q-slow { flex-basis: 100%; }

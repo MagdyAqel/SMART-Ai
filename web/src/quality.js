@@ -68,6 +68,7 @@ export function qualityBarHtml(url) {
       .map(([k, m]) => `<button type="button" class="q-btn ${k === mode ? "on" : ""}" data-q="${k}" aria-pressed="${k === mode}" title="${esc(m.hint)}">${m.icon} ${m.label}</button>`)
       .join("")}
     <a class="q-dl" href="${esc(srcFor(url, mode))}" download ${downloadAllowed() ? "" : "hidden"}>⬇ تنزيل</a>
+    ${slowNet() ? `<span class="q-slow muted small">📶 اتصالك ضعيف: ${mode === "hd" ? "ننصح بـ«⚡ خفيفة»، و" : ""}إن تقطّع الفيديو فاختر «🎧 صوت فقط».</span>` : ""}
     <span class="q-tip muted small" hidden>الفيديو يتقطّع؟ جرّب «⚡ خفيفة» أو «🎧 صوت فقط»${downloadAllowed() ? "، أو نزّله وشاهده لاحقاً" : ""}.</span>
   </div>`;
 }
@@ -107,11 +108,31 @@ export function setMode(mode) {
   });
 }
 
+/** هل يبلّغ المتصفح عن اتصال ضعيف أو عن «توفير البيانات»؟ */
+export const slowNet = () => {
+  const c = navigator.connection;
+  return Boolean(c && (c.saveData || /(^|-)2g$|^3g$/.test(c.effectiveType || "")));
+};
+
 let installed = false;
 /** يُستدعى مرة واحدة: أزرار الجودة في كل الصفحات، والرجوع إلى الأصل إن غابت النسخة الخفيفة، وتلميح عند التقطّع. */
 export function installQuality() {
   if (installed) return;
   installed = true;
+  // فيديو واحد يعمل في كل مرة: تشغيل أي فيديو أو صوت يوقف غيره (لا يتقاسمان الإنترنت)،
+  // وتختفي شارة «▶ المدة» عن الغلاف بعد أول تشغيل
+  document.addEventListener(
+    "play",
+    (e) => {
+      const me = e.target;
+      if (!(me instanceof HTMLMediaElement)) return;
+      document.querySelectorAll("video, audio").forEach((m) => m !== me && !m.paused && m.pause());
+      me.closest(".v-wrap, .pl-stage")?.classList.add("started");
+    },
+    true,
+  );
+  // اتصال ضعيف: «خفيفة» هي الافتراضية أصلاً؛ ومن اختار «عالية» نقترح عليه الخفيفة أو الصوت فقط فوراً
+  if (slowNet()) document.documentElement.classList.add("slow-net");
   document.addEventListener("click", (e) => {
     const b = e.target.closest(".q-bar [data-q]");
     if (b) setMode(b.dataset.q);

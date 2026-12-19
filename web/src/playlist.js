@@ -2,6 +2,7 @@
 // وزرّا «السابق/التالي»، واقتراح تلقائي للفيديو التالي عند انتهاء الفيديو الحالي.
 import { ar, esc } from "./ui.js";
 import { hasLite, qualityBarHtml, sourceTag, srcFor } from "./quality.js";
+import { durationOf, fmtDur, playBadge } from "./media.js";
 
 const KIND = { video: "فيديو تعريفي", tutorial: "شرح تطبيقي" };
 const WATCHED = "watched-videos";
@@ -33,7 +34,6 @@ const saveWatched = (url) => {
 };
 const shortTitle = (t = "") => t.replace(/^(فيديو تعريفي|شرح تطبيقي خطوة بخطوة|شرح تطبيقي)\s*:\s*/, "");
 const label = (v, i) => (v.kind === "extra" ? `فيديو ${ar(i + 1)}` : KIND[v.kind]);
-const mmss = (s) => `${Math.floor(s / 60)}:${String(Math.round(s % 60)).padStart(2, "0")}`;
 
 export function playlistHtml(videos) {
   if (!videos.length) return `<p class="muted">سيُضاف الفيديو قريباً.</p>`;
@@ -42,10 +42,11 @@ export function playlistHtml(videos) {
   const many = videos.length > 1;
   return `<div class="playlist" data-count="${videos.length}">
     <div class="pl-stage">
-      <video controls preload="metadata" playsinline controlsList="nodownload" ${v0.poster ? `poster="${esc(v0.poster)}"` : ""} data-orig="${esc(v0.url)}">
+      <video controls preload="none" playsinline controlsList="nodownload" ${v0.poster ? `poster="${esc(v0.poster)}"` : ""} data-orig="${esc(v0.url)}">
         ${sourceTag(v0.url)}
         ${v0.captions ? `<track kind="captions" srclang="ar" label="العربية" src="${esc(v0.captions)}" />` : ""}
       </video>
+      ${playBadge(v0.url)}
       <div class="pl-next" hidden>
         <span class="pl-next-label">التالي</span>
         <strong class="pl-next-title"></strong>
@@ -70,7 +71,7 @@ export function playlistHtml(videos) {
         ? `<ol class="pl-list" aria-label="فيديوهات المهارة">${videos
             .map(
               (v, i) => `<li><button class="pl-item ${i === 0 ? "active" : ""} ${seen.has(v.url) ? "seen" : ""}" data-i="${i}" aria-current="${i === 0}">
-                <span class="pl-thumb" ${v.poster ? `style="background-image:url('${esc(v.poster)}')"` : ""}><span class="pl-play" aria-hidden="true">▶</span><span class="pl-dur" data-dur="${i}"></span></span>
+                <span class="pl-thumb" ${v.poster ? `style="background-image:url('${esc(v.poster)}')"` : ""}><span class="pl-play" aria-hidden="true">▶</span><span class="pl-dur">${fmtDur(durationOf(v.url))}</span></span>
                 <span class="pl-meta"><span class="pl-kind">${esc(label(v, i))}</span><span class="pl-name">${esc(shortTitle(v.title))}</span>
                 <span class="pl-seen">✓ تمت المشاهدة</span></span>
               </button></li>`,
@@ -120,6 +121,9 @@ export function mountPlaylist(root, videos, { onWatched } = {}) {
     if (v.poster) video.poster = v.poster;
     else video.removeAttribute("poster");
     video.load();
+    const badge = box.querySelector(".v-badge");
+    if (badge) badge.outerHTML = playBadge(v.url);
+    box.querySelector(".pl-stage").classList.remove("started");
     if (play) video.play().catch(() => {});
     box.querySelector(".pl-bar .pl-kind").textContent = label(v, cur);
     box.querySelector(".pl-title").textContent = shortTitle(v.title);
@@ -173,18 +177,6 @@ export function mountPlaylist(root, videos, { onWatched } = {}) {
     () => box.querySelector(".pl-hint").insertAdjacentHTML("beforeend", ' · <span class="bad">تعذّر تحميل الفيديو.</span>'),
     true,
   );
-
-  // مدة كل فيديو في بطاقته (تُقرأ من بيانات الملف فقط، دون تحميل الفيديو)
-  box.querySelectorAll("[data-dur]").forEach((span) => {
-    const probe = document.createElement("video");
-    probe.preload = "metadata";
-    probe.src = videos[Number(span.dataset.dur)].url;
-    probe.addEventListener("loadedmetadata", () => {
-      span.textContent = mmss(probe.duration);
-      probe.removeAttribute("src");
-      probe.load();
-    });
-  });
 
   // العودة إلى آخر فيديو فتحه المتدرب في هذه القائمة (دون تشغيل تلقائي)
   let saved = 0;
