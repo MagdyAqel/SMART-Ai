@@ -10,7 +10,7 @@
 //   lesson-<lesson>-demo.mp4 و‎-demo.ar.vtt و‎-demo-poster.jpg
 //
 // مدة كل خطوة على قدر تعليقها (ولا تقل عن hold). الكاميرا تقترب بسلاسة من منطقة box وتعتّم ما حولها،
-// ومؤشر محاكى ينتقل إلى موضع click وينبض عنده. الرسم حتمي إطاراً إطاراً كما في render-video.mjs.
+// ونبضات عند موضع click. وإن كانت اللقطات بلا مؤشر (cursor: "hidden" في المقدمة أو SIM_CURSOR=1) يُرسم مؤشر يتحرك حركة طبيعية إليه ويضغط، وتقترب الكاميرا من مكان الضغط. الرسم حتمي إطاراً إطاراً كما في render-video.mjs.
 
 import { spawn, execFileSync } from "node:child_process";
 import { mkdirSync, readFileSync, writeFileSync, existsSync } from "node:fs";
@@ -121,6 +121,8 @@ const font = (w, sub) => `file://${join(fontDir, `ibm-plex-sans-arabic-${sub}-${
 const esc = (s) => String(s).replace(/[&<>"]/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" })[c]);
 const DATA = {
   W, H, MOVE, TOTAL, steps: steps.length,
+  // اللقطات بلا مؤشر (cursor: "hidden" في عنصر المقدمة، أو SIM_CURSOR=1): نرسم مؤشراً يتحرك طبيعياً إلى موضع النقر
+  sim: intro.cursor === "hidden" || process.env.SIM_CURSOR === "1",
   imgs: Object.fromEntries(Object.entries(imgs).map(([k, v]) => [k, { src: `file://${v.file}`, w: v.w, h: v.h }])),
   segs: segs.map(({ audio: _a, ...s }) => s),
 };
@@ -162,7 +164,7 @@ html,body{width:${W}px;height:${H}px;overflow:hidden;font-family:Plex,sans-serif
 .shot{position:absolute;left:0;top:0;transform-origin:0 0;will-change:transform}
 .spot{position:absolute;border-radius:14px;border:4px solid var(--teal);box-shadow:0 0 0 4000px rgba(3,22,21,.55),0 0 24px rgba(45,212,191,.7)}
 .ring{position:absolute;width:20px;height:20px;margin:-10px 0 0 -10px;border-radius:50%;border:4px solid var(--amber)}
-.cursor{position:absolute;width:44px;height:44px;margin:-4px 0 0 -6px;filter:drop-shadow(0 3px 4px rgba(0,0,0,.45))}
+.cursor{position:absolute;width:44px;height:44px;margin:-4px 0 0 -6px;transform-origin:6px 4px;filter:drop-shadow(0 3px 4px rgba(0,0,0,.45))}
 .cap{position:absolute;bottom:30px;left:60px;right:60px;min-height:96px;display:flex;align-items:center;gap:22px;padding:14px 30px;border-radius:22px;background:rgba(4,28,26,.86);border:1.5px solid rgba(45,212,191,.4)}
 .cap .n{flex:none;width:62px;height:62px;border-radius:50%;display:grid;place-items:center;background:var(--teal);color:var(--bg1);font-size:32px;font-weight:700}
 .cap span{font-size:36px;line-height:1.45;font-weight:700}
@@ -183,6 +185,7 @@ html,body{width:${W}px;height:${H}px;overflow:hidden;font-family:Plex,sans-serif
   <div class="win"><div class="bar"><b></b><b></b><b></b><span class="addr" id="addr">${esc(url)}</span></div>
     <div class="vp" id="vp"><img class="shot" id="shotA"><img class="shot" id="shotB">
       <div class="spot" id="spot"></div><div class="ring" id="ring"></div>
+      <div class="cursor" id="cursor" style="opacity:0"><svg viewBox="0 0 24 24" width="100%" height="100%"><path d="M4 2.5v17.2l4.6-4.3 2.9 6.6 3.1-1.4-2.9-6.5h6.4z" fill="#fff" stroke="#0b1f1c" stroke-width="1.6" stroke-linejoin="round"/></svg></div>
     </div></div>
   <div class="cap" id="cap"><span class="n" id="num">١</span><span id="capt"></span></div>
 </div>
@@ -223,6 +226,48 @@ function cam(seg) {
   if (im.w * s < VW) x = (VW - im.w * s) / 2;
   return { s, x, y };
 }
+// ---------- المؤشر المحاكى ----------
+// يبدأ من موضع النقر السابق (أو من نقطة دخول طبيعية)، ويتحرك على قوس خفيف بتسارع ثم تباطؤ،
+// يتجاوز الهدف قليلاً ثم يستقر، ثم يضغط؛ والكاميرا تقترب قليلاً من موضع الضغط ثم تعود قبل الخطوة التالية.
+const stepsOnly = D.segs.filter((x) => x.kind === "step" || x.kind === "url");
+function fromPt(seg) {
+  const j = stepsOnly.indexOf(seg);
+  for (let q = j - 1; q >= 0; q--) if (stepsOnly[q].click) return stepsOnly[q].click;
+  const im = D.imgs[seg.img];
+  return { x: im.w * 0.62, y: im.h * 0.8 };
+}
+function timing(seg) {
+  const a = fromPt(seg), b = seg.click;
+  const dist = b ? Math.hypot(b.x - a.x, b.y - a.y) : 0;
+  const t0 = D.MOVE * 0.55, tr = Math.min(1.3, Math.max(0.7, 0.55 + dist / 900));
+  return { a, b, t0, tr, tc: t0 + tr + 0.12 };
+}
+const easeOut = (x) => 1 - Math.pow(1 - Math.min(1, Math.max(0, x)), 3);
+function cursorAt(seg, local) {
+  if (!D.sim || !seg.img) return null;
+  const T = timing(seg);
+  if (!T.b) return { ...T.a, press: 1 };
+  const u = (local - T.t0) / T.tr;
+  if (u <= 0) return { ...T.a, press: 1 };
+  // قوس خفيف عمودي على خط الحركة (كحركة اليد)، وتجاوز بسيط في آخره
+  const k = u >= 1 ? 1 : ease(u);
+  const over = u > 0.82 && u < 1.25 ? Math.sin(((u - 0.82) / 0.43) * Math.PI) * 0.025 : 0;
+  const dx = T.b.x - T.a.x, dy = T.b.y - T.a.y, L = Math.hypot(dx, dy) || 1;
+  const arc = Math.sin(Math.PI * k) * Math.min(60, L * 0.12);
+  const x = T.a.x + dx * (k + over) + (-dy / L) * arc, y = T.a.y + dy * (k + over) + (dx / L) * arc;
+  const pc = (local - T.tc) / 0.28;
+  const press = pc > 0 && pc < 1 ? 1 - Math.sin(pc * Math.PI) * 0.18 : 1;
+  return { x, y, press };
+}
+function push(seg, local, c) {
+  // تقريب خفيف (حتى 12٪) حول موضع الضغط، يعود قبل نهاية الخطوة لتتصل الحركة بالخطوة التالية
+  if (!D.sim || !seg.click) return c;
+  const T = timing(seg), dur = seg.end - seg.start;
+  const inK = easeOut((local - (T.tc - 0.35)) / 0.7), outK = easeOut((local - (dur - 0.9)) / 0.8);
+  const m = 1 + 0.12 * Math.max(0, inK - outK);
+  const sx = seg.click.x * c.s + c.x, sy = seg.click.y * c.s + c.y;
+  return { s: c.s * m, x: sx - seg.click.x * c.s * m, y: sy - seg.click.y * c.s * m };
+}
 const segAt = (t) => D.segs.findIndex((s) => t >= s.start && t < s.end);
 
 window.render = (t) => {
@@ -246,8 +291,8 @@ window.render = (t) => {
   const local = t - cur.start;
   const k = prev && prev.img ? ease(local / D.MOVE) : 1;
   // الكاميرا
-  const a = prev && prev.img ? cam(prev) : cam(cur), b = cam(cur);
-  const c = { s: lerp(a.s, b.s, k), x: lerp(a.x, b.x, k), y: lerp(a.y, b.y, k) };
+  const a = prev && prev.img ? push(prev, prev.end - prev.start, cam(prev)) : cam(cur), b = cam(cur);
+  const c = push(cur, local, { s: lerp(a.s, b.s, k), x: lerp(a.x, b.x, k), y: lerp(a.y, b.y, k) });
   // تبديل اللقطة بتلاشٍ متقاطع
   const sameImg = !prev || !prev.img || prev.img === cur.img;
   const A = $("shotA"), B = $("shotB");
@@ -267,7 +312,7 @@ window.render = (t) => {
   // موضع النقر: نبضتان متتاليتان بعد استقرار الكاميرا (المؤشر الحقيقي ظاهر في اللقطة نفسها)
   const ring = $("ring");
   if (cur.click) {
-    const r0 = (local - D.MOVE - 0.2) / 0.8;
+    const r0 = (local - (D.sim ? timing(cur).tc : D.MOVE + 0.2)) / 0.8;
     const r = r0 > 1 && r0 < 2.2 ? r0 - 1.2 : r0;
     const on = r > 0 && r < 1;
     ring.style.opacity = on ? 1 - r * 0.85 : 0;
@@ -275,6 +320,12 @@ window.render = (t) => {
     ring.style.width = ring.style.height = sz + "px"; ring.style.margin = -sz / 2 + "px 0 0 " + -sz / 2 + "px";
     ring.style.left = cur.click.x * c.s + c.x + "px"; ring.style.top = cur.click.y * c.s + c.y + "px";
   } else ring.style.opacity = 0;
+  const cu = $("cursor"), p = demo ? cursorAt(cur, local) : null;
+  if (p) {
+    cu.style.opacity = cur.kind === "url" ? 0 : Math.min(1, local / 0.3);
+    cu.style.left = p.x * c.s + c.x + "px"; cu.style.top = p.y * c.s + c.y + "px";
+    cu.style.transform = "scale(" + p.press + ")";
+  } else cu.style.opacity = 0;
   // شريط العنوان والترجمة
   $("addr").classList.toggle("hl", cur.kind === "url");
   if (cur.addr && $("addr").textContent !== cur.addr) $("addr").textContent = cur.addr;
