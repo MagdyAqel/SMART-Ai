@@ -154,6 +154,13 @@
           "poster": "/media/skill-16/lesson-voice-clone-poster.jpg",
           "captions": "/media/skill-16/lesson-voice-clone-video.ar.vtt",
           "caption": "شرح الدرس: استنساخ صوتك في ElevenLabs وأخلاقياته"
+        },
+        {
+          "type": "video",
+          "url": "/media/skill-16/lesson-voice-clone-demo.mp4",
+          "poster": "/media/skill-16/lesson-voice-clone-demo-poster.jpg",
+          "captions": "/media/skill-16/lesson-voice-clone-demo.ar.vtt",
+          "caption": "عرض عملي: استنساخ صوتك في ElevenLabs: الخطوات والأخلاقيات خطوة بخطوة"
         }
       ],
       "content": [
@@ -664,7 +671,7 @@
     ]
   },
   "added": "2026-12-13",
-  "contentVersion": 4,
+  "contentVersion": 5,
   "tutorial": {
     "url": "/media/skill-16/tutorial-video.mp4",
     "poster": "/media/skill-16/tutorial-poster.jpg",
