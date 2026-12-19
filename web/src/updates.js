@@ -10,6 +10,22 @@ import { esc } from "./ui.js";
 /** السجل المضمَّن: الأحدث أولاً. أضف هنا مع كل تحديث يلاحظه المتعلم. */
 export const BUILTIN = [
   {
+    id: "2026-12-19-voice-clone",
+    date: "2026-12-19T12:00:00Z",
+    important: true,
+    icon: "🎙️",
+    title: "درس جديد: استنساخ صوتك في ElevenLabs وأخلاقياته",
+    text: "في المهارة 16 «أفكار إبداعية» درس جديد يشرح استنساخ صوتك أنت في ElevenLabs خطوة بخطوة، بفيديو شرح وفيديو عرض عملي من الواجهة الحقيقية، مع أخلاقيات نسخ الصوت وكيف توضّحها لطلابك: لا تستنسخ إلا صوتك أو بإذن مكتوب، ولا صوت طالب أبداً، وأفصح دائماً أن الصوت مولّد. وهو مطلوب لإكمال البرنامج.",
+    link: "#/course/skill-16",
+  },
+  {
+    id: "2026-12-19-updates-compact",
+    date: "2026-12-19T11:00:00Z",
+    icon: "🔔",
+    title: "«ما الجديد» صار مختصراً",
+    text: "كل تحديث يظهر الآن في سطر واحد، اضغطه لتقرأ تفاصيله. والتحديثات مجمّعة حسب التاريخ، والأقدم تحت زر «عرض الكل».",
+  },
+  {
     id: "2026-12-14-ethics-order-emergencies",
     date: "2026-12-14T20:00:00Z",
     important: true,
@@ -194,11 +210,25 @@ export function markUpdatesSeen() {
   saveProgress({ ...state.progress, updatesSeenAt: latest });
 }
 
-export const updateItemHtml = (u, isNew = false) => `<li class="upd-item${u.important ? " upd-important" : ""}">
-  <span class="upd-icon" aria-hidden="true">${esc(u.icon || "📣")}</span>
-  <div><b>${esc(u.title)}</b>${u.important ? ' <span class="tag upd-imp-tag">⭐ مهم</span>' : ""}${isNew ? ' <span class="tag d2">جديد</span>' : ""}
-  <span class="muted small">${esc(new Date(u.date).toLocaleDateString("ar-EG", { day: "numeric", month: "long", year: "numeric" }))}</span>
-  <p>${esc(u.text).replace(/\n/g, "<br>")}</p>${u.link ? `<a href="${esc(u.link)}" class="upd-link">اذهب إليه ←</a>` : ""}</div></li>`;
+const fmtDate = (d) => new Date(d).toLocaleDateString("ar-EG", { day: "numeric", month: "long" });
+
+/** تحديث مختصر: سطر واحد (الأيقونة والعنوان والتاريخ)، والتفاصيل تنفتح عند الضغط. */
+export const updateItemHtml = (u, isNew = false) => `<li class="upd-item${u.important ? " upd-important" : ""}${isNew ? " upd-new" : ""}">
+  <details><summary><span class="upd-icon" aria-hidden="true">${esc(u.icon || "📣")}</span>
+    <span class="upd-head"><span class="upd-title">${esc(u.title)}</span>
+    <span class="upd-meta"><span class="muted small">${esc(fmtDate(u.date))}</span>${isNew ? '<span class="tag d2">جديد</span>' : ""}${u.important ? '<span class="tag upd-imp-tag">⭐ مهم</span>' : ""}</span></span></summary>
+  <div class="upd-body"><p>${esc(u.text).replace(/\n/g, "<br>")}</p>${u.link ? `<a href="${esc(u.link)}" class="upd-link">اذهب إليه ←</a>` : ""}</div>
+  </details></li>`;
+
+/** تجميع حسب التاريخ: هذا الأسبوع، ثم هذا الشهر، ثم الأقدم. */
+export function groupUpdates(list, now = Date.now()) {
+  const day = 86400000, groups = [["هذا الأسبوع", []], ["هذا الشهر", []], ["أقدم", []]];
+  for (const u of list) {
+    const age = now - new Date(u.date).getTime();
+    groups[age < 7 * day ? 0 : age < 31 * day ? 1 : 2][1].push(u);
+  }
+  return groups.filter(([, items]) => items.length);
+}
 
 /** نافذة الجديد عند فتح المنصة: تظهر مرة لكل دفعة جديدة. */
 export function showUpdatesOnce(list) {
@@ -211,8 +241,8 @@ export function showUpdatesOnce(list) {
     <div class="celebrate-emoji" aria-hidden="true">🔔</div>
     <h2 id="upd-title">${items.length === 1 ? "تحديث جديد في المنصة" : `${items.length.toLocaleString("ar-EG")} تحديثات جديدة في المنصة`}</h2>
     ${items.some((u) => u.important) ? `<p class="muted small">⭐ أهم الجديد في الأعلى</p>` : ""}
-    <ul class="upd-list">${items.slice(0, 4).map((u) => updateItemHtml(u)).join("")}</ul>
-    ${items.length > 4 ? `<p><a href="#/updates">وكل التحديثات في صفحة «ما الجديد»</a></p>` : ""}
+    <ul class="upd-list">${items.slice(0, 3).map((u) => updateItemHtml(u)).join("")}</ul>
+    ${items.length > 3 ? `<p><a href="#/updates">و${(items.length - 3).toLocaleString("ar-EG")} غيرها في صفحة «ما الجديد»</a></p>` : ""}
     <button class="btn primary" type="button">حسناً</button>
   </div>`;
   const close = () => {
