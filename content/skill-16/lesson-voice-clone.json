@@ -22,7 +22,7 @@
       "cards": [
         {
           "title": "الاستنساخ الفوري",
-          "text": "دقيقة إلى دقيقتين · يجهز فوراً",
+          "text": "من ١٠ ثوانٍ · الأفضل ٣ دقائق",
           "icon": "mic",
           "at": "الاستنساخ الفوري",
           "tone": "teal"
@@ -80,16 +80,16 @@
       "step": 0,
       "stepLabel": "في ElevenLabs",
       "title": "إنشاء النسخة",
-      "tip": "Voices ← Instant Voice Clone",
+      "tip": "Create Voice ← Instant Voice Clone",
       "icon": "upload",
       "window": "ElevenLabs · Voices",
       "outputAt": "ارفع العيّنة",
       "output": [
         {
-          "text": "Voices ← Create or Clone a Voice",
+          "text": "Voices ← Create Voice",
           "head": true
         },
-        "Instant Voice Clone",
+        "Instant Voice Clone ← Create new",
         "ارفع العيّنة أو سجّلها",
         "الاسم: صوتي للشرح",
         {
