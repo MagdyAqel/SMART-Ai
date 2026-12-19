@@ -194,6 +194,10 @@ export const TASK_FIELDS = {
     { label: "الأمر الذي كتبته في ChatGPT", rows: 5 },
     { label: "ما عدّلته في النص قبل تحويله", rows: 3 },
   ],
+  "skill-16/voice-clone": [
+    { label: "فقرة أخلاقيات نسخ الصوت لطلابك (ثلاث قواعد على الأقل)", rows: 6, out: true },
+    { label: "ما عدّلته في الإعدادات أو النص", rows: 3 },
+  ],
   "skill-16/avatar-video": [{ label: "متى ستعرضه، وما النشاط الذي يليه", rows: 3 }],
   "skill-16/image-motion": [
     { label: "أمر الصورة", rows: 4 },
