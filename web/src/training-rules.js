@@ -89,6 +89,16 @@ function videoRules(settings) {
   ];
 }
 
+/** سطر قصير عن موعد التصحيح ومرات التسليم، يظهر على بطاقة المهمة في صفحة الدرس وفي «مهامي». */
+export function policyNoteHtml(settings) {
+  const { delayH, maxSub } = gradingPolicy(settings);
+  const when = delayH
+    ? `⏱️ تُصحَّح بعد <b>${ar(delayH)} ساعة</b> من التسليم: لك خلالها أن تعدّل تسليمك أو تغيّره، ثم يُصحَّح آخر تعديل`
+    : "⚡ التصحيح <b>فوري</b> عند التسليم";
+  const lock = maxSub === 1 ? "🔒 تُسلَّم <b>مرة واحدة</b>: بعد التصحيح لا تعديل ولا إعادة تسليم" : maxSub ? `🔁 يُسمح بالتسليم ${times(maxSub)}، وبعد التصحيح لا يُعدَّل التسليم` : "بعد التصحيح لا يُعدَّل التسليم، ويمكنك تسليم محاولة جديدة";
+  return `<p class="policy-note small">${when}. ${lock}. <a href="#/rules">التفاصيل</a></p>`;
+}
+
 /** ملخص في سطر واحد (للوحة المتدرب وصفحة المهام). */
 export function rulesSummaryHtml(settings, pub) {
   const { delayH, maxSub } = gradingPolicy(settings);

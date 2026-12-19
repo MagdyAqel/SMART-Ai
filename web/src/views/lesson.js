@@ -4,6 +4,7 @@ import { toolLinksHtml, toolsIn } from "../tool-links.js";
 import { findLesson, lessonTasks, loadCourses, loadSettings, loadSubmissions, resultView, waitingKeys, skillStatuses, state, taskKey } from "../store.js";
 import { ar, esc, go, spinner } from "../ui.js";
 import { startLessonQuiz } from "./quiz.js";
+import { policyNoteHtml } from "../training-rules.js";
 
 export async function render(el, { courseId, lessonId }) {
   el.innerHTML = spinner();
@@ -57,6 +58,7 @@ export async function render(el, { courseId, lessonId }) {
                 <div class="task-head"><span class="task-icon" aria-hidden="true">📌</span>
                   <div><p class="task-kicker">مهمة الدرس · ${kind}</p><h2>${esc(t.title)}</h2></div></div>
                 <p>${esc(t.instructions).replace(/\n/g, "<br>")}</p>
+                ${r ? "" : policyNoteHtml(settings)}
                 ${t.deliver ? `<p class="task-deliver"><b>ما تسلّمه:</b><br>${esc(t.deliver).replace(/\n/g, "<br>")}</p>` : ""}
                 ${["video", "file"].includes(t.type) ? `<p class="alert-important small-alert">⚠️ <b>تنبيه هام:</b> سلّم برفع الملف مباشرة${t.type === "video" ? "، أو بفيديو <b>«عام»</b> على YouTube" : "، أو بفيديو «عام» على YouTube"}. الفيديو الخاص أو غير المدرج لا يستطيع المصحّح الآلي مشاهدته.</p>` : ""}
                 <div class="row wrap between task-foot">${status}

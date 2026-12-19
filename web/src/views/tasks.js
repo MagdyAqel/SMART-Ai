@@ -3,7 +3,7 @@ import { lessonTasks, lockReason, loadCourses, loadSettings, loadSubmissions, re
 import { ar, esc, spinner } from "../ui.js";
 import { celebrate, celebrateOnce } from "../celebrate.js";
 import { newContentBanner, newRequired } from "../new-content.js";
-import { rulesSummaryHtml } from "../training-rules.js";
+import { policyNoteHtml, rulesSummaryHtml } from "../training-rules.js";
 import { loadPublicSettings } from "../store.js";
 import { gapsSummary, skillGaps } from "../skill-gaps.js";
 import { isVisitor, visitorCard } from "../visitor.js";
@@ -79,6 +79,7 @@ export async function render(el) {
     ${isVisitor() && (!state.isAdmin || state.viewAs) ? visitorCard("تسليم المهام") : ""}
     ${(state.isAdmin && !state.viewAs) || isVisitor() ? "" : newContentBanner(newRequired(skills, state.progress, settings))}
     ${rulesSummaryHtml(settings, await loadPublicSettings())}
+    ${isVisitor() ? "" : policyNoteHtml(settings)}
     <p class="lead">لكل درس مهمة واحدة. هنا كل مهامك وحالة كل منها. المتاحة الآن هي مهام المهارات المفتوحة لك.</p>
     <div class="task-summary">
       <div class="card"><b>${ar(count.todo)}</b><span>مطلوبة الآن</span></div>

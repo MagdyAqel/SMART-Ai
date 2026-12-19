@@ -299,11 +299,14 @@ export async function render(el, { courseId, lessonId, taskId }) {
     if (policy.delayH && st.pending.length && !st.due)
       lines.push(`⏳ <b>تسليمك محفوظ، ويُصحَّح ${when(st.gradeAt)}</b>. حتى ذلك الوقت يمكنك مراجعته وتعديله: عدّل الخانات أدناه وسلّم من جديد، فيحلّ التعديل محل السابق ويُصحَّح آخر تسليم وحده مرة واحدة.`);
     else if (policy.delayH && !st.pending.length && st.canSubmit)
-      lines.push(`⏱️ تُصحَّح المهمة بعد ${ar(policy.delayH)} ساعة من تسليمها، فلديك هذه المهلة لمراجعة عملك وتعديله قبل التصحيح. بعد التصحيح لا يمكن تعديل التسليم.`);
+      lines.push(`⏱️ <b>لا يبدأ التصحيح فور التسليم</b>: تُصحَّح المهمة بعد ${ar(policy.delayH)} ساعة من تسليمها، فلديك هذه المهلة لمراجعة عملك وتعديله أو تغيير تسليمك كما تشاء. بعد التصحيح لا يمكن تعديل التسليم.`);
+    else if (!policy.delayH && st.canSubmit) lines.push("⚡ التصحيح فوري: تظهر نتيجتك خلال ثوانٍ من التسليم، ولا يمكن تعديل التسليم بعد تصحيحه، فراجع عملك قبل الضغط على «تسليم المهمة».");
     if (policy.maxSub)
       lines.push(
         st.canSubmit
-          ? `🔁 مرات التسليم المصحَّحة: ${ar(st.used)} من ${ar(policy.maxSub)}${Number.isFinite(st.left) ? ` · المتبقي ${ar(st.left)}` : ""}.`
+          ? policy.maxSub === 1
+            ? "🔒 <b>تُسلَّم هذه المهمة مرة واحدة</b>: بعد تصحيحها تُقفل، فلا تعديل ولا إعادة تسليم."
+            : `🔁 مرات التسليم المصحَّحة: ${ar(st.used)} من ${ar(policy.maxSub)}${Number.isFinite(st.left) ? ` · المتبقي ${ar(st.left)}` : ""}${st.left === 1 ? " (هذه آخر فرصة: بعد تصحيحها تُقفل المهمة)" : ""}.`
           : `🔒 <b>استخدمت كل مرات التسليم المسموح بها لهذه المهمة (${ar(policy.maxSub)})</b>. صُحّحت مهمتك ولا يمكن تعديلها أو إعادة تسليمها.`,
       );
     policyEl.innerHTML = lines.length ? `<div class="card notice-card policy-card">${lines.map((l) => `<p>${l}</p>`).join("")}<p class="small"><a href="#/rules">📋 نظام التدريب كاملاً ←</a></p></div>` : "";
@@ -457,11 +460,23 @@ export async function render(el, { courseId, lessonId, taskId }) {
     // مرات التسليم: نتحقق من آخر حال قبل الإرسال (قد يكون صُحّح في الأثناء)
     {
       const snap = await getDocs(query(collection(db, "users", state.user.uid, "submissions"), where("taskKey", "==", key)));
-      const st = submissionState(snap.docs.map((d) => d.data()), gradingPolicy(await loadSettings(true)));
+      const pol = gradingPolicy(await loadSettings(true));
+      const st = submissionState(snap.docs.map((d) => d.data()), pol);
       if (!st.canSubmit) {
         showMine();
         return (err.textContent = "استخدمت كل مرات التسليم المسموح بها لهذه المهمة.");
       }
+      // آخر فرصة: تسليم سيُصحَّح ثم تُقفل المهمة (في المهلة يُسأل عند أول تسليم فقط، فالتعديل بعده مسموح)
+      const last = pol.maxSub && st.left === 1 && !(pol.delayH && st.pending.length);
+      if (
+        last &&
+        !window.confirm(
+          pol.delayH
+            ? `تأكيد التسليم\n\nهذه آخر مرة مسموح لك فيها بتسليم هذه المهمة. لديك بعد التسليم ${pol.delayH} ساعة تعدّل فيها تسليمك، ثم يُصحَّح، وبعد التصحيح تُقفل المهمة فلا تعديل ولا إعادة تسليم.\n\nهل تريد التسليم الآن؟`
+            : "تأكيد التسليم\n\nهذه آخر مرة مسموح لك فيها بتسليم هذه المهمة. التصحيح فوري، وبعده تُقفل المهمة فلا تعديل ولا إعادة تسليم.\n\nراجع عملك جيداً. هل تريد التسليم الآن؟",
+        )
+      )
+        return;
     }
     const delayed = gradingPolicy(await loadSettings()).delayH > 0;
     const btn = mForm.querySelector("[type=submit]");
