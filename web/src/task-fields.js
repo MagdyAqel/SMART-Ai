@@ -152,7 +152,7 @@ export const TASK_FIELDS = {
     { label: "ما لا يفعله أبداً، ونقطة التحقق", rows: 3 },
   ],
   "skill-15/magicschool": [
-    { label: "اسم الأداة", rows: 1 },
+    { label: "المنصة (MagicSchool أو البديل) واسم الأداة", rows: 1 },
     { label: "ما أدخلته في الخانات", rows: 4 },
     { label: "ناتج الأداة", rows: 8, out: true },
     { label: "ما عدّلته ولماذا", rows: 3 },
