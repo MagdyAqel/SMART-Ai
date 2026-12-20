@@ -29,7 +29,7 @@ import * as changePassword from "./views/change-password.js";
 import * as adminUsers from "./views/admin-users.js";
 import * as adminGroups from "./views/admin-groups.js";
 import * as rateView from "./views/rate.js";
-import { isComplete, loadMyRating, ratingRequired } from "./rating.js";
+import { isComplete, loadMyRating, ratingProgress, ratingRequired } from "./rating.js";
 import * as adminReports from "./views/admin-reports.js";
 import * as adminGrading from "./views/admin-grading.js";
 import * as profile from "./views/profile.js";
@@ -138,7 +138,7 @@ function renderNav(active) {
   if (!nav) return;
   const due = state.progress ? dueReviews(state.progress.review, Date.now()).length : 0;
   const news = state.progress && !state.isAdmin ? unreadCount() : 0;
-  nav.innerHTML = NAV.filter((n) => (!n.admin || state.isAdmin) && !(n.learner && state.isAdmin && !state.viewAs) && !(n.ai && FREE_PLAN))
+  nav.innerHTML = NAV.filter((n) => (!n.admin || state.isAdmin) && !(n.learner && state.isAdmin && !state.viewAs) && !(n.id === "rate" && !state.isAdmin && !state.rating && !ratingProgress(state.courses, state.progress).open) && !(n.ai && FREE_PLAN))
     .map(
       (n) => `<a href="#${n.href}" class="${n.id === active ? "active" : ""}" ${n.id === active ? 'aria-current="page"' : ""}>
         <span aria-hidden="true">${n.icon}</span><span>${n.label}</span>${
@@ -201,10 +201,28 @@ async function route() {
     view.innerHTML = `<div class="card narrow group-gate"><h1>🧩 ${esc(g?.name || "مجموعتك")}</h1><p>${esc(msg)}</p></div>`;
     return;
   }
-  // التقييم الإلزامي (من لوحة التحكم أو إعداد المجموعة): تُقفل المنصة حتى يرسل المتدرب تقييمه
-  if (!state.isAdmin && !["/rate", "/profile", "/themes"].includes(path) && ratingRequired(state.settings) && !isComplete(await loadMyRating())) {
-    toast("⭐ قيّم المنصة أولاً، ثم تُفتح لك.");
-    return go("/rate");
+  // تقييم المنصة يظهر تلقائياً بعد اجتياز أكثر من نصف المهارات: يُفتح مرة واحدة،
+  // وإن كان إلزامياً (لوحة التحكم أو إعداد المجموعة) تُقفل المنصة حتى يرسل المتدرب تقييمه
+  if (!state.isAdmin && !state.viewAs && !["/rate", "/profile", "/themes"].includes(path)) {
+    const rp = ratingProgress(await loadCourses().catch(() => state.courses), state.progress);
+    if (rp.open && !isComplete(await loadMyRating())) {
+      const key = `smart-ai:rate-shown:${state.user.uid}`;
+      let shown = false;
+      try {
+        shown = Boolean(localStorage.getItem(key));
+        localStorage.setItem(key, "1");
+      } catch {
+        /* لا تخزين */
+      }
+      if (ratingRequired(state.settings)) {
+        toast("⭐ قيّم المنصة أولاً، ثم تُفتح لك.");
+        return go("/rate");
+      }
+      if (!shown) {
+        toast("🎉 اجتزت أكثر من نصف المهارات! شاركنا رأيك في المنصة.", "success", 6000);
+        return go("/rate");
+      }
+    }
   }
   renderNav(match.r.nav);
   // عنصر جديد لكل صفحة حتى لا تبقى مستمعات الأحداث من الصفحة السابقة.

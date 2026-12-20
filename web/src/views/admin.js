@@ -136,7 +136,8 @@ export async function render(el) {
             <input type="number" name="videoWeight" min="5" max="50" value="${videoWeight(settings) || 10}" />
           </label>
           <p class="setting-label">⭐ تقييم المنصة</p>
-          <label class="check"><input type="checkbox" name="ratingRequired" ${settings.ratingRequired === true ? "checked" : ""} /> التقييم إلزامي: تُقفل المنصة عن المتدرب حتى يرسل تقييمه (ولكل مجموعة أن تغيّر ذلك)</label>
+          <p class="muted small">يظهر التقييم للمتدرب تلقائياً بعد اجتيازه أكثر من نصف المهارات، ويُرسل مرة واحدة.</p>
+          <label class="check"><input type="checkbox" name="ratingRequired" ${settings.ratingRequired === true ? "checked" : ""} /> التقييم إلزامي: بعد اجتياز نصف المهارات تُقفل المنصة عن المتدرب حتى يرسل تقييمه (ولكل مجموعة أن تغيّر ذلك)</label>
           <label class="check"><input type="checkbox" name="ratingForCert" ${settings.ratingForCert === true ? "checked" : ""} /> لا يحصل المتدرب على الشهادة إلا بعد تقييم المنصة</label>
           <label class="check"><input type="checkbox" name="allowDownload" ${settings.allowDownload !== false ? "checked" : ""} /> السماح للمتعلمين بتنزيل الفيديوهات (زر «⬇ تنزيل» تحت كل فيديو، للمشاهدة دون إنترنت)</label>
           <p class="muted small">الفيديو المنزَّل ملف عادي على جهاز المتعلم يمكنه مشاركته مع غيره. إيقاف التنزيل يخفي الزر، لكنه لا يمنع مَن يعرف الطرق التقنية من حفظ الفيديو.</p>

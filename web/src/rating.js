@@ -126,3 +126,10 @@ export function level(mean) {
 
 /** المدرّب يحذف تقييم متدرب، فيستطيع المتدرب أن يقيّم من جديد. */
 export const deleteRating = (uid) => deleteDoc(doc(db, "ratings", uid));
+
+/** يُتاح التقييم بعد اجتياز أكثر من نصف المهارات المنشورة (الاختبار البعدي لكل منها). */
+export function ratingProgress(courses, progress) {
+  const live = (courses || []).filter((c) => !c.comingSoon);
+  const passed = live.filter((c) => progress?.postTests?.[c.id]?.passed).length;
+  return { passed, total: live.length, open: live.length > 0 && passed * 2 > live.length };
+}

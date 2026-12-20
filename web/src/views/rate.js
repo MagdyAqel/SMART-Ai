@@ -1,11 +1,23 @@
 // صفحة «تقييم المنصة» للمتدرب: مجال واحد في كل خطوة، وخمسة وجوه لكل عبارة، ثم سؤالان مفتوحان.
-import { DOMAINS, ITEMS, SCALE, isComplete, loadMyRating, ratingForCert, ratingRequired, saveMyRating } from "../rating.js";
-import { loadSettings, state } from "../store.js";
+import { DOMAINS, ITEMS, SCALE, isComplete, loadMyRating, ratingForCert, ratingProgress, ratingRequired, saveMyRating } from "../rating.js";
+import { loadCourses, loadSettings, state } from "../store.js";
 import { ar, errorMessage, esc, go, spinner, toast } from "../ui.js";
 
 export async function render(el) {
   el.innerHTML = spinner();
-  const [mine, settings] = await Promise.all([loadMyRating(), loadSettings()]);
+  const [mine, settings, courses] = await Promise.all([loadMyRating(), loadSettings(), loadCourses()]);
+  // لم يجتز بعد أكثر من نصف المهارات: التقييم لم يُتح
+  const rp = ratingProgress(courses, state.progress);
+  if (!mine && !rp.open && !state.isAdmin) {
+    const need = Math.floor(rp.total / 2) + 1;
+    el.innerHTML = `<div class="rate"><section class="card rate-thanks">
+      <div class="big" aria-hidden="true">⭐</div>
+      <h1>تقييم المنصة</h1>
+      <p class="lead">يُتاح التقييم بعد اجتيازك أكثر من نصف المهارات: ${ar(need)} من ${ar(rp.total)}. اجتزت حتى الآن ${ar(rp.passed)}.</p>
+      <a class="btn primary" href="#/courses">🧭 تابع المهارات</a>
+    </section></div>`;
+    return;
+  }
   const answers = { ...(mine?.answers || {}) };
   let liked = mine?.liked || "";
   let suggest = mine?.suggest || "";
