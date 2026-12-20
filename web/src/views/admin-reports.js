@@ -8,7 +8,7 @@ import { exportUsers } from "./admin-users.js";
 import { ar, errorMessage, esc, spinner, toast } from "../ui.js";
 import { weeklyData, weeklyHtml, weeklyText } from "../weekly-report.js";
 import { loadRatings, ratingReportHtml } from "../rating-report.js";
-import { ITEMS, stats } from "../rating.js";
+import { ITEMS, deleteRating, stats } from "../rating.js";
 
 // بطاقات التقارير: يُعرض تقرير واحد في كل مرة، ويُحفظ آخر اختيار على الجهاز
 const REP_KEY = "smart-ai:report-card";
@@ -246,6 +246,20 @@ export async function render(el) {
     const box = el.querySelector("#rr-body");
     box.innerHTML = ratingReportHtml(ratings, users, platform.groups || {}, g);
     box.querySelector("#rr-group")?.addEventListener("change", (e) => paintRatings(e.target.value));
+    box.querySelectorAll(".rr-del").forEach((b) =>
+      b.addEventListener("click", async () => {
+        const name = users.find((u) => u.uid === b.dataset.uid)?.name || "هذا المتدرب";
+        if (!confirm(`حذف تقييم ${name}؟\nيُحذف من التقرير، ويستطيع أن يقيّم المنصة من جديد.`)) return;
+        try {
+          await deleteRating(b.dataset.uid);
+          ratings.splice(ratings.findIndex((r) => r.uid === b.dataset.uid), 1);
+          toast("حُذف التقييم.", "success");
+          paintRatings(g);
+        } catch (err) {
+          toast(errorMessage(err), "error");
+        }
+      }),
+    );
   };
   paintRatings();
 

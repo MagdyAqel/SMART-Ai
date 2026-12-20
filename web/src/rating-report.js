@@ -107,6 +107,17 @@ export function ratingReportHtml(allRatings, users, groups, groupId = "") {
       ${themes.length ? `<p><b>أكثر ما يتكرر في اقتراحات المتدربين:</b> ${themes.map((t) => `<span class="gchip">${esc(t.label)} (${ar(t.n)})</span>`).join(" ")}</p>` : ""}
     </section>
 
+    <details class="rr-texts"><summary><b>المقيّمون</b> <small class="muted">(${ar(ratings.length)} · احذف تقييم متدرب ليستطيع أن يقيّم من جديد)</small></summary>
+      <ul class="member-list">${ratings
+        .map((r) => {
+          const s = stats([r], ITEMS.map((i) => i.id));
+          const at = r.createdAt?.toDate ? r.createdAt.toDate() : null;
+          return `<li><span>${esc(nameOf(r.uid))} <small class="muted">${at ? at.toLocaleDateString("ar-EG") + " · " : ""}${ar(s.pct)}٪</small></span>
+            <button class="btn ghost small rr-del" type="button" data-uid="${esc(r.uid)}">🗑️ حذف التقييم</button></li>`;
+        })
+        .join("")}</ul>
+    </details>
+
     ${
       texts.length || likes.length
         ? `<details class="rr-texts"><summary><b>آراء المتدربين المكتوبة</b> <small class="muted">(${ar(texts.length)} اقتراحاً · ${ar(likes.length)} إعجاباً)</small></summary>

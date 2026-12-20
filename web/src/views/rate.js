@@ -11,7 +11,7 @@ export async function render(el) {
   let suggest = mine?.suggest || "";
   const steps = DOMAINS.length + 1; // المجالات ثم الأسئلة المفتوحة
   const firstOpen = DOMAINS.findIndex((d) => d.items.some(([id]) => !answers[id]));
-  let step = isComplete(mine) ? -1 : firstOpen >= 0 ? firstOpen : DOMAINS.length;
+  let step = mine ? -1 : firstOpen >= 0 ? firstOpen : DOMAINS.length;
   const required = ratingRequired(settings) && !isComplete(mine);
 
   const answered = () => ITEMS.filter((i) => answers[i.id]).length;
@@ -24,7 +24,7 @@ export async function render(el) {
       <div class="rate">
         <header class="rate-head">
           <h1 class="page-title">⭐ تقييم المنصة</h1>
-          <p class="lead">رأيك يطوّر المنصة. ${ar(ITEMS.length)} عبارة في ${ar(DOMAINS.length)} مجالات، ودقيقتان تكفيان. اختر الوجه الأقرب إلى رأيك.</p>
+          <p class="lead">رأيك يطوّر المنصة، ويُرسل مرة واحدة فقط فراجع إجاباتك قبل الإرسال. ${ar(ITEMS.length)} عبارة في ${ar(DOMAINS.length)} مجالات، ودقيقتان تكفيان. اختر الوجه الأقرب إلى رأيك.</p>
           ${required ? `<p class="rate-lock">🔒 التقييم مطلوب قبل متابعة التدريب. ستُفتح المنصة فور إرساله.</p>` : ""}
           ${!required && ratingForCert(settings) && !isComplete(mine) ? `<p class="rate-lock">🎓 تُتاح شهادتك بعد إرسال التقييم.</p>` : ""}
           <ol class="rate-steps" aria-label="المجالات">${DOMAINS.map(
@@ -72,17 +72,12 @@ export async function render(el) {
           <div class="big" aria-hidden="true">🎉</div>
           <h1>شكراً لتقييمك!</h1>
           <p class="lead">وصل رأيك إلى المدرّب، وسيُستخدم في تطوير المنصة.</p>
-          <p class="muted small">${r?.updatedAt ? `آخر تعديل: ${esc(new Date(r.updatedAt.toDate ? r.updatedAt.toDate() : r.updatedAt).toLocaleDateString("ar-EG"))}` : ""}</p>
+          <p class="muted small">${r?.createdAt ? `أرسلته في ${esc(new Date(r.createdAt.toDate ? r.createdAt.toDate() : r.createdAt).toLocaleDateString("ar-EG"))}. ` : ""}يُرسل التقييم مرة واحدة فقط.</p>
           <div class="actions center">
             <a class="btn primary" href="#/">🏠 متابعة التدريب</a>
-            <button class="btn ghost" id="edit" type="button">✏️ تعديل تقييمي</button>
           </div>
         </section>
       </div>`;
-    el.querySelector("#edit").addEventListener("click", () => {
-      step = 0;
-      paint();
-    });
   }
 
   function keepText() {

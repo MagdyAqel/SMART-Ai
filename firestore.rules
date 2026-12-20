@@ -115,10 +115,12 @@ service cloud.firestore {
     }
 
     // ملف تقدّم المتدرب: يخصّ صاحبه فقط.
-    // تقييم المنصة (rating.js): يكتبه المتدرب لنفسه ويعدّله، ويقرؤه هو والمشرف
+    // تقييم المنصة (rating.js): يكتبه المتدرب لنفسه مرة واحدة فقط (لا تعديل)، ويقرؤه هو والمشرف.
+    // إن حذفه المشرف أمكن للمتدرب أن يقيّم من جديد.
     match /ratings/{uid} {
       allow read: if isOwner(uid) || isAdmin();
-      allow create, update: if isOwner(uid) && notBanned(uid)
+      allow update: if false;
+      allow create: if isOwner(uid) && notBanned(uid)
         && request.resource.data.keys().hasOnly(['answers', 'liked', 'suggest', 'createdAt', 'updatedAt'])
         && request.resource.data.answers is map && request.resource.data.answers.size() <= 30
         && request.resource.data.get('liked', '') is string && request.resource.data.get('liked', '').size() <= 1000

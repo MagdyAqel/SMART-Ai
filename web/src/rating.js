@@ -2,7 +2,7 @@
 // التخزين: ratings/{uid} = { answers: { q1: 1..5, … }, liked, suggest, createdAt, updatedAt } (القواعد في firestore.rules).
 // الإلزام (ratingRequired: تُقفل المنصة حتى التقييم) وشرط الشهادة (ratingForCert) إعدادان عامّان،
 // ولكل مجموعة أن تغيّرهما (groups.js).
-import { doc, getDoc, serverTimestamp, setDoc } from "firebase/firestore";
+import { deleteDoc, doc, getDoc, serverTimestamp, setDoc } from "firebase/firestore";
 import { db } from "./firebase.js";
 import { state } from "./store.js";
 
@@ -86,17 +86,17 @@ export async function loadMyRating(force = false) {
 export const isComplete = (r) => Boolean(r?.answers) && ITEMS.every((i) => r.answers[i.id] >= 1 && r.answers[i.id] <= 5);
 
 export async function saveMyRating({ answers, liked, suggest }) {
+  // مرة واحدة فقط: القواعد ترفض أي تعديل بعد الإرسال (إلا أن يحذفه المدرّب فيُتاح من جديد)
   const ref = doc(db, "ratings", state.user.uid);
-  const first = !state.rating;
   const data = {
     answers,
     liked: String(liked || "").slice(0, 1000),
     suggest: String(suggest || "").slice(0, 1000),
+    createdAt: serverTimestamp(),
     updatedAt: serverTimestamp(),
-    ...(first ? { createdAt: serverTimestamp() } : {}),
   };
-  await setDoc(ref, data, { merge: true });
-  state.rating = { ...(state.rating || {}), ...data, updatedAt: new Date() };
+  await setDoc(ref, data);
+  state.rating = { ...data, createdAt: new Date(), updatedAt: new Date() };
   return state.rating;
 }
 
@@ -123,3 +123,6 @@ export function level(mean) {
   if (mean >= 1.8) return { label: "منخفض", tone: "bad" };
   return { label: "منخفض جداً", tone: "bad" };
 }
+
+/** المدرّب يحذف تقييم متدرب، فيستطيع المتدرب أن يقيّم من جديد. */
+export const deleteRating = (uid) => deleteDoc(doc(db, "ratings", uid));
