@@ -22,7 +22,10 @@ const OPTS = {
   requireVideos: ["🎬 مشاهدة الفيديوهات كاملة", [["off", "ليست شرطاً"], ["task", "قبل تسليم مهمة الدرس"], ["skill", "لفتح المهارة التالية"], ["both", "الاثنان معاً"]]],
   sequential: ["🔒 الانتقال المتسلسل بين المهارات", [["true", "متسلسل"], ["false", "المهارات كلها مفتوحة"]]],
   passScore: ["🎯 نسبة النجاح في الاختبار البعدي", [["60", "٦٠٪"], ["70", "٧٠٪"], ["80", "٨٠٪"], ["90", "٩٠٪"]]],
+  ratingRequired: ["⭐ تقييم المنصة إلزامي", [["true", "إلزامي: تُقفل المنصة حتى التقييم"], ["false", "اختياري"]]],
+  ratingForCert: ["🎓 الشهادة بعد التقييم", [["true", "لا شهادة قبل التقييم"], ["false", "الشهادة دون شرط التقييم"]]],
 };
+const BOOL = new Set(["sequential", "ratingRequired", "ratingForCert"]);
 const NUM = new Set(["gradeDelayHours", "maxSubmissions", "passScore"]);
 
 function overrideLabel(k, v) {
@@ -263,7 +266,7 @@ export async function render(el) {
       for (const k of Object.keys(OPTS)) {
         const v = f[`ov-${k}`].value;
         if (v === "") continue;
-        overrides[k] = NUM.has(k) ? Number(v) : k === "sequential" ? v === "true" : v;
+        overrides[k] = NUM.has(k) ? Number(v) : BOOL.has(k) ? v === "true" : v;
       }
       const id = editing || newGroupId();
       const old = groups[id];

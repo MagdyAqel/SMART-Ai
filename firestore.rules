@@ -115,6 +115,17 @@ service cloud.firestore {
     }
 
     // ملف تقدّم المتدرب: يخصّ صاحبه فقط.
+    // تقييم المنصة (rating.js): يكتبه المتدرب لنفسه ويعدّله، ويقرؤه هو والمشرف
+    match /ratings/{uid} {
+      allow read: if isOwner(uid) || isAdmin();
+      allow create, update: if isOwner(uid) && notBanned(uid)
+        && request.resource.data.keys().hasOnly(['answers', 'liked', 'suggest', 'createdAt', 'updatedAt'])
+        && request.resource.data.answers is map && request.resource.data.answers.size() <= 30
+        && request.resource.data.get('liked', '') is string && request.resource.data.get('liked', '').size() <= 1000
+        && request.resource.data.get('suggest', '') is string && request.resource.data.get('suggest', '').size() <= 1000;
+      allow delete: if isAdmin();
+    }
+
     match /users/{uid} {
       // المشرف يقرأ ملفات المتدربين للتقارير وملف Excel، وينشئ حسابات المتدربين ويعدّلها
       allow read: if isOwner(uid) || isAdmin();

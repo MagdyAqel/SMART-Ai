@@ -7,7 +7,7 @@
 // القواعد نفسها في Code.gs (forUser_) وفي firestore.rules (groupActive).
 
 /** الإعدادات التي يمكن لمجموعة أن تغيّرها. ما لم تحدّده المجموعة يبقى كالإعداد العام. */
-export const GROUP_KEYS = ["gradeDelayHours", "maxSubmissions", "taskMode", "requireTasks", "strictness", "requireVideos", "sequential", "passScore"];
+export const GROUP_KEYS = ["gradeDelayHours", "maxSubmissions", "taskMode", "requireTasks", "strictness", "requireVideos", "sequential", "passScore", "ratingRequired", "ratingForCert"];
 
 export const groupsOf = (platform) => platform?.groups || {};
 

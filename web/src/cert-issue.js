@@ -5,6 +5,8 @@ import { db } from "./firebase.js";
 import { loadAllUsers } from "./admin-data.js";
 import { loadCourses, loadSettings } from "./store.js";
 import { certificateData, gradeLabel } from "./views/certificate.js";
+import { effectiveSettings } from "./groups.js";
+import { isComplete, ratingForCert } from "./rating.js";
 
 /** رقم الشهادة الثابت لكل متعلم (يُطبع على الشهادة). */
 export const certCode = (uid) => `SA-${String(uid || "").slice(0, 8).toUpperCase()}`;
@@ -21,12 +23,15 @@ export async function issueCertificates() {
     loadSettings(true),
     getDocs(collection(db, "certificates")).then((s) => new Map(s.docs.map((d) => [d.id, d.data()]))),
   ]);
+  const ratings = await getDocs(collection(db, "ratings")).then((s) => new Map(s.docs.map((d) => [d.id, d.data()]))).catch(() => new Map());
   let written = 0;
   let certified = 0;
   for (const u of users) {
     if (u.banned) continue;
-    const c = certificateData(skills, u, settings);
+    const mine = effectiveSettings(settings, u); // إعدادات مجموعته
+    const c = certificateData(skills, u, mine);
     if (!c.done) continue;
+    if (ratingForCert(mine) && !isComplete(ratings.get(u.uid))) continue; // لم يقيّم المنصة بعد
     certified++;
     const code = certCode(u.uid);
     const record = {

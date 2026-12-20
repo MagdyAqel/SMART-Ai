@@ -8,6 +8,7 @@ import { db } from "../firebase.js";
 import { certCode, verifyUrl } from "../cert-issue.js";
 import { celebrateOnce } from "../celebrate.js";
 import { sitePath } from "../base.js";
+import { isComplete, loadMyRating, ratingForCert } from "../rating.js";
 
 const ar = (n) => Number(n).toLocaleString("ar-EG");
 
@@ -66,6 +67,18 @@ export async function render(el) {
         )
         .join("")}</ul>
         <p class="small"><a href="#/tasks">📌 افتح «مهامي»</a> لترى المهام المطلوبة.</p></section>`;
+    return;
+  }
+  // الشهادة مشروطة بتقييم المنصة (إعداد المدرّب): يُطلب التقييم أولاً
+  if (!state.isAdmin && !state.viewAs && ratingForCert(settings) && !isComplete(await loadMyRating())) {
+    el.innerHTML = `
+      <h1 class="page-title">🎓 شهادتي</h1>
+      <section class="card rate-cert">
+        <div class="big" aria-hidden="true">🏁</div>
+        <h2>أحسنت! أتممت البرنامج كله</h2>
+        <p class="lead">بقيت خطوة واحدة لتظهر شهادتك: قيّم المنصة في دقيقتين.</p>
+        <a class="btn primary" href="#/rate">⭐ قيّم المنصة الآن</a>
+      </section>`;
     return;
   }
 

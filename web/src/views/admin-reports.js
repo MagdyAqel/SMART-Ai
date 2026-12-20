@@ -2,11 +2,23 @@
 // كل رسم سلسلة واحدة بلون واحد (لا مفتاح ألوان)، والقيمة تظهر عند المرور أو التركيز، ومع كل رسم جدول بياناته.
 import { issueCertificates } from "../cert-issue.js";
 import { videoCatalog } from "../video-stats.js";
-import { loadCourses } from "../store.js";
+import { loadCourses, loadPlatformSettings } from "../store.js";
 import { duration, loadAllUsers, summarize } from "../admin-data.js";
 import { exportUsers } from "./admin-users.js";
 import { ar, errorMessage, esc, spinner, toast } from "../ui.js";
 import { weeklyData, weeklyHtml, weeklyText } from "../weekly-report.js";
+import { loadRatings, ratingReportHtml } from "../rating-report.js";
+import { ITEMS, stats } from "../rating.js";
+
+// بطاقات التقارير: يُعرض تقرير واحد في كل مرة، ويُحفظ آخر اختيار على الجهاز
+const REP_KEY = "smart-ai:report-card";
+function savedRep() {
+  try {
+    return localStorage.getItem(REP_KEY) || "summary";
+  } catch {
+    return "summary";
+  }
+}
 
 const DAY = 86_400_000;
 
@@ -48,7 +60,8 @@ const tile = (label, value, note = "") =>
 
 export async function render(el) {
   el.innerHTML = spinner();
-  const [courses, users] = await Promise.all([loadCourses(true), loadAllUsers()]);
+  const [courses, users, ratings, platform] = await Promise.all([loadCourses(true), loadAllUsers(), loadRatings().catch(() => []), loadPlatformSettings(true)]);
+  const ratingAll = stats(ratings.filter((r) => r.answers), ITEMS.map((i) => i.id));
   const rows = users.map((u) => summarize(u, courses));
   const live = courses.filter((c) => !c.comingSoon).sort((a, b) => (a.order ?? 0) - (b.order ?? 0));
   const now = Date.now();
@@ -105,6 +118,20 @@ export async function render(el) {
       <span class="muted small" id="certs-status" role="status"></span>
     </div>
 
+    <nav class="rep-cards" aria-label="التقارير">${[
+      ["summary", "🧾", "الملخص والأسبوع", `${ar(n)} متدرباً`],
+      ["daily", "📅", "النشاط اليومي", duration(activeTotal)],
+      ["progress", "📈", "التقدّم والمهارات", `${ar(avg)}٪ متوسط`],
+      ["tasks", "📝", "المهام المرفوعة", `${ar(tasksTotal)} مهمة`],
+      ["videos", "🎬", "مشاهدة الفيديوهات", "لكل متدرب وفيديو"],
+      ["learners", "👥", "المتدربون", "الأعلى والأقل تقدّماً"],
+      ["ratings", "⭐", "تقييم المنصة", ratingAll.n ? `${ar(ratingAll.pct)}٪ · ${ar(ratings.length)} مقيّماً` : "لا تقييمات بعد"],
+    ]
+      .map(([id, icon, title, note]) => `<button type="button" class="rep-card" data-rep="${id}" aria-pressed="false"><span class="ico" aria-hidden="true">${icon}</span><b>${title}</b><small>${note}</small></button>`)
+      .join("")}</nav>
+
+    <div class="rep-panel" data-rep="summary" hidden>
+
     <section class="stat-row">
       ${tile("المتدربون", ar(n))}
       ${tile("نشطون آخر ٧ أيام", ar(active7), n ? `${ar(Math.round((active7 / n) * 100))}% منهم` : "")}
@@ -115,6 +142,8 @@ export async function render(el) {
     </section>
 
     ${weeklyHtml(weekly)}
+    </div>
+    <div class="rep-panel" data-rep="daily" hidden>
 
     <section class="card">
       <h2>النشاط اليومي: دقائق الاستخدام في آخر ٣٠ يوماً</h2>
@@ -122,6 +151,8 @@ export async function render(el) {
       ${table(["اليوم", "دقائق"], daily.map((d) => [d.label, d.value]))}
     </section>
 
+    </div>
+    <div class="rep-panel" data-rep="progress" hidden>
     <div class="grid-2">
       <section class="card">
         <h2>توزيع التقدّم: عدد المتدربين في كل شريحة</h2>
@@ -135,12 +166,16 @@ export async function render(el) {
       </section>
     </div>
 
+    </div>
+    <div class="rep-panel" data-rep="tasks" hidden>
     <section class="card">
       <h2>المهام المرفوعة حسب المهارة</h2>
       ${taskBySkill.length ? hbars(taskBySkill, "مهمة") : `<p class="muted">لا مهام مرفوعة بعد. رفع المهام وتصحيحها الآلي يعملان بعد تفعيل خطة Blaze.</p>`}
       ${taskBySkill.length ? table(["المهارة", "المهام"], taskBySkill.map((s) => [s.label, s.value])) : ""}
     </section>
 
+    </div>
+    <div class="rep-panel" data-rep="videos" hidden>
     <section class="card" id="videos-report">
       <div class="row wrap between"><h2>🎬 مشاهدة الفيديوهات</h2><button class="btn small" id="vr-export" type="button">⬇️ تصدير Excel</button></div>
       <p class="muted small">المدة التي شاهدها كل متدرب فعلاً من كل فيديو، ونسبتها من مدة الفيديو (لا يُحسب التقديم والقفز). اضغط على متدرب لترى فيديوهاته واحداً واحداً. تُسجَّل المشاهدة من الآن فصاعداً.</p>
@@ -156,6 +191,8 @@ export async function render(el) {
       <div class="table-wrap"><table class="data-table vr-table"><thead id="vr-head"></thead><tbody id="vr-body"></tbody></table></div>
     </section>
 
+    </div>
+    <div class="rep-panel" data-rep="learners" hidden>
     <section class="card" id="learners">
       <div class="row wrap between"><h2 id="lr-title">المتدربون</h2><span class="muted small" id="lr-count" role="status"></span></div>
       <div class="grade-filter lr-filter" role="search">
@@ -177,7 +214,40 @@ export async function render(el) {
         <thead><tr><th>#</th><th>المتدرب</th><th>التقدّم</th><th>المهارات</th><th>مرات الفتح</th><th>النشاط</th></tr></thead>
         <tbody id="lr-body"></tbody>
       </table></div>
-    </section>`;
+    </section>
+    </div>
+    <div class="rep-panel" data-rep="ratings" hidden>
+      <section class="card" id="ratings-report"><h2>⭐ تقييم المنصة</h2><div id="rr-body"></div></section>
+    </div>`;
+
+  // التنقّل بين بطاقات التقارير
+  const showRep = (id) => {
+    if (!el.querySelector(`.rep-panel[data-rep="${id}"]`)) id = "summary";
+    el.querySelectorAll(".rep-panel").forEach((p) => (p.hidden = p.dataset.rep !== id));
+    el.querySelectorAll(".rep-card").forEach((b) => {
+      const on = b.dataset.rep === id;
+      b.classList.toggle("on", on);
+      b.setAttribute("aria-pressed", String(on));
+    });
+    try {
+      localStorage.setItem(REP_KEY, id);
+    } catch {
+      /* لا تخزين */
+    }
+  };
+  el.querySelectorAll(".rep-card").forEach((b) => b.addEventListener("click", () => {
+    showRep(b.dataset.rep);
+    el.querySelector(`.rep-panel[data-rep="${b.dataset.rep}"]`)?.scrollIntoView({ behavior: "smooth", block: "start" });
+  }));
+  showRep(savedRep());
+
+  // تقرير التقييم (مع تصفية بالمجموعة)
+  const paintRatings = (g = "") => {
+    const box = el.querySelector("#rr-body");
+    box.innerHTML = ratingReportHtml(ratings, users, platform.groups || {}, g);
+    box.querySelector("#rr-group")?.addEventListener("change", (e) => paintRatings(e.target.value));
+  };
+  paintRatings();
 
   el.querySelector("#export").addEventListener("click", () => exportUsers(rows, courses));
   el.querySelector("#wk-copy").addEventListener("click", () =>

@@ -28,6 +28,8 @@ import * as themes from "./views/themes.js";
 import * as changePassword from "./views/change-password.js";
 import * as adminUsers from "./views/admin-users.js";
 import * as adminGroups from "./views/admin-groups.js";
+import * as rateView from "./views/rate.js";
+import { isComplete, loadMyRating, ratingRequired } from "./rating.js";
 import * as adminReports from "./views/admin-reports.js";
 import * as adminGrading from "./views/admin-grading.js";
 import * as profile from "./views/profile.js";
@@ -73,6 +75,7 @@ const routes = [
   { re: /^\/certificate$/, view: certificate, nav: "certificate" },
   { re: /^\/updates$/, view: updatesView, nav: "updates" },
   { re: /^\/rules$/, view: rulesView, nav: "tasks" },
+  { re: /^\/rate$/, view: rateView, nav: "rate" },
   { re: /^\/admin\/tasks$/, view: adminTasks, nav: "admin", admin: true },
   { re: /^\/admin\/grades$/, view: adminGrades, nav: "admin", admin: true },
   { re: /^\/admin$/, view: admin, nav: "admin", admin: true },
@@ -91,6 +94,7 @@ const NAV = [
   { id: "performance", href: "/performance", icon: "📈", label: "أدائي" },
   { id: "certificate", href: "/certificate", icon: "🎓", label: "شهادتي" },
   { id: "updates", href: "/updates", icon: "🔔", label: "ما الجديد" },
+  { id: "rate", href: "/rate", icon: "⭐", label: "تقييم المنصة", learner: true },
   { id: "generate", href: "/generate", icon: "✨", label: "اختبار ذكي", ai: true },
   { id: "tutor", href: "/tutor", icon: "🤖", label: "المدرّب", ai: true },
   { id: "reports", href: "/admin/reports", icon: "📊", label: "التقارير", admin: true },
@@ -134,7 +138,7 @@ function renderNav(active) {
   if (!nav) return;
   const due = state.progress ? dueReviews(state.progress.review, Date.now()).length : 0;
   const news = state.progress && !state.isAdmin ? unreadCount() : 0;
-  nav.innerHTML = NAV.filter((n) => (!n.admin || state.isAdmin) && !(n.ai && FREE_PLAN))
+  nav.innerHTML = NAV.filter((n) => (!n.admin || state.isAdmin) && !(n.learner && state.isAdmin && !state.viewAs) && !(n.ai && FREE_PLAN))
     .map(
       (n) => `<a href="#${n.href}" class="${n.id === active ? "active" : ""}" ${n.id === active ? 'aria-current="page"' : ""}>
         <span aria-hidden="true">${n.icon}</span><span>${n.label}</span>${
@@ -196,6 +200,11 @@ async function route() {
     old.replaceWith(view);
     view.innerHTML = `<div class="card narrow group-gate"><h1>🧩 ${esc(g?.name || "مجموعتك")}</h1><p>${esc(msg)}</p></div>`;
     return;
+  }
+  // التقييم الإلزامي (من لوحة التحكم أو إعداد المجموعة): تُقفل المنصة حتى يرسل المتدرب تقييمه
+  if (!state.isAdmin && !["/rate", "/profile", "/themes"].includes(path) && ratingRequired(state.settings) && !isComplete(await loadMyRating())) {
+    toast("⭐ قيّم المنصة أولاً، ثم تُفتح لك.");
+    return go("/rate");
   }
   renderNav(match.r.nav);
   // عنصر جديد لكل صفحة حتى لا تبقى مستمعات الأحداث من الصفحة السابقة.
