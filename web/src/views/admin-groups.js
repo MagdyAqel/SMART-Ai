@@ -2,7 +2,7 @@
 // ينضم إليها المسجّلون الجدد تلقائياً، وإسناد المتدربين إلى مجموعة بتاريخ تسجيلهم. انظر groups.js.
 import { deleteField, doc, setDoc, updateDoc } from "firebase/firestore";
 import { db } from "../firebase.js";
-import { groupAccess, groupsOf, newGroupId } from "../groups.js";
+import { groupAccess, groupSignup, groupsOf, newGroupId, publicGroupSignup } from "../groups.js";
 import { loadCourses, loadPlatformSettings, state } from "../store.js";
 import { loadAllUsers, summarize } from "../admin-data.js";
 import { STRICTNESS } from "../gemini-grade.js";
@@ -36,10 +36,14 @@ function overrideLabel(k, v) {
 
 function accessText(g) {
   const a = groupAccess(g);
-  if (a.ok) return g.until ? `🟢 مفتوحة حتى ${fmtDay(g.until - 1)}` : "🟢 مفتوحة";
-  if (a.reason === "closed") return "🔴 مغلقة";
-  if (a.reason === "before") return `⏳ تُفتح ${fmtDay(a.at)}`;
-  return `🔴 انتهت ${fmtDay(a.at - 1)}`;
+  const t = a.ok
+    ? g.until ? `🟢 التدريب مفتوح حتى ${fmtDay(g.until - 1)}` : "🟢 التدريب مفتوح"
+    : a.reason === "closed" ? "🔴 التدريب مغلق" : a.reason === "before" ? `⏳ التدريب يبدأ ${fmtDay(a.at)}` : `🔴 انتهى التدريب ${fmtDay(a.at - 1)}`;
+  const r = groupSignup(g);
+  const reg = r.ok
+    ? g.regUntil ? `📝 التسجيل مفتوح حتى ${fmtDay(g.regUntil - 1)}` : "📝 التسجيل مفتوح"
+    : r.reason === "closed" ? "📝 التسجيل مغلق" : r.reason === "before" ? `📝 التسجيل يبدأ ${fmtDay(r.at)}` : `📝 انتهى التسجيل ${fmtDay(r.at - 1)}`;
+  return `${t} · ${reg}`;
 }
 
 export async function render(el) {
@@ -51,6 +55,9 @@ export async function render(el) {
   let editing = null; // معرّف المجموعة المعروضة في النموذج (null: مجموعة جديدة)
 
   const members = (id) => rows.filter((r) => r.group === id);
+  // صفحة الدخول (قبل تسجيل الدخول) لا تقرأ settings/platform: ننشر لها حال تسجيل المجموعة الافتراضية
+  const syncPublic = () =>
+    setDoc(doc(db, "settings", "public"), { groupSignup: publicGroupSignup({ groups, defaultGroup }) }, { merge: true }).catch(() => {});
 
   async function saveGroup(id, g) {
     await updateDoc(doc(db, "settings", "platform"), { [`groups.${id}`]: g }).catch(async (err) => {
@@ -134,12 +141,25 @@ export async function render(el) {
       <form class="card" id="g-form">
         <h2>${g ? `تعديل «${esc(g.name)}»` : "مجموعة جديدة"}</h2>
         <label>اسم المجموعة <input name="name" required maxlength="60" value="${esc(g?.name || "")}" placeholder="مثل: طلبة البكالوريوس" /></label>
-        <label class="check"><input type="checkbox" name="open" ${g?.open === false ? "" : "checked"} /> المجموعة مفتوحة (إن أغلقتها لا يدخل أعضاؤها المنصة)</label>
-        <div class="grid2">
-          <label>متاحة من <input type="date" name="from" value="${toInput(g?.from)}" /></label>
-          <label>حتى (آخر يوم) <input type="date" name="until" value="${g?.until ? toInput(g.until - 1) : ""}" /></label>
-        </div>
-        <p class="muted small">اترك التاريخين فارغين لإتاحة بلا حدود.</p>
+        <fieldset class="g-win">
+          <legend>📝 التسجيل في المجموعة</legend>
+          <p class="muted small">هل ينضم إليها مسجّلون جدد؟ يسري على المجموعة المختارة للمنضمين الجدد. إن انتهى التسجيل لا يُنشئ أحد حساباً جديداً فيها، ويبقى أعضاؤها يتدرّبون.</p>
+          <label class="check"><input type="checkbox" name="regOpen" ${g?.regOpen === false ? "" : "checked"} /> التسجيل مفتوح</label>
+          <div class="grid2">
+            <label>التسجيل من <input type="date" name="regFrom" value="${toInput(g?.regFrom)}" /></label>
+            <label>حتى (آخر يوم للتسجيل) <input type="date" name="regUntil" value="${g?.regUntil ? toInput(g.regUntil - 1) : ""}" /></label>
+          </div>
+        </fieldset>
+        <fieldset class="g-win">
+          <legend>🎓 التدريب في المجموعة</legend>
+          <p class="muted small">هل يدخل أعضاؤها المنصة ويتدرّبون؟ يرى كل متدرب عدّاداً تنازلياً لانتهاء التدريب.</p>
+          <label class="check"><input type="checkbox" name="open" ${g?.open === false ? "" : "checked"} /> التدريب مفتوح (إن أغلقته لا يدخل أعضاؤها المنصة)</label>
+          <div class="grid2">
+            <label>التدريب من <input type="date" name="from" value="${toInput(g?.from)}" /></label>
+            <label>حتى (آخر يوم للتدريب) <input type="date" name="until" value="${g?.until ? toInput(g.until - 1) : ""}" /></label>
+          </div>
+        </fieldset>
+        <p class="muted small">اترك التاريخين فارغين لمدة بلا حدود.</p>
         <label>نوع حساب أعضائها
           <select name="role">
             <option value="" ${!g?.role ? "selected" : ""}>كما هو لكل عضو</option>
@@ -210,6 +230,7 @@ export async function render(el) {
         await setDoc(doc(db, "settings", "platform"), { defaultGroup: v }, { merge: true });
         defaultGroup = v;
         if (state.platform) state.platform.defaultGroup = v;
+        await syncPublic();
         toast(v ? `المسجّلون الجدد ينضمون الآن إلى «${groups[v].name}».` : "المسجّلون الجدد بلا مجموعة.", "success");
         paint();
       } catch (err) {
@@ -246,6 +267,7 @@ export async function render(el) {
           delete groups[id];
           if (state.platform) state.platform = { ...state.platform, groups: { ...groups }, ...(defaultGroup === id ? { defaultGroup: "" } : {}) };
           if (defaultGroup === id) defaultGroup = "";
+          await syncPublic();
           if (editing === id) editing = null;
           toast("حُذفت المجموعة.", "success");
           paint();
@@ -261,7 +283,10 @@ export async function render(el) {
       if (!name) return;
       const from = dayStart(f.from.value);
       const until = dayStart(f.until.value, 1);
-      if (from && until && until <= from) return toast("تاريخ النهاية قبل تاريخ البداية.", "error");
+      if (from && until && until <= from) return toast("نهاية التدريب قبل بدايته.", "error");
+      const regFrom = dayStart(f.regFrom.value);
+      const regUntil = dayStart(f.regUntil.value, 1);
+      if (regFrom && regUntil && regUntil <= regFrom) return toast("نهاية التسجيل قبل بدايته.", "error");
       const overrides = {};
       for (const k of Object.keys(OPTS)) {
         const v = f[`ov-${k}`].value;
@@ -270,9 +295,14 @@ export async function render(el) {
       }
       const id = editing || newGroupId();
       const old = groups[id];
-      const g = { name, open: f.open.checked, from: from ? from.getTime() : null, until: until ? until.getTime() : null, role: f.role.value, overrides };
+      const g = {
+        name, open: f.open.checked, from: from ? from.getTime() : null, until: until ? until.getTime() : null,
+        regOpen: f.regOpen.checked, regFrom: regFrom ? regFrom.getTime() : null, regUntil: regUntil ? regUntil.getTime() : null,
+        role: f.role.value, overrides,
+      };
       try {
         await saveGroup(id, g);
+        if (id === defaultGroup) await syncPublic();
         // تغيّر نوع الحساب: يُطبَّق على كل الأعضاء الحاليين
         if (g.role && g.role !== (old?.role || "")) {
           const todo = members(id).filter((r) => r.role !== g.role);

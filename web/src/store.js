@@ -22,7 +22,7 @@ import {
 import { FREE_PLAN, db } from "./firebase.js";
 import { emptyProgress, xpFloor } from "./engine.js";
 import { withSitePaths } from "./base.js";
-import { effectiveSettings, groupsOf } from "./groups.js";
+import { effectiveSettings, groupSignup, groupsOf } from "./groups.js";
 
 export const state = {
   user: null, // مستخدم Firebase Auth
@@ -75,6 +75,8 @@ export async function loadProgress(user) {
     // مجموعة المنضمين الجدد (إن حدّدها المشرف): ينضم إليها المسجّل تلقائياً، ويأخذ نوع حسابها إن كانت للزوار
     const platform = await loadPlatformSettings().catch(() => null);
     const def = platform?.defaultGroup && groupsOf(platform)[platform.defaultGroup] ? platform.defaultGroup : null;
+    // انتهى التسجيل في مجموعة المنضمين الجدد: لا يُنشأ ملف إلا لمن أضافه المشرف
+    if (def && !invite && !groupSignup(groupsOf(platform)[def]).ok) throw { code: "app/group-signup-closed", email };
     if (def) {
       state.progress.group = def;
       if (groupsOf(platform)[def].role === "visitor" && !invite) state.progress.role = "visitor";

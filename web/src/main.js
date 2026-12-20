@@ -7,6 +7,7 @@ import { dueReviews } from "./engine.js";
 import { announceBadges } from "./badges.js";
 import { gradingPolicy, loadCourses, loadPlatformSettings, loadProgress, loadPublicSettings, loadSettings, startProgressSync, state, stopProgressSync, syncLeaderboard } from "./store.js";
 import { groupAccess, groupOf } from "./groups.js";
+import { notifyTimer } from "./group-timer.js";
 import { startActivity, stopActivity } from "./activity.js";
 import { startAutoGrader, stopAutoGrader } from "./grading.js";
 import { errorMessage, esc, go, toast } from "./ui.js";
@@ -315,7 +316,10 @@ if (!isConfigured) {
     const enter = () => {
       shell();
       paintViewBar();
-      route();
+      // إشعار بالوقت الباقي على انتهاء التدريب في مجموعة المتدرب، في كل مرة يفتح المنصة
+      route().then(() => {
+        if (!state.isAdmin && !state.viewAs && state.user?.uid === user.uid) setTimeout(notifyTimer, 1200);
+      });
       // إشعار «محتوى جديد مطلوب» مرة واحدة لكل دفعة، لمن أنهى المهارات السابقة
       if (!state.isAdmin)
         Promise.all([loadCourses(), loadSettings()])

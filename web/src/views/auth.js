@@ -9,17 +9,25 @@ import {
 } from "firebase/auth";
 import { FREE_PLAN, auth } from "../firebase.js";
 import { loadPublicSettings, state } from "../store.js";
-import { errorMessage, toast } from "../ui.js";
+import { errorMessage, esc, toast } from "../ui.js";
 import { sitePath } from "../base.js";
 import { signupWindow, signupWindowText } from "../signup-window.js";
+import { groupSignup } from "../groups.js";
 
 export async function render(root) {
   let mode = "signin";
   // طرق الدخول التي فعّلها المشرف من لوحة التحكم
-  const { auth: opts } = await loadPublicSettings();
-  // التسجيل الذاتي مفتوح فقط داخل المدة التي حدّدها المشرف
+  const { auth: opts, groupSignup: gs } = await loadPublicSettings();
+  // التسجيل الذاتي مفتوح فقط داخل المدة التي حدّدها المشرف، وفي مدة تسجيل مجموعة المنضمين الجدد (إن حُدّدت)
   const win = signupWindow(opts);
-  const signupNow = win.open;
+  const gw = gs ? groupSignup(gs) : { ok: true };
+  const day = (t) => new Date(t).toLocaleDateString("ar-EG", { weekday: "long", day: "numeric", month: "long" });
+  const groupNote = !gs
+    ? ""
+    : gw.ok
+      ? gs.regUntil ? `📝 التسجيل في «${esc(gs.name)}» مفتوح حتى ${day(gs.regUntil - 1)}.` : ""
+      : gw.reason === "before" ? `⏳ يُفتح التسجيل في «${esc(gs.name)}» ${day(gw.at)}.` : `انتهى التسجيل في «${esc(gs.name)}».`;
+  const signupNow = win.open && gw.ok;
   root.innerHTML = `
   <main class="auth">
     <section class="auth-hero">
@@ -33,7 +41,8 @@ export async function render(root) {
         <button role="tab" data-mode="signin" aria-selected="true">تسجيل الدخول</button>
         <button role="tab" data-mode="signup" aria-selected="false">حساب جديد</button>
       </div>
-      ${signupNow ? (win.lastDay ? `<p class="muted small">${signupWindowText(win)}</p>` : "") : `<p class="muted small">${win.state === "before" || win.state === "after" ? `${signupWindowText(win)} ` : ""}الحسابات ينشئها مشرف المنصة. إن لم يكن لديك حساب فتواصل معه.</p>`}
+      ${signupNow ? (win.lastDay ? `<p class="muted small">${signupWindowText(win)}</p>` : "") : `<p class="muted small">${win.state === "before" || win.state === "after" ? `${signupWindowText(win)} ` : ""}${!gw.ok ? `${groupNote} ` : ""}الحسابات ينشئها مشرف المنصة. إن لم يكن لديك حساب فتواصل معه.</p>`}
+      ${signupNow && groupNote ? `<p class="muted small">${groupNote}</p>` : ""}
       <form id="auth-form" novalidate ${opts.email ? "" : "hidden"}>
         <label class="field signup-only" hidden>الاسم
           <input name="name" autocomplete="name" maxlength="60" />

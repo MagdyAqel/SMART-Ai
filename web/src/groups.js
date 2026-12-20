@@ -39,3 +39,42 @@ export function groupAccess(g, now = Date.now()) {
 
 /** معرّف قصير لمجموعة جديدة. */
 export const newGroupId = () => `g${Date.now().toString(36)}${Math.random().toString(36).slice(2, 5)}`;
+
+// ---- التسجيل في المجموعة منفصل عن التدريب فيها:
+// regOpen/regFrom/regUntil: هل ينضم إليها مسجّلون جدد (للمجموعة الافتراضية للمنضمين الجدد).
+// open/from/until: هل يتدرّب أعضاؤها الآن. قد ينتهي التسجيل ويبقى التدريب متاحاً.
+
+/** هل التسجيل في المجموعة مفتوح الآن؟ { ok, reason: closed|before|after, at } */
+export function groupSignup(g, now = Date.now()) {
+  if (!g) return { ok: true };
+  if (g.regOpen === false) return { ok: false, reason: "closed" };
+  if (ms(g.regFrom) && now < ms(g.regFrom)) return { ok: false, reason: "before", at: ms(g.regFrom) };
+  if (ms(g.regUntil) && now >= ms(g.regUntil)) return { ok: false, reason: "after", at: ms(g.regUntil) };
+  return { ok: true, until: ms(g.regUntil) || null };
+}
+
+/** ما يُنشر في settings/public لصفحة الدخول (يقرؤها غير المسجّل): تسجيل المجموعة الافتراضية فقط. */
+export function publicGroupSignup(platform) {
+  const id = platform?.defaultGroup;
+  const g = id && groupsOf(platform)[id];
+  if (!g) return null;
+  return { name: g.name, regOpen: g.regOpen !== false, regFrom: g.regFrom || null, regUntil: g.regUntil || null };
+}
+
+/** الوقت الباقي على انتهاء التدريب في مجموعة المتدرب (بالميلي ثانية)، أو null بلا موعد. */
+export function trainingLeft(g, now = Date.now()) {
+  const u = ms(g?.until);
+  return u && groupAccess(g, now).ok ? Math.max(0, u - now) : null;
+}
+
+const arN = (n) => Number(n).toLocaleString("ar-EG");
+/** مدة باقية بالعربية: «٣ أيام و٤ ساعات» أو «٥ ساعات و١٢ دقيقة». */
+export function leftText(msLeft) {
+  const m = Math.floor(msLeft / 60000);
+  const d = Math.floor(m / 1440), h = Math.floor((m % 1440) / 60), mi = m % 60;
+  const unit = (n, one, two, few, many) => (n === 1 ? one : n === 2 ? two : n <= 10 ? `${arN(n)} ${few}` : `${arN(n)} ${many}`);
+  const D = unit(d, "يوم", "يومان", "أيام", "يوماً"), H = unit(h, "ساعة", "ساعتان", "ساعات", "ساعة"), M = unit(mi, "دقيقة", "دقيقتان", "دقائق", "دقيقة");
+  if (d) return h ? `${D} و${H}` : D;
+  if (h) return mi ? `${H} و${M}` : H;
+  return mi ? M : "أقل من دقيقة";
+}

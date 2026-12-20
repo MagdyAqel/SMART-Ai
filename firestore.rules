@@ -73,10 +73,20 @@ service cloud.firestore {
     function defaultGroupRole(g) {
       return g == platformData().get('defaultGroup', '') ? platformData().get('groups', {}).get(g, {}).get('role', '') : '';
     }
-    // المسجّل ذاتياً لا يختار مجموعته: إما بلا مجموعة، وإما المجموعة الافتراضية للمنضمين الجدد
+    // المسجّل ذاتياً لا يختار مجموعته: ينضم إلى المجموعة الافتراضية للمنضمين الجدد ما دام التسجيل فيها مفتوحاً.
+    // من دعاه المشرف ينضم إليها ولو انتهى التسجيل. بلا مجموعة افتراضية: لا مجموعة.
     function groupOnCreate(data) {
-      return !('group' in data)
-        || (data.group is string && data.group != '' && data.group == platformData().get('defaultGroup', ''));
+      let def = platformData().get('defaultGroup', '');
+      let x = platformData().get('groups', {}).get(def, null);
+      return ((def == '' || x == null) && !('group' in data))
+        || (def != '' && x != null && invited() && (!('group' in data) || data.group == def))
+        || (def != '' && x != null && data.get('group', '') == def && groupRegOpen(x));
+    }
+    // التسجيل في المجموعة (منفصل عن التدريب فيها): regOpen، وregFrom ≤ الآن < regUntil
+    function groupRegOpen(x) {
+      return x.get('regOpen', true) != false
+        && (x.get('regFrom', null) == null || request.time.toMillis() >= x.regFrom)
+        && (x.get('regUntil', null) == null || request.time.toMillis() < x.regUntil);
     }
     // المجموعة مفتوحة وضمن فترة إتاحتها (from ≤ الآن < until، بالميلي ثانية)
     function groupActive(uid) {

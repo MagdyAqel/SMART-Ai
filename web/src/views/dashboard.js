@@ -1,3 +1,4 @@
+import { startTimer, timerHtml } from "../group-timer.js";
 import { tourVideoHtml } from "../tour-video.js";
 import { announceBadges, badgesHtml } from "../badges.js";
 import { newContentBanner, newRequired } from "../new-content.js";
@@ -39,6 +40,7 @@ export async function render(el) {
 
   el.innerHTML = `
     <h1 class="page-title">أهلاً ${esc(firstName)} 👋</h1>
+    ${timerHtml()}
     ${actsAsVisitor() || (state.viewAs && isVisitor()) ? visitorCard("تسليم المهام والاختبارات البعدية والشهادة") : ""}
     ${(state.isAdmin && !state.viewAs) || isVisitor() ? "" : newContentBanner(newRequired(allSkills, p, settings))}
     ${tourVideoHtml()}
@@ -185,6 +187,7 @@ export async function render(el) {
       if (box) box.innerHTML = `<p class="muted">تعذّر تحميل لوحة الصدارة.</p>`;
     });
   announceBadges(allSkills); // تهنئة بشارة جديدة
+  return startTimer(el); // عدّاد انتهاء التدريب في المجموعة (يُوقف عند مغادرة الصفحة)
 }
 
 /** الخطوة التالية بعد إتمام دروس المهارات المفتوحة: أول مهمة باقية، ثم الفيديوهات، ثم الاختبار البعدي، ثم انتظار التصحيح. */

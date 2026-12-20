@@ -1439,3 +1439,21 @@ input[type="search"] { padding: 0.45rem 0.7rem; border: 1px solid var(--border);
 .actions.between { justify-content: space-between; }
 .rate-thanks, .rate-cert { text-align: center; }
 .rate-thanks .big, .rate-cert .big { font-size: 3.5rem; animation: face-pop .6s ease; }
+
+/* عدّاد انتهاء التدريب في المجموعة */
+.group-timer { --gt: var(--primary); border-color: color-mix(in srgb, var(--gt) 40%, var(--border)); }
+.group-timer.soon { --gt: var(--accent); }
+.group-timer.urgent { --gt: var(--bad); }
+.group-timer::before { background: var(--gt); opacity: .9; }
+.gt-head { display: flex; gap: 0.75rem; align-items: center; }
+.gt-head > div { display: grid; gap: 0.15rem; }
+.gt-ico { font-size: 1.6rem; width: 48px; height: 48px; flex: none; display: grid; place-items: center; border-radius: 14px; background: color-mix(in srgb, var(--gt) 14%, transparent); }
+.group-timer.urgent .gt-ico { animation: gt-pulse 1.6s ease-in-out infinite; }
+.gt-clock { display: grid; grid-template-columns: repeat(4, 1fr); gap: 0.5rem; margin-top: 0.85rem; direction: rtl; }
+.gt-unit { display: grid; justify-items: center; padding: 0.55rem 0.2rem; border-radius: 12px; background: color-mix(in srgb, var(--gt) 9%, var(--surface)); border: 1px solid color-mix(in srgb, var(--gt) 25%, transparent); }
+.gt-unit b { font-size: 1.7rem; line-height: 1.1; color: var(--gt); font-variant-numeric: tabular-nums; }
+.gt-unit small { color: var(--muted); font-size: 0.78rem; }
+@keyframes gt-pulse { 50% { transform: scale(1.12); } }
+@media (prefers-reduced-motion: reduce) { .group-timer.urgent .gt-ico { animation: none; } }
+.g-win { border: 1px solid var(--border); border-radius: 12px; padding: 0.6rem 0.9rem 0.8rem; margin: 0.6rem 0; display: grid; gap: 0.5rem; }
+.g-win legend { font-weight: 700; padding: 0 0.3rem; }
