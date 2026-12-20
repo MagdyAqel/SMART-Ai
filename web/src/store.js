@@ -22,6 +22,7 @@ import {
 import { FREE_PLAN, db } from "./firebase.js";
 import { emptyProgress, xpFloor } from "./engine.js";
 import { withSitePaths } from "./base.js";
+import { effectiveSettings, groupsOf } from "./groups.js";
 
 export const state = {
   user: null, // مستخدم Firebase Auth
@@ -32,7 +33,8 @@ export const state = {
   tutorPrefill: null, // سؤال جاهز يُرسل عند فتح المدرب
   pendingName: null, // الاسم المكتوب عند إنشاء الحساب
   viewAs: null, // وضع «المشاهدة كمتعلم» للمدرّب: { uid, name, adminProgress } (قراءة فقط)
-  settings: null, // إعدادات المنصة (نسبة النجاح…)
+  settings: null, // إعدادات المنصة الفعلية للمعروض (العام + مجموعة المتدرب)
+  platform: null, // الإعداد العام كما حفظه المشرف
 };
 
 /** صاحب البيانات المعروضة: المتعلم في وضع المشاهدة، وإلا المستخدم نفسه. */
@@ -70,6 +72,13 @@ export async function loadProgress(user) {
     state.pendingName = null; // الاسم المكتوب عند التسجيل يخص هذا الحساب وحده
     state.progress.email = email;
     if (invite) state.progress.createdByAdmin = true;
+    // مجموعة المنضمين الجدد (إن حدّدها المشرف): ينضم إليها المسجّل تلقائياً، ويأخذ نوع حسابها إن كانت للزوار
+    const platform = await loadPlatformSettings().catch(() => null);
+    const def = platform?.defaultGroup && groupsOf(platform)[platform.defaultGroup] ? platform.defaultGroup : null;
+    if (def) {
+      state.progress.group = def;
+      if (groupsOf(platform)[def].role === "visitor" && !invite) state.progress.role = "visitor";
+    }
     // نوع الحساب الذي اختاره المشرف عند الإضافة (زائر أو متدرب)
     if (invite?.role === "visitor") state.progress.role = "visitor";
     await setDoc(ref, { ...state.progress, createdAt: serverTimestamp(), updatedAt: serverTimestamp() }).catch((e) => {
@@ -80,6 +89,7 @@ export async function loadProgress(user) {
     baseXp = state.progress.xp;
   }
   // إصلاح نقاط ضاعت سابقاً: لا تقل النقاط عن الحد الأدنى لما أنجزه المتعلم فعلاً
+  applyGroupSettings(); // إعدادات مجموعة المتدرب فوق الإعداد العام
   const floor = xpFloor(state.progress);
   if (state.progress.xp < floor) saveProgress({ ...state.progress, xp: floor });
   return state.progress;
@@ -102,9 +112,12 @@ export function startProgressSync(uid) {
       if (!snap.exists() || snap.metadata.hasPendingWrites || !state.progress || state.user?.uid !== uid || state.viewAs) return;
       const d = snap.data();
       const roleChanged = (d.role || null) !== (state.progress.role || null);
-      const changed = roleChanged || d.xp !== state.progress.xp || JSON.stringify(d.tasks || {}) !== JSON.stringify(state.progress.tasks || {});
+      // نقل المشرف المتدرب إلى مجموعة أخرى: تسري إعداداتها فوراً
+      const groupChanged = (d.group || null) !== (state.progress.group || null);
+      const changed = roleChanged || groupChanged || d.xp !== state.progress.xp || JSON.stringify(d.tasks || {}) !== JSON.stringify(state.progress.tasks || {});
       baseXp = d.xp || 0;
-      state.progress = { ...state.progress, xp: d.xp || 0, tasks: d.tasks || {}, postTests: d.postTests || state.progress.postTests || {}, role: d.role || null };
+      state.progress = { ...state.progress, xp: d.xp || 0, tasks: d.tasks || {}, postTests: d.postTests || state.progress.postTests || {}, role: d.role || null, group: d.group || null };
+      if (groupChanged) applyGroupSettings();
       if (changed) {
         window.dispatchEvent(new Event("progress-changed"));
         syncLeaderboard();
@@ -144,8 +157,8 @@ export function saveProgress(progress) {
   // tasks وpostTests يكتبها الخادم فقط، فلا نرسلها من المتصفح.
   // stats يكتبها قياس النشاط بزيادات، وmustChangePassword تُغيَّر عند تغيير كلمة المرور فقط
   // videos يكتبها قياس مشاهدة الفيديو بزيادات (video-stats.js)، فلا نكتب فوقها نسخة قديمة
-  // role (زائر أو متدرب) يكتبه المشرف وحده
-  const { createdAt, updatedAt, tasks, postTests, stats, videos, mustChangePassword, role, ...rest } = progress;
+  // role (زائر أو متدرب) وgroup (المجموعة) يكتبهما المشرف وحده
+  const { createdAt, updatedAt, tasks, postTests, stats, videos, mustChangePassword, role, group, ...rest } = progress;
   // في الخطة المجانية يحفظ المتصفح نتيجة الاختبار البعدي (لا خادم يصحّحها)
   // إلا إذا صار الخادم يصحّحه (secureTests): عندها يكتب الخادم النتيجة وحده
   const data = FREE_PLAN && postTests && !state.settings?.secureTests ? { ...rest, postTests } : rest;
@@ -363,11 +376,23 @@ export function syncLeaderboard(progress = state.progress) {
 const SETTINGS_TTL = 3 * 60 * 1000;
 let settingsAt = 0;
 export async function loadSettings(force = false) {
-  if (state.settings && !force && Date.now() - settingsAt < SETTINGS_TTL) return state.settings;
-  const snap = await getDoc(doc(db, "settings", "platform"));
-  state.settings = { passScore: 70, sequential: true, ...(snap.exists() ? snap.data() : {}) };
-  settingsAt = Date.now();
+  if (state.settings && state.platform && !force && Date.now() - settingsAt < SETTINGS_TTL) return state.settings;
+  await loadPlatformSettings(true);
   return state.settings;
+}
+/** الإعداد العام كما حفظه المشرف (دون إعدادات مجموعة المتدرب): للوحة التحكم وللمصحّح. */
+export async function loadPlatformSettings(force = false) {
+  if (state.platform && !force && Date.now() - settingsAt < SETTINGS_TTL) return state.platform;
+  const snap = await getDoc(doc(db, "settings", "platform"));
+  state.platform = { passScore: 70, sequential: true, ...(snap.exists() ? snap.data() : {}) };
+  settingsAt = Date.now();
+  applyGroupSettings();
+  return state.platform;
+}
+/** إعدادات المعروض الآن: للمشرف الإعداد العام، وللمتدرب (أو المشاهدة كمتدرب) إعدادات مجموعته فوق العام. */
+export function applyGroupSettings() {
+  if (!state.platform) return;
+  state.settings = state.isAdmin && !state.viewAs ? state.platform : effectiveSettings(state.platform, state.progress);
 }
 
 /** ما يراه المتعلم من نتيجة تصحيح مهامه (يضبطه المشرف). الافتراضي: كل شيء ظاهر. */

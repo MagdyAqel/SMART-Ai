@@ -55,6 +55,8 @@ async function createTrainee({ name, email, password, role = "trainee" }) {
       mustChangePassword: true,
       createdByAdmin: true,
       ...(visitor ? { role: "visitor" } : {}),
+      // مجموعة المنضمين الجدد إن حدّدها المشرف
+      ...(state.platform?.defaultGroup && state.platform.groups?.[state.platform.defaultGroup] ? { group: state.platform.defaultGroup } : {}),
       createdAt: serverTimestamp(),
       updatedAt: serverTimestamp(),
     });
@@ -323,7 +325,7 @@ export async function render(el) {
           .map(
             (r) => `<tr>
         <td>${r.uid === state.user.uid ? "" : `<input type="checkbox" class="sel" data-uid="${esc(r.uid)}" ${selected.has(r.uid) ? "checked" : ""} aria-label="تحديد ${esc(r.name)}" />`}</td>
-        <td><b>${esc(r.name)}</b>${r.role === "visitor" ? ' <span class="tag d2">👀 زائر</span>' : ""}<div class="muted small" dir="ltr">${esc(r.email)}</div>${r.mustChangePassword ? '<span class="tag">لم يدخل بعد</span>' : ""}${
+        <td><b>${esc(r.name)}</b>${r.role === "visitor" ? ' <span class="tag d2">👀 زائر</span>' : ""}${r.group && state.platform?.groups?.[r.group] ? ` <a class="gchip" href="#/admin/groups">🧩 ${esc(state.platform.groups[r.group].name)}</a>` : ""}<div class="muted small" dir="ltr">${esc(r.email)}</div>${r.mustChangePassword ? '<span class="tag">لم يدخل بعد</span>' : ""}${
           r.banned ? '<span class="tag d3">🚫 محظور</span>' : ""
         }</td>
         <td><div class="bar small" role="progressbar" aria-valuenow="${r.progress}" aria-valuemin="0" aria-valuemax="100"><span style="width:${r.progress}%"></span></div>

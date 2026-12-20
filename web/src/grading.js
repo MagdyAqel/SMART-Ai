@@ -3,7 +3,8 @@ import { XP } from "./engine.js";
 // ما دامت المنصة مفتوحة عنده (الخطة المجانية بلا خادم). النتيجة تُحفظ مباشرة ويراها المتعلم.
 import { collection, collectionGroup, doc, getDoc, getDocs, increment, limit, query, serverTimestamp, updateDoc, where } from "firebase/firestore";
 import { db } from "./firebase.js";
-import { gradingPolicy, loadCourses, loadSettings, state, submissionState } from "./store.js";
+import { gradingPolicy, loadCourses, loadPlatformSettings, state, submissionState } from "./store.js";
+import { effectiveSettings } from "./groups.js";
 import { geminiKey, gradeWithGemini, youtubeUrl } from "./gemini-grade.js";
 import { loadPdfBase64 } from "./pdf-store.js";
 import { taskVideos, videoWatch, videoWeight, withWatch } from "./video-watch.js";
@@ -46,7 +47,10 @@ async function sameGraded(s, hash) {
 export async function gradeAndSave(s, task) {
   if (!task) throw new Error("لم نجد المهمة الخاصة بهذا التسليم (ربما حُذفت).");
   const file = s.file && !s.file.removed ? await loadPdfBase64(s.ref) : null;
-  const settings = await loadSettings(true);
+  // إعدادات المتدرب الفعلية: العام + ما غيّرته مجموعته (التشديد، ووزن المشاهدة…)
+  const userRef = doc(db, "users", s.uid);
+  const userData = (await getDoc(userRef)).data() || {};
+  const settings = effectiveSettings(await loadPlatformSettings(true), userData);
   const level = settings.strictness || "hard";
   const hash = await contentHash(s, file);
   const prev = await sameGraded(s, hash).catch(() => null);
@@ -56,8 +60,6 @@ export async function gradeAndSave(s, task) {
   const max = task.rubric.reduce((a, r) => a + Number(r.points), 0) || 100;
   const aiPct = Math.round((scores.reduce((a, b) => a + b, 0) / max) * 100);
   // معيار المشاهدة (إن جعله المدرّب جزءاً من الدرجة): نسبة ما شاهده المتعلم من فيديوهات المهارة والدرس
-  const userRef = doc(db, "users", s.uid);
-  const userData = (await getDoc(userRef)).data() || {};
   const weight = videoWeight(settings);
   let watch = null;
   if (weight) {
@@ -137,7 +139,15 @@ export async function gradePending(onProgress = () => {}, { retryErrors = false 
     for (const s of stale) await updateDoc(s.ref, { status: "superseded", gradedAt: serverTimestamp() }).catch(() => {});
     pending = all.filter((s) => s.status === "submitted" && !stale.includes(s) && due(s)).reverse();
     // سياسة المدرّب: مهلة المراجعة (يُصحَّح آخر تعديل وحده بعد انتهائها) وعدد مرات التسليم
-    const policy = gradingPolicy(await loadSettings(true));
+    // سياسة كل متدرب من مجموعته (موعد التصحيح وعدد المرات)
+    const platform = await loadPlatformSettings(true);
+    const userGroup = new Map();
+    await Promise.all(
+      [...new Set(all.map((s) => s.uid))].map((uid) =>
+        getDoc(doc(db, "users", uid)).then((d) => userGroup.set(uid, d.data() || {}), () => userGroup.set(uid, {})),
+      ),
+    );
+    const policyOf = (uid) => gradingPolicy(effectiveSettings(platform, userGroup.get(uid)));
     const groups = new Map();
     for (const s of all) {
       const k = s.uid + "|" + s.taskKey;
@@ -146,6 +156,7 @@ export async function gradePending(onProgress = () => {}, { retryErrors = false 
     }
     const skip = new Set();
     for (const list of groups.values()) {
+      const policy = policyOf(list[0].uid);
       const st = submissionState(list.filter((x) => !stale.includes(x)), policy);
       if (!st.pending.length) continue;
       if (policy.delayH) {

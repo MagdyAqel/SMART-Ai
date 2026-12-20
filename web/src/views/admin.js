@@ -43,6 +43,7 @@ export async function render(el) {
     </header>
     <nav class="admin-tiles" aria-label="أقسام الإدارة">
       ${tile("#/admin/users", "👥", "المستخدمون", "إضافة واستيراد، وخيارات الدخول، والحظر", num(learners), "متدرباً")}
+      ${tile("#/admin/groups", "🧩", "المجموعات", "إعدادات خاصة لكل مجموعة، والمنضمون الجدد، والإتاحة", num(Object.keys(settings.groups || {}).length), "مجموعة")}
       ${tile("#/admin/grading", "✅", "تصحيح المهام", "المصحّح الآلي، والمراجعة، والتصحيح الفوري", num(pending), flagged ? `بانتظار التصحيح · 🚩 ${ar(flagged)} للمراجعة` : "بانتظار التصحيح", Boolean(pending || flagged))}
       ${tile("#/admin/grades", "📋", "درجات المهام", "درجة كل متدرب في كل مهمة، وتصدير Excel", avg == null ? "—" : `${ar(avg)}٪`, "متوسط الدرجات")}
       ${tile("#/admin/reports", "📊", "التقارير", "التقدّم والنشاط والمهارات المنجزة بالرسوم", num(graded.length), "مهمة مصحّحة")}

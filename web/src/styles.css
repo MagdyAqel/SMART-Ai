@@ -1337,3 +1337,15 @@ input[type="search"] { padding: 0.45rem 0.7rem; border: 1px solid var(--border);
 
 /* سطر موعد التصحيح ومرات التسليم على بطاقة المهمة */
 .policy-note { margin: 0.5rem 0; padding: 0.5rem 0.75rem; border-inline-start: 4px solid var(--accent); background: var(--surface); border-radius: 8px; }
+
+/* مجموعات المتدربين */
+.group-list, .member-list { list-style: none; padding: 0; margin: 0 0 1rem; display: grid; gap: 0.5rem; }
+.group-item { display: flex; flex-wrap: wrap; gap: 0.5rem; justify-content: space-between; align-items: center; padding: 0.7rem 0.8rem; border: 1px solid var(--border, #ddd); border-radius: 10px; }
+.group-item.active { border-color: var(--primary); }
+.member-list li { display: flex; justify-content: space-between; align-items: center; gap: 0.5rem; padding: 0.35rem 0; border-bottom: 1px solid var(--border, #eee); }
+.gchip { display: inline-block; font-size: 0.8rem; padding: 0.1rem 0.55rem; border-radius: 999px; background: var(--surface-2, rgba(0, 0, 0, 0.06)); margin-inline-start: 0.25rem; }
+.row-actions { display: flex; flex-wrap: wrap; gap: 0.4rem; }
+.grid2 { display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 0.6rem 1rem; }
+#g-form label, #assign label { display: grid; gap: 0.25rem; }
+#g-form label.check, #assign label.check { display: flex; }
+.group-gate { text-align: center; }

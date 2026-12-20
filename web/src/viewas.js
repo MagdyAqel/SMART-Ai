@@ -3,7 +3,7 @@
 import { doc, getDoc } from "firebase/firestore";
 import { db } from "./firebase.js";
 import { emptyProgress } from "./engine.js";
-import { state } from "./store.js";
+import { applyGroupSettings, state } from "./store.js";
 import { esc, go } from "./ui.js";
 
 export async function startViewAs(uid) {
@@ -13,6 +13,7 @@ export async function startViewAs(uid) {
   state.viewAs = { uid, name: data.name || "متدرب", adminProgress: state.viewAs?.adminProgress || state.progress };
   state.progress = { ...emptyProgress(), ...data };
   state.isAdmin = false; // تظهر الصفحات كما يراها المتعلم (المهارات المقفلة تبقى مقفلة)
+  applyGroupSettings(); // وبإعدادات مجموعته
   state.quiz = null;
   paintViewBar();
   go("/");
@@ -24,6 +25,7 @@ export function stopViewAs() {
   state.progress = state.viewAs.adminProgress;
   state.viewAs = null;
   state.isAdmin = true;
+  applyGroupSettings();
   state.quiz = null;
   paintViewBar();
   go("/admin/users");

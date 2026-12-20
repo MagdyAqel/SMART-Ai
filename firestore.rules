@@ -58,10 +58,34 @@ service cloud.firestore {
         || get(/databases/$(database)/documents/users/$(uid)).data.get('role', '') != 'visitor';
     }
     // نوع الحساب عند إنشائه الذاتي: لا يُكتب إلا «زائر» ممن دعاه المشرف زائراً
+    // أو «زائر» حين تكون المجموعة الافتراضية للمنضمين الجدد مجموعة زوار وانضم إليها
     function roleFromInvite(data) {
       return !('role' in data)
         || (data.role == 'visitor' && invited()
-            && get(/databases/$(database)/documents/invites/$(request.auth.token.email.lower())).data.get('role', '') == 'visitor');
+            && get(/databases/$(database)/documents/invites/$(request.auth.token.email.lower())).data.get('role', '') == 'visitor')
+        || (data.role == 'visitor' && 'group' in data && defaultGroupRole(data.group) == 'visitor');
+    }
+
+    // مجموعات المتدربين (groups.js): settings/platform.groups[معرّف] = { open, from, until, role, overrides }
+    function platformData() {
+      return get(/databases/$(database)/documents/settings/platform).data;
+    }
+    function defaultGroupRole(g) {
+      return g == platformData().get('defaultGroup', '') ? platformData().get('groups', {}).get(g, {}).get('role', '') : '';
+    }
+    // المسجّل ذاتياً لا يختار مجموعته: إما بلا مجموعة، وإما المجموعة الافتراضية للمنضمين الجدد
+    function groupOnCreate(data) {
+      return !('group' in data)
+        || (data.group is string && data.group != '' && data.group == platformData().get('defaultGroup', ''));
+    }
+    // المجموعة مفتوحة وضمن فترة إتاحتها (from ≤ الآن < until، بالميلي ثانية)
+    function groupActive(uid) {
+      let g = get(/databases/$(database)/documents/users/$(uid)).data.get('group', '');
+      let x = platformData().get('groups', {}).get(g, null);
+      return g == '' || x == null
+        || (x.get('open', true) != false
+            && (x.get('from', null) == null || request.time.toMillis() >= x.from)
+            && (x.get('until', null) == null || request.time.toMillis() < x.until));
     }
 
     // محتوى الدورات: يقرؤه كل مستخدم مسجّل، ويكتبه المشرف فقط
@@ -103,10 +127,11 @@ service cloud.firestore {
         && request.resource.data.xp >= 0
         && !('tasks' in request.resource.data)
         && !('postTests' in request.resource.data)
-        && roleFromInvite(request.resource.data);
+        && roleFromInvite(request.resource.data)
+        && groupOnCreate(request.resource.data);
       allow update: if isOwner(uid)
         && resource.data.get('banned', false) != true
-        && !request.resource.data.diff(resource.data).affectedKeys().hasAny(['banned', 'deleted', 'role'])
+        && !request.resource.data.diff(resource.data).affectedKeys().hasAny(['banned', 'deleted', 'role', 'group'])
         && request.resource.data.xp is int
         && request.resource.data.xp >= 0
         && !request.resource.data.diff(resource.data).affectedKeys().hasAny(['tasks'])
@@ -125,7 +150,7 @@ service cloud.firestore {
         allow read: if isOwner(uid) || isAdmin();
         // الخطة المجانية: يسلّم المتدرب واجبه بنفسه (نص أو رابط) بحالة «بانتظار التصحيح» بلا درجة،
         // ويصحّحه المشرف. (مع الدوال السحابية تكتبه الدالة بعد التصحيح الآلي.)
-        allow create: if isOwner(uid) && freeMode() && notBanned(uid) && notVisitor(uid)
+        allow create: if isOwner(uid) && freeMode() && notBanned(uid) && notVisitor(uid) && groupActive(uid)
           && request.resource.data.keys().hasOnly(['courseId', 'lessonId', 'taskId', 'taskKey', 'type', 'answer', 'output', 'link', 'file', 'status', 'createdAt', 'name'])
           && (!('file' in request.resource.data) || (request.resource.data.file is map
               && request.resource.data.file.chunks is int && request.resource.data.file.chunks <= 6

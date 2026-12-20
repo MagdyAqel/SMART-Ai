@@ -195,8 +195,30 @@ function applyPolicy_(cfg, uid, sub, sid, settings) {
   return { sid: target };
 }
 
+// مجموعات المتدربين (web/src/groups.js): إعدادات مجموعة المتعلم تتقدّم على الإعداد العام.
+const GROUP_KEYS_ = ["gradeDelayHours", "maxSubmissions", "taskMode", "requireTasks", "strictness", "requireVideos", "sequential", "passScore"];
+function forUser_(cfg, uid, settings, user) {
+  user = user || getDoc_(cfg, "users/" + uid) || {};
+  const g = user.group && settings.groups && settings.groups[user.group];
+  if (!g || !g.overrides) return settings;
+  const out = Object.assign({}, settings);
+  GROUP_KEYS_.forEach(function (k) {
+    const v = g.overrides[k];
+    if (v !== undefined && v !== null && v !== "") out[k] = v;
+  });
+  return out;
+}
+/** أطول مهلة تصحيح في الإعداد العام وكل المجموعات (0: كل التصحيح فوري). */
+function anyDelay_(settings) {
+  const groups = settings.groups || {};
+  return Object.keys(groups).reduce(function (m, k) {
+    const o = groups[k].overrides || {};
+    return o.gradeDelayHours === undefined || o.gradeDelayHours === "" ? m : Math.max(m, Number(o.gradeDelayHours) || 0);
+  }, policy_(settings).delayH);
+}
+
 function grade_(cfg, uid, sid, settings) {
-  settings = settings || getDoc_(cfg, "settings/platform") || {};
+  settings = forUser_(cfg, uid, settings || getDoc_(cfg, "settings/platform") || {});
   let subPath = "users/" + uid + "/submissions/" + sid;
   let sub = getDoc_(cfg, subPath);
   if (!sub) throw new Error("التسليم غير موجود.");
@@ -347,7 +369,7 @@ function postTest_(cfg, uid, courseId, answers) {
   if (!user) throw new Error("لم نجد ملف المتعلم.");
   if (user.banned || user.deleted) throw new Error("هذا الحساب موقوف.");
   if (user.role === "visitor") throw new Error("حساب الزائر يشاهد المحتوى فقط، ولا يدخل الاختبارات البعدية.");
-  const settings = getDoc_(cfg, "settings/platform") || {};
+  const settings = forUser_(cfg, uid, getDoc_(cfg, "settings/platform") || {}, user);
   const skills = listDocsWithId_(cfg, "courses").sort((a, b) => (a.order || 0) - (b.order || 0));
   const skill = skills.filter((s) => s.id === courseId)[0];
   if (!skill || skill.comingSoon) throw new Error("المهارة غير متاحة.");
@@ -610,7 +632,7 @@ function gemini_(cfg, task, sub, file, video, level) {
 function gradeDue() {
   const cfg = props_();
   const settings = getDoc_(cfg, "settings/platform") || {};
-  if (!policy_(settings).delayH) return;
+  if (!anyDelay_(settings)) return;
   const rows = fs_(cfg, "post", base_(cfg).replace(/documents\/$/, "documents:runQuery"), {
     structuredQuery: { from: [{ collectionId: "submissions", allDescendants: true }], select: { fields: [{ fieldPath: "status" }, { fieldPath: "taskKey" }, { fieldPath: "createdAt" }] } },
   }) || [];
@@ -624,9 +646,14 @@ function gradeDue() {
     const k = m[1] + "|" + d.taskKey;
     if (!groups[k] || Date.parse(d.createdAt) < Date.parse(groups[k].createdAt)) groups[k] = { uid: m[1], sid: m[2], createdAt: d.createdAt };
   });
-  const delayMs = policy_(settings).delayH * 3600000;
+  // مهلة كل متعلم بحسب مجموعته
+  const delayOf = {};
+  const delayMs = function (uid) {
+    if (delayOf[uid] === undefined) delayOf[uid] = policy_(forUser_(cfg, uid, settings)).delayH * 3600000;
+    return delayOf[uid];
+  };
   const due = Object.keys(groups).map(function (k) { return groups[k]; })
-    .filter(function (g) { return Date.now() >= Date.parse(g.createdAt) + delayMs; })
+    .filter(function (g) { const d = delayMs(g.uid); return d && Date.now() >= Date.parse(g.createdAt) + d; })
     .sort(function (a, b) { return Date.parse(a.createdAt) - Date.parse(b.createdAt); });
   let done = 0;
   for (let i = 0; i < due.length && done < 10; i++) {
@@ -644,7 +671,7 @@ function gradeDue() {
 
 /** مهام المتعلم نفسه التي انتهت مهلة مراجعتها: تُصحَّح حين يفتح المنصة (ثلاث في كل مرة على الأكثر). */
 function gradeMyDue_(cfg, uid) {
-  const settings = getDoc_(cfg, "settings/platform") || {};
+  const settings = forUser_(cfg, uid, getDoc_(cfg, "settings/platform") || {});
   const pol = policy_(settings);
   if (!pol.delayH) return { graded: 0 };
   const first = {};

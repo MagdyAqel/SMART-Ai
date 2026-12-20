@@ -5,7 +5,8 @@ import { FREE_PLAN, auth, db, isConfigured } from "./firebase.js";
 import { collection, getDocs, query, where } from "firebase/firestore";
 import { dueReviews } from "./engine.js";
 import { announceBadges } from "./badges.js";
-import { gradingPolicy, loadCourses, loadProgress, loadPublicSettings, loadSettings, startProgressSync, state, stopProgressSync, syncLeaderboard } from "./store.js";
+import { gradingPolicy, loadCourses, loadPlatformSettings, loadProgress, loadPublicSettings, loadSettings, startProgressSync, state, stopProgressSync, syncLeaderboard } from "./store.js";
+import { groupAccess, groupOf } from "./groups.js";
 import { startActivity, stopActivity } from "./activity.js";
 import { startAutoGrader, stopAutoGrader } from "./grading.js";
 import { errorMessage, esc, go, toast } from "./ui.js";
@@ -26,6 +27,7 @@ import * as posttest from "./views/posttest.js";
 import * as themes from "./views/themes.js";
 import * as changePassword from "./views/change-password.js";
 import * as adminUsers from "./views/admin-users.js";
+import * as adminGroups from "./views/admin-groups.js";
 import * as adminReports from "./views/admin-reports.js";
 import * as adminGrading from "./views/admin-grading.js";
 import * as profile from "./views/profile.js";
@@ -75,6 +77,7 @@ const routes = [
   { re: /^\/admin\/grades$/, view: adminGrades, nav: "admin", admin: true },
   { re: /^\/admin$/, view: admin, nav: "admin", admin: true },
   { re: /^\/admin\/users$/, view: adminUsers, nav: "admin", admin: true },
+  { re: /^\/admin\/groups$/, view: adminGroups, nav: "admin", admin: true },
   { re: /^\/admin\/reports$/, view: adminReports, nav: "reports", admin: true },
   { re: /^\/admin\/grading$/, view: adminGrading, nav: "admin", admin: true },
   { re: /^\/admin\/course\/([\w-]+)$/, view: adminCourse, nav: "admin", admin: true, keys: ["courseId"] },
@@ -176,6 +179,24 @@ async function route() {
   const params = Object.fromEntries((match.r.keys || []).map((k, i) => [k, decodeURIComponent(match.m[i + 1])]));
   if (typeof cleanup === "function") cleanup();
   cleanup = null;
+  // مجموعة المتدرب مغلقة أو خارج فترة إتاحتها: صفحة تنبيه بدل المحتوى (الملف الشخصي والقالب متاحان)
+  if (!state.isAdmin && !state.platform) await loadPlatformSettings().catch(() => {});
+  const access = state.isAdmin ? { ok: true } : groupAccess(groupOf(state.platform, state.progress));
+  if (!access.ok && !["/profile", "/themes"].includes(path)) {
+    renderNav(null);
+    const g = groupOf(state.platform, state.progress);
+    const day = (ms) => new Date(ms).toLocaleDateString("ar-EG", { weekday: "long", day: "numeric", month: "long", year: "numeric" });
+    const msg = {
+      closed: "مجموعتك مغلقة حالياً. سيُعلمك المدرّب حين تُفتح.",
+      before: `تُفتح مجموعتك ${access.at ? day(access.at) : "قريباً"}. ننتظرك!`,
+      after: `انتهت فترة إتاحة مجموعتك ${access.at ? `(كان آخر يوم ${day(access.at - 1)})` : ""}. تواصل مع المدرّب إن احتجت إلى تمديدها.`,
+    }[access.reason];
+    const old = document.getElementById("view");
+    const view = old.cloneNode(false);
+    old.replaceWith(view);
+    view.innerHTML = `<div class="card narrow group-gate"><h1>🧩 ${esc(g?.name || "مجموعتك")}</h1><p>${esc(msg)}</p></div>`;
+    return;
+  }
   renderNav(match.r.nav);
   // عنصر جديد لكل صفحة حتى لا تبقى مستمعات الأحداث من الصفحة السابقة.
   const old = document.getElementById("view");
