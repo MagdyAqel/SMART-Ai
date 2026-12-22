@@ -455,6 +455,8 @@ export async function render(el, { courseId, lessonId, taskId }) {
       if (!isPrompt && answer.length < 30) return (err.textContent = custom ? "الإجابة قصيرة جداً؛ أكمل الخانات المطلوبة." : "الإجابة قصيرة جداً، اكتب 30 حرفاً على الأقل.");
       if (isPrompt && !custom && output.length < 10) return (err.textContent = "الصق نتيجة الأداة كذلك.");
     }
+    if (answer.length > 20000 || output.length > 20000)
+      return (err.textContent = `تسليمك طويل جداً (${ar(Math.max(answer.length, output.length))} حرفاً، والحد ${ar(20000)}). اختصر النصوص الطويلة، أو ضعها في ملف PDF وارفعه مع التسليم.`);
     paintVideoGate();
     if (videoBlocked) return (err.textContent = "أكمل مشاهدة الفيديوهات المطلوبة أولاً (القائمة أعلى الصفحة).");
     // مرات التسليم: نتحقق من آخر حال قبل الإرسال (قد يكون صُحّح في الأثناء)

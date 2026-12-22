@@ -146,7 +146,7 @@ export function normalizeCourse(course, { courseId }) {
 // ---------- المهام التطبيقية والتصحيح الذاتي ----------
 
 export const TASK_TYPES = ["prompt", "written"];
-const MAX_ANSWER_CHARS = 8000;
+const MAX_ANSWER_CHARS = 20000;
 
 /** يوحّد شكل معايير التقييم: معرّفات ثابتة ودرجات صحيحة موجبة. */
 export function normalizeRubric(list) {

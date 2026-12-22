@@ -179,8 +179,8 @@ service cloud.firestore {
               && request.resource.data.file.chunks is int && request.resource.data.file.chunks <= 6
               && request.resource.data.file.size is int && request.resource.data.file.size <= 4194304))
           && request.resource.data.status == 'submitted'
-          && request.resource.data.answer is string && request.resource.data.answer.size() <= 8000
-          && (!('output' in request.resource.data) || (request.resource.data.output is string && request.resource.data.output.size() <= 8000))
+          && request.resource.data.answer is string && request.resource.data.answer.size() <= 20000
+          && (!('output' in request.resource.data) || (request.resource.data.output is string && request.resource.data.output.size() <= 20000))
           && (!('link' in request.resource.data) || (request.resource.data.link is string && request.resource.data.link.size() <= 1000
               // روابط YouTube فقط (لا Google Drive ولا غيره)
               && request.resource.data.link.matches('https://((www|m)[.])?(youtube[.]com|youtu[.]be)/.*')));
