@@ -372,6 +372,11 @@ def task_of(a, key=None):
 
 # النصوص الواضحة الموحّدة (assign_text.py) تحلّ محل النصوص الأولى: الخطوات، وما يُسلَّم، ووصف كل معيار
 from assign_text import TEXT  # noqa: E402
+# مهام الأدوات المحددة تقبل أداة بديلة (assign_alt.py)
+from assign_alt import ALT, ALT_EVIDENCE  # noqa: E402
+
+TEXT.update(ALT)
+EVIDENCE.update(ALT_EVIDENCE)
 
 for _k, (_task, _deliver, _rubric) in TEXT.items():
     _a = ASSIGN[_k]

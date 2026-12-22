@@ -19,13 +19,15 @@ export const TASK_FIELDS = {
     { label: "لماذا اخترت هذه الحالة؟ (جملة)", rows: 2 },
   ],
   "skill-04/gemini": [
+    { label: "الأداة التي استخدمتها", rows: 1, placeholder: "Gemini، أو اسم الأداة البديلة إن تعذّرت" },
     { label: "الأمر", rows: 5 },
-    { label: "نتيجة Gemini", rows: 8, out: true },
+    { label: "نتيجة الأداة", rows: 8, out: true },
     { label: "النسخة بعد تعديلك (أو ما عدّلته)", rows: 5, out: true },
   ],
   "skill-05/copilot": [
+    { label: "الأداة التي استخدمتها", rows: 1, placeholder: "Copilot، أو اسم الأداة البديلة إن تعذّرت" },
     { label: "الأمر", rows: 5 },
-    { label: "نتيجة Copilot", rows: 8, out: true },
+    { label: "نتيجة الأداة", rows: 8, out: true },
     { label: "ما عدّلته قبل الاعتماد", rows: 3 },
   ],
   "skill-06/research-question": [
@@ -60,17 +62,20 @@ export const TASK_FIELDS = {
   "skill-01/what-is-ai": [{ label: "التقرير (150–250 كلمة)", rows: 12, out: true }],
   "skill-02/fields": [{ label: "التقرير (150–250 كلمة)", rows: 12, out: true }],
   "skill-04/notebooklm": [
+    { label: "الأداة التي استخدمتها", rows: 1, placeholder: "Gemini Notebook، أو اسم الأداة البديلة إن تعذّرت" },
     { label: "الأمر", rows: 4 },
     { label: "الأسئلة الخمسة", rows: 8, out: true },
     { label: "ما صحّحته أو حذفته بعد المراجعة", rows: 3 },
   ],
   "skill-12/notebook-sources": [
+    { label: "الأداة التي استخدمتها", rows: 1, placeholder: "Gemini Notebook، أو اسم الأداة البديلة إن تعذّرت" },
     { label: "اسم الدفتر والمصدرين", rows: 3 },
     { label: "السؤالان (والإجابات إن لم تظهر كاملة في اللقطة)", rows: 5, out: true },
     { label: "ملاحظتك: هل كانت الإحالات دقيقة؟", rows: 3 },
   ],
   "skill-12/flashcards-quizzes": [{ label: "الخطة (150–250 كلمة)", rows: 12, out: true }],
   "skill-06/finding-sources": [
+    { label: "الأداة التي استخدمتها", rows: 1, placeholder: "Consensus، أو اسم الأداة البديلة إن تعذّرت" },
     { label: "الدراسات الثلاث: عنوان كل دراسة ورابطها وملخصها", rows: 10, out: true },
     { label: "كيف تحققت منها", rows: 3 },
   ],
@@ -96,6 +101,7 @@ export const TASK_FIELDS = {
   ],
   "skill-13/what-agent": [{ label: "التقرير (120–200 كلمة)", rows: 10, out: true }],
   "skill-13/gemini-gems": [
+    { label: "الأداة التي استخدمتها", rows: 1, placeholder: "Gemini، أو اسم الأداة البديلة إن تعذّرت" },
     { label: "نص التعليمات", rows: 6 },
     { label: "نتيجة التجربتين", rows: 8, out: true },
     { label: "ما عدّلته بعدهما", rows: 3 },
@@ -140,12 +146,14 @@ export const TASK_FIELDS = {
     { label: "النشاط النهائي بعد تعديلك", rows: 6 },
   ],
   "skill-15/chatgpt-teacher": [
+    { label: "الأداة التي استخدمتها", rows: 1, placeholder: "ChatGPT، أو اسم الأداة البديلة إن تعذّرت" },
     { label: "الإعدادات التي ضبطتها", rows: 3, placeholder: "عناصر التحكم في البيانات: …\nالذاكرة: …\nالتعليمات المخصصة: …" },
     { label: "الأمر", rows: 5 },
     { label: "نتيجة الأداة", rows: 8, out: true },
     { label: "طلب التحسين وما تغيّر", rows: 3 },
   ],
   "skill-15/projects-gpts": [
+    { label: "الأداة التي استخدمتها", rows: 1, placeholder: "ChatGPT، أو اسم الأداة البديلة إن تعذّرت" },
     { label: "تعليمات المشروع", rows: 4 },
     { label: "نتيجة تجربة داخل المشروع", rows: 5, out: true },
     { label: "خطة الـ Dot: الهدف وما يفعله في الخلفية", rows: 4 },

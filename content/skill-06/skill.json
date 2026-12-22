@@ -209,8 +209,8 @@
           "id": "a1",
           "type": "written",
           "title": "ثلاث دراسات وملخصها",
-          "instructions": "١. ابحث في Consensus أو Semantic Scholar (مجاني) عن ثلاث دراسات حول سؤالك البحثي.\n٢. اكتب لكل دراسة: العنوان، والرابط، وملخصاً في سطرين.\n٣. تحقّق من أن كل دراسة موجودة فعلاً، واكتب كيف تحققت.",
-          "deliver": "• الدراسات الثلاث: عنوان كل دراسة ورابطها وملخصها\n• كيف تحققت منها\n• لقطة شاشة (أو ملف PDF) من Consensus أو Semantic Scholar تُظهر عملك وناتجه (إلزامية)",
+          "instructions": "١. ابحث في Consensus أو Semantic Scholar (مجاني) عن ثلاث دراسات حول سؤالك البحثي. إن تعذّرا عليك فاستخدم بديلاً للبحث الأكاديمي مثل Google Scholar أو Elicit أو SciSpace، واذكر اسمه في تسليمك.\n٢. اكتب لكل دراسة: العنوان، والرابط، وملخصاً في سطرين.\n٣. تحقّق من أن كل دراسة موجودة فعلاً، واكتب كيف تحققت.",
+          "deliver": "• الأداة التي استخدمتها (Consensus أو Semantic Scholar أو البديل)\n• الدراسات الثلاث: عنوان كل دراسة ورابطها وملخصها\n• كيف تحققت منها\n• لقطة شاشة (أو ملف PDF) من Consensus أو Semantic Scholar أو الأداة البديلة التي استخدمتها تُظهر عملك وناتجه (إلزامية)",
           "passScore": 70,
           "runPrompt": false,
           "material": "",
@@ -236,7 +236,7 @@
               "points": 10
             }
           ],
-          "evidence": "Consensus أو Semantic Scholar"
+          "evidence": "Consensus أو Semantic Scholar أو الأداة البديلة التي استخدمتها"
         }
       ],
       "skill": "skill-06-finding-sources",
@@ -504,5 +504,5 @@
       "title": "عرض عملي بلقطات حقيقية: لخّص الدراسات وتحقّق من مراجعها"
     }
   ],
-  "contentVersion": 18
+  "contentVersion": 19
 }

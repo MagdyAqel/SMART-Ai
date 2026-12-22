@@ -106,8 +106,8 @@
           "id": "a1",
           "type": "prompt",
           "title": "Copilot في عملي",
-          "instructions": "١. اختر مهمة حقيقية من عملك (مثل رسالة لأولياء الأمور أو ورقة عمل).\n٢. أنجزها بـ Copilot (في Word أو Outlook أو copilot.microsoft.com) بأمر واضح.\n٣. راجع النتيجة وعدّلها قبل اعتمادها.",
-          "deliver": "• الأمر\n• نتيجة Copilot\n• ما عدّلته قبل الاعتماد\n• لقطة شاشة (أو ملف PDF) من Copilot تُظهر عملك وناتجه (إلزامية)",
+          "instructions": "١. اختر مهمة حقيقية من عملك (مثل رسالة لأولياء الأمور أو ورقة عمل).\n٢. أنجزها بـ Copilot (في Word أو Outlook أو copilot.microsoft.com) بأمر واضح. إن تعذّر عليك Copilot فاستخدم بديلاً مثل ChatGPT أو Gemini، واذكر اسمه في تسليمك.\n٣. راجع النتيجة وعدّلها قبل اعتمادها.",
+          "deliver": "• الأداة التي استخدمتها (Copilot أو البديل)\n• الأمر\n• نتيجة الأداة\n• ما عدّلته قبل الاعتماد\n• لقطة شاشة (أو ملف PDF) من Copilot أو الأداة البديلة التي استخدمتها تُظهر عملك وناتجه (إلزامية)",
           "passScore": 70,
           "runPrompt": false,
           "material": "",
@@ -124,7 +124,7 @@
             },
             {
               "criterion": "مراجعة وتعديل",
-              "description": "ذكر تعديل محدد على نتيجة Copilot",
+              "description": "ذكر تعديل محدد على نتيجة الأداة",
               "points": 30
             },
             {
@@ -133,7 +133,7 @@
               "points": 15
             }
           ],
-          "evidence": "Copilot"
+          "evidence": "Copilot أو الأداة البديلة التي استخدمتها"
         }
       ],
       "skill": "skill-05-copilot"
@@ -507,5 +507,5 @@
       "title": "Microsoft Learn: تعلّم منظّم وشارات مجانية للمعلمين"
     }
   ],
-  "contentVersion": 16
+  "contentVersion": 17
 }
