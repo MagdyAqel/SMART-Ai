@@ -731,8 +731,11 @@ if (PREVIEW) {
   process.exit(0);
 }
 
+for (const f of ["raw/music.wav", "raw/whoosh.mp3"]) if (!existsSync(join(SKILL_DIR, f))) { console.error(`✗ ينقص ${f} (غير محفوظ في المستودع): أعده قبل الرسم`); process.exit(1); }
 // الصور إلى ffmpeg مباشرة
 const silent = join(tmp, `${NAME}-silent.mp4`);
+// REUSE_SILENT=1: إعادة مزج الصوت فقط من الصورة المرسومة سابقاً (دون رسم الإطارات والغلاف)
+if (!process.env.REUSE_SILENT || !existsSync(silent)) {
 const ff = spawn("ffmpeg", ["-y", "-v", "error", "-f", "image2pipe", "-framerate", String(FPS), "-c:v", "mjpeg", "-i", "-",
   "-c:v", "libx264", "-preset", "medium", "-crf", "20", "-pix_fmt", "yuv420p", silent], { stdio: ["pipe", "inherit", "inherit"] });
 const frames = Math.ceil(TOTAL * FPS);
@@ -747,6 +750,7 @@ ff.stdin.end();
 await new Promise((r) => ff.on("close", r));
 await seek(spec.posterAt ?? 4);
 await page.screenshot({ path: join(OUT_DIR, IS_INTRO ? "poster.jpg" : `${NAME}-poster.jpg`), type: "jpeg", quality: 88 });
+}
 await browser.close();
 console.log("\n  تم رسم الصورة");
 

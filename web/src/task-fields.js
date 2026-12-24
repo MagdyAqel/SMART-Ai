@@ -154,6 +154,7 @@ export const TASK_FIELDS = {
     { label: "نتيجة الأداة", rows: 8, out: true },
     { label: "طلب التحسين وما تغيّر", rows: 3 },
   ],
+  "skill-15/choose-model": [{"id": "tool", "label": "الأداة التي استخدمتها", "rows": 1, "placeholder": "Claude أو ChatGPT، أو كلاهما"}, {"label": "ثلاث مهام ومستوى كل منها وسببه", "rows": 5, "placeholder": "١. المهمة: … | المستوى: … | السبب: …\n٢. …\n٣. …"}, {"label": "الأمر الذي جرّبته مرتين", "rows": 4}, {"label": "المقارنة: السرعة والجودة وهل يستحق الفرق؟", "rows": 5}, {"label": "عادتان لحفظ الحصة", "rows": 3}],
   "skill-15/projects-gpts": [
     { id: "tool", label: "الأداة التي استخدمتها", rows: 1, placeholder: "ChatGPT، أو اسم الأداة البديلة إن تعذّرت" },
     { label: "تعليمات المشروع", rows: 4 },
