@@ -1,5 +1,6 @@
 // اختيار قالب العرض: معاينة حيّة لكل قالب، ويُحفظ الاختيار في حساب المتدرب.
 import { THEMES, applyTheme, currentTheme } from "../themes.js";
+import { deviceReduced, motionChoice, setMotion } from "../depth.js";
 import { saveTheme } from "../store.js";
 import { esc, toast } from "../ui.js";
 
@@ -29,9 +30,21 @@ export async function render(el) {
             <span class="swatches">${t.swatch.map((c) => `<i style="background:${c}"></i>`).join("")}</span>
           </div>
         </button>`,
-      ).join("")}</div>`;
+      ).join("")}</div>
+      <section class="card motion-card">
+        <label class="check"><input type="checkbox" id="motion" ${motionChoice() ? "checked" : ""} ${deviceReduced() ? "disabled" : ""} /> <span><b>الحركة والعمق</b><br /><span class="muted small">${
+          deviceReduced()
+            ? "أوقفتَ الحركة من إعدادات جهازك، فالمنصة تتبع ذلك."
+            : "ميل البطاقات والنبض في خريطة المهارات. أوقفها إن أزعجتك أو أبطأت جهازك؛ وتُحفظ على هذا الجهاز."
+        }</span></span></label>
+      </section>`;
   };
   draw();
+  el.addEventListener("change", (e) => {
+    if (e.target.id !== "motion") return;
+    setMotion(e.target.checked);
+    toast(e.target.checked ? "الحركة مفعّلة" : "أُوقفت الحركة", "success");
+  });
   el.addEventListener("click", (e) => {
     const b = e.target.closest("[data-theme-id]");
     if (!b) return;

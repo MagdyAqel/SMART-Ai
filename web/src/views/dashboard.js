@@ -1,3 +1,4 @@
+import { bindTilt, ringHtml } from "../depth.js";
 import { startTimer, timerHtml } from "../group-timer.js";
 import { tourVideoHtml } from "../tour-video.js";
 import { announceBadges, badgesHtml } from "../badges.js";
@@ -40,45 +41,76 @@ export async function render(el) {
 
   el.innerHTML = `
     <h1 class="page-title">أهلاً ${esc(firstName)} 👋</h1>
+    <div class="home-top">
+      ${heroHtml(rec, after, courses, statuses)}
+      <section class="card ring-card" aria-label="تقدّمك في البرنامج">
+        ${ringHtml(lvl.pct, lvl.done ? "أتممت البرنامج 🎓" : `المستوى ${ar(lvl.level)} من ${ar(LEVELS)}`, "نسبة إنجاز البرنامج")}
+        <ul class="ring-facts">
+          <li><b>${ar(lvl.lessons.done)}</b><small>من ${ar(lvl.lessons.total)}</small><span>دروس</span></li>
+          <li><b>${ar(lvl.tasks.done)}</b><small>من ${ar(lvl.tasks.total)}</small><span>مهام ناجحة</span></li>
+          <li><b>${ar(lvl.tests.done)}</b><small>من ${ar(lvl.tests.total)}</small><span>اختبارات بعدية</span></li>
+        </ul>
+        <p class="muted small">${lvl.done ? "أتممت البرنامج كاملاً" : lvl.level >= LEVELS ? "يكتمل البرنامج عند ١٠٠٪" : `باقٍ <b>${ar(lvl.toNext)}</b> نقطة للمستوى ${ar(lvl.level + 1)}`} · <button type="button" class="xp-link">كيف يُحسب؟</button></p>
+      </section>
+    </div>
     ${timerHtml()}
     ${actsAsVisitor() || (state.viewAs && isVisitor()) ? visitorCard("تسليم المهام والاختبارات البعدية والشهادة") : ""}
     ${(state.isAdmin && !state.viewAs) || isVisitor() ? "" : newContentBanner(newRequired(allSkills, p, settings))}
-    ${tourVideoHtml()}
-    ${(state.isAdmin && !state.viewAs) || isVisitor() ? "" : rulesSummaryHtml(settings, await loadPublicSettings())}
-    <section class="card program-bar" aria-label="تقدّمك في البرنامج">
-      <div class="row between wrap"><b>📈 تقدّمك في البرنامج</b><span><b class="big">${ar(lvl.pct)}٪</b> · ${lvl.done ? "🎓 أتممت البرنامج" : `المستوى ${ar(lvl.level)} من ${ar(LEVELS)}`}</span></div>
-      <div class="level-track" role="progressbar" aria-valuemin="0" aria-valuemax="100" aria-valuenow="${lvl.pct}" aria-label="نسبة إنجاز البرنامج">
-        <i style="width:${lvl.pct}%"></i>${Array.from({ length: LEVELS - 1 }, (_, k) => `<span class="tick" style="inset-inline-start:${(k + 1) * 10}%"></span>`).join("")}
-      </div>
-      <p class="muted small">${ar(lvl.lessons.done)}/${ar(lvl.lessons.total)} دروس · ${ar(lvl.tasks.done)}/${ar(lvl.tasks.total)} مهام ناجحة · ${ar(lvl.tests.done)}/${ar(lvl.tests.total)} اختبارات بعدية${
-        lvl.done ? "" : lvl.level >= LEVELS ? " · يكتمل البرنامج عند ١٠٠٪" : ` · المستوى التالي عند ${ar(lvl.nextPct)}٪`
-      }</p>
-    </section>
+    ${lvl.points ? "" : tourVideoHtml()}
     <section class="stats" aria-label="إحصاءاتك">
-      <div class="stat">
-        <span class="stat-label">المستوى</span>
-        <span class="stat-value">${lvl.done ? "🎓" : ar(lvl.level)} <small class="muted">/ ${ar(LEVELS)}</small></span>
-        <span class="stat-note">${lvl.done ? "أتممت البرنامج كاملاً" : `باقٍ <b>${ar(lvl.toNext)}</b> نقطة ${lvl.level >= LEVELS ? "لإتمام البرنامج" : `للمستوى ${ar(lvl.level + 1)}`}`}</span>
-        <button type="button" class="stat-note xp-link">كيف يُحسب؟ ↓</button>
-      </div>
       <div class="stat">
         <span class="stat-label">سلسلة الأيام</span>
         <span class="stat-value">${ar(streak)} 🔥</span>
         <span class="stat-note">${streak ? "أيام متتالية تعلّمت فيها؛ عُد غداً لتطيلها" : "تعلّم اليوم (دقيقة على الأقل) لتبدأ السلسلة"}</span>
       </div>
-      <div class="stat">
+      <a class="stat link-card" href="#/courses">
         <span class="stat-label">مهارات مكتملة</span>
         <span class="stat-value">${ar(passedSkills)} <small class="muted">/ ${ar(visible.length)}</small></span>
-        <span class="stat-note">اجتزتَ اختبارها البعدي</span>
-      </div>
+        <span class="stat-note">افتح خريطة المهارات ←</span>
+      </a>
       <a class="stat link-card" href="#/review">
         <span class="stat-label">مراجعات مستحقة</span>
         <span class="stat-value">${ar(due)}</span>
         <span class="stat-note">${due ? "ابدأ المراجعة الآن ←" : "تظهر هنا أسئلة أخطأت فيها حين يحين موعد مراجعتها"}</span>
       </a>
     </section>
+    <div class="grid-2 home-cols">
+      <section class="card">
+        <h2>إتقان المهارات</h2>
+        ${
+          skills.length
+            ? `<ul class="skills">${skills
+                .map(
+                  (s) => `<li><span>${esc(s.label)}</span>${progressBar(s.m, `إتقان ${s.label}`)}<b>${ar(s.m)}%</b></li>`,
+                )
+                .join("")}</ul>`
+            : `<p class="muted">أجب عن أسئلة أي درس لنقيس مستواك في مهاراته.</p>`
+        }
+      </section>
+
+      <section class="card">
+        <h2>لوحة الصدارة</h2>
+        <div id="leaderboard">${spinner()}</div>
+      </section>
+    </div>
     ${state.isAdmin && !state.viewAs ? "" : badgesHtml(allSkills)}
-        <section class="card xp-card" id="xp-card"><h2>⭐ كيف يُحسب مستواك؟</h2>
+    <details class="card fold"><summary>🧭 <b>تقدّمك في المهارات</b> <span class="muted small">${ar(passedSkills)} من ${ar(visible.length)} مجتازة، وما بقي في كل مهارة</span></summary>
+        <ul class="course-progress">${visible
+          .map((c) => {
+            const cc = courseCompletion(c, p);
+            const st = statuses.get(c.id);
+            const s = st?.status;
+            // مهارة اجتيز اختبارها وبقي فيها جديد (درس أو مهمة أو فيديو أُضيف لاحقاً) يقفل التالية: يُذكر ذلك بدل «مجتازة» وحدها
+            const pend = s === "passed" && st.pending;
+            const label = pend ? (st.pending.blocks ? "⚠️ بقي فيها جديد" : "✓ مجتازة · درس جديد") : s === "passed" ? "✓ مجتازة" : s === "locked" ? "🔒" : `${ar(cc.done)}/${ar(cc.total)}`;
+            const num = c.number ?? c.order;
+            return `<li><a href="#/course/${esc(c.id)}" title="${esc(c.title)}"><span class="cp-icon" aria-hidden="true">${esc(c.icon || "📘")}</span><span class="cp-name">${num ? `<b class="cp-num">${ar(num)}.</b> ` : ""}${esc(c.title)}</span></a>${progressBar(s === "passed" && !pend ? 100 : cc.pct, c.title)}<span class="cp-count">${label}</span></li>`;
+          })
+          .join("")}</ul>
+    </details>
+    ${lvl.points ? tourVideoHtml() : ""}
+    ${(state.isAdmin && !state.viewAs) || isVisitor() ? "" : `<details class="card fold"><summary>📋 <b>نظام التدريب</b> <span class="muted small">التصحيح ومرات التسليم وشروط الانتقال</span></summary>${rulesSummaryHtml(settings, await loadPublicSettings())}</details>`}
+    <details class="card fold xp-card" id="xp-card"><summary>⭐ <b>كيف يُحسب مستواك؟</b> <span class="muted small">نقاط الدروس والمهام والاختبارات</span></summary>
           <p>المستوى يقيس <b>ما أنجزته من البرنامج</b>، وهو موحّد للجميع: ${ar(LEVELS)} مستويات، كل ١٠٪ من البرنامج مستوى، ومن يُنجز كل شيء يصل إلى ١٠٠٪ ويُتمّ البرنامج.</p>
           <table class="xp-table"><tbody>
             ${[
@@ -95,73 +127,7 @@ export async function render(el) {
             <li>أسئلة التدريب والمراجعة لا تمنح نقاطاً، والخطأ فيها لا يُنقص شيئاً: هي لتتعلّم وتتقن، وأثرها يظهر في «إتقان المهارات».</li>
             <li>إذا أُضيف محتوى جديد إلى البرنامج تُحسب النسبة من المحتوى كله، فأكمل الجديد لتعود نسبتك كاملة.</li>
           </ul>
-        </section>
-
-    <div class="grid-2">
-      <section class="card">
-        <h2>الخطوة التالية المقترحة</h2>
-        ${
-          rec
-            ? `<div class="rec">
-                <span class="rec-icon" aria-hidden="true">${esc(rec.course.icon || "📘")}</span>
-                <div>
-                  <p class="muted">${esc(rec.course.title)}</p>
-                  <h3>${esc(rec.lesson.title)}</h3>
-                  <p>${REASON[rec.reason]}${rec.reason === "weak" ? ` (الإتقان الحالي ${ar(rec.mastery)}%)` : ""}</p>
-                  <a class="btn primary" href="#/lesson/${esc(rec.course.id)}/${esc(rec.lesson.id)}">افتح الدرس</a>
-                </div>
-              </div>`
-            : after
-              ? `<div class="rec">
-                  <span class="rec-icon" aria-hidden="true">${esc(after.course.icon || "📘")}</span>
-                  <div>
-                    <p class="muted">${esc(after.course.title)}</p>
-                    <h3>${esc(after.title)}</h3>
-                    <p>${after.why}</p>
-                    ${after.href ? `<a class="btn primary" href="${after.href}">${after.cta}</a>` : ""}
-                  </div>
-                </div>`
-            : courses.length
-              ? `<p>أنجزت كل ما في المهارات المتاحة لك 🎉 ${statuses && [...statuses.values()].some((x) => x.status === "locked") ? "تُفتح المهارة التالية حين تكتمل شروطها." : "أحسنت!"}</p>`
-              : `<p class="muted">لا توجد مهارات بعد. ${state.isAdmin ? 'أنشئ دورة من <a href="#/admin">صفحة الإدارة</a>.' : "سيضيفها المشرف قريباً."}</p>`
-        }
-      </section>
-
-      <section class="card">
-        <h2>إتقان المهارات</h2>
-        ${
-          skills.length
-            ? `<ul class="skills">${skills
-                .map(
-                  (s) => `<li><span>${esc(s.label)}</span>${progressBar(s.m, `إتقان ${s.label}`)}<b>${ar(s.m)}%</b></li>`,
-                )
-                .join("")}</ul>`
-            : `<p class="muted">أجب عن أسئلة أي درس لنقيس مستواك في مهاراته.</p>`
-        }
-      </section>
-
-      <section class="card">
-        <h2>تقدّمك في المهارات</h2>
-        <ul class="course-progress">${visible
-          .map((c) => {
-            const cc = courseCompletion(c, p);
-            const st = statuses.get(c.id);
-            const s = st?.status;
-            // مهارة اجتيز اختبارها وبقي فيها جديد (درس أو مهمة أو فيديو أُضيف لاحقاً) يقفل التالية: يُذكر ذلك بدل «مجتازة» وحدها
-            const pend = s === "passed" && st.pending;
-            const label = pend ? (st.pending.blocks ? "⚠️ بقي فيها جديد" : "✓ مجتازة · درس جديد") : s === "passed" ? "✓ مجتازة" : s === "locked" ? "🔒" : `${ar(cc.done)}/${ar(cc.total)}`;
-  el.querySelector(".xp-link")?.addEventListener("click", () => el.querySelector("#xp-card")?.scrollIntoView({ behavior: "smooth", block: "start" }));
-            const num = c.number ?? c.order;
-            return `<li><a href="#/course/${esc(c.id)}" title="${esc(c.title)}"><span class="cp-icon" aria-hidden="true">${esc(c.icon || "📘")}</span><span class="cp-name">${num ? `<b class="cp-num">${ar(num)}.</b> ` : ""}${esc(c.title)}</span></a>${progressBar(s === "passed" && !pend ? 100 : cc.pct, c.title)}<span class="cp-count">${label}</span></li>`;
-          })
-          .join("")}</ul>
-      </section>
-
-      <section class="card">
-        <h2>لوحة الصدارة</h2>
-        <div id="leaderboard">${spinner()}</div>
-      </section>
-    </div>`;
+    </details>`;
 
   const myUid = state.viewAs?.uid || state.user.uid;
   const row = (r, rank) =>
@@ -187,7 +153,45 @@ export async function render(el) {
       if (box) box.innerHTML = `<p class="muted">تعذّر تحميل لوحة الصدارة.</p>`;
     });
   announceBadges(allSkills); // تهنئة بشارة جديدة
-  return startTimer(el); // عدّاد انتهاء التدريب في المجموعة (يُوقف عند مغادرة الصفحة)
+  el.querySelector(".xp-link")?.addEventListener("click", () => {
+    const box = el.querySelector("#xp-card");
+    box.open = true;
+    box.scrollIntoView({ behavior: "smooth", block: "start" });
+  });
+  const stopTilt = bindTilt(el);
+  const stopTimer = startTimer(el); // عدّاد انتهاء التدريب في المجموعة (يُوقف عند مغادرة الصفحة)
+  return () => {
+    stopTilt();
+    stopTimer?.();
+  };
+}
+
+/** أول ما يراه المتدرب: خطوته التالية بغلاف المهارة وزر واحد. */
+function heroHtml(rec, after, courses, statuses) {
+  const x = rec
+    ? {
+        course: rec.course, title: rec.lesson.title, cta: "افتح الدرس",
+        why: `${REASON[rec.reason]}${rec.reason === "weak" ? ` (الإتقان الحالي ${ar(rec.mastery)}%)` : ""}`,
+        href: `#/lesson/${esc(rec.course.id)}/${esc(rec.lesson.id)}`,
+      }
+    : after;
+  if (!x)
+    return `<section class="card hero-next plain"><div class="hn-text"><p class="hn-kicker">خطوتك التالية</p>${
+      courses.length
+        ? `<h2>أنجزت كل المتاح لك 🎉</h2><p>${[...statuses.values()].some((v) => v.status === "locked") ? "تُفتح المهارة التالية حين تكتمل شروطها." : "أحسنت!"}</p><a class="btn primary big-cta" href="#/courses">خريطة المهارات</a>`
+        : `<h2>لا توجد مهارات بعد</h2><p>${state.isAdmin ? 'أنشئ دورة من <a href="#/admin">صفحة الإدارة</a>.' : "سيضيفها المشرف قريباً."}</p>`
+    }</div></section>`;
+  const num = x.course.number ?? x.course.order;
+  return `<section class="card hero-next" data-tilt>
+    <div class="hn-text">
+      <p class="hn-kicker">خطوتك التالية</p>
+      <h2>${esc(x.title)}</h2>
+      <p class="hn-skill">${num ? `المهارة ${ar(num)}: ` : ""}${esc(x.course.title)}</p>
+      <p class="muted">${x.why}</p>
+      ${x.href ? `<a class="btn primary big-cta" href="${x.href}">${x.cta}</a>` : ""}
+    </div>
+    <div class="hn-art" aria-hidden="true"><span class="hn-face">${x.course.cover ? `<img src="${esc(x.course.cover)}" alt="" />` : `<i>${esc(x.course.icon || "📘")}</i>`}</span>${num ? `<b class="hn-num">${ar(num)}</b>` : ""}</div>
+  </section>`;
 }
 
 /** الخطوة التالية بعد إتمام دروس المهارات المفتوحة: أول مهمة باقية، ثم الفيديوهات، ثم الاختبار البعدي، ثم انتظار التصحيح. */

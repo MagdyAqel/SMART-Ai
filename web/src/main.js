@@ -1,4 +1,5 @@
 import "./styles.css";
+import { applyMotion } from "./depth.js";
 import { applyTheme, savedThemeId } from "./themes.js";
 import { onAuthStateChanged, signOut } from "firebase/auth";
 import { FREE_PLAN, auth, db, isConfigured } from "./firebase.js";
@@ -249,6 +250,7 @@ function notConfigured() {
 }
 
 applyTheme(savedThemeId());
+applyMotion();
 startMediaResume();
 startUpdateCheck();
 
