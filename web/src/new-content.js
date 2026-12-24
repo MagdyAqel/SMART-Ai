@@ -2,6 +2,7 @@
 // المحتوى الجديد يُعلَّم في ملفات المهارات بالحقل added (تاريخ الإضافة) على المهارة أو الدرس:
 //   • درس جديد داخل مهارة اجتازها المتعلم ولم يسلّم مهمته بعد
 //   • مهارة جديدة لم يجتزها، متى اجتاز كل المهارات السابقة لها
+import { icon } from "./icons.js";
 import { lessonTasks, resultView, skillStatuses, taskKey } from "./store.js";
 import { esc } from "./ui.js";
 
@@ -40,7 +41,7 @@ const itemHtml = (it) =>
 export function newContentBanner(items) {
   if (!items.length) return "";
   return `<section class="card new-content" role="status">
-    <h2>🔔 أُضيف محتوى جديد مطلوب</h2>
+    <h2>${icon("bell")} أُضيف محتوى جديد مطلوب</h2>
     <p>أُضيفت إلى البرنامج مهارات ودروس جديدة إلزامية لإكمال البرنامج والحصول على الشهادة. أكمِل ما يلي:</p>
     <ul>${items.map(itemHtml).join("")}</ul>
   </section>`;

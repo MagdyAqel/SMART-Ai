@@ -1,4 +1,5 @@
 // فيديو «جولة في المنصة» (إعداد أ.د. مجدي سعيد عقل): يظهر في صفحة الدخول وفي الصفحة الرئيسية.
+import { icon } from "./icons.js";
 import { qualityBarHtml, sourceTag } from "./quality.js";
 import { sitePath } from "./base.js";
 
@@ -12,6 +13,6 @@ export function tourVideoHtml({ open = false } = {}) {
     </video>${qualityBarHtml(SRC)}`;
   return open
     ? `<figure class="tour-video">${video}<figcaption>🎬 جولة في المنصة (دقيقتان) · إعداد أ.د. مجدي سعيد عقل</figcaption></figure>`
-    : `<details class="card tour-card"><summary>🎬 <b>جولة في المنصة</b> <span class="muted small">دقيقتان: كيف تتعلّم وتسلّم مهامك وتحصل على شهادتك</span></summary>
+    : `<details class="card tour-card"><summary>${icon("clapperboard")} <b>جولة في المنصة</b> <span class="muted small">دقيقتان: كيف تتعلّم وتسلّم مهامك وتحصل على شهادتك</span></summary>
         <figure class="tour-video">${video}<figcaption>إعداد أ.د. مجدي سعيد عقل</figcaption></figure></details>`;
 }

@@ -1,3 +1,4 @@
+import { icon } from "../icons.js";
 import { FREE_PLAN } from "../firebase.js";
 import { bindMediaTabs, bindShotViewer, renderMediaList } from "../media.js";
 import { toolLinksHtml, toolsIn } from "../tool-links.js";
@@ -93,7 +94,7 @@ export function renderSteps(steps) {
   const list = (steps || []).filter((s) => /^\/(?!\/)|^https:\/\//.test(String(s.url || "")));
   if (!list.length) return "";
   return `<section class="steps-gallery" aria-label="خطوات العمل بالصور">
-    <h2>🖼️ الخطوات بلقطات حقيقية من الأداة</h2>
+    <h2>${icon("image")} الخطوات بلقطات حقيقية من الأداة</h2>
     <p class="muted small">اضغط أي لقطة لتكبيرها.</p>
     <ol>${list
       .map(

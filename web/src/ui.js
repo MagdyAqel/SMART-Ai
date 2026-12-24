@@ -3,6 +3,8 @@
 const ESC = { "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" };
 export const esc = (s) => String(s ?? "").replace(/[&<>"']/g, (c) => ESC[c]);
 
+/** عدد الأيام بصياغة سليمة بعد «قبل» و«بعد»: يوم، يومين، ٥ أيام، ١٢ يوماً. */
+export const dayCount = (n) => (n <= 1 ? "يوم" : n === 2 ? "يومين" : `${ar(n)} ${n % 100 >= 3 && n % 100 <= 10 ? "أيام" : n % 100 >= 11 ? "يوماً" : "يوم"}`);
 export const ar = (n) => Number(n).toLocaleString("ar");
 
 export function go(path) {

@@ -1,3 +1,4 @@
+import { icon } from "../icons.js";
 import { XP } from "../engine.js";
 import { ref, uploadBytesResumable } from "firebase/storage";
 import { FREE_PLAN, auth, callGradeSubmission, storage } from "../firebase.js";
@@ -80,7 +81,7 @@ export async function render(el, { courseId, lessonId, taskId }) {
       <p class="muted small">إن طلبت المهمة تحسين الأمر فاكتب التحسين في الخانة الثانية؛ وإلا فاتركها فارغة.</p>`;
   /** نموذج التسليم حسب نوع المهمة. */
   const manualForm = () => `<form class="card form" id="manual-form" novalidate>
-      <h2>📤 سلّم مهمتك</h2>
+      <h2>${icon("send")} سلّم مهمتك</h2>
       ${EV ? `<p class="evidence-note">📸 <b>لقطة الشاشة إلزامية:</b> ارفع لقطة شاشة (أو ملف PDF) من <b>${esc(task.evidence)}</b> تُظهر عملك وناتجه الفعلي، ثم املأ الخانات. التسليم دون دليل من الأداة نفسها لا ينال أكثر من نصف درجة معايير استخدامها.</p>` : ""}
       ${
         modes.length > 1

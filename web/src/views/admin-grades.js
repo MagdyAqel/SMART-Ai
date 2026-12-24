@@ -1,5 +1,6 @@
 // تقرير درجات المهام: لكل متدرب عدد مهامه المسلّمة والمجتازة ومتوسط درجاته، ومتوسطه في كل مهارة،
 // وتفاصيل كل مهمة عند فتح سطره. ويُصدَّر إلى Excel (ملخص + جدول كامل بكل المهام).
+import { icon } from "../icons.js";
 import { loadAllUsers } from "../admin-data.js";
 import { lessonTasks, loadCourses, loadSettings, taskKey } from "../store.js";
 import { ar, errorMessage, esc, spinner, toast } from "../ui.js";
@@ -73,7 +74,7 @@ export async function render(el) {
 
   el.innerHTML = `
     <a class="back" href="#/admin">→ لوحة التحكم</a>
-    <h1 class="page-title">📋 درجات المهام</h1>
+    <h1 class="page-title">${icon("clipboard-list")} درجات المهام</h1>
     <p class="lead">أفضل درجة لكل متدرب في كل مهمة (من ١٠٠). عدد المهام الفعّالة: ${ar(tasks.length)}. افتح سطر المتدرب لترى درجاته مهمةً مهمة.</p>
     <div class="task-summary">
       <div class="card"><b>${ar(rows.length)}</b><span>متدرباً</span></div>
@@ -86,7 +87,7 @@ export async function render(el) {
       <button class="btn primary" id="g-export" type="button">⬇️ تصدير Excel</button>
     </div>
     <section class="card">
-      <h2>🎓 الدرجة النهائية من ١٠٠ (للسجل الجامعي)</h2>
+      <h2>${icon("graduation-cap")} الدرجة النهائية من ١٠٠ (للسجل الجامعي)</h2>
       <p class="small">درجة كل مهارة = متوسط مهامها، والمهمة غير المسلّمة صفر، × <b>وزن المهام</b> + أفضل درجة في اختبارها البعدي × <b>وزن الاختبار</b>.
         المجموع من ١٠٠ = متوسط درجات المهارات كلها. تظهر في عمود «النهائية» وفي أول ورقة من ملف Excel.</p>
       <label class="row wrap">وزن المهام ٪ <input id="g-wt" type="number" min="0" max="100" step="5" value="${w.tasks}" style="width:6rem" />

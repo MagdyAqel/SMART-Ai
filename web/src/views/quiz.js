@@ -1,4 +1,5 @@
 import { applyAnswer, completeLesson, lessonKey, mastery, pickNextQuestion, skillRating } from "../engine.js";
+import { motionOn } from "../depth.js";
 import { FREE_PLAN } from "../firebase.js";
 import { POINTS, logAttempt, saveProgress, state } from "../store.js";
 import { ar, esc, go, progressBar } from "../ui.js";
@@ -70,6 +71,7 @@ function nextQuestion(s) {
 }
 
 export async function render(el) {
+  let timer = 0; // يعمل أثناء قلب البطاقة: لا تُقبل إجابة حتى يظهر السؤال الجديد
   const s = state.quiz;
   if (!s) {
     go("/");
@@ -83,9 +85,21 @@ export async function render(el) {
 
   const draw = () => (s.finished ? drawSummary(el, s) : drawQuestion(el, s));
   draw();
+  // في المراجعة تنقلب البطاقة لتكشف الجواب، وتخرج البطاقة القديمة حين يأتي السؤال التالي
+  const turn = (out, into) => {
+    const old = s.mode === "review" && motionOn() ? el.querySelector(".quiz") : null;
+    if (!old) return draw();
+    old.classList.add(out);
+    clearTimeout(timer);
+    timer = setTimeout(() => {
+      timer = 0;
+      draw();
+      el.querySelector(".quiz")?.classList.add(into);
+    }, 170);
+  };
 
   const answer = (choice) => {
-    if (s.feedback || s.finished) return;
+    if (timer || s.feedback || s.finished) return;
     const q = s.current;
     const correct = choice === q.answer;
     const skill = s.skillOf(q);
@@ -101,16 +115,16 @@ export async function render(el) {
     s.xp += result.xpGained;
     s.answers.push({ q, choice, correct });
     s.feedback = { choice, correct, xp: result.xpGained, masteryAfter: result.masteryAfter };
-    draw();
+    turn("flip-out", "flip-in");
   };
 
   const advance = () => {
-    if (!s.feedback) return;
+    if (timer || !s.feedback) return;
     s.feedback = null;
     s.current = nextQuestion(s);
     if (s.current) s.asked.push(s.current.id);
     else finish(s);
-    draw();
+    turn("deal-out", "deal-in");
   };
 
   const onClick = (e) => {
@@ -132,6 +146,7 @@ export async function render(el) {
   el.addEventListener("click", onClick);
   document.addEventListener("keydown", onKey);
   return () => {
+    clearTimeout(timer);
     el.removeEventListener("click", onClick);
     document.removeEventListener("keydown", onKey);
   };
@@ -175,7 +190,7 @@ function drawQuestion(el, s) {
   const diff = ["", "سهل", "متوسط", "متقدم"][q.difficulty] || "";
   el.innerHTML = `
     <a class="back" href="#${esc(s.backHref)}">→ إنهاء الاختبار</a>
-    <section class="card quiz">
+    <section class="card quiz ${s.mode === "review" ? `flash left-${Math.min(2, s.length - s.answers.length - (f ? 0 : 1))}` : ""}">
       <div class="quiz-head">
         <span>${esc(s.title)}</span>
         <span class="muted">السؤال ${ar(Math.min(n, s.length))} من ${ar(s.length)} · <span class="tag d${q.difficulty}">${diff}</span></span>

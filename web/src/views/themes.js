@@ -1,4 +1,5 @@
 // اختيار قالب العرض: معاينة حيّة لكل قالب، ويُحفظ الاختيار في حساب المتدرب.
+import { icon } from "../icons.js";
 import { THEMES, applyTheme, currentTheme } from "../themes.js";
 import { deviceReduced, motionChoice, setMotion } from "../depth.js";
 import { saveTheme } from "../store.js";
@@ -11,7 +12,7 @@ export async function render(el) {
   const draw = () => {
     const active = currentTheme().id;
     el.innerHTML = `
-      <h1 class="page-title">🎨 قالب العرض</h1>
+      <h1 class="page-title">${icon("palette")} قالب العرض</h1>
       <p class="lead">اختر الشكل الذي يريحك أثناء التدريب. يتغيّر كل شيء: الألوان والخط والأشكال وترتيب صفحة المهارة. يمكنك التبديل في أي وقت.</p>
       <div class="theme-grid">${THEMES.map(
         (t) => `<button class="theme-card ${t.id === active ? "selected" : ""}" data-theme-id="${t.id}" aria-pressed="${t.id === active}">
@@ -35,7 +36,7 @@ export async function render(el) {
         <label class="check"><input type="checkbox" id="motion" ${motionChoice() ? "checked" : ""} ${deviceReduced() ? "disabled" : ""} /> <span><b>الحركة والعمق</b><br /><span class="muted small">${
           deviceReduced()
             ? "أوقفتَ الحركة من إعدادات جهازك، فالمنصة تتبع ذلك."
-            : "ميل البطاقات والنبض في خريطة المهارات. أوقفها إن أزعجتك أو أبطأت جهازك؛ وتُحفظ على هذا الجهاز."
+            : "ميل البطاقات، والنبض في خريطة المهارات، والانتقال بين الصفحات. أوقفها إن أزعجتك أو أبطأت جهازك؛ وتُحفظ على هذا الجهاز."
         }</span></span></label>
       </section>`;
   };

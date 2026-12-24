@@ -1,7 +1,8 @@
+import { icon } from "../icons.js";
 import { bindTilt, ringHtml } from "../depth.js";
 import { startTimer, timerHtml } from "../group-timer.js";
 import { tourVideoHtml } from "../tour-video.js";
-import { announceBadges, badgesHtml } from "../badges.js";
+import { announceBadges, badgesHtml, bindMedals } from "../badges.js";
 import { newContentBanner, newRequired } from "../new-content.js";
 import { rulesSummaryHtml } from "../training-rules.js";
 import { loadPublicSettings } from "../store.js";
@@ -60,7 +61,7 @@ export async function render(el) {
     <section class="stats" aria-label="إحصاءاتك">
       <div class="stat">
         <span class="stat-label">سلسلة الأيام</span>
-        <span class="stat-value">${ar(streak)} 🔥</span>
+        <span class="stat-value">${ar(streak)} ${icon("flame", "hot")}</span>
         <span class="stat-note">${streak ? "أيام متتالية تعلّمت فيها؛ عُد غداً لتطيلها" : "تعلّم اليوم (دقيقة على الأقل) لتبدأ السلسلة"}</span>
       </div>
       <a class="stat link-card" href="#/courses">
@@ -94,7 +95,7 @@ export async function render(el) {
       </section>
     </div>
     ${state.isAdmin && !state.viewAs ? "" : badgesHtml(allSkills)}
-    <details class="card fold"><summary>🧭 <b>تقدّمك في المهارات</b> <span class="muted small">${ar(passedSkills)} من ${ar(visible.length)} مجتازة، وما بقي في كل مهارة</span></summary>
+    <details class="card fold"><summary>${icon("compass")} <b>تقدّمك في المهارات</b> <span class="muted small">${ar(passedSkills)} من ${ar(visible.length)} مجتازة، وما بقي في كل مهارة</span></summary>
         <ul class="course-progress">${visible
           .map((c) => {
             const cc = courseCompletion(c, p);
@@ -109,16 +110,16 @@ export async function render(el) {
           .join("")}</ul>
     </details>
     ${lvl.points ? tourVideoHtml() : ""}
-    ${(state.isAdmin && !state.viewAs) || isVisitor() ? "" : `<details class="card fold"><summary>📋 <b>نظام التدريب</b> <span class="muted small">التصحيح ومرات التسليم وشروط الانتقال</span></summary>${rulesSummaryHtml(settings, await loadPublicSettings())}</details>`}
-    <details class="card fold xp-card" id="xp-card"><summary>⭐ <b>كيف يُحسب مستواك؟</b> <span class="muted small">نقاط الدروس والمهام والاختبارات</span></summary>
+    ${(state.isAdmin && !state.viewAs) || isVisitor() ? "" : `<details class="card fold"><summary>${icon("clipboard-list")} <b>نظام التدريب</b> <span class="muted small">التصحيح ومرات التسليم وشروط الانتقال</span></summary>${rulesSummaryHtml(settings, await loadPublicSettings())}</details>`}
+    <details class="card fold xp-card" id="xp-card"><summary>${icon("star")} <b>كيف يُحسب مستواك؟</b> <span class="muted small">نقاط الدروس والمهام والاختبارات</span></summary>
           <p>المستوى يقيس <b>ما أنجزته من البرنامج</b>، وهو موحّد للجميع: ${ar(LEVELS)} مستويات، كل ١٠٪ من البرنامج مستوى، ومن يُنجز كل شيء يصل إلى ١٠٠٪ ويُتمّ البرنامج.</p>
           <table class="xp-table"><tbody>
             ${[
-              ["📖", "دروس مكتملة", lvl.lessons, POINTS.lesson],
-              ["📝", "مهام ناجحة (٧٠ فأكثر)", lvl.tasks, POINTS.task],
-              ["🎯", "اختبارات بعدية ناجحة", lvl.tests, POINTS.postTest],
+              ["book-open", "دروس مكتملة", lvl.lessons, POINTS.lesson],
+              ["pin", "مهام ناجحة (٧٠ فأكثر)", lvl.tasks, POINTS.task],
+              ["target", "اختبارات بعدية ناجحة", lvl.tests, POINTS.postTest],
             ]
-              .map(([i, label, x, each]) => `<tr><td>${i} ${label}</td><td class="nowrap">${ar(x.done)} من ${ar(x.total)} × ${ar(each)}</td><td class="nowrap"><b>${ar(x.done * each)}</b></td></tr>`)
+              .map(([i, label, x, each]) => `<tr><td>${icon(i)} ${label}</td><td class="nowrap">${ar(x.done)} من ${ar(x.total)} × ${ar(each)}</td><td class="nowrap"><b>${ar(x.done * each)}</b></td></tr>`)
               .join("")}
             <tr class="xp-total"><td>المجموع</td><td class="nowrap">من ${ar(lvl.max)}</td><td class="nowrap"><b>${ar(lvl.points)}</b></td></tr>
           </tbody></table>
@@ -129,6 +130,7 @@ export async function render(el) {
           </ul>
     </details>`;
 
+  bindMedals(el);
   const myUid = state.viewAs?.uid || state.user.uid;
   const row = (r, rank) =>
     `<li class="${r.uid === myUid ? "me" : ""}"><span class="rank">${ar(rank)}</span><span>${esc(

@@ -69,6 +69,15 @@ export const THEMES = [
     map: "list",
     swatch: ["#9f1239", "#f1ebe1", "#fdfbf7"],
   },
+  {
+    id: "space",
+    name: "فضاء",
+    description: "سماء ليلية بنجوم، وبطاقات زجاجية، ولمسات نيون هادئة.",
+    nav: "side",
+    layout: "cards",
+    map: "grid",
+    swatch: ["#22d3ee", "#a78bfa", "#0a0b1e"],
+  },
 ];
 
 const KEY = "smart-ai-theme";

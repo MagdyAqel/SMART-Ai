@@ -1,6 +1,7 @@
 // إدارة المستخدمين: طرق الدخول، وإضافة متدرب بكلمة مرور مؤقتة، والاستيراد والتصدير بملفات Excel.
 // الإنشاء من المتصفح (الخطة المجانية): نسخة ثانية من Firebase Auth في الذاكرة تنشئ الحساب،
 // فلا تتأثر جلسة المشرف. ويُكتب ملف المتدرب مع mustChangePassword فيغيّر كلمة المرور في أول دخول.
+import { icon } from "../icons.js";
 import { startViewAs } from "../viewas.js";
 import { deleteApp, initializeApp } from "firebase/app";
 import {
@@ -94,10 +95,10 @@ export async function render(el) {
 
   el.innerHTML = `
     <a class="back" href="#/admin">→ لوحة التحكم</a>
-    <h1 class="page-title">👥 المستخدمون</h1>
+    <h1 class="page-title">${icon("users")} المستخدمون</h1>
 
     <form class="card form" id="auth-opts">
-      <h2>🔑 خيارات الدخول</h2>
+      <h2>${icon("key-round")} خيارات الدخول</h2>
       <label class="check"><input type="checkbox" name="email" ${opts.email ? "checked" : ""}/> الدخول بالبريد الإلكتروني وكلمة المرور</label>
       <label class="check"><input type="checkbox" name="google" ${opts.google ? "checked" : ""}/> الدخول بحساب Google</label>
       <label class="check"><input type="checkbox" name="signup" ${opts.signup ? "checked" : ""}/> السماح بإنشاء حساب جديد من صفحة الدخول</label>
@@ -118,7 +119,7 @@ export async function render(el) {
     </form>
 
     <form class="card form" id="add-user" novalidate>
-      <h2>➕ إضافة مستخدم</h2>
+      <h2>${icon("circle-plus")} إضافة مستخدم</h2>
       <div class="grid-2 tight">
         <label class="field">الاسم<input name="name" required maxlength="60" /></label>
         <label class="field">البريد الإلكتروني<input name="email" type="email" dir="ltr" required /></label>
@@ -134,7 +135,7 @@ export async function render(el) {
     </form>
 
     <section class="card form">
-      <h2>📥 استيراد متدربين من Excel</h2>
+      <h2>${icon("file-input")} استيراد متدربين من Excel</h2>
       <p class="muted">ملف ‎.xlsx‎ أعمدته بالترتيب: <b>الاسم</b>، <b>البريد الإلكتروني</b>، <b>كلمة المرور المؤقتة</b> (اختيارية؛ إن تُركت فارغة نولّدها)،
         <b>النوع</b> (اختياري: «متدرب» أو «زائر»؛ إن تُرك فارغاً يُؤخذ النوع المختار أدناه). الصف الأول عناوين.</p>
       <div id="import-role">${roleRadios("import-role", "النوع الافتراضي للمستوردين")}</div>

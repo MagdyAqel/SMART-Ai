@@ -1,4 +1,5 @@
 // صفحة «تقييم المنصة» للمتدرب: مجال واحد في كل خطوة، وخمسة وجوه لكل عبارة، ثم سؤالان مفتوحان.
+import { icon } from "../icons.js";
 import { DOMAINS, ITEMS, SCALE, isComplete, loadMyRating, ratingForCert, ratingProgress, ratingRequired, saveMyRating } from "../rating.js";
 import { loadCourses, loadSettings, state } from "../store.js";
 import { ar, errorMessage, esc, go, spinner, toast } from "../ui.js";
@@ -35,7 +36,7 @@ export async function render(el) {
     el.innerHTML = `
       <div class="rate">
         <header class="rate-head">
-          <h1 class="page-title">⭐ تقييم المنصة</h1>
+          <h1 class="page-title">${icon("star")} تقييم المنصة</h1>
           <p class="lead">رأيك يطوّر المنصة، ويُرسل مرة واحدة فقط فراجع إجاباتك قبل الإرسال. ${ar(ITEMS.length)} عبارة في ${ar(DOMAINS.length)} مجالات، ودقيقتان تكفيان. اختر الوجه الأقرب إلى رأيك.</p>
           ${required ? `<p class="rate-lock">🔒 التقييم مطلوب قبل متابعة التدريب. ستُفتح المنصة فور إرساله.</p>` : ""}
           ${!required && ratingForCert(settings) && !isComplete(mine) ? `<p class="rate-lock">🎓 تُتاح شهادتك بعد إرسال التقييم.</p>` : ""}

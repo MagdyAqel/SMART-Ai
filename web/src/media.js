@@ -1,4 +1,5 @@
 // عرض فيديوهات الدروس وصورها. نسمح بالتضمين (iframe) من مزوّدي فيديو معروفين فقط.
+import { icon } from "./icons.js";
 import { ar, esc } from "./ui.js";
 import { qualityBarHtml, sourceTag } from "./quality.js";
 import { rootPath } from "./base.js";
@@ -51,7 +52,7 @@ export function renderGallery(item) {
   const list = (item?.items || []).filter((s) => /^\/(?!\/)|^https:\/\//.test(String(s.url || "")));
   if (!list.length) return "";
   return `<figure class="media steps-gallery demo-gallery">
-    <h2>🖼️ ${esc(item.caption || "عرض عملي: خطوة بخطوة")}</h2>
+    <h2>${icon("image")} ${esc(item.caption || "عرض عملي: خطوة بخطوة")}</h2>
     <p class="muted small">لقطات حقيقية من الأداة بالترتيب. اضغط أي لقطة لتكبيرها.</p>
     <ol>${list
       .map(

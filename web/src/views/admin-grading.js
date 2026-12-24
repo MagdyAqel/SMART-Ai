@@ -1,6 +1,7 @@
 // تصحيح المهام آلياً فقط: يصحّح Gemini (بمفتاح مجاني في متصفح المدرّب) كل تسليم وفق معايير مهمته،
 // ويحفظ الدرجة وملاحظاته مباشرة فيراها المتعلم. يعمل تلقائياً كل خمس دقائق ما دامت المنصة مفتوحة
 // عند المدرّب، وبزر «صحّح الآن». ويعرض المدرّب هنا النتائج، ويحذف التسليمات لتوفير المساحة.
+import { icon } from "../icons.js";
 import { deleteDoc, doc, setDoc, updateDoc } from "firebase/firestore";
 import { db } from "../firebase.js";
 import { ar, errorMessage, esc, spinner, toast } from "../ui.js";
@@ -36,7 +37,7 @@ export async function render(el, _params, qs) {
 
   el.innerHTML = `
     <a class="back" href="#/admin">→ لوحة التحكم</a>
-    <h1 class="page-title">✅ تصحيح المهام (آلي)</h1>
+    <h1 class="page-title">${icon("circle-check")} تصحيح المهام (آلي)</h1>
     <nav class="row wrap tabs-row" aria-label="التسليمات">
       <a class="btn ${tab === "pending" ? "primary" : ""} small" href="#/admin/grading">بانتظار التصحيح (${ar(pending.length)})</a>
       <a class="btn ${tab === "graded" ? "primary" : ""} small" href="#/admin/grading?tab=graded">المصحّحة (${ar(graded.length)})</a>

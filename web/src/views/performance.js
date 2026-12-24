@@ -1,3 +1,4 @@
+import { icon } from "../icons.js";
 import { loadCourses, loadSettings, loadSubmission, loadSubmissions, resultView } from "../store.js";
 import { ar, esc, go, progressBar, spinner } from "../ui.js";
 import { bindCopy, gradeResultHtml } from "./grade-result.js";
@@ -25,7 +26,7 @@ export async function render(el, _params, query) {
       return { ...x, pct: Number(x.pct) || 0, criteria, taskTitle: x.taskTitle || t?.title || "مهمة", link: `#/task/${x.courseId}/${x.lessonId}/${x.taskId}` };
     });
   if (!subs.length) {
-    el.innerHTML = `<h1 class="page-title">📈 أدائي</h1>
+    el.innerHTML = `<h1 class="page-title">${icon("chart-line")} أدائي</h1>
       <div class="card"><p>${all.length ? "تسليماتك بانتظار التصحيح الآلي، وسيظهر تقرير أدائك هنا بعد تصحيحها." : "لم تسلّم أي مهمة بعد. افتح درساً وابدأ أول مهمة تطبيقية، وسيظهر تقرير أدائك هنا."}</p>
       <a class="btn primary" href="#/courses">الدورات</a></div>`;
     return;
@@ -59,7 +60,7 @@ export async function render(el, _params, query) {
   const recent = subs.slice(0, 10).reverse();
 
   el.innerHTML = `
-    <h1 class="page-title">📈 أدائي</h1>
+    <h1 class="page-title">${icon("chart-line")} أدائي</h1>
     <section class="stats">
       <div class="stat"><span class="stat-label">التسليمات</span><span class="stat-value">${ar(subs.length)}</span></div>
       ${v.total ? `<div class="stat"><span class="stat-label">متوسط الدرجات</span><span class="stat-value">${ar(avg)}%</span></div>` : ""}

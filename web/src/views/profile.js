@@ -1,4 +1,5 @@
 // الملف الشخصي: يعدّل المتدرب اسمه بالعربية (يظهر في الشريط العلوي ولوحة الصدارة وتقارير المدرّب وشهاداته).
+import { icon } from "../icons.js";
 import { updateProfile } from "firebase/auth";
 import { auth } from "../firebase.js";
 import { saveProgress, state } from "../store.js";
@@ -20,7 +21,7 @@ export function nameError(name) {
 export async function render(el) {
   const p = state.progress || {};
   el.innerHTML = `
-    <h1 class="page-title">👤 ملفي الشخصي</h1>
+    <h1 class="page-title">${icon("user")} ملفي الشخصي</h1>
     <form class="card narrow form" id="profile-form" novalidate>
       <label class="field">الاسم بالعربية
         <input id="profile-name" name="name" type="text" dir="rtl" lang="ar" autocomplete="name" maxlength="40" required value="${esc(p.name || "")}" placeholder="مثال: سارة أحمد العلي" />

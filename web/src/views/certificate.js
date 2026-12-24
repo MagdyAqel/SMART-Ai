@@ -1,5 +1,7 @@
 // «شهادتي»: حين يجتاز المتدرب كل مهام الدروس والاختبارات البعدية للمهارات المطلوبة، يطبع شهادة إنجاز
 // بأسماء المهارات ودرجة كل منها وتقديرها، والتقدير العام. قبل ذلك تعرض الصفحة ما بقي عليه.
+import { bindTilt } from "../depth.js";
+import { icon } from "../icons.js";
 import { lessonTasks, viewUid, loadCourses, loadSettings, resultView, state, taskKey } from "../store.js";
 import { esc, spinner } from "../ui.js";
 import QRCode from "qrcode";
@@ -48,7 +50,7 @@ export async function render(el) {
 
   if (!done) {
     el.innerHTML = `
-      <h1 class="page-title">🎓 شهادتي</h1>
+      <h1 class="page-title">${icon("graduation-cap")} شهادتي</h1>
       <p class="lead">تُتاح شهادة الإنجاز حين تجتاز <b>كل مهام الدروس</b> و<b>الاختبار البعدي لكل مهارة</b>. أنجزت حتى الآن ${ar(doneCount)} من ${ar(rows.length)} مهارة.</p>
       <div class="card"><div class="bar" role="progressbar" aria-valuemin="0" aria-valuemax="100" aria-valuenow="${Math.round((doneCount / (rows.length || 1)) * 100)}" aria-label="المهارات المنجزة"><span style="width:${(doneCount / (rows.length || 1)) * 100}%"></span></div></div>
       <section class="card"><h2>ما بقي عليك</h2><ul class="task-list">${rows
@@ -72,7 +74,7 @@ export async function render(el) {
   // الشهادة مشروطة بتقييم المنصة (إعداد المدرّب): يُطلب التقييم أولاً
   if (!state.isAdmin && !state.viewAs && ratingForCert(settings) && !isComplete(await loadMyRating())) {
     el.innerHTML = `
-      <h1 class="page-title">🎓 شهادتي</h1>
+      <h1 class="page-title">${icon("graduation-cap")} شهادتي</h1>
       <section class="card rate-cert">
         <div class="big" aria-hidden="true">🏁</div>
         <h2>أحسنت! أتممت البرنامج كله</h2>
@@ -90,7 +92,7 @@ export async function render(el) {
   const date = new Date(completedAt).toLocaleDateString("ar-EG", { year: "numeric", month: "long", day: "numeric" });
   el.innerHTML = `
     <div class="no-print cert-tools">
-      <h1 class="page-title">🎓 شهادتي</h1>
+      <h1 class="page-title">${icon("graduation-cap")} شهادتي</h1>
       <p class="lead">مبارك! أنجزت كل المهارات المطلوبة. تأكّد أن اسمك مكتوب بالعربية كما تريده في الشهادة، ثم اطبعها أو احفظها PDF من نافذة الطباعة.</p>
       <p class="small ${issued ? "" : "muted"}">${
         issued
@@ -100,7 +102,7 @@ export async function render(el) {
       <div class="row wrap"><button class="btn primary" id="print-cert" type="button">🖨️ طباعة الشهادة</button>
         <a class="btn" href="#/profile">✏️ تعديل الاسم</a></div>
     </div>
-    <article class="certificate" aria-label="شهادة الإنجاز">
+    <div class="cert-stage"><article class="certificate" data-tilt aria-label="شهادة الإنجاز">
       <div class="cert-frame">
         <div class="cert-head"><img class="cert-logo" src="${sitePath("/cert/logo.png")}" alt="شعار منصة التدريب الذكي" /><p class="cert-org">منصة التدريب الذكي</p></div>
         <h2 class="cert-title">شهادة إنجاز</h2>
@@ -123,7 +125,10 @@ export async function render(el) {
         </div>
         <p class="cert-note muted">درجة كل مهارة متوسط درجة اختبارها البعدي ومتوسط درجات مهامها · التقدير: ممتاز ٩٠ فأكثر، جيد جداً ٨٠ فأكثر، جيد ٧٠ فأكثر.</p>
       </div>
-    </article>`;
+      <span class="cert-seal no-print" aria-hidden="true">${icon("graduation-cap")}</span>
+      <span class="cert-sheen no-print" aria-hidden="true"></span>
+    </article></div>`;
+  const untilt = bindTilt(el);
   // احتفالية إتمام البرنامج (مرة واحدة على الجهاز)
   if (!state.viewAs) celebrateOnce(viewUid(), "certificate", { title: "مبروك! أتممت البرنامج 🎓", text: `شهادتك جاهزة بتقدير «${gradeLabel(pct)}». اطبعها واحتفظ بها.` });
   // ننتظر تحميل الشعار والتوقيع قبل فتح نافذة الطباعة
@@ -131,4 +136,5 @@ export async function render(el) {
     await Promise.all([...el.querySelectorAll(".certificate img")].map((i) => (i.complete ? null : new Promise((r) => (i.onload = i.onerror = r)))));
     window.print();
   });
+  return untilt;
 }

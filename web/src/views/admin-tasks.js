@@ -1,5 +1,6 @@
 // إدارة مهام الدروس: يحذف المشرف أي مهمة فتختفي عن المتعلمين، ويستطيع استرجاعها. الحذف يُحفظ في
 // settings/platform.hiddenTasks، فلا يلغيه تحديث المحتوى، وتبقى التسليمات والدرجات السابقة كما هي.
+import { icon } from "../icons.js";
 import { arrayRemove, arrayUnion, doc, setDoc } from "firebase/firestore";
 import { db } from "../firebase.js";
 import { loadCourses, loadSettings, taskHidden, taskKey } from "../store.js";
@@ -34,7 +35,7 @@ export async function render(el) {
     .join("");
   el.innerHTML = `
     <a class="back" href="#/admin">→ لوحة التحكم</a>
-    <h1 class="page-title">📌 إدارة مهام الدروس</h1>
+    <h1 class="page-title">${icon("pin")} إدارة مهام الدروس</h1>
     <p class="lead">المهام الفعّالة: ${ar(all - hidden)} من ${ar(all)}. المهمة المحذوفة تختفي عن المتعلمين من الدرس ومن «مهامي»، وتبقى تسليماتها ودرجاتها السابقة. يمكنك استرجاعها في أي وقت.</p>
     ${groups}`;
   el.addEventListener("click", async (e) => {

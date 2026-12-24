@@ -1,3 +1,4 @@
+import { icon } from "../icons.js";
 import { callTutor } from "../firebase.js";
 import { findLesson, state } from "../store.js";
 import { errorMessage, esc, markdown } from "../ui.js";
@@ -27,7 +28,7 @@ export async function render(el, _params, query) {
     <div class="tutor">
       <header class="tutor-head">
         <div>
-          <h1 class="page-title">🤖 المدرّب الذكي</h1>
+          <h1 class="page-title">${icon("bot")} المدرّب الذكي</h1>
           <p class="muted">${
             ctx.lesson
               ? `يساعدك في درس: <b>${esc(ctx.lesson.title)}</b> · <a href="#/tutor">محادثة عامة</a>`

@@ -1,3 +1,4 @@
+import { icon } from "./icons.js";
 import "./styles.css";
 import { applyMotion } from "./depth.js";
 import { applyTheme, savedThemeId } from "./themes.js";
@@ -89,18 +90,18 @@ const routes = [
 ];
 
 const NAV = [
-  { id: "home", href: "/", icon: "🏠", label: "الرئيسية" },
-  { id: "courses", href: "/courses", icon: "🧭", label: "المهارات" },
-  { id: "tasks", href: "/tasks", icon: "📌", label: "مهامي" },
-  { id: "review", href: "/review", icon: "🔁", label: "المراجعة" },
-  { id: "performance", href: "/performance", icon: "📈", label: "أدائي" },
-  { id: "certificate", href: "/certificate", icon: "🎓", label: "شهادتي" },
-  { id: "updates", href: "/updates", icon: "🔔", label: "ما الجديد" },
-  { id: "rate", href: "/rate", icon: "⭐", label: "تقييم المنصة", learner: true },
-  { id: "generate", href: "/generate", icon: "✨", label: "اختبار ذكي", ai: true },
-  { id: "tutor", href: "/tutor", icon: "🤖", label: "المدرّب", ai: true },
-  { id: "reports", href: "/admin/reports", icon: "📊", label: "التقارير", admin: true },
-  { id: "admin", href: "/admin", icon: "🛠️", label: "الإدارة", admin: true },
+  { id: "home", href: "/", icon: "house", label: "الرئيسية" },
+  { id: "courses", href: "/courses", icon: "compass", label: "المهارات" },
+  { id: "tasks", href: "/tasks", icon: "pin", label: "مهامي" },
+  { id: "review", href: "/review", icon: "repeat", label: "المراجعة" },
+  { id: "performance", href: "/performance", icon: "chart-line", label: "أدائي" },
+  { id: "certificate", href: "/certificate", icon: "graduation-cap", label: "شهادتي" },
+  { id: "updates", href: "/updates", icon: "bell", label: "ما الجديد" },
+  { id: "rate", href: "/rate", icon: "star", label: "تقييم المنصة", learner: true },
+  { id: "generate", href: "/generate", icon: "sparkles", label: "اختبار ذكي", ai: true },
+  { id: "tutor", href: "/tutor", icon: "bot", label: "المدرّب", ai: true },
+  { id: "reports", href: "/admin/reports", icon: "chart-column", label: "التقارير", admin: true },
+  { id: "admin", href: "/admin", icon: "settings", label: "الإدارة", admin: true },
 ];
 
 const root = document.getElementById("app");
@@ -124,8 +125,8 @@ function shell() {
     <header class="topbar">
       <a class="brand" href="#/"><img class="brand-logo" src="${sitePath("/brand/logo.png")}" alt="" width="40" height="31" /> منصة التدريب الذكي</a>
       <div class="user">
-        <a class="btn ghost small" href="#/profile" title="ملفي الشخصي: تعديل الاسم">👤 <span class="user-name">${esc(state.progress?.name || "")}</span></a>
-        <a class="btn ghost small" href="#/themes" title="قالب العرض">🎨 القالب</a>
+        <a class="btn ghost small" href="#/profile" title="ملفي الشخصي: تعديل الاسم">${icon("user")} <span class="user-name">${esc(state.progress?.name || "")}</span></a>
+        <a class="btn ghost small" href="#/themes" title="قالب العرض" aria-label="قالب العرض">${icon("palette")} <span class="user-name">القالب</span></a>
         <button class="btn ghost small" id="sign-out">خروج</button>
       </div>
     </header>
@@ -143,7 +144,7 @@ function renderNav(active) {
   nav.innerHTML = NAV.filter((n) => (!n.admin || state.isAdmin) && !(n.learner && state.isAdmin && !state.viewAs) && !(n.id === "rate" && !state.isAdmin && !state.rating && !ratingProgress(state.courses, state.progress).open) && !(n.ai && FREE_PLAN))
     .map(
       (n) => `<a href="#${n.href}" class="${n.id === active ? "active" : ""}" ${n.id === active ? 'aria-current="page"' : ""}>
-        <span aria-hidden="true">${n.icon}</span><span>${n.label}</span>${
+        <span class="nav-i">${icon(n.icon)}</span><span>${n.label}</span>${
           n.id === "review" && due
             ? `<b class="badge" aria-label="${due} أسئلة مستحقة">${due}</b>`
             : n.id === "updates" && news
@@ -165,6 +166,9 @@ function showVerify() {
   return true;
 }
 
+let lastPath = null;
+let lastDepth = 0;
+let enterTimer = 0;
 let resumed = false;
 async function route() {
   // ننتظر تحميل تقدّم المتدرب قبل عرض أي صفحة (أثناء تسجيل الدخول)
@@ -200,7 +204,7 @@ async function route() {
     const old = document.getElementById("view");
     const view = old.cloneNode(false);
     old.replaceWith(view);
-    view.innerHTML = `<div class="card narrow group-gate"><h1>🧩 ${esc(g?.name || "مجموعتك")}</h1><p>${esc(msg)}</p></div>`;
+    view.innerHTML = `<div class="card narrow group-gate"><h1>${icon("puzzle")} ${esc(g?.name || "مجموعتك")}</h1><p>${esc(msg)}</p></div>`;
     return;
   }
   // تقييم المنصة يظهر تلقائياً بعد اجتياز أكثر من نصف المهارات: يُفتح مرة واحدة،
@@ -232,6 +236,12 @@ async function route() {
   const view = old.cloneNode(false);
   old.replaceWith(view);
   window.scrollTo(0, 0);
+  // انتقال بين الصفحات: الدخول إلى صفحة أعمق من جهة، والرجوع من الجهة الأخرى
+  const depth = path.split("/").filter(Boolean).length;
+  if (lastPath !== null && lastPath !== path) view.classList.add(depth < lastDepth ? "page-back" : "page-in");
+  lastPath = path;
+  lastDepth = depth;
+  clearTimeout(enterTimer);
   try {
     cleanup = await match.r.view.render(view, params, new URLSearchParams(qs || ""));
   } catch (err) {
@@ -239,6 +249,7 @@ async function route() {
     view.innerHTML = `<div class="card error">تعذّر عرض الصفحة: ${esc(errorMessage(err))}</div>`;
   }
   view.focus({ preventScroll: true });
+  enterTimer = setTimeout(() => view.classList.remove("page-in", "page-back"), 500);
 }
 
 function notConfigured() {

@@ -1,5 +1,6 @@
 // تقرير الأسبوع للمدرّب (اقتراح ٧، ديسمبر 2026): من توقّف عن التقدّم، ومن لم يبدأ، ومن تعثّر في مهامه،
 // ومن أنجز هذا الأسبوع؛ ليتدخّل المدرّب مبكراً. يُحسب في المتصفح من ملفات المتدربين نفسها (لا قراءات إضافية).
+import { icon } from "./icons.js";
 import { ar, esc } from "./ui.js";
 import { duration } from "./admin-data.js";
 
@@ -54,7 +55,7 @@ const group = (title, items, line, empty) => `<details class="wk-group" ${items.
 export function weeklyHtml(d) {
   const trend = d.prevSecs ? Math.round(((d.secs - d.prevSecs) / d.prevSecs) * 100) : null;
   return `<section class="card weekly" id="weekly">
-    <div class="row wrap between"><h2>📋 تقرير الأسبوع: آخر ٧ أيام</h2>
+    <div class="row wrap between"><h2>${icon("clipboard-list")} تقرير الأسبوع: آخر ٧ أيام</h2>
       <button class="btn small" id="wk-copy" type="button">📋 نسخ التقرير نصاً</button></div>
     <p class="muted small">نشط هذا الأسبوع: <b>${ar(d.active.length)}</b> من ${ar(d.list.length)} متدرباً ·
       النشاط: <b>${duration(d.secs)}</b>${trend === null ? "" : ` (${trend >= 0 ? "▲" : "▼"} ${ar(Math.abs(trend))}% عن الأسبوع السابق)`} ·

@@ -1,4 +1,5 @@
 // محرّر الدورة للمشرف: البيانات العامة، والدروس، والفيديوهات والصور، والأسئلة، والمهام ومعايير تصحيحها.
+import { icon } from "../icons.js";
 import { deleteDoc, doc, setDoc, serverTimestamp } from "firebase/firestore";
 import { getDownloadURL, ref, uploadBytesResumable } from "firebase/storage";
 import { FREE_PLAN, db, storage } from "../firebase.js";
@@ -104,7 +105,7 @@ export async function render(el, { courseId }) {
   function skillHtml() {
     return `
       <section class="card">
-        <h2>🎯 التعريف والأهداف</h2>
+        <h2>${icon("target")} التعريف والأهداف</h2>
         ${field("intro.definition", "تعريف المهارة", { rows: 3 })}
         ${field("intro.why", "لماذا تهمّ المتدرب؟", { rows: 2 })}
         <label class="field">الأهداف التعليمية <span class="muted small">(هدف في كل سطر)</span>
@@ -112,7 +113,7 @@ export async function render(el, { courseId }) {
         ${field("intro.minutes", "المدة التقديرية (دقائق)", { type: "number" })}
       </section>
       <section class="card">
-        <h2>🎬 الفيديو التعريفي والإنفوجرافيك</h2>
+        <h2>${icon("clapperboard")} الفيديو التعريفي والإنفوجرافيك</h2>
         <p class="muted small">ارفع الملفات أو الصق روابطها. للفيديوهات المدفوعة ننصح برابط Bunny Stream.</p>
         <div class="grid-2 tight">
           ${field("video.title", "عنوان الفيديو")}
@@ -130,7 +131,7 @@ export async function render(el, { courseId }) {
         </div>
       </section>
       <section class="card">
-        <h2>🖼️ أمثلة واقعية</h2>
+        <h2>${icon("image")} أمثلة واقعية</h2>
         ${course.examples
           .map(
             (x, i) => `<div class="media-row">
@@ -150,7 +151,7 @@ export async function render(el, { courseId }) {
         </div>
       </section>
       <section class="card">
-        <h2>🏁 الاختبار البعدي</h2>
+        <h2>${icon("flag")} الاختبار البعدي</h2>
         <label class="field">نسبة اجتياز خاصة بهذه المهارة (%) <span class="muted small">اتركها فارغة لاستخدام النسبة العامة من لوحة التحكم</span>
           <input type="number" min="1" max="100" data-pass-score value="${course.postTest.passScore ?? ""}" /></label>
         <p class="muted small">الإجابات الصحيحة تُحفظ منفصلة ولا تصل إلى متصفح المتدرب؛ التصحيح يتم في الخادم.</p>
@@ -171,7 +172,7 @@ export async function render(el, { courseId }) {
       </div>
 
       <div class="editor-section">
-        <h3>🎬 الفيديوهات والصور</h3>
+        <h3>${icon("clapperboard")} الفيديوهات والصور</h3>
         <p class="muted small">الصق رابط YouTube أو Vimeo أو Bunny Stream (موصى به للفيديوهات المدفوعة)، أو ارفع صورة أو فيديو قصيراً.</p>
         ${l.media
           .map(
@@ -196,7 +197,7 @@ export async function render(el, { courseId }) {
       </div>
 
       <div class="editor-section">
-        <h3>🛠️ المهام التطبيقية (تصحيح ذاتي)</h3>
+        <h3>${icon("wrench")} المهام التطبيقية (تصحيح ذاتي)</h3>
         ${l.tasks
           .map((t, ti) => {
             const tb = `${base}.tasks.${ti}`;
@@ -237,7 +238,7 @@ export async function render(el, { courseId }) {
       </div>
 
       <div class="editor-section">
-        <h3>🎯 أسئلة الاختبار التكيّفي</h3>
+        <h3>${icon("target")} أسئلة الاختبار التكيّفي</h3>
         ${questionsHtml(l.questions, `${base}.questions`, `${base}.questions`, `ans-${li}`)}
         <button type="button" class="btn small" data-add-question="${li}">+ سؤال</button>
       </div>

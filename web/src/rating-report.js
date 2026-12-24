@@ -1,5 +1,6 @@
 // تقرير تقييم المنصة للمدرّب: عدد المقيّمين، والمتوسط العام ونسبته، ومتوسط كل مجال وكل عبارة،
 // وتوزيع الإجابات على الوجوه الخمسة، ومقترحات تطوير مبنية على أضعف العبارات وعلى آراء المتدربين المكتوبة.
+import { icon } from "./icons.js";
 import { collection, getDocs } from "firebase/firestore";
 import { db } from "./firebase.js";
 import { DOMAINS, ITEMS, SCALE, level, stats } from "./rating.js";
@@ -101,7 +102,7 @@ export function ratingReportHtml(allRatings, users, groups, groupId = "") {
     </details>
 
     <section class="rr-suggest">
-      <h3>🛠️ مقترحات التطوير بناءً على الآراء</h3>
+      <h3>${icon("wrench")} مقترحات التطوير بناءً على الآراء</h3>
       <p class="muted small">${sug.weak ? "العبارات التي قلّ متوسطها عن ٣٫٤ (أقل من «مرتفع»)، من الأضعف:" : "لا عبارة دون مستوى «مرتفع». هذه الأقل نسبياً، للتحسين المستمر:"}</p>
       <ol>${sug.list.map((r) => `<li><b>${r.domain.icon} ${esc(r.text)}</b> <small class="muted">(${fmt(r.mean)} · ${ar(r.pct)}٪)</small><br />${esc(r.tip)}</li>`).join("")}</ol>
       ${themes.length ? `<p><b>أكثر ما يتكرر في اقتراحات المتدربين:</b> ${themes.map((t) => `<span class="gchip">${esc(t.label)} (${ar(t.n)})</span>`).join(" ")}</p>` : ""}
@@ -122,8 +123,8 @@ export function ratingReportHtml(allRatings, users, groups, groupId = "") {
       texts.length || likes.length
         ? `<details class="rr-texts"><summary><b>آراء المتدربين المكتوبة</b> <small class="muted">(${ar(texts.length)} اقتراحاً · ${ar(likes.length)} إعجاباً)</small></summary>
       <div class="grid-2">
-        <div><h4>🛠️ اقتراحاتهم</h4><ul class="rr-quotes">${ratings.filter((r) => r.suggest?.trim()).map((r) => `<li>«${esc(r.suggest)}» <small class="muted">— ${esc(nameOf(r.uid))}</small></li>`).join("") || "<li class='muted'>لا شيء</li>"}</ul></div>
-        <div><h4>🌟 ما أعجبهم</h4><ul class="rr-quotes">${ratings.filter((r) => r.liked?.trim()).map((r) => `<li>«${esc(r.liked)}» <small class="muted">— ${esc(nameOf(r.uid))}</small></li>`).join("") || "<li class='muted'>لا شيء</li>"}</ul></div>
+        <div><h4>${icon("wrench")} اقتراحاتهم</h4><ul class="rr-quotes">${ratings.filter((r) => r.suggest?.trim()).map((r) => `<li>«${esc(r.suggest)}» <small class="muted">— ${esc(nameOf(r.uid))}</small></li>`).join("") || "<li class='muted'>لا شيء</li>"}</ul></div>
+        <div><h4>${icon("award")} ما أعجبهم</h4><ul class="rr-quotes">${ratings.filter((r) => r.liked?.trim()).map((r) => `<li>«${esc(r.liked)}» <small class="muted">— ${esc(nameOf(r.uid))}</small></li>`).join("") || "<li class='muted'>لا شيء</li>"}</ul></div>
       </div></details>`
         : ""
     }`;

@@ -1,3 +1,6 @@
+import { motionOn } from "../depth.js";
+import { icon } from "../icons.js";
+import { mountBoard } from "../trainer-board.js";
 import { callGenerateCourse } from "../firebase.js";
 import { addDoc, collection, deleteDoc, doc, serverTimestamp, setDoc } from "firebase/firestore";
 import { BUILTIN, loadUpdates } from "../updates.js";
@@ -29,33 +32,37 @@ export async function render(el) {
   const delayMode = delayH === 0 ? "0" : delayH === 12 ? "12" : "custom";
   const limitMode = [0, 1, 2].includes(maxSub) ? String(maxSub) : "custom";
 
-  const tile = (href, icon, title, desc, stat, note = "", alert = false) => `
+  const tile = (href, ico, title, desc, stat, note = "", alert = false) => `
     <a class="admin-tile ${alert ? "alert" : ""}" ${href.startsWith("#/") ? `href="${href}"` : `href="#/admin" data-scroll="${href.slice(1)}"`}>
-      <span class="tile-icon" aria-hidden="true">${icon}</span>
+      <span class="tile-icon">${icon(ico)}</span>
       <span class="tile-body"><b>${title}</b><span class="muted small">${desc}</span></span>
       <span class="tile-stat"><b>${stat}</b>${note ? `<span>${note}</span>` : ""}</span>
     </a>`;
 
   el.innerHTML = `
     <header class="admin-head">
-      <h1 class="page-title">🛠️ لوحة التحكم</h1>
+      <h1 class="page-title">${icon("wrench")} لوحة التحكم</h1>
       <p class="muted small">إصدار المنصة المنشور: <b dir="ltr">${esc(__BUILD__.sha)}</b> · بُني في ${esc(new Date(__BUILD__.at).toLocaleString("ar-EG", { dateStyle: "medium", timeStyle: "short" }))}</p>
     </header>
+    <div id="board" class="board"></div>
+    <h2 class="section-title">أقسام الإدارة</h2>
     <nav class="admin-tiles" aria-label="أقسام الإدارة">
-      ${tile("#/admin/users", "👥", "المستخدمون", "إضافة واستيراد، وخيارات الدخول، والحظر", num(learners), "متدرباً")}
-      ${tile("#/admin/groups", "🧩", "المجموعات", "إعدادات خاصة لكل مجموعة، والمنضمون الجدد، والإتاحة", num(Object.keys(settings.groups || {}).length), "مجموعة")}
-      ${tile("#/admin/grading", "✅", "تصحيح المهام", "المصحّح الآلي، والمراجعة، والتصحيح الفوري", num(pending), flagged ? `بانتظار التصحيح · 🚩 ${ar(flagged)} للمراجعة` : "بانتظار التصحيح", Boolean(pending || flagged))}
-      ${tile("#/admin/grades", "📋", "درجات المهام", "درجة كل متدرب في كل مهمة، وتصدير Excel", avg == null ? "—" : `${ar(avg)}٪`, "متوسط الدرجات")}
-      ${tile("#/admin/reports", "📊", "التقارير", "التقدّم والنشاط والمهارات المنجزة بالرسوم", num(graded.length), "مهمة مصحّحة")}
-      ${tile("#/admin/tasks", "📌", "إدارة المهام", "حذف مهمة عن المتعلمين أو استرجاعها", `${ar(activeTasks)}/${ar(allTasks.length)}`, "مهمة فعّالة")}
-      ${tile("#skills", "📚", "المهارات", "محتوى المهارات وتعديلها", num(live.length), "مهارة")}
+      ${tile("#/admin/users", "users", "المستخدمون", "إضافة واستيراد، وخيارات الدخول، والحظر", num(learners), "متدرباً")}
+      ${tile("#/admin/groups", "puzzle", "المجموعات", "إعدادات خاصة لكل مجموعة، والمنضمون الجدد، والإتاحة", num(Object.keys(settings.groups || {}).length), "مجموعة")}
+      ${tile("#/admin/grading", "circle-check", "تصحيح المهام", "المصحّح الآلي، والمراجعة، والتصحيح الفوري", num(pending), flagged ? `بانتظار التصحيح · 🚩 ${ar(flagged)} للمراجعة` : "بانتظار التصحيح", Boolean(pending || flagged))}
+      ${tile("#/admin/grades", "clipboard-list", "درجات المهام", "درجة كل متدرب في كل مهمة، وتصدير Excel", avg == null ? "—" : `${ar(avg)}٪`, "متوسط الدرجات")}
+      ${tile("#/admin/reports", "chart-column", "التقارير", "التقدّم والنشاط والمهارات المنجزة بالرسوم", num(graded.length), "مهمة مصحّحة")}
+      ${tile("#/admin/tasks", "pin", "إدارة المهام", "حذف مهمة عن المتعلمين أو استرجاعها", `${ar(activeTasks)}/${ar(allTasks.length)}`, "مهمة فعّالة")}
+      ${tile("#skills", "library", "المهارات", "محتوى المهارات وتعديلها", num(live.length), "مهارة")}
+      ${tile("#settings-form", "settings", "الإعدادات", "شروط الانتقال، والتصحيح، ومرات التسليم، والفيديوهات", `${ar(settings.passScore)}٪`, "نسبة النجاح")}
+      ${tile("#announce", "megaphone", "الإعلانات", "رسالة تصل كل متدرب في «ما الجديد»", "+", "إعلان جديد")}
     </nav>
 
     <form id="settings-form" class="settings-form">
-      <h2 class="section-title">⚙️ الإعدادات</h2>
+      <h2 class="section-title">${icon("settings")} الإعدادات</h2>
       <div class="settings-grid">
         <section class="card setting-card">
-          <h3>🧭 الانتقال بين المهارات</h3>
+          <h3>${icon("compass")} الانتقال بين المهارات</h3>
           <label class="field">نسبة النجاح في الاختبار البعدي (%)
             <input type="number" name="passScore" min="1" max="100" required value="${settings.passScore}" />
           </label>
@@ -81,7 +88,7 @@ export async function render(el) {
         </section>
 
         <section class="card setting-card">
-          <h3>🎚️ التشديد في تصحيح المهام</h3>
+          <h3>${icon("sliders-horizontal")} التشديد في تصحيح المهام</h3>
           <div class="option-list" role="radiogroup" aria-label="مقدار التشديد">${Object.entries(STRICTNESS)
             .map(([k, v]) => `<label class="opt"><input type="radio" name="strictness" value="${k}" ${(settings.strictness || "hard") === k ? "checked" : ""} /><span><b>${v.label}</b><small>${esc(v.hint)}</small></span></label>`)
             .join("")}</div>
@@ -90,7 +97,7 @@ export async function render(el) {
         </section>
 
         <section class="card setting-card" id="grading-time">
-          <h3>⏱️ موعد التصحيح الآلي</h3>
+          <h3>${icon("clock")} موعد التصحيح الآلي</h3>
           <div class="option-list" role="radiogroup" aria-label="موعد التصحيح">${[
             ["0", "تصحيح فوري", "تظهر الدرجة خلال ثوانٍ من التسليم"],
             ["12", "بعد ١٢ ساعة", "مهلة مراجعة: يعدّل المتعلم تسليمه، ثم يُصحَّح آخر تعديل مرة واحدة"],
@@ -105,7 +112,7 @@ export async function render(el) {
         </section>
 
         <section class="card setting-card" id="submit-limit">
-          <h3>🔁 عدد مرات تسليم المهمة</h3>
+          <h3>${icon("repeat")} عدد مرات تسليم المهمة</h3>
           <div class="option-list" role="radiogroup" aria-label="عدد مرات التسليم">${[
             ["0", "غير محدود", "يعيد المتعلم المهمة حتى يتقنها، ويُصحَّح كل تسليم"],
             ["1", "مرة واحدة", "تسليم واحد يُصحَّح، ولا إعادة بعده"],
@@ -121,7 +128,7 @@ export async function render(el) {
         </section>
 
         <section class="card setting-card" id="videos-setting">
-          <h3>🎬 مشاهدة الفيديوهات</h3>
+          <h3>${icon("clapperboard")} مشاهدة الفيديوهات</h3>
           <p class="setting-label">إكمال المشاهدة شرطٌ</p>
           <div class="option-list" role="radiogroup" aria-label="شرط المشاهدة">${[
             ["off", "ليست شرطاً", "يتنقّل المتعلم بين المهام والمهارات دون شرط مشاهدة"],
@@ -145,7 +152,7 @@ export async function render(el) {
         </section>
 
         <section class="card setting-card" id="results-view">
-          <h3>👁️ ما يراه المتعلم من نتيجته</h3>
+          <h3>${icon("eye")} ما يراه المتعلم من نتيجته</h3>
           ${[
             ["total", "الدرجة الكلية من ١٠٠"],
             ["pass", "حالة النجاح («✓ ناجح» أو «أعد المحاولة»)"],
@@ -162,7 +169,7 @@ export async function render(el) {
     </form>
 
     <section class="card" id="announce">
-      <h2>📣 إعلان للمتدربين («ما الجديد»)</h2>
+      <h2>${icon("megaphone")} إعلان للمتدربين («ما الجديد»)</h2>
       <p class="muted small">يظهر لكل متدرب في نافذة عند فتح المنصة، وفي صفحة «ما الجديد» مع جرس بعدد الجديد. المهارات والدروس والفيديوهات الجديدة أو المحدَّثة تُعلَن تلقائياً مع كل نشر؛ استخدم هذا النموذج لما تريد قوله بنفسك.</p>
       <form id="announce-form" class="form">
         <label class="field">العنوان<input name="title" maxlength="80" required placeholder="مثال: فيديو جديد في درس Gemini" /></label>
@@ -176,7 +183,7 @@ export async function render(el) {
     </section>
 
     <section class="card" id="skills">
-      <div class="row wrap between"><h2>📚 المهارات</h2><a class="btn primary small" href="#/admin/course/new">+ مهارة جديدة</a></div>
+      <div class="row wrap between"><h2>${icon("library")} المهارات</h2><a class="btn primary small" href="#/admin/course/new">+ مهارة جديدة</a></div>
       ${
         courses.length
           ? `<ul class="review-list">${courses
@@ -191,7 +198,7 @@ export async function render(el) {
     </section>
 
     <form class="card form" id="course-form" ${FREE_PLAN ? "hidden" : ""}>
-      <h2>✨ أنشئ مسودة دورة بالذكاء الاصطناعي</h2>
+      <h2>${icon("sparkles")} أنشئ مسودة دورة بالذكاء الاصطناعي</h2>
       <p class="muted">يكتب المدرّب الذكي الدروس والأسئلة والمهام التطبيقية ومعايير تصحيحها، ثم تراجعها وتضيف فيديوهاتك من المحرّر.</p>
       <label class="field">موضوع الدورة
         <input name="topic" required minlength="3" maxlength="200" placeholder="مثال: استخدام ChatGPT في تصميم الأنشطة الصفية" />
@@ -248,10 +255,13 @@ export async function render(el) {
   });
 
   // بطاقة «المهارات» تنزل إلى قائمتها في الصفحة نفسها (دون تغيير العنوان)
-  el.querySelector("[data-scroll]")?.addEventListener("click", (e) => {
-    e.preventDefault();
-    el.querySelector(`#${e.currentTarget.dataset.scroll}`)?.scrollIntoView({ behavior: "smooth", block: "start" });
-  });
+  mountBoard(el.querySelector("#board"), { users, subs, courses, platform: settings });
+  el.querySelectorAll("[data-scroll]").forEach((a) =>
+    a.addEventListener("click", (e) => {
+      e.preventDefault();
+      el.querySelector(`#${a.dataset.scroll}`)?.scrollIntoView({ behavior: motionOn() ? "smooth" : "auto", block: "start" });
+    }),
+  );
   const sForm = el.querySelector("#settings-form");
   // سبب كل معيار يظهر داخل جدول المعايير، فلا معنى له إن أُخفي الجدول
   const syncReasons = () => {

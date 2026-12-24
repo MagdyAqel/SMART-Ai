@@ -1,5 +1,7 @@
 // تقارير مرئية للمشرف: مؤشرات عامة، وتوزيع التقدّم، والمهارات المجتازة، والمهام المرفوعة، والنشاط اليومي.
 // كل رسم سلسلة واحدة بلون واحد (لا مفتاح ألوان)، والقيمة تظهر عند المرور أو التركيز، ومع كل رسم جدول بياناته.
+import { hbars, vbars } from "../charts.js";
+import { icon } from "../icons.js";
 import { issueCertificates } from "../cert-issue.js";
 import { videoCatalog } from "../video-stats.js";
 import { loadCourses, loadPlatformSettings } from "../store.js";
@@ -21,35 +23,6 @@ function savedRep() {
 }
 
 const DAY = 86_400_000;
-
-/** أعمدة أفقية: تسمية، شريط، قيمة. */
-function hbars(items, unit = "") {
-  const max = Math.max(1, ...items.map((x) => x.value));
-  return `<ul class="chart hbars" role="list">${items
-    .map(
-      (x) => `<li tabindex="0" aria-label="${esc(x.label)}: ${ar(x.value)} ${esc(unit)}">
-        <span class="lbl">${esc(x.label)}</span>
-        <span class="track"><span class="fill" style="inline-size:${(x.value / max) * 100}%"></span></span>
-        <span class="val">${ar(x.value)}</span>
-        <span class="tip" role="tooltip">${esc(x.label)}<b>${ar(x.value)} ${esc(unit)}</b></span>
-      </li>`,
-    )
-    .join("")}</ul>`;
-}
-
-/** أعمدة رأسية (زمن أو فئات مرتّبة)، بتسميات محور مختارة. */
-function vbars(items, unit = "", every = 1) {
-  const max = Math.max(1, ...items.map((x) => x.value));
-  return `<div class="chart vbars" role="list" style="--n:${items.length}">${items
-    .map(
-      (x, i) => `<div class="col" role="listitem" tabindex="0" aria-label="${esc(x.label)}: ${ar(x.value)} ${esc(unit)}">
-        <span class="fill" style="block-size:${x.value ? Math.max(2, (x.value / max) * 100) : 0}%"></span>
-        <span class="x">${i % every === 0 || i === items.length - 1 ? esc(x.short ?? x.label) : ""}</span>
-        <span class="tip" role="tooltip">${esc(x.label)}<b>${ar(x.value)} ${esc(unit)}</b></span>
-      </div>`,
-    )
-    .join("")}</div>`;
-}
 
 const table = (head, rows) => `<details class="chart-table"><summary>عرض البيانات جدولاً</summary>
   <table class="data-table"><thead><tr>${head.map((h) => `<th>${esc(h)}</th>`).join("")}</tr></thead>
@@ -113,21 +86,21 @@ export async function render(el) {
   el.innerHTML = `
     <a class="back" href="#/admin">→ لوحة التحكم</a>
     <div class="row wrap between">
-      <h1 class="page-title">📊 تقارير المتدربين</h1>
+      <h1 class="page-title">${icon("chart-column")} تقارير المتدربين</h1>
       <span class="row"><a class="btn small" href="#/admin/users">👥 المستخدمون</a><button class="btn primary small" id="export">⬇️ تصدير Excel</button><button class="btn small" id="issue-certs" title="اعتماد شهادات من أتمّوا البرنامج في السجل العام للتحقق">🎓 اعتماد الشهادات</button></span>
       <span class="muted small" id="certs-status" role="status"></span>
     </div>
 
     <nav class="rep-cards" aria-label="التقارير">${[
-      ["summary", "🧾", "الملخص والأسبوع", `${ar(n)} متدرباً`],
-      ["daily", "📅", "النشاط اليومي", duration(activeTotal)],
-      ["progress", "📈", "التقدّم والمهارات", `${ar(avg)}٪ متوسط`],
-      ["tasks", "📝", "المهام المرفوعة", `${ar(tasksTotal)} مهمة`],
-      ["videos", "🎬", "مشاهدة الفيديوهات", "لكل متدرب وفيديو"],
-      ["learners", "👥", "المتدربون", "الأعلى والأقل تقدّماً"],
-      ["ratings", "⭐", "تقييم المنصة", ratingAll.n ? `${ar(ratingAll.pct)}٪ · ${ar(ratings.length)} مقيّماً` : "لا تقييمات بعد"],
+      ["summary", "receipt-text", "الملخص والأسبوع", `${ar(n)} متدرباً`],
+      ["daily", "calendar", "النشاط اليومي", duration(activeTotal)],
+      ["progress", "chart-line", "التقدّم والمهارات", `${ar(avg)}٪ متوسط`],
+      ["tasks", "list-checks", "المهام المرفوعة", `${ar(tasksTotal)} مهمة`],
+      ["videos", "clapperboard", "مشاهدة الفيديوهات", "لكل متدرب وفيديو"],
+      ["learners", "users", "المتدربون", "الأعلى والأقل تقدّماً"],
+      ["ratings", "star", "تقييم المنصة", ratingAll.n ? `${ar(ratingAll.pct)}٪ · ${ar(ratings.length)} مقيّماً` : "لا تقييمات بعد"],
     ]
-      .map(([id, icon, title, note]) => `<button type="button" class="rep-card" data-rep="${id}" aria-pressed="false"><span class="ico" aria-hidden="true">${icon}</span><b>${title}</b><small>${note}</small></button>`)
+      .map(([id, ico, title, note]) => `<button type="button" class="rep-card" data-rep="${id}" aria-pressed="false"><span class="ico">${icon(ico)}</span><b>${title}</b><small>${note}</small></button>`)
       .join("")}</nav>
 
     <div class="rep-panel" data-rep="summary" hidden>
@@ -177,7 +150,7 @@ export async function render(el) {
     </div>
     <div class="rep-panel" data-rep="videos" hidden>
     <section class="card" id="videos-report">
-      <div class="row wrap between"><h2>🎬 مشاهدة الفيديوهات</h2><button class="btn small" id="vr-export" type="button">⬇️ تصدير Excel</button></div>
+      <div class="row wrap between"><h2>${icon("clapperboard")} مشاهدة الفيديوهات</h2><button class="btn small" id="vr-export" type="button">⬇️ تصدير Excel</button></div>
       <p class="muted small">المدة التي شاهدها كل متدرب فعلاً من كل فيديو، ونسبتها من مدة الفيديو (لا يُحسب التقديم والقفز). اضغط على متدرب لترى فيديوهاته واحداً واحداً. تُسجَّل المشاهدة من الآن فصاعداً.</p>
       <div class="grade-filter" role="search">
         <select id="vr-user" aria-label="المتدرب"><option value="">كل المتدربين (ملخص)</option>${[...users]
@@ -217,7 +190,7 @@ export async function render(el) {
     </section>
     </div>
     <div class="rep-panel" data-rep="ratings" hidden>
-      <section class="card" id="ratings-report"><h2>⭐ تقييم المنصة</h2><div id="rr-body"></div></section>
+      <section class="card" id="ratings-report"><h2>${icon("star")} تقييم المنصة</h2><div id="rr-body"></div></section>
     </div>`;
 
   // التنقّل بين بطاقات التقارير

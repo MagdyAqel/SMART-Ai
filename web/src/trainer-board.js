@@ -1,0 +1,110 @@
+// لوحة المدرّب في صفحة «الإدارة»: مؤشرات سريعة، ومن يحتاج متابعة، والنشاط، واجتياز كل مهارة.
+// تُحسب من ملفات المتدربين والتسليمات التي تحمّلها الصفحة أصلاً (لا قراءات إضافية من قاعدة البيانات).
+import { duration, summarize } from "./admin-data.js";
+import { hbars, vbars } from "./charts.js";
+import { groupOf } from "./groups.js";
+import { icon } from "./icons.js";
+import { weeklyData } from "./weekly-report.js";
+import { ar, dayCount, esc } from "./ui.js";
+
+const DAY = 86_400_000;
+const who = (x) => esc(x.name || x.email || "متدرب");
+const kpi = (ic, label, value, note = "", href = "") =>
+  `<${href ? `a href="${href}"` : "div"} class="kpi"><span class="kpi-i">${icon(ic)}</span><span class="kpi-l">${label}</span><b>${value}</b><small>${note || "&nbsp;"}</small></${href ? "a" : "div"}>`;
+
+/** الأرقام كلها لمجموعة واحدة أو للجميع. */
+export function boardData({ users, subs, courses, platform, group = "", now = Date.now() }) {
+  const trainees = users.filter((u) => u.role !== "visitor" && !u.banned && (!group || groupOf(platform, u)?.id === group));
+  const live = courses.filter((c) => !c.comingSoon).sort((a, b) => (a.order ?? 0) - (b.order ?? 0));
+  const rows = trainees.map((u) => summarize(u, courses));
+  const uids = new Set(trainees.map((u) => u.uid));
+  const mine = subs ? subs.filter((s) => uids.has(s.uid)) : null;
+  const week = weeklyData(trainees, rows, now);
+  const daily = Array.from({ length: 14 }, (_, i) => {
+    const d = new Date(now - (13 - i) * DAY);
+    const key = d.toISOString().slice(0, 10);
+    return {
+      label: d.toLocaleDateString("ar-EG", { weekday: "long", day: "numeric", month: "long" }),
+      short: d.toLocaleDateString("ar-EG", { day: "numeric", month: "numeric" }),
+      value: Math.round(rows.reduce((s, r) => s + (r.daily[key] || 0), 0) / 60),
+    };
+  });
+  return {
+    n: rows.length,
+    week,
+    daily,
+    avg: rows.length ? Math.round(rows.reduce((s, r) => s + r.progress, 0) / rows.length) : 0,
+    finished: rows.filter((r) => r.totalSkills && r.skillsPassed === r.totalSkills).length,
+    pending: mine ? mine.filter((s) => s.status === "submitted").length : null,
+    flagged: mine ? mine.filter((s) => s.flagged && !s.reviewed).length : 0,
+    skills: live.map((c) => ({ label: `${ar(c.number ?? c.order)}. ${c.title}`, value: rows.filter((r) => r.passedIds.includes(c.id)).length })),
+  };
+}
+
+/** قائمة المتابعة: لكل متدرب سبب واحد، الأهم أولاً (انقطع، ثم لم يبدأ، ثم تعثّر). */
+export function followUps(week) {
+  const seen = new Set();
+  const out = [];
+  const add = (list, kind, why) =>
+    list.forEach((x) => {
+      if (seen.has(x.uid)) return;
+      seen.add(x.uid);
+      out.push({ ...x, kind, why: why(x) });
+    });
+  add(week.stopped, "انقطع", (x) => `آخر دخول قبل ${dayCount(x.idleDays)}، وتقدّمه ${ar(x.progress)}٪`);
+  add(week.notStarted, "لم يبدأ", (x) => (x.age === null ? "لم يُنهِ درساً بعد" : `سجّل قبل ${dayCount(x.age)} ولم يُنهِ درساً`));
+  add(week.struggling, "تعثّر", (x) => `مهام لم يجتزها بعد: ${ar(x.failing)}`);
+  return out;
+}
+
+const SHOW = 6;
+function bodyHtml(d) {
+  const w = d.week;
+  const trend = w.prevSecs ? Math.round(((w.secs - w.prevSecs) / w.prevSecs) * 100) : null;
+  const follow = followUps(w);
+  const share = d.n ? Math.round((w.active.length / d.n) * 100) : 0;
+  return `
+    <div class="kpis">
+      ${kpi("users", "المتدربون", ar(d.n), `أنهى البرنامج: ${ar(d.finished)}`, "#/admin/users")}
+      ${kpi("activity", "نشطون هذا الأسبوع", ar(w.active.length), d.n ? `${ar(share)}٪ من المتدربين` : "", "#/admin/reports")}
+      ${kpi("chart-line", "متوسط التقدّم", `${ar(d.avg)}٪`, "من الدروس المنشورة", "#/admin/reports")}
+      ${kpi("clock", "وقت التعلّم هذا الأسبوع", duration(w.secs), trend === null ? "" : `${trend > 0 ? "▲" : trend < 0 ? "▼" : ""} ${ar(Math.abs(trend))}٪ عن الأسبوع السابق`)}
+      ${kpi("list-checks", "بانتظار التصحيح", d.pending == null ? "—" : ar(d.pending), d.flagged ? `${ar(d.flagged)} للمراجعة` : "لا شيء للمراجعة", "#/admin/grading")}
+    </div>
+    <div class="board-cols">
+      <section class="card board-follow"><h2>${icon("triangle-alert")} يحتاجون متابعة <span class="tag">${ar(follow.length)}</span></h2>
+        ${
+          follow.length
+            ? `<ul>${follow
+                .slice(0, SHOW)
+                .map((x) => `<li><span><b>${who(x)}</b><small class="muted">${x.why}</small></span><span class="tag">${x.kind}</span></li>`)
+                .join("")}</ul>${follow.length > SHOW ? `<p class="small"><a href="#/admin/reports">اعرض الجميع (${ar(follow.length)}) في التقارير</a></p>` : ""}`
+            : `<p class="muted">لا أحد الآن: كل من بدأ ما زال نشطاً، ولا مهام متعثرة.</p>`
+        }
+      </section>
+      <section class="card"><h2>${icon("activity")} النشاط في آخر ١٤ يوماً</h2>
+        <p class="muted small">مجموع دقائق التعلّم في كل يوم${w.lessons || w.tasks ? ` · هذا الأسبوع: دروس مكتملة ${ar(w.lessons)}، ومهام مسلّمة ${ar(w.tasks)}` : ""}</p>
+        ${d.daily.some((x) => x.value) ? vbars(d.daily, "دقيقة", 3) : `<p class="muted">لا نشاط مسجّل في هذه المدة.</p>`}
+      </section>
+    </div>
+    <details class="card fold board-skills"><summary>${icon("graduation-cap")} <b>أين وصل المتدربون؟</b> <span class="muted small">عدد من اجتاز كل مهارة، بترتيب البرنامج</span></summary>
+      ${hbars(d.skills, "متدرباً")}
+    </details>`;
+}
+
+/** يرسم اللوحة ويعيد رسمها عند اختيار مجموعة. */
+export function mountBoard(root, src) {
+  const groups = Object.entries(src.platform?.groups || {});
+  if (!src.users) {
+    root.innerHTML = `<p class="card muted">تعذّر تحميل بيانات المتدربين الآن. أعد فتح الصفحة لعرض المؤشرات.</p>`;
+    return;
+  }
+  root.innerHTML = `${
+    groups.length
+      ? `<label class="board-filter">المجموعة <select id="board-group"><option value="">كل المتدربين</option>${groups.map(([id, g]) => `<option value="${esc(id)}">${esc(g.name || id)}</option>`).join("")}</select></label>`
+      : ""
+  }<div class="board-body"></div>`;
+  const paint = (group) => (root.querySelector(".board-body").innerHTML = bodyHtml(boardData({ ...src, group })));
+  paint("");
+  root.querySelector("#board-group")?.addEventListener("change", (e) => paint(e.target.value));
+}

@@ -1,5 +1,6 @@
 // صفحة المهارة: التعريف والأهداف ← الفيديو ← الإنفوجرافيك ← أمثلة واقعية ← الدروس والتطبيق ← الاختبار البعدي.
 // ترتيب العرض (مسار رأسي، بطاقات، تبويبات) يحدده قالب العرض الذي اختاره المتدرب.
+import { icon } from "../icons.js";
 import { toolLinksHtml, toolsIn } from "../tool-links.js";
 import { lessonKey } from "../engine.js";
 import { lessonTasks, lockReason, missingTasks, missingVideos, requireTasksMode, loadCourses, loadSettings, markStep, resultView, skillPassScore, skillStatuses, state, taskKey } from "../store.js";
@@ -11,12 +12,12 @@ import { ar, esc, progressBar, spinner } from "../ui.js";
 import { bindShotViewer, renderGallery } from "../media.js";
 
 const STEPS = [
-  { id: "intro", icon: "🎯", label: "التعريف والأهداف" },
-  { id: "video", icon: "🎬", label: "الفيديوهات" },
-  { id: "infographic", icon: "🗺️", label: "الإنفوجرافيك" },
-  { id: "examples", icon: "🖼️", label: "أمثلة واقعية" },
-  { id: "lessons", icon: "📚", label: "الدروس والتطبيق" },
-  { id: "posttest", icon: "🏁", label: "الاختبار البعدي" },
+  { id: "intro", icon: "target", label: "التعريف والأهداف" },
+  { id: "video", icon: "clapperboard", label: "الفيديوهات" },
+  { id: "infographic", icon: "map", label: "الإنفوجرافيك" },
+  { id: "examples", icon: "image", label: "أمثلة واقعية" },
+  { id: "lessons", icon: "library", label: "الدروس والتطبيق" },
+  { id: "posttest", icon: "flag", label: "الاختبار البعدي" },
 ];
 
 export async function render(el, { courseId }) {
@@ -157,13 +158,13 @@ export async function render(el, { courseId }) {
     <nav class="step-tabs" role="tablist" aria-label="مراحل المهارة">${STEPS.map(
       (s, i) => `<button role="tab" id="tab-${s.id}" aria-controls="step-${s.id}" aria-selected="${i === 0}" data-step="${s.id}" class="${
         done[s.id] ? "done" : ""
-      }"><span aria-hidden="true">${done[s.id] ? "✓" : s.icon}</span> ${s.label}</button>`,
+      }"><span aria-hidden="true">${done[s.id] ? "✓" : icon(s.icon)}</span> ${s.label}</button>`,
     ).join("")}</nav>
     <div class="skill-steps">${STEPS.map(
       (s, i) => `<section class="skill-step ${done[s.id] ? "done" : ""} step-${s.id}" id="step-${s.id}" role="tabpanel" aria-labelledby="tab-${s.id}" data-step="${s.id}" ${
         i === 0 ? "" : 'data-inactive=""'
       }>
-        <h2><span class="step-num" aria-hidden="true">${done[s.id] ? "✓" : ar(i + 1)}</span><span aria-hidden="true">${s.icon}</span> ${s.label}</h2>
+        <h2><span class="step-num" aria-hidden="true">${done[s.id] ? "✓" : ar(i + 1)}</span><span aria-hidden="true">${icon(s.icon)}</span> ${s.label}</h2>
         <div class="step-body">${sections[s.id]}</div>
       </section>`,
     ).join("")}</div>`;

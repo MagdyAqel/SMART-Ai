@@ -1,4 +1,5 @@
 // تغيير كلمة المرور إلزامياً في أول دخول (للحسابات التي أنشأها المشرف بكلمة مرور مؤقتة).
+import { icon } from "../icons.js";
 import { updatePassword, signOut } from "firebase/auth";
 import { doc, updateDoc } from "firebase/firestore";
 import { auth, db } from "../firebase.js";
@@ -9,7 +10,7 @@ export function render(root, done) {
   root.innerHTML = `
   <main class="center">
     <form class="card narrow form" id="pw-form" novalidate>
-      <h1>🔐 اختر كلمة مرور جديدة</h1>
+      <h1>${icon("lock")} اختر كلمة مرور جديدة</h1>
       <p class="muted">مرحباً ${esc(state.progress?.name || "")}. أنشأ المشرف حسابك بكلمة مرور مؤقتة؛ اختر كلمة مرور خاصة بك لتتابع.</p>
       <label class="field">كلمة المرور الجديدة
         <input name="pw" type="password" autocomplete="new-password" dir="ltr" minlength="8" required />

@@ -1,4 +1,5 @@
 // «مهامي»: كل مهام الدروس في مكان واحد، مع حالة كل منها: مطلوبة، أو بانتظار التصحيح، أو منجزة، أو مقفلة.
+import { icon } from "../icons.js";
 import { lessonTasks, lockReason, loadCourses, loadSettings, loadSubmissions, resultView, skillStatuses, state, taskKey, waitingKeys } from "../store.js";
 import { ar, esc, spinner } from "../ui.js";
 import { celebrate, celebrateOnce } from "../celebrate.js";
@@ -75,7 +76,7 @@ export async function render(el) {
   }
   const total = count.todo + count.wait + count.done + count.locked;
   el.innerHTML = `
-    <h1 class="page-title">📌 مهامي</h1>
+    <h1 class="page-title">${icon("pin")} مهامي</h1>
     ${isVisitor() && (!state.isAdmin || state.viewAs) ? visitorCard("تسليم المهام") : ""}
     ${(state.isAdmin && !state.viewAs) || isVisitor() ? "" : newContentBanner(newRequired(skills, state.progress, settings))}
     ${rulesSummaryHtml(settings, await loadPublicSettings())}

@@ -1,4 +1,5 @@
 // عرض نتيجة التصحيح الذاتي (مشترك بين صفحة المهمة وتقرير الأداء).
+import { icon } from "../icons.js";
 import { ar, esc, markdown, progressBar } from "../ui.js";
 
 export function gradeResultHtml(s) {
@@ -31,12 +32,12 @@ export function gradeResultHtml(s) {
     </section>
     ${
       s.output != null
-        ? `<section class="card"><h3>💬 ما أنتجه برومبتك فعلاً</h3><div class="output">${markdown(s.output)}</div></section>`
+        ? `<section class="card"><h3>${icon("message-circle")} ما أنتجه برومبتك فعلاً</h3><div class="output">${markdown(s.output)}</div></section>`
         : ""
     }
     ${
       s.improved
-        ? `<section class="card"><h3>✨ نسخة محسّنة مقترحة</h3><div class="improved">${markdown(s.improved)}</div>
+        ? `<section class="card"><h3>${icon("sparkles")} نسخة محسّنة مقترحة</h3><div class="improved">${markdown(s.improved)}</div>
             <button class="btn small" data-copy>نسخ</button></section>`
         : ""
     }`;

@@ -1,5 +1,6 @@
 // مجموعات المتدربين: لكل مجموعة إعداداتها (التصحيح، والمهام، ونوع الحساب، والإتاحة)، ومجموعة افتراضية
 // ينضم إليها المسجّلون الجدد تلقائياً، وإسناد المتدربين إلى مجموعة بتاريخ تسجيلهم. انظر groups.js.
+import { icon } from "../icons.js";
 import { deleteField, doc, setDoc, updateDoc } from "firebase/firestore";
 import { db } from "../firebase.js";
 import { groupAccess, groupSignup, groupsOf, newGroupId, publicGroupSignup } from "../groups.js";
@@ -96,12 +97,12 @@ export async function render(el) {
     el.innerHTML = `
       <header class="admin-head">
         <a class="btn ghost small" href="#/admin">→ لوحة التحكم</a>
-        <h1 class="page-title">👥 مجموعات المتدربين</h1>
+        <h1 class="page-title">${icon("users")} مجموعات المتدربين</h1>
         <p class="muted">لكل مجموعة إعداداتها الخاصة، وما لا تحدّده يبقى كالإعداد العام في لوحة التحكم. والمشرف يرى الإعداد العام دائماً.</p>
       </header>
 
       <section class="card">
-        <h2>🆕 المنضمون الجدد</h2>
+        <h2>${icon("user-plus")} المنضمون الجدد</h2>
         <label>من يسجّل حساباً جديداً ينضم تلقائياً إلى:
           <select id="default-group">
             <option value="">لا مجموعة (الإعداد العام)</option>

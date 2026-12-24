@@ -1,3 +1,4 @@
+import { icon } from "../icons.js";
 import { callGenerateQuiz } from "../firebase.js";
 import { loadMyQuizzes } from "../store.js";
 import { ar, errorMessage, esc, spinner, toast } from "../ui.js";
@@ -6,7 +7,7 @@ import { startGeneratedQuiz } from "./quiz.js";
 export async function render(el) {
   let quizzes = [];
   el.innerHTML = `
-    <h1 class="page-title">✨ الاختبار الذكي</h1>
+    <h1 class="page-title">${icon("sparkles")} الاختبار الذكي</h1>
     <p class="lead">اكتب أي موضوع تريد التدرّب عليه، أو الصق نصاً (ملخص محاضرة، سياسة عمل، فصل من كتاب) ليبني لك المدرّب اختباراً منه.</p>
     <form class="card form" id="gen">
       <label class="field">الموضوع
