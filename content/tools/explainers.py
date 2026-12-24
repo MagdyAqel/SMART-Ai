@@ -9,6 +9,7 @@ import json
 import os
 import random
 
+import shot_clicks
 from skillgen import q
 
 ROOT = os.path.join(os.path.dirname(__file__), "..")
@@ -39,7 +40,7 @@ def build(sid, n_display, name, v):
         parts.append(say)
         scenes.append({"id": f"e{i + 1}", "text": first(say), **sc})
     spec = {"badge": f"المهارة {n_display} · {v['kicker']}", "sting": v["sting"], "posterAt": 4.2, "scenes": scenes}
-    json.dump(spec, open(os.path.join(d, f"{name}.json"), "w"), ensure_ascii=False, indent=2)
+    json.dump(shot_clicks.apply(sid, name, spec), open(os.path.join(d, f"{name}.json"), "w"), ensure_ascii=False, indent=2)
     text = "\n\n".join(parts)
     open(os.path.join(d, f"{name}-narration.txt"), "w").write(text + "\n")
     entry = {"url": f"/media/{sid}/{name}-video.mp4", "poster": f"/media/{sid}/{name}-poster.jpg",

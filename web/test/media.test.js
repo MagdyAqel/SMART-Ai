@@ -1,6 +1,11 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
-import { resolveMedia } from "../src/media.js";
+import { createServer } from "vite";
+
+// media.js يعتمد على ما يوفّره Vite (import.meta.env واستيراد JSON)، فيُحمَّل عبره كما في الموقع
+const vite = await createServer({ configFile: false, root: new URL("..", import.meta.url).pathname, server: { middlewareMode: true, hmr: false, ws: false, watch: null }, appType: "custom", logLevel: "error", optimizeDeps: { noDiscovery: true } });
+const { resolveMedia } = await vite.ssrLoadModule("/src/media.js");
+await vite.close();
 
 test("recognises video providers and falls back safely", () => {
   assert.equal(resolveMedia({ type: "video", url: "https://www.youtube.com/watch?v=dQw4w9WgXcQ&t=10" }).src, "https://www.youtube-nocookie.com/embed/dQw4w9WgXcQ?rel=0");

@@ -1,0 +1,350 @@
+{
+ "platform-tour/tour": {
+  "home.png": {
+   "click": {
+    "x": 72.4,
+    "y": 70.9
+   }
+  },
+  "task-form.png": {
+   "click": {
+    "x": 55.7,
+    "y": 50.8
+   }
+  },
+  "posttest.png": {
+   "click": {
+    "x": 43.5,
+    "y": 65.0
+   }
+  }
+ },
+ "skill-01/tutorial": {
+  "five-pillars-02.jpg": {
+   "click": {
+    "x": 20.8,
+    "y": 50.2
+   }
+  },
+  "five-pillars-04.jpg": {
+   "click": {
+    "x": 20.7,
+    "y": 58.7
+   }
+  },
+  "tutorial-02.jpg": {
+   "click": {
+    "x": 20.8,
+    "y": 58.7
+   }
+  },
+  "ai-types-03.jpg": {
+   "click": {
+    "x": 8.5,
+    "y": 91.2
+   }
+  }
+ },
+ "skill-02/tutorial": {
+  "choose-use-case-02.jpg": {
+   "click": {
+    "x": 8.5,
+    "y": 56.6
+   }
+  },
+  "tutorial-02.jpg": {
+   "click": {
+    "x": 8.4,
+    "y": 56.4
+   }
+  }
+ },
+ "skill-03/lesson-image-prompts": {
+  "gemini-image-menu.png": {
+   "click": {
+    "x": 60.7,
+    "y": 64.8
+   }
+  },
+  "chatgpt-0-login.png": {
+   "click": {
+    "x": 20.9,
+    "y": 5.5
+   }
+  },
+  "chatgpt-card-1-prompt.png": {
+   "click": {
+    "x": 13.4,
+    "y": 63.5
+   }
+  }
+ },
+ "skill-03/lesson-music-lyria": {
+  "gemini-music-menu.png": {
+   "click": {
+    "x": 78.8,
+    "y": 81.1
+   }
+  },
+  "music-2-prompt.png": {
+   "click": {
+    "x": 19.1,
+    "y": 71.3
+   }
+  }
+ },
+ "skill-03/lesson-storybook": {
+  "storybook-1-open.png": {
+   "click": {
+    "x": 86.9,
+    "y": 78.0
+   }
+  },
+  "storybook-2-prompt.png": {
+   "click": {
+    "x": 19.1,
+    "y": 81.7
+   }
+  }
+ },
+ "skill-03/media2": {
+  "storybook-2-prompt.png": {
+   "click": {
+    "x": 19.1,
+    "y": 81.7
+   }
+  },
+  "music-2-prompt.png": {
+   "click": {
+    "x": 19.0,
+    "y": 71.1
+   }
+  }
+ },
+ "skill-03/tutorial": {
+  "tutorial-02.jpg": {
+   "click": {
+    "x": 20.8,
+    "y": 50.1
+   }
+  },
+  "tutorial-04.jpg": {
+   "click": {
+    "x": 20.7,
+    "y": 91.4
+   },
+   "focus": {
+    "x": 18.8,
+    "y": 74.4,
+    "w": 58.6,
+    "h": 21.0
+   }
+  },
+  "image-prompts-04.jpg": {
+   "click": {
+    "x": 20.8,
+    "y": 91.6
+   },
+   "focus": {
+    "x": 18.8,
+    "y": 74.4,
+    "w": 58.6,
+    "h": 21.0
+   }
+  }
+ },
+ "skill-04/lesson-gemini": {
+  "gemini-chat.png": {
+   "focus": {
+    "x": 1,
+    "y": 32,
+    "w": 62,
+    "h": 28
+   }
+  }
+ },
+ "skill-04/tutorial": {
+  "tutorial-forms-03.jpg": {
+   "click": {
+    "x": 26.7,
+    "y": 27.8
+   }
+  }
+ },
+ "skill-11/tutorial": {
+  "tutorial-02.jpg": {
+   "click": {
+    "x": 8.5,
+    "y": 58.9
+   }
+  }
+ },
+ "skill-12/lesson-audio-video": {
+  "notebooklm-11-audio-result.png": {
+   "click": {
+    "x": 13.0,
+    "y": 90.0
+   },
+   "focus": {
+    "x": 2,
+    "y": 74,
+    "w": 24,
+    "h": 24
+   }
+  },
+  "notebooklm-8-audio-settings.png": {
+   "click": {
+    "x": 50.5,
+    "y": 78.8
+   }
+  }
+ },
+ "skill-12/lesson-flashcards-quizzes": {
+  "notebooklm-5-studio.png": {
+   "click": {
+    "x": 7.2,
+    "y": 42.2
+   }
+  }
+ },
+ "skill-12/lesson-mindmap-reports": {
+  "notebooklm-6-mindmap.png": {
+   "click": {
+    "x": 53.7,
+    "y": 53.4
+   }
+  }
+ },
+ "skill-12/tutorial": {
+  "notebooklm-8-audio-settings.png": {
+   "click": {
+    "x": 50.8,
+    "y": 78.8
+   }
+  },
+  "notebooklm-6-mindmap.png": {
+   "click": {
+    "x": 53.7,
+    "y": 53.7
+   }
+  }
+ },
+ "skill-13/lesson-gemini-gems": {
+  "gemini-instructions.png": {
+   "click": {
+    "x": 48.7,
+    "y": 57.0
+   },
+   "focus": {
+    "x": 27.5,
+    "y": 50,
+    "w": 43,
+    "h": 16
+   }
+  },
+  "gemini-test.png": {
+   "focus": {
+    "x": 33,
+    "y": 11,
+    "w": 40,
+    "h": 66
+   }
+  }
+ },
+ "skill-13/tutorial": {
+  "gemini-instructions.png": {
+   "click": {
+    "x": 48.7,
+    "y": 57.0
+   },
+   "focus": {
+    "x": 27.5,
+    "y": 50,
+    "w": 43,
+    "h": 16
+   }
+  },
+  "claude-skill.png": {
+   "click": {
+    "x": 95.7,
+    "y": 45.6
+   }
+  },
+  "gemini-test.png": {
+   "focus": {
+    "x": 33,
+    "y": 11,
+    "w": 40,
+    "h": 66
+   }
+  }
+ },
+ "skill-15/lesson-chatgpt-teacher": {
+  "chatgpt-data-controls.png": {
+   "click": {
+    "x": 16.7,
+    "y": 35.2
+   }
+  },
+  "chatgpt-custom-instructions.png": {
+   "click": {
+    "x": 40.0,
+    "y": 47.3
+   }
+  }
+ },
+ "skill-15/lesson-projects-gpts": {
+  "chatgpt-project.png": {
+   "click": {
+    "x": 68.5,
+    "y": 35.1
+   }
+  }
+ },
+ "skill-15/tutorial": {
+  "chatgpt-teacher-03.jpg": {
+   "click": {
+    "x": 83.2,
+    "y": 34.3
+   }
+  },
+  "projects-gpts-05.jpg": {
+   "click": {
+    "x": 50.0,
+    "y": 45.7
+   }
+  },
+  "projects-gpts-07.jpg": {
+   "click": {
+    "x": 20.7,
+    "y": 52.8
+   }
+  }
+ },
+ "skill-16/tutorial": {
+  "natural-voice-02.jpg": {
+   "click": {
+    "x": 8.4,
+    "y": 58.9
+   }
+  },
+  "avatar-video-03.jpg": {
+   "click": {
+    "x": 75.8,
+    "y": 49.3
+   }
+  },
+  "avatar-video-07.jpg": {
+   "click": {
+    "x": 6.1,
+    "y": 68.2
+   }
+  },
+  "image-motion-05.jpg": {
+   "click": {
+    "x": 15.0,
+    "y": 90.2
+   }
+  }
+ }
+}

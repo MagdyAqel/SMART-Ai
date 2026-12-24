@@ -7,6 +7,7 @@ import json
 import os
 import sys
 
+import shot_clicks
 from explainers import closing, first, hook, steps_scene
 
 ROOT = os.path.join(os.path.dirname(__file__), "..")
@@ -36,7 +37,7 @@ def build(sid, lesson_id, v):
             sc["kicker"] = f"المهارة {NTH[n]} · شرح الدرس"
         scenes.append({"id": f"l{i + 1}", "text": first(say), **sc})
     spec = {"badge": f"المهارة {n} · {v['kicker']}", "sting": v["kicker"], "posterAt": 4.2, "scenes": scenes}
-    json.dump(spec, open(os.path.join(d, f"{name}.json"), "w"), ensure_ascii=False, indent=2)
+    json.dump(shot_clicks.apply(sid, name, spec), open(os.path.join(d, f"{name}.json"), "w"), ensure_ascii=False, indent=2)
     text = "\n\n".join(parts)
     open(os.path.join(d, f"{name}-narration.txt"), "w").write(text + "\n")
 

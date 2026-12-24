@@ -6,6 +6,8 @@
 import json
 import os
 
+import shot_clicks
+
 ROOT = os.path.join(os.path.dirname(__file__), "..")
 COLORS = ["#2dd4bf", "#60a5fa", "#fbbf24", "#c084fc", "#f87171"]
 ORD_F = ["الأولى", "الثانية", "الثالثة", "الرابعة", "الخامسة"]
@@ -82,7 +84,7 @@ def build(n, sp, name="tutorial", sid=None):
 
     spec = {"badge": f"المهارة {n} · {sp.get('kicker', 'شرح تطبيقي')}", "sting": sp.get("sting", "شرح تطبيقي خطوة بخطوة"), "posterAt": 4.2,
             "scenes": scenes}
-    json.dump(spec, open(os.path.join(d, f"{name}.json"), "w"), ensure_ascii=False, indent=2)
+    json.dump(shot_clicks.apply(sid, name, spec), open(os.path.join(d, f"{name}.json"), "w"), ensure_ascii=False, indent=2)
     text = "\n\n".join(parts)
     open(os.path.join(d, f"{name}-narration.txt"), "w").write(text + "\n")
 

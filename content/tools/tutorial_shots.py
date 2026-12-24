@@ -4,6 +4,8 @@
 import json, os, re, shutil, sys
 from PIL import Image
 
+import shot_clicks
+
 ROOT = os.path.join(os.path.dirname(__file__), "..")
 # المهارة → عنوان الخطوة → (الجلسة، الدرس، رقم اللقطة)
 MAP = {
@@ -95,7 +97,7 @@ def run(n):
         sc.pop("shots", None)
         done += 1
         print(f"  {sid} [{sc['title']}] ← {img} · {sc['caption']}")
-    json.dump(spec, open(tpath, "w"), ensure_ascii=False, indent=2)
+    json.dump(shot_clicks.apply(sid, "tutorial", spec), open(tpath, "w"), ensure_ascii=False, indent=2)
     print(f"{sid}: {done} لقطة")
 
 

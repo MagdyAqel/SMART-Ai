@@ -65,18 +65,18 @@ test("levels", () => {
   assert.equal(levelProgress(200).level, 3);
 });
 
-test("applyAnswer updates xp, skill, and review queue", () => {
+test("applyAnswer updates skill and review queue without giving xp", () => {
   let p = emptyProgress("سارة");
   const question = q("q1", 2);
   let r = applyAnswer(p, { skill: "s", question, correct: false, now: NOW, reviewKey: "c__l__q1" });
-  assert.equal(r.progress.xp, 1);
+  assert.equal(r.progress.xp, 0, "أسئلة التدريب لا تمنح نقاطاً");
   assert.equal(r.progress.skills.s.attempts, 1);
   assert.equal(r.progress.review["c__l__q1"].box, 1);
   assert.equal(r.progress.streak, 1);
   assert.equal(p.xp, 0, "input must not be mutated");
 
   r = applyAnswer(r.progress, { skill: "s", question, correct: true, now: NOW, reviewKey: "c__l__q1" });
-  assert.equal(r.progress.xp, 1 + 15);
+  assert.equal(r.progress.xp, 0, "ولا الإجابة الصحيحة: النقاط للإنجاز فقط");
   assert.equal(r.progress.review["c__l__q1"].box, 2);
   assert.equal(r.progress.skills.s.correct, 1);
 });
@@ -85,10 +85,12 @@ test("completeLesson awards the bonus once and only on a pass", () => {
   const p = emptyProgress();
   assert.equal(completeLesson(p, { courseId: "c", lessonId: "l", score: 1, total: 4, now: NOW }).passed, false);
   const first = completeLesson(p, { courseId: "c", lessonId: "l", score: 3, total: 4, now: NOW });
-  assert.equal(first.bonus, 20);
+  assert.equal(first.bonus, 50);
+  assert.equal(first.progress.xp, 50);
   assert.equal(first.progress.completed["c__l"].best, 75);
   const again = completeLesson(first.progress, { courseId: "c", lessonId: "l", score: 4, total: 4, now: NOW });
   assert.equal(again.bonus, 0);
+  assert.equal(again.progress.xp, 50);
   assert.equal(again.progress.completed["c__l"].best, 100);
 });
 
