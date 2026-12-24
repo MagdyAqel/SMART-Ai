@@ -23,3 +23,7 @@ __pycache__/
 *.lite.tmp.mp4
 *.audio.tmp.mp3
 content/demos/*/_build/
+
+# لقطات مُحي منها المؤشر: تُولَّد بالأمر content/tools/hide-cursor.py
+content/demos/*/clean/
+content/*/raw/shots/clean/

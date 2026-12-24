@@ -6,6 +6,9 @@
 //   raw/narration.mp3     التعليق الصوتي
 //   raw/words.json        توقيت كل كلمة (من التفريغ الصوتي) لمزامنة المشاهد والترجمة
 //   raw/music.wav, raw/whoosh.mp3, raw/*.jpg
+// مشاهد اللقطات: focus إطار يضيء منطقة (بلا مؤشر)، وclick {x,y} بالنسبة المئوية = مركز الزر الحقيقي: عنده فقط يُرسم المؤشر ويضغط.
+//   لا تضع click على نص أو جدول. راجع المواضع قبل التوليد: PREVIEW=clicks (صورة عند كل ضغطة في raw/_build).
+//   raw/shots/cursor.json: مواضع المؤشر الحقيقي في اللقطات القديمة، يمحوه hide-cursor.py إلى raw/shots/clean/.
 // المخرجات في web/public/media/<skill>/:
 //   intro-video.mp4, intro-video.ar.vtt, poster.jpg
 //
@@ -105,8 +108,12 @@ const img = (f) => `file://${join(SKILL_DIR, "raw", f)}`;
 // لقطات الشاشة الحقيقية: raw/shots/<اسم>؛ إن لم تُرفع بعد يُرسم المشهد التوضيحي المعتاد
 // تُحسَّن اللقطة قبل الإدراج: دقة مضاعفة بخوارزمية lanczos وزيادة حدة الحروف، فتبقى النصوص واضحة عند التكبير
 const shotFile = (s) => shotSrc(s.shot);
+// لقطات قديمة فيها مؤشر حقيقي (raw/shots/cursor.json): نستعمل نسختها النظيفة من clean/ حتى لا يظهر مؤشران
+const curFile = join(SKILL_DIR, "raw", "shots", "cursor.json");
+const curCfg = existsSync(curFile) ? JSON.parse(readFileSync(curFile, "utf8")) : {};
 const shotSrc = (name) => {
-  const src = name && join(SKILL_DIR, "raw", "shots", name);
+  const src = name && join(SKILL_DIR, "raw", "shots", ...(curCfg[name] ? ["clean"] : []), name);
+  if (src && curCfg[name] && !existsSync(src)) throw new Error(`لا توجد ${src}: شغّل python3 content/tools/hide-cursor.py`);
   if (!src || !existsSync(src)) return "";
   const dir = join(SKILL_DIR, "raw", "_build", "shots");
   const out = join(dir, name.replace(/\.\w+$/, "") + "@2x.png");
@@ -127,7 +134,7 @@ const shotRatio = (name) => {
 };
 // طبقات اللقطات في مشهد: shots[] (متتالية، لكل لقطة at توقيتها) أو shot واحدة. المفقود منها يُتجاوز.
 const shotLayers = (s) => {
-  const list = (s.shots || (s.shot ? [{ shot: s.shot, focus: s.focus, focusAt: s.focusAt, caption: s.caption }] : []))
+  const list = (s.shots || (s.shot ? [{ shot: s.shot, focus: s.focus, focusAt: s.focusAt, click: s.click, caption: s.caption }] : []))
     .filter((L) => shotSrc(L.shot));
   const layers = list.map((L, i) => ({ ...L, src: shotSrc(L.shot), ratio: shotRatio(L.shot),
     t0: i === 0 ? s.start + 0.35 : cue(s, L.at ?? (i / list.length), i / list.length) }));
@@ -348,9 +355,10 @@ const templates = {
                     const fz = L.focus;
                     const zoom = fz ? Math.max(1.06, Math.min(1.6, 80 / fz.w)).toFixed(2) : 1.1;
                     let fAt = L.focusAt ? cue(s, L.focusAt, 0.4) : L.t0 + 1;
-                    // المؤشر: يظهر بعد ظهور اللقطة، ينتقل إلى موضع النقر (click أو مركز الإطار) ثم ينقر، وبعدها يُرسم الإطار
-                    const tgt = fz ? (L.click || { x: fz.x + fz.w / 2, y: fz.y + fz.h / 2 }) : null;
-                    const prevT = li > 0 && all[li - 1].focus ? (all[li - 1].click || { x: all[li - 1].focus.x + all[li - 1].focus.w / 2, y: all[li - 1].focus.y + all[li - 1].focus.h / 2 }) : null;
+                    // المؤشر: يظهر بعد ظهور اللقطة، ينتقل إلى موضع النقر (click) ثم ينقر، وبعدها يُرسم الإطار.
+                    // بلا click لا مؤشر ولا نقر، بل إطار فقط: كان النقر في مركز الإطار يقع على جدول أو نص لا يُضغط (24 ديسمبر 2026)
+                    const tgt = fz && L.click ? L.click : null;
+                    const prevT = (li > 0 && all[li - 1].click) || null;
                     const from = prevT || { x: tgt ? (tgt.x > 50 ? tgt.x - 30 : tgt.x + 30) : 50, y: tgt ? Math.min(92, tgt.y + 30) : 80 };
                     const appear = L.t0 + 0.45;
                     if (fz) fAt = Math.max(fAt, appear + 1.1);
@@ -722,9 +730,13 @@ await page.waitForTimeout(300);
 const seek = (t) => page.evaluate((ms) => document.getAnimations().forEach((a) => (a.currentTime = ms)), t * 1000);
 
 if (PREVIEW) {
-  for (const t of PREVIEW.split(",").map(Number)) {
+  // PREVIEW=clicks: صورة عند كل ضغطة (لمراجعة مواضع النقر)
+  const times = PREVIEW === "clicks"
+    ? await page.evaluate(() => [...document.querySelectorAll(".cur")].map((el, i) => [`click-${i + 1}`, parseFloat(el.style.getPropertyValue("--c")) + 0.3]))
+    : PREVIEW.split(",").map((x) => [x, Number(x)]);
+  for (const [name, t] of times) {
     await seek(t);
-    await page.screenshot({ path: join(tmp, `preview-${NAME}-${t}.jpg`), type: "jpeg", quality: 85 });
+    await page.screenshot({ path: join(tmp, `preview-${NAME}-${name}.jpg`), type: "jpeg", quality: 85 });
   }
   console.log("معاينة:", tmp);
   await browser.close();

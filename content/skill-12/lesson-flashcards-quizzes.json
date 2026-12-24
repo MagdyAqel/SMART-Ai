@@ -33,7 +33,11 @@
             "h": 20
           },
           "focusAt": "البطاقات التعليمية",
-          "caption": "لوحة Studio: بطاقات تعليمية واختبار"
+          "caption": "لوحة Studio: بطاقات تعليمية واختبار",
+          "click": {
+            "x": 7.2,
+            "y": 42.2
+          }
         },
         {
           "shot": "notebooklm-7-quiz-settings.png",

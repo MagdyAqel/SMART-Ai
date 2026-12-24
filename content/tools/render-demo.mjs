@@ -5,6 +5,10 @@
 //   raw/<id>__steps.json   { intro, url, steps: [{ img, hold, box, click, cap }] }
 //   raw/<img>              اللقطات الخام (مثل skill-15__chatgpt-teacher__01.jpg)
 //   audio/<id>__intro.mp3, audio/<id>__url.mp3, audio/<id>__NN.mp3   تعليق كل مقطع (الصوت نفسه في فيديوهات المنصة)
+//   خيارات الخطوة: zoom (تكبير أقوى للأرقام الصغيرة) وnote (بطاقة تعيد كتابة القيم الظاهرة بخط كبير)
+//                  at (لحظة الضغط من التعليق: 0 = أوله، والمعتاد 0.72 لأن النقر يقود إلى اللقطة التالية؛ و0 لنقرة سبقت اللقطة)
+//                  clickBox (الزر الذي يُضاء عند الضغط إن كان خارج box) وafter (لقطة تظهر بعد الضغط، بالمقاس نفسه)
+//   cursor.json            مواضع المؤشر الحقيقي في اللقطات القديمة: يمحوه hide-cursor.py وتُستعمل النسخة النظيفة من clean/
 //   blur.json              مناطق تُموَّه في كل اللقطات: { "default": [[x,y,w,h]...], "<id>": [...], "<img>": [...] }
 // المخرجات في web/public/media/<skill>/:
 //   lesson-<lesson>-demo.mp4 و‎-demo.ar.vtt و‎-demo-poster.jpg
@@ -29,7 +33,7 @@ const [SKILL, LESSON] = ID.split("__");
 const OUT_DIR = resolve(HERE, "../../web/public/media", SKILL);
 const OUT = join(OUT_DIR, `lesson-${LESSON}-demo`);
 const FPS = Number(process.env.FPS || 25);
-const PREVIEW = process.env.PREVIEW; // "3,20" صور عند ثوانٍ محددة بدل الفيديو
+const PREVIEW = process.env.PREVIEW; // "3,20" صور عند ثوانٍ محددة بدل الفيديو، أو "clicks" صورة عند كل ضغطة
 const W = 1920;
 const H = 1080;
 const LEAD = 0.9; // صمت قبل تعليق كل مقطع (يتزامن مع حركة الكاميرا)
@@ -67,10 +71,14 @@ const size = (f) => execFileSync("ffprobe", ["-v", "error", "-select_streams", "
 
 // ---------- التمويه: نسخ مموّهة من اللقطات قبل الرسم ----------
 const blurCfg = existsSync(join(DIR, "blur.json")) ? JSON.parse(readFileSync(join(DIR, "blur.json"), "utf8")) : {};
+const SIM = intro.cursor === "hidden" || process.env.SIM_CURSOR === "1";
+const curCfg = SIM && existsSync(join(DIR, "cursor.json")) ? JSON.parse(readFileSync(join(DIR, "cursor.json"), "utf8")) : {};
 const imgs = {};
-for (const s of [urlStep, ...steps].filter(Boolean)) {
+for (const s of [urlStep, ...steps, ...steps.filter((x) => x.after).map((x) => ({ img: x.after }))].filter(Boolean)) {
   if (imgs[s.img]) continue;
-  const src = raw(s.img);
+  // لقطة قديمة فيها مؤشر حقيقي: نستعمل نسختها النظيفة حتى لا يظهر مؤشران
+  const src = curCfg[s.img] ? join(DIR, "clean", s.img) : raw(s.img);
+  if (!existsSync(src)) throw new Error(`لا توجد ${src}: شغّل python3 content/tools/hide-cursor.py`);
   const [iw, ih] = size(src);
   const regions = [...(blurCfg.default || []), ...(blurCfg[ID] || []), ...(blurCfg[s.img] || [])];
   const out = join(build, s.img.replace(/\.\w+$/, ".png"));
@@ -101,7 +109,7 @@ const segs = [];
 let t = 0;
 const push = (seg) => {
   const dur = Math.max(seg.hold || 0, LEAD + (seg.audio?.dur || 0) + GAP);
-  segs.push({ ...seg, start: t, end: t + dur });
+  segs.push({ ...seg, say: seg.audio?.dur || 0, start: t, end: t + dur });
   t += dur;
 };
 push({ kind: "intro", audio: audio("intro"), text: introSay });
@@ -109,7 +117,7 @@ push({ kind: "url", audio: audio("url"), img: (urlStep || steps[0]).img, cap: ur
 let curAddr = url;
 steps.forEach((s, i) => {
   if (s.url) curAddr = s.url; // عنوان الأداة يتبع الخطوة عند الانتقال إلى أداة أخرى
-  push({ kind: "step", n: i + 1, addr: curAddr, img: s.img, box: asBox(s.box), click: asPt(s.click), cap: s.cap || s.say || "",
+  push({ kind: "step", n: i + 1, addr: curAddr, img: s.img, box: asBox(s.box), click: asPt(s.click), cap: s.cap || s.say || "", after: s.after || "", at: s.at ?? 0.72, clickBox: asBox(s.clickBox), note: s.note || "", zoom: Number(s.zoom) || 0,
     hold: Number(s.hold) || 0, audio: audio(String(i + 1).padStart(2, "0")) });
 });
 push({ kind: "end", hold: END });
@@ -122,7 +130,7 @@ const esc = (s) => String(s).replace(/[&<>"]/g, (c) => ({ "&": "&amp;", "<": "&l
 const DATA = {
   W, H, MOVE, TOTAL, steps: steps.length,
   // اللقطات بلا مؤشر (cursor: "hidden" في عنصر المقدمة، أو SIM_CURSOR=1): نرسم مؤشراً يتحرك طبيعياً إلى موضع النقر
-  sim: intro.cursor === "hidden" || process.env.SIM_CURSOR === "1",
+  sim: SIM, LEAD,
   imgs: Object.fromEntries(Object.entries(imgs).map(([k, v]) => [k, { src: `file://${v.file}`, w: v.w, h: v.h }])),
   segs: segs.map(({ audio: _a, ...s }) => s),
 };
@@ -165,6 +173,8 @@ html,body{width:${W}px;height:${H}px;overflow:hidden;font-family:Plex,sans-serif
 .spot{position:absolute;border-radius:14px;border:4px solid var(--teal);box-shadow:0 0 0 4000px rgba(3,22,21,.55),0 0 24px rgba(45,212,191,.7)}
 .ring{position:absolute;width:20px;height:20px;margin:-10px 0 0 -10px;border-radius:50%;border:4px solid var(--amber)}
 .cursor{position:absolute;width:44px;height:44px;margin:-4px 0 0 -6px;transform-origin:6px 4px;filter:drop-shadow(0 3px 4px rgba(0,0,0,.45))}
+/* بطاقة القيم: تعيد كتابة أرقام اللقطة الصغيرة بخط كبير (note في الخطوة) */
+.note{position:absolute;top:22px;left:50%;transform:translateX(-50%);padding:10px 34px;border-radius:18px;background:var(--amber);color:var(--bg1);font-size:42px;font-weight:700;white-space:nowrap;box-shadow:0 10px 30px rgba(0,0,0,.4);opacity:0}
 .cap{position:absolute;bottom:30px;left:60px;right:60px;min-height:96px;display:flex;align-items:center;gap:22px;padding:14px 30px;border-radius:22px;background:rgba(4,28,26,.86);border:1.5px solid rgba(45,212,191,.4)}
 .cap .n{flex:none;width:62px;height:62px;border-radius:50%;display:grid;place-items:center;background:var(--teal);color:var(--bg1);font-size:32px;font-weight:700}
 .cap span{font-size:36px;line-height:1.45;font-weight:700}
@@ -184,7 +194,7 @@ html,body{width:${W}px;height:${H}px;overflow:hidden;font-family:Plex,sans-serif
     <span class="prog">${steps.map(() => "<i></i>").join("")}</span></div>
   <div class="win"><div class="bar"><b></b><b></b><b></b><span class="addr" id="addr">${esc(url)}</span></div>
     <div class="vp" id="vp"><img class="shot" id="shotA"><img class="shot" id="shotB">
-      <div class="spot" id="spot"></div><div class="ring" id="ring"></div>
+      <div class="spot" id="spot"></div><div class="note" id="note"></div><div class="ring" id="ring"></div>
       <div class="cursor" id="cursor" style="opacity:0"><svg viewBox="0 0 24 24" width="100%" height="100%"><path d="M4 2.5v17.2l4.6-4.3 2.9 6.6 3.1-1.4-2.9-6.5h6.4z" fill="#fff" stroke="#0b1f1c" stroke-width="1.6" stroke-linejoin="round"/></svg></div>
     </div></div>
   <div class="cap" id="cap"><span class="n" id="num">١</span><span id="capt"></span></div>
@@ -213,13 +223,14 @@ function cam(seg) {
   // منطقة الكاميرا: المربع مع موضع النقر، ولا تقل عن حد أدنى حتى لا يضيع السياق
   let x0 = seg.box.x, y0 = seg.box.y, x1 = x0 + seg.box.w, y1 = y0 + seg.box.h;
   if (seg.click) { x0 = Math.min(x0, seg.click.x - 40); y0 = Math.min(y0, seg.click.y - 40); x1 = Math.max(x1, seg.click.x + 40); y1 = Math.max(y1, seg.click.y + 40); }
-  const MINW = im.w * 0.42, MINH = im.h * 0.42;
+  // zoom في الخطوة: تكبير أقوى من السقف المعتاد لقراءة أرقام صغيرة
+  const MINW = seg.zoom ? 0 : im.w * 0.42, MINH = seg.zoom ? 0 : im.h * 0.42;
   if (x1 - x0 < MINW) { const m = (x0 + x1) / 2; x0 = m - MINW / 2; x1 = m + MINW / 2; }
   if (y1 - y0 < MINH) { const m = (y0 + y1) / 2; y0 = m - MINH / 2; y1 = m + MINH / 2; }
   const b = { x: x0, y: y0, w: x1 - x0, h: y1 - y0 };
   let s = Math.min((0.8 * VW) / b.w, (0.8 * VH) / b.h);
   // المقاس يُقرأ من اللقطة نفسها؛ وسقف التكبير المطلق 2.8 حتى لا تتشوّه اللقطات الصغيرة (مثل 800×450)
-  s = Math.max(s0, Math.min(s, s0 * 2.3, 2.8));
+  s = Math.max(s0, seg.zoom ? Math.min(s, seg.zoom) : Math.min(s, s0 * 2.3, 2.8));
   const cx = b.x + b.w / 2, cy = b.y + b.h / 2;
   let x = VW / 2 - cx * s, y = VH / 2 - cy * s;
   x = Math.min(0, Math.max(VW - im.w * s, x)); y = Math.min(0, Math.max(VH - im.h * s, y));
@@ -231,22 +242,27 @@ function cam(seg) {
 // يتجاوز الهدف قليلاً ثم يستقر، ثم يضغط؛ والكاميرا تقترب قليلاً من موضع الضغط ثم تعود قبل الخطوة التالية.
 const stepsOnly = D.segs.filter((x) => x.kind === "step" || x.kind === "url");
 function fromPt(seg) {
-  const j = stepsOnly.indexOf(seg);
-  for (let q = j - 1; q >= 0; q--) if (stepsOnly[q].click) return stepsOnly[q].click;
-  const im = D.imgs[seg.img];
-  return { x: im.w * 0.62, y: im.h * 0.8 };
+  // من موضع النقرة السابقة إن كانت في الخطوة التي قبلها مباشرة، وإلا من نقطة قريبة أسفل الهدف
+  const p = stepsOnly[stepsOnly.indexOf(seg) - 1], im = D.imgs[seg.img];
+  const at = p && p.click && D.imgs[p.img].w === im.w ? p.click : null;
+  if (at) return at;
+  const c = seg.click || { x: im.w * 0.5, y: im.h * 0.6 };
+  return { x: c.x + im.w * (c.x > im.w / 2 ? -0.16 : 0.16), y: Math.min(im.h * 0.95, c.y + im.h * 0.22) };
 }
 function timing(seg) {
   const a = fromPt(seg), b = seg.click;
   const dist = b ? Math.hypot(b.x - a.x, b.y - a.y) : 0;
-  const t0 = D.MOVE * 0.55, tr = Math.min(1.3, Math.max(0.7, 0.55 + dist / 900));
-  return { a, b, t0, tr, tc: t0 + tr + 0.12 };
+  const tr = Math.min(1.3, Math.max(0.7, 0.55 + dist / 900));
+  // لحظة الضغط: عند موضعها من التعليق (at)، ولا تسبق وصول المؤشر ولا تلاصق نهاية الخطوة
+  const min = D.MOVE * 0.55 + tr + 0.12;
+  const tc = Math.max(min, Math.min(D.LEAD + seg.say * (seg.at ?? 0.72), seg.end - seg.start - 1.7));
+  return { a, b, t0: tc - tr - 0.12, tr, tc };
 }
 const easeOut = (x) => 1 - Math.pow(1 - Math.min(1, Math.max(0, x)), 3);
 function cursorAt(seg, local) {
   if (!D.sim || !seg.img) return null;
   const T = timing(seg);
-  if (!T.b) return { ...T.a, press: 1 };
+  if (!T.b) return null; // خطوة بلا نقر: لا مؤشر، حتى لا يبدو أنه يشير إلى شيء
   const u = (local - T.t0) / T.tr;
   if (u <= 0) return { ...T.a, press: 1 };
   // قوس خفيف عمودي على خط الحركة (كحركة اليد)، وتجاوز بسيط في آخره
@@ -267,6 +283,14 @@ function push(seg, local, c) {
   const m = 1 + 0.12 * Math.max(0, inK - outK);
   const sx = seg.click.x * c.s + c.x, sy = seg.click.y * c.s + c.y;
   return { s: c.s * m, x: sx - seg.click.x * c.s * m, y: sy - seg.click.y * c.s * m };
+}
+function spotBox(seg, local) {
+  const b = seg.box, k = seg.click;
+  if (!b || !k || (k.x >= b.x && k.x <= b.x + b.w && k.y >= b.y && k.y <= b.y + b.h)) return b;
+  const t = seg.clickBox || { x: k.x - 42, y: k.y - 20, w: 84, h: 40 }, T = timing(seg);
+  // نقرة سبقت اللقطة (at صغير): نضيء الزر أولاً ثم ننتقل إلى المنطقة؛ وإلا فالمنطقة أولاً ثم الزر
+  const m = seg.at < 0.2 ? 1 - ease((local - T.tc - 0.9) / 0.6) : ease((local - (T.tc - 0.9)) / 0.6);
+  return { x: lerp(b.x, t.x, m), y: lerp(b.y, t.y, m), w: lerp(b.w, t.w, m), h: lerp(b.h, t.h, m) };
 }
 const segAt = (t) => D.segs.findIndex((s) => t >= s.start && t < s.end);
 
@@ -294,21 +318,27 @@ window.render = (t) => {
   const a = prev && prev.img ? push(prev, prev.end - prev.start, cam(prev)) : cam(cur), b = cam(cur);
   const c = push(cur, local, { s: lerp(a.s, b.s, k), x: lerp(a.x, b.x, k), y: lerp(a.y, b.y, k) });
   // تبديل اللقطة بتلاشٍ متقاطع
-  const sameImg = !prev || !prev.img || prev.img === cur.img;
   const A = $("shotA"), B = $("shotB");
-  B.src = D.imgs[cur.img].src; B.style.width = D.imgs[cur.img].w + "px";
-  A.src = D.imgs[(sameImg ? cur : prev).img].src; A.style.width = D.imgs[(sameImg ? cur : prev).img].w + "px";
-  const xf = sameImg ? 1 : Math.min(1, local / 0.4);
+  const pressed = cur.after && cur.click ? local - timing(cur).tc - 0.25 : -1;
+  const pImg = pressed > 0 ? cur.img : prev && prev.img ? prev.after || prev.img : cur.img;
+  const cImg = pressed > 0 ? cur.after : cur.img;
+  B.src = D.imgs[cImg].src; B.style.width = D.imgs[cImg].w + "px";
+  A.src = D.imgs[pImg].src; A.style.width = D.imgs[pImg].w + "px";
+  const xf = pImg === cImg ? 1 : Math.min(1, (pressed > 0 ? pressed : local) / 0.4);
   B.style.opacity = xf; A.style.opacity = 1;
   for (const el of [A, B]) el.style.transform = "translate(" + c.x + "px," + c.y + "px) scale(" + c.s + ")";
   // التعتيم حول المنطقة بعد انتهاء الحركة
+  // وإن كان الزر خارج المنطقة المضاءة ينتقل الإطار إليه عند الضغط، فلا يقع الضغط في منطقة معتمة
   const sp = $("spot");
-  if (cur.box) {
+  const box = spotBox(cur, local);
+  if (box) {
     const o = Math.min(1, Math.max(0, (local - D.MOVE * 0.7) / 0.35));
     sp.style.opacity = o;
-    sp.style.left = cur.box.x * c.s + c.x - 8 + "px"; sp.style.top = cur.box.y * c.s + c.y - 8 + "px";
-    sp.style.width = cur.box.w * c.s + 16 + "px"; sp.style.height = cur.box.h * c.s + 16 + "px";
+    sp.style.left = box.x * c.s + c.x - 8 + "px"; sp.style.top = box.y * c.s + c.y - 8 + "px";
+    sp.style.width = box.w * c.s + 16 + "px"; sp.style.height = box.h * c.s + 16 + "px";
   } else sp.style.opacity = 0;
+  $("note").textContent = cur.note || "";
+  $("note").style.opacity = cur.note ? Math.min(1, Math.max(0, (local - D.MOVE) / 0.35)) : 0;
   // موضع النقر: نبضتان متتاليتان بعد استقرار الكاميرا (المؤشر الحقيقي ظاهر في اللقطة نفسها)
   const ring = $("ring");
   if (cur.click) {
@@ -322,7 +352,8 @@ window.render = (t) => {
   } else ring.style.opacity = 0;
   const cu = $("cursor"), p = demo ? cursorAt(cur, local) : null;
   if (p) {
-    cu.style.opacity = cur.kind === "url" ? 0 : Math.min(1, local / 0.3);
+    const pc = prev && prev.click && cur.click && prev.kind === "step"; // متصل بنقرة الخطوة السابقة: يبقى ظاهراً
+    cu.style.opacity = cur.kind === "url" ? 0 : pc ? 1 : Math.min(1, Math.max(0, (local - Math.max(0, timing(cur).t0 - 0.4)) / 0.3));
     cu.style.left = p.x * c.s + c.x + "px"; cu.style.top = p.y * c.s + c.y + "px";
     cu.style.transform = "scale(" + p.press + ")";
   } else cu.style.opacity = 0;
@@ -353,9 +384,13 @@ const draw = async (tt) => {
 };
 
 if (PREVIEW) {
-  for (const tt of PREVIEW.split(",").map(Number)) {
+  // PREVIEW=clicks: صورة عند لحظة كل ضغطة (لمراجعة مواضع النقر)
+  const times = PREVIEW === "clicks"
+    ? await page.evaluate(() => D.segs.filter((x) => x.kind === "step" && x.click).map((x) => [`click-${x.n}`, x.start + timing(x).tc + 0.3]))
+    : PREVIEW.split(",").map((x) => [x, Number(x)]);
+  for (const [name, tt] of times) {
     await draw(tt);
-    await page.screenshot({ path: join(build, `preview-${tt}.jpg`), type: "jpeg", quality: 85 });
+    await page.screenshot({ path: join(build, `preview-${name}.jpg`), type: "jpeg", quality: 85 });
   }
   console.log("معاينة:", build);
   await browser.close();
