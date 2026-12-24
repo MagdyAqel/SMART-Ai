@@ -3,22 +3,29 @@
 // مع زر تنزيل للمشاهدة لاحقاً دون إنترنت. الاختيار يُحفظ على الجهاز ويسري على كل الفيديوهات.
 // الوضع التلقائي يختار «خفيفة» حين يبلّغ المتصفح عن اتصال بطيء أو عن «توفير البيانات».
 // تُنتج النسخ بالأمر: bash content/tools/make-lite-media.sh
-import { esc } from "./ui.js";
+import { esc, toast } from "./ui.js";
 import { loadSettings, state } from "./store.js";
 import { NO_HD, mediaUrl, rootPath } from "./base.js";
 import { isSaved, offlineUrl } from "./offline-index.js";
 
 /** هل يسمح المدرّب بتنزيل الفيديوهات؟ (لوحة التحكم ← مشاهدة الفيديوهات). غير معروف بعد = مخفي حتى تُقرأ الإعدادات. */
 export const downloadAllowed = () => Boolean(state.settings) && state.settings.allowDownload !== false;
-/** يُظهر أزرار التنزيل أو يخفيها في الصفحة حسب الإعداد الحالي. */
-export function refreshDownloads() {
+/**
+ * هل فعّل المدرّب الجودة العالية؟ (لوحة التحكم ← مشاهدة الفيديوهات). موقوفة افتراضياً، وحتى تُقرأ الإعدادات:
+ * الفيديو الأصلي وحده يُحمَّل من Firebase، فيستهلك حصة التنزيل المجانية اليومية بسرعة. وليس في النسخة الاحتياطية أصلاً.
+ */
+export const hdAllowed = () => !NO_HD && state.settings?.allowHd === true;
+/** يطبّق إعدادات المدرّب على الصفحة المفتوحة: زر التنزيل، وزر الجودة العالية، ومصدر المشغّلات. */
+export function refreshQuality() {
   document.querySelectorAll(".q-dl").forEach((a) => (a.hidden = !downloadAllowed()));
+  document.querySelectorAll('.q-bar [data-q="hd"]').forEach((b) => (b.hidden = !hdAllowed()));
+  paint();
 }
 let asked = false;
 const ensureSettings = () => {
   if (state.settings || asked) return;
   asked = true;
-  loadSettings().then(refreshDownloads, () => {});
+  loadSettings().then(refreshQuality, () => {});
 };
 
 const KEY = "smart-ai:quality";
@@ -34,7 +41,7 @@ if (NO_HD) delete MODES.hd;
 export function getMode() {
   try {
     const m = localStorage.getItem(KEY);
-    if (MODES[m]) return m;
+    if (MODES[m] && (m !== "hd" || hdAllowed())) return m; // من اختار «عالية» ثم أوقفها المدرّب يعود إلى «خفيفة»
   } catch {
     /* لا تخزين */
   }
@@ -78,7 +85,7 @@ export function qualityBarHtml(url) {
   return `<div class="q-bar" data-q-for="${esc(url)}" role="group" aria-label="جودة الفيديو">
     <span class="q-label">الجودة:</span>
     ${Object.entries(MODES)
-      .map(([k, m]) => `<button type="button" class="q-btn ${k === mode ? "on" : ""}" data-q="${k}" aria-pressed="${k === mode}" title="${esc(m.hint)}">${m.icon} ${m.label}</button>`)
+      .map(([k, m]) => `<button type="button" class="q-btn ${k === mode ? "on" : ""}" data-q="${k}" aria-pressed="${k === mode}" title="${esc(m.hint)}" ${k === "hd" && !hdAllowed() ? "hidden" : ""}>${m.icon} ${m.label}</button>`)
       .join("")}
     <a class="q-dl" href="${esc(srcFor(url, mode))}" download ${downloadAllowed() ? "" : "hidden"}>⬇ تنزيل</a>
     ${slowNet() ? `<span class="q-slow muted small">📶 اتصالك ضعيف: ${mode === "hd" ? "ننصح بـ«⚡ خفيفة»، و" : ""}إن تقطّع الفيديو فاختر «🎧 صوت فقط».</span>` : ""}
@@ -104,12 +111,15 @@ function applyTo(video) {
 
 /** يحدّث كل المشغّلات والأشرطة في الصفحة بعد تغيير الجودة. */
 export function setMode(mode) {
-  if (!MODES[mode]) return;
+  if (!MODES[mode] || (mode === "hd" && !hdAllowed())) return;
   try {
     localStorage.setItem(KEY, mode);
   } catch {
     /* لا تخزين: يسري الاختيار في هذه الصفحة فقط */
   }
+  paint(mode);
+}
+function paint(mode = getMode()) {
   document.querySelectorAll("video[data-orig]").forEach(applyTo);
   document.querySelectorAll(".q-bar").forEach((bar) => {
     bar.querySelectorAll("[data-q]").forEach((b) => {
@@ -152,7 +162,7 @@ export function installQuality() {
     const b = e.target.closest(".q-bar [data-q]");
     if (b) setMode(b.dataset.q);
   });
-  // نسخة خفيفة غير موجودة بعد (فيديو جديد): نعود إلى الأصل بصمت
+  // تعذّرت النسخة الخفيفة: نعود إلى الأصل إن كانت الجودة العالية مفعّلة (أو في التجربة المحلية)، وإلا ننبّه المتدرب
   document.addEventListener(
     "error",
     (e) => {
@@ -161,6 +171,7 @@ export function installQuality() {
       const video = s.parentElement;
       const orig = video?.dataset?.orig;
       if (orig && s.src && !s.src.endsWith(orig) && /\.(lite\.mp4|audio\.mp3)/.test(s.src)) {
+        if (!hdAllowed() && import.meta.env.PROD) return toast("تعذّر تحميل الفيديو. تحقّق من الإنترنت، ثم أعد فتح الصفحة.", "error");
         s.remove();
         video.insertAdjacentHTML("afterbegin", `<source src="${esc(orig)}" type="video/mp4" />`);
         video.load();
