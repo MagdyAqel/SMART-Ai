@@ -2,6 +2,8 @@
 // كل خانة تصل إلى المصحّح بعنوانها بين 【】 فيعرف ما فيها. ما لا يرد هنا يأخذ الخانات العامة.
 // out: محتوى يمكن أن يكون في الملف المرفوع بدلها (فلا تُشترط عند رفع ملف).
 // opt: خانة اختيارية.
+// id: مفتاح ثابت للخانة في المسودة المحفوظة على جهاز المتدرب. الخانات بلا id مفاتيحها f0 وf1… بترتيبها بين الخانات التي بلا id.
+// عند إضافة خانة جديدة إلى مهمة منشورة أعطها id دائماً، فلا تنزاح المسودات القديمة إلى خانات خاطئة. ولا تغيّر ترتيب الخانات بلا id.
 export const TASK_FIELDS = {
   "skill-01/five-pillars": [
     { label: "الأمر كاملاً بأركانه الخمسة", rows: 6 },
@@ -19,13 +21,13 @@ export const TASK_FIELDS = {
     { label: "لماذا اخترت هذه الحالة؟ (جملة)", rows: 2 },
   ],
   "skill-04/gemini": [
-    { label: "الأداة التي استخدمتها", rows: 1, placeholder: "Gemini، أو اسم الأداة البديلة إن تعذّرت" },
+    { id: "tool", label: "الأداة التي استخدمتها", rows: 1, placeholder: "Gemini، أو اسم الأداة البديلة إن تعذّرت" },
     { label: "الأمر", rows: 5 },
     { label: "نتيجة الأداة", rows: 8, out: true },
     { label: "النسخة بعد تعديلك (أو ما عدّلته)", rows: 5, out: true },
   ],
   "skill-05/copilot": [
-    { label: "الأداة التي استخدمتها", rows: 1, placeholder: "Copilot، أو اسم الأداة البديلة إن تعذّرت" },
+    { id: "tool", label: "الأداة التي استخدمتها", rows: 1, placeholder: "Copilot، أو اسم الأداة البديلة إن تعذّرت" },
     { label: "الأمر", rows: 5 },
     { label: "نتيجة الأداة", rows: 8, out: true },
     { label: "ما عدّلته قبل الاعتماد", rows: 3 },
@@ -62,20 +64,20 @@ export const TASK_FIELDS = {
   "skill-01/what-is-ai": [{ label: "التقرير (150–250 كلمة)", rows: 12, out: true }],
   "skill-02/fields": [{ label: "التقرير (150–250 كلمة)", rows: 12, out: true }],
   "skill-04/notebooklm": [
-    { label: "الأداة التي استخدمتها", rows: 1, placeholder: "Gemini Notebook، أو اسم الأداة البديلة إن تعذّرت" },
+    { id: "tool", label: "الأداة التي استخدمتها", rows: 1, placeholder: "Gemini Notebook، أو اسم الأداة البديلة إن تعذّرت" },
     { label: "الأمر", rows: 4 },
     { label: "الأسئلة الخمسة", rows: 8, out: true },
     { label: "ما صحّحته أو حذفته بعد المراجعة", rows: 3 },
   ],
   "skill-12/notebook-sources": [
-    { label: "الأداة التي استخدمتها", rows: 1, placeholder: "Gemini Notebook، أو اسم الأداة البديلة إن تعذّرت" },
+    { id: "tool", label: "الأداة التي استخدمتها", rows: 1, placeholder: "Gemini Notebook، أو اسم الأداة البديلة إن تعذّرت" },
     { label: "اسم الدفتر والمصدرين", rows: 3 },
     { label: "السؤالان (والإجابات إن لم تظهر كاملة في اللقطة)", rows: 5, out: true },
     { label: "ملاحظتك: هل كانت الإحالات دقيقة؟", rows: 3 },
   ],
   "skill-12/flashcards-quizzes": [{ label: "الخطة (150–250 كلمة)", rows: 12, out: true }],
   "skill-06/finding-sources": [
-    { label: "الأداة التي استخدمتها", rows: 1, placeholder: "Consensus، أو اسم الأداة البديلة إن تعذّرت" },
+    { id: "tool", label: "الأداة التي استخدمتها", rows: 1, placeholder: "Consensus، أو اسم الأداة البديلة إن تعذّرت" },
     { label: "الدراسات الثلاث: عنوان كل دراسة ورابطها وملخصها", rows: 10, out: true },
     { label: "كيف تحققت منها", rows: 3 },
   ],
@@ -101,7 +103,7 @@ export const TASK_FIELDS = {
   ],
   "skill-13/what-agent": [{ label: "التقرير (120–200 كلمة)", rows: 10, out: true }],
   "skill-13/gemini-gems": [
-    { label: "الأداة التي استخدمتها", rows: 1, placeholder: "Gemini، أو اسم الأداة البديلة إن تعذّرت" },
+    { id: "tool", label: "الأداة التي استخدمتها", rows: 1, placeholder: "Gemini، أو اسم الأداة البديلة إن تعذّرت" },
     { label: "نص التعليمات", rows: 6 },
     { label: "نتيجة التجربتين", rows: 8, out: true },
     { label: "ما عدّلته بعدهما", rows: 3 },
@@ -146,14 +148,14 @@ export const TASK_FIELDS = {
     { label: "النشاط النهائي بعد تعديلك", rows: 6 },
   ],
   "skill-15/chatgpt-teacher": [
-    { label: "الأداة التي استخدمتها", rows: 1, placeholder: "ChatGPT، أو اسم الأداة البديلة إن تعذّرت" },
+    { id: "tool", label: "الأداة التي استخدمتها", rows: 1, placeholder: "ChatGPT، أو اسم الأداة البديلة إن تعذّرت" },
     { label: "الإعدادات التي ضبطتها", rows: 3, placeholder: "عناصر التحكم في البيانات: …\nالذاكرة: …\nالتعليمات المخصصة: …" },
     { label: "الأمر", rows: 5 },
     { label: "نتيجة الأداة", rows: 8, out: true },
     { label: "طلب التحسين وما تغيّر", rows: 3 },
   ],
   "skill-15/projects-gpts": [
-    { label: "الأداة التي استخدمتها", rows: 1, placeholder: "ChatGPT، أو اسم الأداة البديلة إن تعذّرت" },
+    { id: "tool", label: "الأداة التي استخدمتها", rows: 1, placeholder: "ChatGPT، أو اسم الأداة البديلة إن تعذّرت" },
     { label: "تعليمات المشروع", rows: 4 },
     { label: "نتيجة تجربة داخل المشروع", rows: 5, out: true },
     { label: "خطة الـ Dot: الهدف وما يفعله في الخلفية", rows: 4 },
@@ -235,3 +237,37 @@ export const composeFields = (fields, values) =>
     .map((f, i) => (values[i] ? `【${f.label}】\n${values[i]}` : ""))
     .filter(Boolean)
     .join("\n\n");
+
+/** مفاتيح خانات المهمة بالترتيب: id إن وُجد، وإلا f0 وf1… (لا يغيّرها إدراج خانة لها id). */
+export function fieldKeys(fields) {
+  let n = 0;
+  return fields.map((f) => f.id || `f${n++}`);
+}
+
+/** إصدار ترتيب المفاتيح في المسودة المحفوظة. المسودات الأقدم بلا v. */
+export const DRAFT_V = 2;
+
+/**
+ * يرتّب مسودة قديمة على المفاتيح الثابتة. يعيد { draft, moved }، ولا يغيّر الأصل.
+ * أضيفت خانة «الأداة» (id: tool) أولاً في ٢٢ ديسمبر ٢٠٢٦ وكانت المفاتيح بالترتيب، فالمسودات بلا v نوعان:
+ *  - قبل الإضافة: f0 هي الخانة القديمة الأولى، وهي مفاتيحها الثابتة نفسها، فلا تتغيّر.
+ *  - بعدها (فيها مفتاح زائد f{n}): f0 هي الأداة وf1 هي الأولى…، فتُنقل كل خانة إلى مفتاحها.
+ *    وإن كانت نصوصها منزاحة أصلاً (نص طويل في خانة الأداة والأخيرة فارغة) فهي بترتيب ما قبل الإضافة: تُعاد إلى أماكنها.
+ */
+export function migrateDraft(fields, draft) {
+  if (!draft || draft.v >= DRAFT_V || fields?.[0]?.id !== "tool") return { draft, moved: false };
+  const n = fields.length - 1; // عدد الخانات القديمة
+  const out = { ...draft };
+  let moved = false;
+  for (const how of ["text", "up", "link"]) {
+    if (!(`${how}:f${n}` in draft)) continue;
+    const at = (i) => draft[`${how}:f${i}`] || "";
+    const first = at(0).trim();
+    const shifted = (first.length > 60 || first.includes("\n")) && !at(n).trim();
+    out[`${how}:tool`] = shifted ? "" : at(0);
+    for (let i = 0; i < n; i++) out[`${how}:f${i}`] = shifted ? at(i) : at(i + 1);
+    delete out[`${how}:f${n}`];
+    if (shifted) moved = true;
+  }
+  return { draft: out, moved };
+}

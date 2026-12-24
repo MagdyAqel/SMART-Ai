@@ -8,7 +8,7 @@ import { collection, getDocs, query, where } from "firebase/firestore";
 import { dueReviews } from "./engine.js";
 import { announceBadges } from "./badges.js";
 import { gradingPolicy, loadCourses, loadPlatformSettings, loadProgress, loadPublicSettings, loadSettings, startProgressSync, state, stopProgressSync, syncLeaderboard } from "./store.js";
-import { groupAccess, groupOf } from "./groups.js";
+import { groupAccess, groupOf, pageOpen } from "./groups.js";
 import { notifyTimer } from "./group-timer.js";
 import { startActivity, stopActivity } from "./activity.js";
 import { startAutoGrader, stopAutoGrader } from "./grading.js";
@@ -189,10 +189,10 @@ async function route() {
   const params = Object.fromEntries((match.r.keys || []).map((k, i) => [k, decodeURIComponent(match.m[i + 1])]));
   if (typeof cleanup === "function") cleanup();
   cleanup = null;
-  // مجموعة المتدرب مغلقة أو خارج فترة إتاحتها: صفحة تنبيه بدل المحتوى (الملف الشخصي والقالب متاحان)
+  // مجموعة المتدرب مغلقة أو خارج فترة إتاحتها: صفحة تنبيه بدل المحتوى (ما يبقى متاحاً في groups.js: pageOpen)
   if (!state.isAdmin && !state.platform) await loadPlatformSettings().catch(() => {});
   const access = state.isAdmin ? { ok: true } : groupAccess(groupOf(state.platform, state.progress));
-  if (!access.ok && !["/profile", "/themes"].includes(path)) {
+  if (!pageOpen(access, path)) {
     renderNav(null);
     const g = groupOf(state.platform, state.progress);
     const day = (ms) => new Date(ms).toLocaleDateString("ar-EG", { weekday: "long", day: "numeric", month: "long", year: "numeric" });
@@ -204,7 +204,12 @@ async function route() {
     const old = document.getElementById("view");
     const view = old.cloneNode(false);
     old.replaceWith(view);
-    view.innerHTML = `<div class="card narrow group-gate"><h1>${icon("puzzle")} ${esc(g?.name || "مجموعتك")}</h1><p>${esc(msg)}</p></div>`;
+    view.innerHTML = `<div class="card narrow group-gate"><h1>${icon("puzzle")} ${esc(g?.name || "مجموعتك")}</h1><p>${esc(msg)}</p>${
+      pageOpen(access, "/certificate")
+        ? `<p class="muted small">تبقى صفحتا الشهادة وتقييم المنصة متاحتين لك. وإن سلّمت مهمة قبل الإغلاق فستُحتسب درجتها حين تُصحَّح.</p>
+          <p class="row wrap"><a class="btn primary" href="#/certificate">${icon("graduation-cap")} شهادتي</a><a class="btn" href="#/rate">${icon("star")} تقييم المنصة</a></p>`
+        : ""
+    }</div>`;
     return;
   }
   // تقييم المنصة يظهر تلقائياً بعد اجتياز أكثر من نصف المهارات: يُفتح مرة واحدة،

@@ -155,6 +155,7 @@ export async function render(el) {
           <legend>🎓 التدريب في المجموعة</legend>
           <p class="muted small">هل يدخل أعضاؤها المنصة ويتدرّبون؟ يرى كل متدرب عدّاداً تنازلياً لانتهاء التدريب.</p>
           <label class="check"><input type="checkbox" name="open" ${g?.open === false ? "" : "checked"} /> التدريب مفتوح (إن أغلقته لا يدخل أعضاؤها المنصة)</label>
+          <p class="muted small">بعد انتهاء التدريب أو إغلاقه تُقفل الدروس والمهام والاختبارات، وتبقى «شهادتي» و«تقييم المنصة» متاحتين لأعضائها.</p>
           <div class="grid2">
             <label>التدريب من <input type="date" name="from" value="${toInput(g?.from)}" /></label>
             <label>حتى (آخر يوم للتدريب) <input type="date" name="until" value="${g?.until ? toInput(g.until - 1) : ""}" /></label>

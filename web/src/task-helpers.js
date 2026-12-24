@@ -11,9 +11,20 @@ export function loadDraft(uid, key) {
   }
 }
 
+/** نسخة من المسودة القديمة كما كانت قبل ترتيب خاناتها (مرة واحدة، ولا تُحذف). */
+export function backupDraft(uid, key, data) {
+  const k = `smart-ai:draft-backup:${uid}:${key}`;
+  try {
+    if (!localStorage.getItem(k)) localStorage.setItem(k, JSON.stringify(data));
+    return true;
+  } catch {
+    return false;
+  }
+}
+
 export function saveDraft(uid, key, data) {
   try {
-    const empty = !Object.values(data).some((v) => v && String(v).trim() && !["text", "up", "link"].includes(v));
+    const empty = !Object.entries(data).some(([k, v]) => k.includes(":") && v && String(v).trim() && !["text", "up", "link"].includes(v));
     if (empty) localStorage.removeItem(draftKey(uid, key));
     else localStorage.setItem(draftKey(uid, key), JSON.stringify({ ...data, at: Date.now() }));
   } catch {

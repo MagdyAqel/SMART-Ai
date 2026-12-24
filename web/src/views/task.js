@@ -10,8 +10,8 @@ import { blockedInViewAs } from "../viewas.js";
 import { actsAsVisitor, visitorCard } from "../visitor.js";
 import { gapsHtml, loadWaiting, skillGaps } from "../skill-gaps.js";
 import { taskVideos, videoWatch, videoWeight, videosBeforeTask } from "../video-watch.js";
-import { clearDraft, enableDrop, showFileChip, enableTablePaste, loadDraft, saveDraft } from "../task-helpers.js";
-import { TASK_FIELDS, composeFields } from "../task-fields.js";
+import { backupDraft, clearDraft, enableDrop, showFileChip, enableTablePaste, loadDraft, saveDraft } from "../task-helpers.js";
+import { DRAFT_V, TASK_FIELDS, composeFields, fieldKeys, migrateDraft } from "../task-fields.js";
 import { celebrateOnce, tasksProgress } from "../celebrate.js";
 import { PDF_MAX_MB, checkPdf, submitWithPdf } from "../pdf-store.js";
 import { scoresTable } from "../score-table.js";
@@ -63,11 +63,12 @@ export async function render(el, { courseId, lessonId, taskId }) {
   const LABEL = { text: "✍️ أكتب هنا", up: upLabel, link: "▶️ رابط YouTube عام" };
   // خانات خاصة بالمهمة (تطابق «ما تسلّمه»)، وإلا الخانات العامة: الأمر الأول ثم التحسين
   const custom = T === "video" ? null : TASK_FIELDS[`${courseId}/${lessonId}`] || null;
+  const fkeys = custom ? fieldKeys(custom) : [];
   const NUM = ["١", "٢", "٣", "٤", "٥", "٦"];
   const customFields = (withFile) => `${custom
     .map(
       (f, i) => `<label class="field">${custom.length > 1 ? `${NUM[i]}. ` : ""}${esc(f.label)}${f.opt ? ' <span class="muted small">(اختياري)</span>' : withFile && f.out ? ' <span class="muted small">(أو في الملف المرفوع)</span>' : ""}
-        <textarea name="f${i}" rows="${f.rows || 4}" maxlength="4000" ${f.placeholder ? `placeholder="${esc(f.placeholder)}"` : ""}></textarea></label>`,
+        <textarea name="${fkeys[i]}" rows="${f.rows || 4}" maxlength="4000" ${f.placeholder ? `placeholder="${esc(f.placeholder)}"` : ""}></textarea></label>`,
     )
     .join("")}`;
   // الأمر قبل التحسين وبعده في خانتين منفصلتين، حتى يعرف المصحّح أيهما الأول وأيهما المحسّن
@@ -370,9 +371,9 @@ export async function render(el, { courseId, lessonId, taskId }) {
   const applyHow = () => mForm?.querySelectorAll("[data-how]").forEach((n) => (n.hidden = n.dataset.how !== how()));
   mForm?.querySelectorAll("input[name=how]").forEach((r) => r.addEventListener("change", applyHow));
   // المسودة: تُستعاد عند العودة، وتُحفظ مع كل تعديل (لا تضيع بالانتقال إلى ChatGPT ثم الرجوع)
-  const FIELDS = ["answer", "output", "note", "link", "p1", "p2", "f0", "f1", "f2", "f3", "f4", "f5"];
+  const FIELDS = ["answer", "output", "note", "link", "p1", "p2", ...fkeys];
   const fieldsOf = () => {
-    const d = { how: how() };
+    const d = { v: DRAFT_V, how: how() };
     mForm.querySelectorAll("textarea, input[name=link]").forEach((f) => {
       const k = f.closest("[data-how]")?.dataset.how;
       if (FIELDS.includes(f.name)) d[`${k}:${f.name}`] = f.value;
@@ -380,7 +381,10 @@ export async function render(el, { courseId, lessonId, taskId }) {
     return d;
   };
   if (mForm && !state.viewAs) {
-    const d = loadDraft(state.user.uid, key);
+    const old = loadDraft(state.user.uid, key);
+    const { draft: d, moved } = migrateDraft(custom, old);
+    // تُحفظ نسخة من المسودة القديمة قبل أول كتابة بالترتيب الجديد
+    if (d !== old) backupDraft(state.user.uid, key, old);
     if (d) {
       const r = mForm.querySelector(`input[name=how][value="${d.how}"]`);
       if (r) r.checked = true;
@@ -388,7 +392,7 @@ export async function render(el, { courseId, lessonId, taskId }) {
         const v = d[`${f.closest("[data-how]")?.dataset.how}:${f.name}`];
         if (v) f.value = v;
       });
-      if (Object.entries(d).some(([k, v]) => k.includes(":") && v)) mForm.querySelector("h2").insertAdjacentHTML("afterend", `<p class="muted small draft-note">💾 استعدنا ما كتبته سابقاً في هذه المهمة.</p>`);
+      if (Object.entries(d).some(([k, v]) => k.includes(":") && v)) mForm.querySelector("h2").insertAdjacentHTML("afterend", `<p class="muted small draft-note">💾 استعدنا ما كتبته سابقاً في هذه المهمة.${moved ? " وأعدنا كل نص إلى خانته بعد إضافة خانة «الأداة»، فراجع الخانات قبل التسليم." : ""}</p>`);
     }
     mForm.addEventListener("input", () => saveDraft(state.user.uid, key, fieldsOf()));
     mForm.addEventListener("change", () => saveDraft(state.user.uid, key, fieldsOf()));
@@ -423,7 +427,7 @@ export async function render(el, { courseId, lessonId, taskId }) {
     const p1 = val("p1");
     const p2 = val("p2");
     const rest = val("note") || val("answer");
-    const fvals = custom ? custom.map((_, i) => val(`f${i}`)) : [];
+    const fvals = custom ? fkeys.map(val) : [];
     const answer = custom ? composeFields(custom, fvals) : [
       p1 && `الأمر الأول (قبل التحسين):\n${p1}`,
       p2 && `التحسين (الأمر بعد التحسين أو طلب التحسين):\n${p2}`,

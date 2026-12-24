@@ -37,6 +37,13 @@ export function groupAccess(g, now = Date.now()) {
   return { ok: true };
 }
 
+/**
+ * صفحات تبقى متاحة والمجموعة خارج فترتها: الملف والقالب دائماً، ومعهما الشهادة وتقييم المنصة بعد انتهاء التدريب
+ * أو إغلاقه (قد تُرصد درجة آخر تسليم بعد الموعد، فيستلم المتدرب شهادته بنفسه). الدروس والمهام والاختبارات تُغلق.
+ */
+export const pageOpen = (access, path) =>
+  access.ok || ["/profile", "/themes"].includes(path) || (access.reason !== "before" && ["/certificate", "/rate"].includes(path));
+
 /** معرّف قصير لمجموعة جديدة. */
 export const newGroupId = () => `g${Date.now().toString(36)}${Math.random().toString(36).slice(2, 5)}`;
 
