@@ -48,3 +48,12 @@ test("optional lessons: skill file, group name, then trainer settings (group ove
   assert.equal(need(effectiveSettings(q, { group: "m" })), "abn");
   assert.equal(isOptional(effectiveSettings(q, { group: "u" }), "s", c.lessons[0]), true);
 });
+
+test("رابط تسجيل المجموعة يعمل بين بداية التسجيل ونهايته فقط", async () => {
+  const { groupSignup } = await import("../src/groups.js");
+  const now = Date.now();
+  assert.equal(groupSignup({ regOpen: true, regUntil: now + 1000 }, now).ok, true);
+  assert.equal(groupSignup({ regOpen: true, regUntil: now }, now).reason, "after");
+  assert.equal(groupSignup({ regOpen: true, regFrom: now + 1 }, now).reason, "before");
+  assert.equal(groupSignup({ regOpen: false }, now).reason, "closed");
+});

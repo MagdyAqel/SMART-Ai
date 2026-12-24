@@ -59,7 +59,7 @@ export async function render(el, _params, qs) {
           </section>`
         : `<div class="alert-important"><b>⚠️ التصحيح الآلي غير مفعّل في هذا المتصفح.</b><p>أضف مفتاح Gemini أدناه ليبدأ تصحيح المهام.</p></div>`
     }
-    <details class="card instant" ${graderUrl && secure ? "" : "open"}>
+    <details class="card instant">
       <summary><b>⚡ التصحيح الفوري لحظة التسليم (Google Apps Script)</b> <span class="tag ${graderUrl ? "d1" : ""}">${graderUrl ? "مفعّل" : "غير مفعّل"}</span></summary>
       <p class="small">خادم مجاني بحساب Google: يصحّح كل مهمة خلال ثوانٍ من تسليمها، حتى لو كانت المنصة مغلقة عندك. اتبع دليل الإعداد مرة واحدة، ثم الصق رابط النشر هنا.</p>
       <form class="row wrap" id="grader-form">
@@ -75,7 +75,7 @@ export async function render(el, _params, qs) {
       <p class="small">موصى به لحماية الشهادة: يصحّح الخادم الاختبار ويحفظ نتيجته وحده، ولا تصل مفاتيح الإجابات إلى متصفح المتعلم، فلا يمكن تزوير الدرجة. يحتاج إلى النسخة الأحدث من <code dir="ltr">Code.gs</code>.</p>
       <p class="muted small" id="secure-status" role="status"></p>
     </details>
-    <details class="card ai-key" ${key ? "" : "open"}>
+    <details class="card ai-key">
       <summary><b>🔑 إعدادات Gemini</b> <span class="tag ${key ? "d1" : ""}">${key ? "مفعّل في هذا المتصفح" : "غير مفعّل"}</span></summary>
       <ol class="small">
         <li>افتح <a href="https://aistudio.google.com/apikey" target="_blank" rel="noopener noreferrer">Google AI Studio</a> بحساب Google، واضغط «Create API key». لا يطلب بطاقة دفع.</li>
@@ -460,8 +460,8 @@ function card(s, i, { c, l, t }, key) {
   const res = s.status !== "graded" ? "pending" : s.gradeFailed ? "zero" : s.passed ? "passed" : "failed";
   const q = [s.name, t?.title, l?.title, c?.title].filter(Boolean).join(" ").toLowerCase();
   return `<section class="card grade-card" data-i="${i}" data-q="${esc(q)}" data-skill="${esc(s.courseId)}" data-res="${res}">
-    <div class="row wrap between">
-      <div><b>${esc(s.name || "متدرب")}</b> <span class="muted small">· ${esc(when(s.createdAt))}</span></div>
+    <details class="grade-fold"><summary><span class="row wrap between">
+      <span><b>${esc(s.name || "متدرب")}</b> <span class="muted small">· ${esc(when(s.createdAt))} · ${esc(t?.title || "مهمة")}</span></span>
       ${
         s.status === "graded"
           ? `<span class="tag ${s.passed ? "d1" : "d3"}">${ar(s.pct)} / ١٠٠ ${s.passed ? "· ناجح" : "· لم يجتز"}</span>`
@@ -472,8 +472,8 @@ function card(s, i, { c, l, t }, key) {
           : s.status === "closed"
           ? `<span class="tag">🔒 لم يُصحَّح: استُنفدت المرات</span>`
           : `<span class="tag">⏳ بانتظار التصحيح الآلي</span>`
-      }
-    </div>
+      }${s.flagged && !s.reviewed ? ' <span class="tag d3">🚩</span>' : ""}
+    </span></summary>
     <p class="muted small">${c ? `المهارة ${ar(c.number ?? c.order)} · ` : ""}${esc(c?.title || s.courseId)} ← ${l && c ? `الدرس ${ar(c.lessons.indexOf(l) + 1)}: ` : ""}${esc(l?.title || s.lessonId)}</p>
     <h2>${KIND[s.type] || ""} ${esc(t?.title || "مهمة")}</h2>
     <details><summary>المطلوب من المتدرب</summary><p>${esc(t?.instructions || "").replace(/\n/g, "<br>")}</p>${t?.deliver ? `<p class="muted">يسلّم:<br>${esc(t.deliver).replace(/\n/g, "<br>")}</p>` : ""}</details>
@@ -503,7 +503,7 @@ function card(s, i, { c, l, t }, key) {
       ${s.status === "graded" && !s.gradeFailed ? `<button class="btn small grant" type="button" title="تبقى الدرجة، ولا يُحسب هذا التسليم من مرات التسليم">➕ منح محاولة إضافية</button>` : ""}
       <button class="btn ghost small del" type="button">🗑️ حذف</button>
       <span class="muted small ai-status" role="status"></span>
-    </div>
+    </div></details>
   </section>`;
 }
 

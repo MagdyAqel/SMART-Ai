@@ -5,7 +5,7 @@ import { loadAllUsers } from "../admin-data.js";
 import { isOptional } from "../engine.js";
 import { effectiveSettings } from "../groups.js";
 import { lessonTasks, loadCourses, loadSettings, taskKey } from "../store.js";
-import { ar, errorMessage, esc, spinner, toast } from "../ui.js";
+import { ar, errorMessage, esc, spinner, toast, foldCards } from "../ui.js";
 
 function allTasks(courses, settings) {
   return courses
@@ -95,13 +95,14 @@ export async function render(el) {
       <input id="g-q" type="search" placeholder="ابحث بالاسم أو البريد" aria-label="بحث" style="flex:1;min-width:220px" />
       <button class="btn primary" id="g-export" type="button">⬇️ تصدير Excel</button>
     </div>
-    <section class="card">
+    <section class="card" id="g-weights">
       <h2>${icon("graduation-cap")} الدرجة النهائية من ١٠٠ (للسجل الجامعي)</h2>
       <p class="small">درجة كل مهارة = متوسط مهامها، والمهمة المطلوبة غير المسلّمة صفر (والاختيارية لا تُحسب إن لم تُسلَّم)، × <b>وزن المهام</b> + أفضل درجة في اختبارها البعدي × <b>وزن الاختبار</b>.
         المجموع من ١٠٠ = متوسط درجات المهارات كلها. تظهر في عمود «النهائية» وفي أول ورقة من ملف Excel.</p>
       <label class="row wrap">وزن المهام ٪ <input id="g-wt" type="number" min="0" max="100" step="5" value="${w.tasks}" style="width:6rem" />
         <span class="muted">ووزن الاختبار البعدي <b id="g-wp">${ar(w.test)}</b>٪</span></label>
     </section>
+    <section class="card" id="g-table"><h2>${icon("clipboard-list")} درجات المتدربين (${ar(rows.length)})</h2>
     <div class="table-wrap"><table class="data-table grades-table">
       <thead><tr><th>المتدرب</th><th>المسلّمة</th><th>المجتازة</th><th>المتوسط</th><th title="الدرجة النهائية من ١٠٠">النهائية</th>${skills
         .map((c, i) => `<th title="${esc(c.title)}">م${ar(i + 1)}</th>`)
@@ -120,7 +121,10 @@ export async function render(el) {
         )
         .join("")}</tbody>
     </table></div>
-    <p class="muted small">م١، م٢… أرقام المهارات بترتيبها؛ مرّر المؤشر على الرقم لترى اسم المهارة. الأخضر ٧٠ فأكثر.</p>`;
+    <p class="muted small">م١، م٢… أرقام المهارات بترتيبها؛ مرّر المؤشر على الرقم لترى اسم المهارة. الأخضر ٧٠ فأكثر.</p></section>`;
+  foldCards(el, "#g-weights, #g-table");
+  // البحث يفتح جدول الدرجات
+  el.querySelector("#g-q").addEventListener("input", () => (el.querySelector("#g-table").closest("details").open = true));
 
   const tbody = el.querySelector("tbody");
   const toggle = (tr) => {

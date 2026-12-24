@@ -1901,3 +1901,41 @@ a.kpi:hover, a.kpi:focus-visible { border-color: var(--primary); transform: tran
 .cv-list input { width: 20px; height: 20px; flex: none; }
 .cv-list small { display: block; }
 .cv-n { text-align: center; flex: none; }
+
+/* رابط تسجيل المجموعة والتعهّد (join.js) */
+.join-page { align-items: flex-start; }
+.join-card { width: 100%; max-width: 620px; margin-inline: auto; }
+.join-card h1 { font-size: 1.45rem; }
+.join-when { display: flex; align-items: center; gap: 0.4rem; font-weight: 600; color: var(--primary); }
+.join-when.off { color: var(--danger, #b91c1c); }
+.pledge { max-height: 19rem; overflow-y: auto; padding: 0.6rem 0.9rem; border: 1px solid var(--border); border-radius: 10px; background: var(--surface-2, rgba(0, 0, 0, 0.03)); font-size: 0.95rem; line-height: 1.85; }
+.pledge h3 { font-size: 1rem; margin: 0.7rem 0 0.2rem; }
+.pledge ol { margin: 0; padding-inline-start: 1.4rem; }
+.pledge-terms { white-space: pre-line; margin: 0; }
+.join-card .check { align-items: flex-start; margin: 0.4rem 0 0; font-weight: 600; }
+.join-card .check input { flex: none; width: 1.25rem; height: 1.25rem; margin-top: 0.3rem; }
+.join-link { flex: 1 1 100%; display: flex; flex-wrap: wrap; gap: 0.4rem; align-items: center; }
+.join-link input { flex: 1 1 15rem; min-width: 0; font-size: 0.85rem; }
+.join-fields { display: flex; flex-wrap: wrap; gap: 0.2rem 1.2rem; }
+
+/* طيّ بطاقات الإدارة (ui.js: foldCards) */
+.fold-card { padding: 0; }
+.fold-card > summary, .g-win > summary { display: flex; align-items: center; gap: 0.6rem; min-height: 54px; padding: 0.5rem 1rem; cursor: pointer; list-style: none; }
+.fold-card > summary::-webkit-details-marker, .g-win > summary::-webkit-details-marker, .grade-fold > summary::-webkit-details-marker { display: none; }
+.fold-card > summary::after, .g-win > summary::after { content: ""; flex: none; width: 0.55rem; height: 0.55rem; margin-inline-start: auto; border: solid var(--muted); border-width: 0 2px 2px 0; transform: rotate(45deg); }
+.fold-card[open] > summary::after, .g-win[open] > summary::after { transform: rotate(-135deg); }
+.fold-card > summary h2 { margin: 0; font-size: 1.08rem; }
+.fold-card > :not(summary) { padding: 0 1rem 1rem; margin: 0; }
+.fold-card.inner { border-top: 1px solid var(--border); }
+.fold-card.inner > summary, .fold-card.inner > :not(summary) { padding-inline: 0; }
+details.g-win { display: block; padding: 0; }
+.g-win > summary { min-height: 48px; font-weight: 700; }
+details.g-win > :not(summary) { margin-inline: 1rem; }
+details.g-win[open] { padding-bottom: 0.8rem; }
+.g-type { display: grid; gap: 0.2rem; margin: 0.6rem 0; }
+.g-type input { width: auto; }
+.g-info { flex: 1 1 16rem; }
+.g-link { flex: 1 1 100%; }
+.g-link > summary { cursor: pointer; font-weight: 600; padding: 0.3rem 0; }
+.grade-fold > summary { cursor: pointer; list-style: none; }
+.grade-fold[open] > summary { margin-bottom: 0.7rem; }

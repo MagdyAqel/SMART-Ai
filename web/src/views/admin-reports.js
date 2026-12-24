@@ -14,16 +14,6 @@ import { weeklyData, weeklyHtml, weeklyText } from "../weekly-report.js";
 import { loadRatings, ratingReportHtml } from "../rating-report.js";
 import { ITEMS, deleteRating, stats } from "../rating.js";
 
-// بطاقات التقارير: يُعرض تقرير واحد في كل مرة، ويُحفظ آخر اختيار على الجهاز
-const REP_KEY = "smart-ai:report-card";
-function savedRep() {
-  try {
-    return localStorage.getItem(REP_KEY) || "summary";
-  } catch {
-    return "summary";
-  }
-}
-
 const DAY = 86_400_000;
 
 const table = (head, rows) => `<details class="chart-table"><summary>عرض البيانات جدولاً</summary>
@@ -204,24 +194,20 @@ export async function render(el, params = {}) {
 
   // التنقّل بين بطاقات التقارير
   const showRep = (id) => {
-    if (!el.querySelector(`.rep-panel[data-rep="${id}"]`)) id = "summary";
     el.querySelectorAll(".rep-panel").forEach((p) => (p.hidden = p.dataset.rep !== id));
     el.querySelectorAll(".rep-card").forEach((b) => {
       const on = b.dataset.rep === id;
       b.classList.toggle("on", on);
       b.setAttribute("aria-pressed", String(on));
     });
-    try {
-      localStorage.setItem(REP_KEY, id);
-    } catch {
-      /* لا تخزين */
-    }
   };
   el.querySelectorAll(".rep-card").forEach((b) => b.addEventListener("click", () => {
+    // الضغط على التقرير المفتوح يطويه
+    if (b.classList.contains("on")) return showRep("");
     showRep(b.dataset.rep);
     el.querySelector(`.rep-panel[data-rep="${b.dataset.rep}"]`)?.scrollIntoView({ behavior: "smooth", block: "start" });
   }));
-  showRep(params.card || savedRep());
+  showRep(params.card || ""); // لا يُفتح تقرير إلا بالضغط أو برابط مباشر
 
   // تقرير الشهادات
   const paintCerts = () => mountCertReport(el.querySelector('.rep-panel[data-rep="certs"]'), certs, n);

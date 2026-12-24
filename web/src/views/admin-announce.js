@@ -11,15 +11,15 @@ export async function render(el) {
     <section class="card" id="announce">
       <h1 class="page-title">${icon("megaphone")} الإعلانات («ما الجديد»)</h1>
       <p class="muted small">يظهر لكل متدرب في نافذة عند فتح المنصة، وفي صفحة «ما الجديد» مع جرس بعدد الجديد. المهارات والدروس والفيديوهات الجديدة أو المحدَّثة تُعلَن تلقائياً مع كل نشر؛ استخدم هذا النموذج لما تريد قوله بنفسك.</p>
-      <form id="announce-form" class="form">
+      <details class="fold-card inner"><summary><h2>📣 إعلان جديد</h2></summary><form id="announce-form" class="form">
         <label class="field">العنوان<input name="title" maxlength="80" required placeholder="مثال: فيديو جديد في درس Gemini" /></label>
         <label class="field">النص<textarea name="text" rows="3" maxlength="600" required placeholder="ما الذي تغيّر؟ وأين يجده المتدرب؟"></textarea></label>
         <label class="field">رابط داخل المنصة (اختياري)<input name="link" maxlength="200" dir="ltr" placeholder="#/course/skill-04" /></label>
         <p class="form-error" role="alert"></p>
         <button class="btn primary" type="submit">📣 انشر الإعلان</button>
-      </form>
-      <h3>الإعلانات الحالية</h3>
-      <ul class="upd-admin" id="announce-list"><li class="muted">…</li></ul>
+      </form></details>
+      <details class="fold-card inner"><summary><h2>الإعلانات الحالية</h2></summary>
+      <ul class="upd-admin" id="announce-list"><li class="muted">…</li></ul></details>
     </section>`;
 
   // إعلانات «ما الجديد»

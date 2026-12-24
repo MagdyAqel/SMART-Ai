@@ -4,7 +4,7 @@ import { icon } from "../icons.js";
 import { arrayRemove, arrayUnion, doc, setDoc } from "firebase/firestore";
 import { db } from "../firebase.js";
 import { loadCourses, loadSettings, taskHidden, taskKey } from "../store.js";
-import { ar, esc, spinner, toast } from "../ui.js";
+import { ar, esc, spinner, toast, foldCards } from "../ui.js";
 
 const KIND = { written: "📝 تقرير", prompt: "💬 أمر", image: "🖼️ صورة", video: "🎬 فيديو", file: "📎 ملف" };
 
@@ -30,7 +30,7 @@ export async function render(el) {
           </li>`;
         }),
       );
-      return rows.length ? `<section class="card task-group"><h2>${esc(skill.title)}</h2><ul class="task-list">${rows.join("")}</ul></section>` : "";
+      return rows.length ? `<section class="card task-group" data-fold="${esc(skill.id)}"><h2>${esc(skill.title)} <span class="muted small">(${ar(rows.length)})</span></h2><ul class="task-list">${rows.join("")}</ul></section>` : "";
     })
     .join("");
   el.innerHTML = `
@@ -38,6 +38,7 @@ export async function render(el) {
     <h1 class="page-title">${icon("pin")} إدارة مهام الدروس</h1>
     <p class="lead">المهام الفعّالة: ${ar(all - hidden)} من ${ar(all)}. المهمة المحذوفة تختفي عن المتعلمين من الدرس ومن «مهامي»، وتبقى تسليماتها ودرجاتها السابقة. يمكنك استرجاعها في أي وقت.</p>
     ${groups}`;
+  foldCards(el, ".task-group");
   el.addEventListener("click", async (e) => {
     const b = e.target.closest("[data-key]");
     if (!b) return;

@@ -18,7 +18,7 @@ import { app, auth, db, useEmulators } from "../firebase.js";
 import { emptyProgress } from "../engine.js";
 import { AUTH_DEFAULTS, loadCourses, loadPlatformSettings, loadPublicSettings, state } from "../store.js";
 import { deleteTrainee, duration, loadAllUsers, summarize } from "../admin-data.js";
-import { ar, errorMessage, esc, spinner, toast } from "../ui.js";
+import { ar, errorMessage, esc, spinner, toast, foldCards } from "../ui.js";
 import { dateInput, dayStart, signupWindow, signupWindowText } from "../signup-window.js";
 
 const EMAIL_RE = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
@@ -134,7 +134,7 @@ export async function render(el) {
       <button class="btn primary" type="submit">إنشاء الحساب</button>
     </form>
 
-    <section class="card form">
+    <section class="card form" id="import-users">
       <h2>${icon("file-input")} استيراد متدربين من Excel</h2>
       <p class="muted">ملف ‎.xlsx‎ أعمدته بالترتيب: <b>الاسم</b>، <b>البريد الإلكتروني</b>، <b>كلمة المرور المؤقتة</b> (اختيارية؛ إن تُركت فارغة نولّدها)،
         <b>النوع</b> (اختياري: «متدرب» أو «زائر»؛ إن تُرك فارغاً يُؤخذ النوع المختار أدناه). الصف الأول عناوين.</p>
@@ -146,7 +146,7 @@ export async function render(el) {
       <div id="import-log" aria-live="polite"></div>
     </section>
 
-    <section class="card">
+    <section class="card" id="users-list">
       <div class="row wrap between">
         <h2>قائمة المستخدمين (${ar(rows.length)}) <span class="muted small">· متدربون ${ar(rows.filter((r) => r.role !== "visitor").length)} · زوار ${ar(rows.filter((r) => r.role === "visitor").length)}</span></h2>
         <span class="row wrap">
@@ -166,6 +166,8 @@ export async function render(el) {
         <tbody></tbody>
       </table></div>
     </section>`;
+
+  foldCards(el, "#auth-opts, #add-user, #import-users, #users-list");
 
   // ---- خيارات الدخول
   const optsForm = el.querySelector("#auth-opts");

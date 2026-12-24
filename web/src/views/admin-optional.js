@@ -7,7 +7,7 @@ import { db } from "../firebase.js";
 import { effectiveSettings, groupsOf } from "../groups.js";
 import { icon } from "../icons.js";
 import { loadCourses, loadPlatformSettings } from "../store.js";
-import { ar, errorMessage, esc, spinner, toast } from "../ui.js";
+import { ar, errorMessage, esc, spinner, toast, foldCards } from "../ui.js";
 
 export async function render(el) {
   el.innerHTML = spinner();
@@ -29,7 +29,8 @@ export async function render(el) {
           return `<li class="task-row"><div class="grow"><b>${esc(l.title)}</b> ${opt ? '<span class="tag opt-tag">اختياري</span>' : ""}</div>
             <button type="button" class="btn small ${opt ? "" : "ghost"}" data-key="${esc(lessonKey(s.id, l.id))}" data-opt="${opt}">${opt ? "اجعله مطلوباً" : "اجعله اختيارياً"}</button></li>`;
         });
-        return rows.length ? `<section class="card task-group"><h2>${ar(s.number ?? s.order)}. ${esc(s.title)}</h2><ul class="task-list">${rows.join("")}</ul></section>` : "";
+        const k = (s.lessons || []).filter((l) => isOptional(settings, s.id, l)).length;
+        return rows.length ? `<section class="card task-group" data-fold="${esc(s.id)}"><h2>${ar(s.number ?? s.order)}. ${esc(s.title)} ${k ? `<span class="tag opt-tag">${ar(k)} اختياري</span>` : ""}</h2><ul class="task-list">${rows.join("")}</ul></section>` : "";
       })
       .join("");
     el.innerHTML = `
@@ -44,6 +45,7 @@ export async function render(el) {
         <p class="muted small">الاختيارية الآن: <b>${ar(n)}</b>. ${scope ? "ما تغيّره هنا يسري على هذه المجموعة وحدها، وما لم تغيّره يبقى كالإعداد العام." : "وما حدّدته لمجموعة بعينها يتقدّم على الإعداد العام."}</p>
       </section>
       ${html}`;
+    foldCards(el, ".task-group");
     el.querySelector("#opt-scope").addEventListener("change", (e) => {
       scope = e.target.value;
       paint();

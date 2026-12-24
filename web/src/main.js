@@ -39,6 +39,8 @@ import * as adminGrading from "./views/admin-grading.js";
 import * as profile from "./views/profile.js";
 import { paintViewBar } from "./viewas.js";
 import * as verifyView from "./views/verify.js";
+import * as joinView from "./views/join.js";
+import { joinCodeOf } from "./join.js";
 import { startMediaResume } from "./media-resume.js";
 import { startUpdateCheck } from "./app-update.js";
 import { startVideoStats, stopVideoStats } from "./video-stats.js";
@@ -94,6 +96,7 @@ const routes = [
   { re: /^\/admin\/announce$/, view: adminAnnounce, nav: "admin", admin: true },
   { re: /^\/admin\/skills$/, view: adminSkills, nav: "admin", admin: true },
   { re: /^\/admin\/users$/, view: adminUsers, nav: "admin", admin: true },
+  { re: /^\/join\/([\w-]+)$/, view: joinView, nav: "home", keys: ["code"] },
   { re: /^\/admin\/groups$/, view: adminGroups, nav: "admin", admin: true },
   { re: /^\/admin\/reports$/, view: adminReports, nav: "reports", admin: true },
   { re: /^\/admin\/reports\/([a-z]+)$/, view: adminReports, nav: "reports", admin: true, keys: ["card"] },
@@ -323,9 +326,17 @@ if (!isConfigured) {
     if (showVerify()) return;
     // خرج من صفحة التحقق: نعيد بناء الواجهة
     if (onVerify) return location.reload();
+    // غير المسجّل: ينتقل بين صفحة الدخول وصفحة التسجيل برابط مجموعة
+    if (authReady && !state.user) return showSignedOut();
     route();
   });
-  onAuthStateChanged(auth, async (user) => {
+  let authReady = false;
+  const showSignedOut = async () => {
+    const code = joinCodeOf();
+    cleanup = code ? await joinView.renderJoin(root, code) : await authView.render(root);
+  };
+  const onUser = async (user) => {
+    authReady = true;
     if (showVerify()) return;
     if (typeof cleanup === "function") cleanup();
     cleanup = null;
@@ -344,7 +355,7 @@ if (!isConfigured) {
       stopProgressSync();
       stopAutoGrader();
       state.isAdmin = false;
-      cleanup = await authView.render(root);
+      await showSignedOut();
       return;
     }
     root.innerHTML = `<main class="center">${'<div class="loading"><span class="spin"></span>جارٍ تجهيز حسابك…</div>'}</main>`;
@@ -355,6 +366,8 @@ if (!isConfigured) {
       // قالب العرض المحفوظ في الحساب يتبع المتدرب على كل أجهزته
       if (state.progress.theme) applyTheme(state.progress.theme);
     } catch (err) {
+      // حساب دخول بلا ملف فتح رابط مجموعة: يكمل بياناته ويوافق على التعهّد، ثم نعيد تجهيز حسابه
+      if (err?.code === "app/join-needed" && joinCodeOf()) return joinView.renderJoin(root, joinCodeOf(), { user, retry: () => onUser(user) });
       root.innerHTML = `<main class="center"><div class="card error narrow">${
         String(err?.code || "").startsWith("app/") ? "" : "تعذّر تحميل حسابك: "
       }${esc(errorMessage(err))}${
@@ -369,6 +382,12 @@ if (!isConfigured) {
     // المصحّح الآلي الخلفي: يعمل في متصفح المدرّب (إن أضاف مفتاح Gemini) ما دامت المنصة مفتوحة
     if (state.isAdmin) startAutoGrader();
     const enter = () => {
+      // انضم الآن برابط مجموعته: نبدأ من الرئيسية
+      if (state.joined) {
+        toast(`انضممت إلى «${state.joined}». أهلاً بك!`, "success", 6000);
+        state.joined = null;
+        history.replaceState(null, "", "#/");
+      }
       shell();
       paintViewBar();
       // إشعار بالوقت الباقي على انتهاء التدريب في مجموعة المتدرب، في كل مرة يفتح المنصة
@@ -402,7 +421,8 @@ if (!isConfigured) {
       return;
     }
     enter();
-  });
+  };
+  onAuthStateChanged(auth, onUser);
 }
 
 /**

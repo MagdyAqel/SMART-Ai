@@ -1,4 +1,5 @@
 // طبقة البيانات: قراءة وكتابة Firestore، مع حالة مشتركة بسيطة في الذاكرة.
+import { joinCodeOf, joinExisting, joinPatch } from "./join.js";
 import { signupWindow } from "./signup-window.js";
 import { allSkillVideos, videoWatch, videosBeforeNextSkill } from "./video-watch.js";
 import {
@@ -32,6 +33,7 @@ export const state = {
   quiz: null, // جلسة الاختبار الجارية
   tutorPrefill: null, // سؤال جاهز يُرسل عند فتح المدرب
   pendingName: null, // الاسم المكتوب عند إنشاء الحساب
+  pendingJoin: null, // بيانات التسجيل برابط مجموعة وتعهّده (join.js)
   viewAs: null, // وضع «المشاهدة كمتعلم» للمدرّب: { uid, name, adminProgress } (قراءة فقط)
   settings: null, // إعدادات المنصة الفعلية للمعروض (العام + مجموعة المتدرب)
   platform: null, // الإعداد العام كما حفظه المشرف
@@ -57,6 +59,16 @@ export async function loadProgress(user) {
     if (snap.data().banned) throw { code: snap.data().deleted ? "app/deleted" : "app/banned" };
     state.progress = { ...emptyProgress(), ...snap.data() };
     baseXp = state.progress.xp || 0;
+    // عاد صاحب حساب قائم برابط مجموعة (حساب Google مثلاً): ينضم إن لم يكن في مجموعة أخرى، وإلا أكمل من صفحة الرابط
+    const j = state.pendingJoin;
+    state.pendingJoin = null;
+    if (j && (!state.progress.group || (state.progress.group === j.link.group && !state.progress.pledge))) {
+      const ok = await joinExisting(user.uid, j).then(() => true, () => false);
+      if (ok) {
+        state.progress = { ...state.progress, group: j.link.group, pledge: { name: j.name } };
+        state.joined = j.link.name;
+      }
+    }
     // البريد يُحفظ في الملف ليظهر في تقارير المشرف وملف Excel
     if (email && state.progress.email !== email) {
       state.progress.email = email;
@@ -65,6 +77,10 @@ export async function loadProgress(user) {
   } else {
     // دعوة المشرف لهذا البريد (تُكتب قبل إنشاء الحساب)، ثم حالة التسجيل الذاتي
     const invite = email ? await getDoc(doc(db, "invites", email)).then((d) => (d.exists() ? d.data() : null)).catch(() => null) : null;
+    // التسجيل برابط مجموعة: تحكمه مدة المجموعة وحدها، لا التسجيل الذاتي العام
+    if (state.pendingJoin) return createByJoin(ref, user, email);
+    // دخل من صفحة رابط مجموعة بحساب لا ملف له في المنصة: يكمل بياناته وتعهّده أولاً
+    if (joinCodeOf()) throw { code: "app/join-needed" };
     const auth = (await loadPublicSettings()).auth;
     // التسجيل الذاتي مغلق والحساب لم يدعه المشرف، فلا يُنشأ له ملف
     if (!signupWindow(auth).open && !invite) throw { code: "app/not-invited", email };
@@ -94,6 +110,24 @@ export async function loadProgress(user) {
   applyGroupSettings(); // إعدادات مجموعة المتدرب فوق الإعداد العام
   const floor = xpFloor(state.progress);
   if (state.progress.xp < floor) saveProgress({ ...state.progress, xp: floor });
+  return state.progress;
+}
+
+/** ينشئ ملف من سجّل برابط مجموعته، ومعه بياناته وتعهّده. */
+async function createByJoin(ref, user, email) {
+  const j = state.pendingJoin;
+  state.pendingJoin = null;
+  const p = { ...emptyProgress(j.name), email };
+  if (j.link.role === "visitor") p.role = "visitor";
+  const patch = joinPatch(j);
+  await setDoc(ref, { ...p, ...patch, createdAt: serverTimestamp(), updatedAt: serverTimestamp() }).catch((e) => {
+    throw e?.code === "permission-denied" ? { code: "app/join-closed" } : e;
+  });
+  state.progress = { ...p, group: j.link.group, pledge: { name: j.name } };
+  state.joined = j.link.name;
+  baseXp = state.progress.xp;
+  await loadPlatformSettings().catch(() => null);
+  applyGroupSettings();
   return state.progress;
 }
 
@@ -159,8 +193,8 @@ export function saveProgress(progress) {
   // tasks وpostTests يكتبها الخادم فقط، فلا نرسلها من المتصفح.
   // stats يكتبها قياس النشاط بزيادات، وmustChangePassword تُغيَّر عند تغيير كلمة المرور فقط
   // videos يكتبها قياس مشاهدة الفيديو بزيادات (video-stats.js)، فلا نكتب فوقها نسخة قديمة
-  // role (زائر أو متدرب) وgroup (المجموعة) يكتبهما المشرف وحده
-  const { createdAt, updatedAt, tasks, postTests, stats, videos, mustChangePassword, role, group, ...rest } = progress;
+  // role (زائر أو متدرب) وgroup (المجموعة) يكتبهما المشرف وحده، وبيانات الانضمام والتعهّد تُكتب مرة عند التسجيل
+  const { createdAt, updatedAt, tasks, postTests, stats, videos, mustChangePassword, role, group, joinCode, joinInfo, pledge, ...rest } = progress;
   // في الخطة المجانية يحفظ المتصفح نتيجة الاختبار البعدي (لا خادم يصحّحها)
   // إلا إذا صار الخادم يصحّحه (secureTests): عندها يكتب الخادم النتيجة وحده
   const data = FREE_PLAN && postTests && !state.settings?.secureTests ? { ...rest, postTests } : rest;

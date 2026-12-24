@@ -88,6 +88,30 @@ service cloud.firestore {
         && (x.get('regFrom', null) == null || request.time.toMillis() >= x.regFrom)
         && (x.get('regUntil', null) == null || request.time.toMillis() < x.regUntil);
     }
+    // رابط تسجيل خاص بكل مجموعة (join.js): joinLinks/{رمز}.group. يشترط أن يكون التسجيل في المجموعة مفتوحاً الآن
+    // (من settings/platform لا من نسخة الرابط)، وأن يحمل الملف التعهّد بوقت الخادم.
+    function joinOk(data) {
+      return data.get('joinCode', '') is string
+        && data.get('joinCode', '').matches('[a-z0-9]{10,24}')
+        && exists(/databases/$(database)/documents/joinLinks/$(data.joinCode))
+        && joinValid(data, get(/databases/$(database)/documents/joinLinks/$(data.joinCode)).data.group);
+    }
+    function joinValid(data, g) {
+      let x = platformData().get('groups', {}).get(g, null);
+      return x != null && data.get('group', '') == g && groupRegOpen(x)
+        && data.get('pledge', null) is map
+        && data.pledge.keys().hasOnly(['v', 'name', 'terms', 'at'])
+        && data.pledge.get('at', null) == request.time
+        && data.pledge.get('v', '') is string && data.pledge.get('v', '').size() > 0
+        && data.pledge.get('terms', '') is string && data.pledge.get('terms', '').size() <= 1500
+        && data.get('joinInfo', {}) is map
+        && data.get('joinInfo', {}).keys().hasOnly(['sid', 'org', 'major', 'phone']);
+    }
+    // نوع الحساب عند التسجيل بالرابط هو نوع المجموعة: زائر في مجموعة الزوار، وإلا متدرب
+    function joinRole(data) {
+      return platformData().get('groups', {}).get(data.group, {}).get('role', '') == 'visitor'
+        ? data.get('role', '') == 'visitor' : !('role' in data);
+    }
     // المجموعة مفتوحة وضمن فترة إتاحتها (from ≤ الآن < until، بالميلي ثانية)
     function groupActive(uid) {
       let g = get(/databases/$(database)/documents/users/$(uid)).data.get('group', '');
@@ -124,6 +148,12 @@ service cloud.firestore {
       allow write: if isAdmin();
     }
 
+    // روابط تسجيل المجموعات: يقرأ الرابط من معه رمزه (قبل تسجيل الدخول)، ولا يسردها ولا يكتبها إلا المشرف
+    match /joinLinks/{code} {
+      allow get: if true;
+      allow list, write: if isAdmin();
+    }
+
     // ملف تقدّم المتدرب: يخصّ صاحبه فقط.
     // تقييم المنصة (rating.js): يكتبه المتدرب لنفسه مرة واحدة فقط (لا تعديل)، ويقرؤه هو والمشرف.
     // إن حذفه المشرف أمكن للمتدرب أن يقيّم من جديد.
@@ -144,17 +174,27 @@ service cloud.firestore {
       allow create, update: if isAdmin();
       // نتائج المهام (tasks) والاختبارات البعدية (postTests) يكتبها الخادم فقط.
       allow create: if isOwner(uid)
-        && (signupOpen() || invited())
         && !('banned' in request.resource.data)
         && request.resource.data.xp is int
         && request.resource.data.xp >= 0
         && !('tasks' in request.resource.data)
         && !('postTests' in request.resource.data)
-        && roleFromInvite(request.resource.data)
-        && groupOnCreate(request.resource.data);
+        && (('joinCode' in request.resource.data)
+            ? (joinOk(request.resource.data) && joinRole(request.resource.data))
+            : ((signupOpen() || invited())
+                && !request.resource.data.keys().hasAny(['pledge', 'joinInfo'])
+                && roleFromInvite(request.resource.data)
+                && groupOnCreate(request.resource.data)));
+      // صاحب حساب قائم فتح رابط مجموعة: ينضم إن لم يكن في مجموعة، أو يوقّع التعهّد إن كان فيها ولم يوقّعه
       allow update: if isOwner(uid)
         && resource.data.get('banned', false) != true
-        && !request.resource.data.diff(resource.data).affectedKeys().hasAny(['banned', 'deleted', 'role', 'group'])
+        && (resource.data.get('group', '') == ''
+            || (resource.data.group == request.resource.data.get('group', '') && !('pledge' in resource.data)))
+        && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['group', 'joinCode', 'joinInfo', 'pledge'])
+        && joinOk(request.resource.data);
+      allow update: if isOwner(uid)
+        && resource.data.get('banned', false) != true
+        && !request.resource.data.diff(resource.data).affectedKeys().hasAny(['banned', 'deleted', 'role', 'group', 'joinCode', 'joinInfo', 'pledge'])
         && request.resource.data.xp is int
         && request.resource.data.xp >= 0
         && !request.resource.data.diff(resource.data).affectedKeys().hasAny(['tasks'])

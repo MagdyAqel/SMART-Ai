@@ -42,6 +42,7 @@ export function errorMessage(err) {
     "resource-exhausted": "المنصة مزدحمة الآن وبلغت حدّها اليومي. ما كتبته ما زال في الصفحة؛ أعد المحاولة بعد قليل.",
     "app/banned": "تم إيقاف حسابك في المنصة. تواصل مع المشرف.",
     "app/deleted": "حُذف هذا الحساب من المنصة. تواصل مع المشرف.",
+    "app/join-closed": "لم يكتمل الانضمام: انتهى التسجيل في هذه المجموعة أو تغيّر رابطها. تواصل مع المدرّب.",
     "app/group-signup-closed": "انتهى التسجيل في المجموعة المتاحة للمنضمين الجدد، فلم يُنشأ ملفك في المنصة. تواصل مع المدرّب ليضيفك.",
     "app/not-invited": `ملفك في المنصة غير مكتمل${err?.email ? ` (${err.email})` : ""}. أرسل بريدك للمشرف ليضيفه من صفحة «المستخدمون ← إضافة متدرب»، ثم ادخل بكلمة مرورك نفسها.`,
     "auth/requires-recent-login": "لأمان حسابك، سجّل الدخول من جديد ثم غيّر كلمة المرور.",
@@ -52,6 +53,32 @@ export function errorMessage(err) {
   if (code.startsWith("functions/") && err.message && code !== "functions/internal") return err.message;
   if (code === "functions/internal") return err.message && err.message !== "internal" ? err.message : "حدث خطأ في الخادم.";
   return err?.message || "حدث خطأ غير متوقع.";
+}
+
+/**
+ * يطوي بطاقات صفحة إدارية: يظهر عنوان كل بطاقة فقط، وتُفتح بالضغط (طلب صاحب المشروع: لا يُفتح شيء تلقائياً).
+ * البطاقة نفسها تُنقل إلى داخل الطيّة، فتبقى مستمعاتها ومعرّفاتها. وما فتحه المدرّب يبقى مفتوحاً حين يُعاد رسم الصفحة.
+ */
+export function foldCards(root, selector) {
+  const opened = (root._folds ||= new Set());
+  root.querySelectorAll(selector).forEach((card, i) => {
+    const h = card.querySelector("h1, h2");
+    if (!h || card.closest(".fold-card")) return;
+    const key = card.dataset.fold || card.id || `${selector}:${i}`;
+    const d = document.createElement("details");
+    d.className = "card fold-card";
+    d.hidden = card.hidden;
+    const s = document.createElement("summary");
+    const b = document.createElement("h2");
+    b.append(...h.childNodes);
+    s.append(b);
+    h.remove();
+    card.classList.remove("card");
+    card.before(d);
+    d.append(s, card);
+    d.open = opened.has(key);
+    d.addEventListener("toggle", () => (d.open ? opened.add(key) : opened.delete(key)));
+  });
 }
 
 export function spinner(label = "جارٍ التحميل…") {
