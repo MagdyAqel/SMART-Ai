@@ -462,6 +462,13 @@
           "poster": "/media/skill-16/lesson-simulation-poster.jpg",
           "captions": "/media/skill-16/lesson-simulation-video.ar.vtt",
           "caption": "شرح الدرس: محاكاة تفاعلية بلا برمجة"
+        },
+        {
+          "type": "video",
+          "url": "/media/skill-16/lesson-simulation-demo.mp4",
+          "poster": "/media/skill-16/lesson-simulation-demo-poster.jpg",
+          "captions": "/media/skill-16/lesson-simulation-demo.ar.vtt",
+          "caption": "عرض عملي: محاكاة تفاعلية لدرسك بلا برمجة خطوة بخطوة"
         }
       ],
       "content": [
@@ -788,7 +795,7 @@
     ]
   },
   "added": "2026-12-13",
-  "contentVersion": 7,
+  "contentVersion": 8,
   "tutorial": {
     "url": "/media/skill-16/tutorial-video.mp4",
     "poster": "/media/skill-16/tutorial-poster.jpg",
