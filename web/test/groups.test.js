@@ -34,3 +34,17 @@ test("certificate and rating stay open after the training ends, lessons do not",
   assert.equal(pageOpen(before, "/certificate"), false);
   assert.equal(pageOpen(groupAccess(null), "/tasks"), true);
 });
+
+test("optional lessons: skill file, group name, then trainer settings (group over global)", async () => {
+  const { isOptional, requiredLessons } = await import("../src/engine.js");
+  const c = { id: "s", lessons: [{ id: "a" }, { id: "b", optional: true }, { id: "n", optionalFor: ["ماجستير"] }] };
+  const p = { groups: { m: { name: "طلبة الماجستير" }, u: { name: "البكالوريوس", overrides: { optionalLessons: { s__a: true } } } } };
+  const need = (s) => requiredLessons(c, s).map((l) => l.id).join("");
+  assert.equal(need(undefined), "an");
+  assert.equal(need(effectiveSettings(p, {})), "an");
+  assert.equal(need(effectiveSettings(p, { group: "m" })), "a");
+  assert.equal(need(effectiveSettings(p, { group: "u" })), "n");
+  const q = { ...p, optionalLessons: { s__b: false, s__n: false } };
+  assert.equal(need(effectiveSettings(q, { group: "m" })), "abn");
+  assert.equal(isOptional(effectiveSettings(q, { group: "u" }), "s", c.lessons[0]), true);
+});

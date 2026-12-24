@@ -20,7 +20,7 @@ import {
   where,
 } from "firebase/firestore";
 import { FREE_PLAN, db } from "./firebase.js";
-import { emptyProgress, xpFloor } from "./engine.js";
+import { emptyProgress, requiredLessons, xpFloor } from "./engine.js";
 import { withSitePaths } from "./base.js";
 import { effectiveSettings, groupSignup, groupsOf } from "./groups.js";
 
@@ -335,7 +335,7 @@ export function programProgress(courses, p, settings) {
   const part = () => ({ done: 0, total: 0 });
   const lessons = part(), tasks = part(), tests = part();
   for (const c of live) {
-    for (const l of c.lessons || []) {
+    for (const l of requiredLessons(c, settings)) {
       lessons.total++;
       if (p?.completed?.[`${c.id}__${l.id}`]) lessons.done++;
       for (const t of lessonTasks(settings, c.id, l)) {
@@ -484,10 +484,10 @@ export const requireTasksMode = (settings) => settings?.requireTasks || "graded"
  * لكنها لا تقفل المهارة التالية عليه (قرار صاحب المشروع، ديسمبر 2026).
  * وقت الاجتياز: passedAt، وللنتائج الأقدم lastAt.
  */
-export function lessonsForGate(skill, progress) {
+export function lessonsForGate(skill, progress, settings) {
   const t = progress?.postTests?.[skill.id];
   const passAt = t?.passed ? t.passedAt ?? t.lastAt ?? null : null;
-  const lessons = skill.lessons || [];
+  const lessons = requiredLessons(skill, settings);
   if (!passAt) return lessons;
   return lessons.filter((l) => !l.added || Date.parse(l.added) <= passAt);
 }
@@ -496,7 +496,7 @@ export function missingTasks(skill, progress, settings, forGate = false) {
   const mode = requireTasksMode(settings);
   if (mode === "off") return 0;
   const res = progress?.tasks || {};
-  return (forGate ? lessonsForGate(skill, progress) : skill.lessons || [])
+  return (forGate ? lessonsForGate(skill, progress, settings) : requiredLessons(skill, settings))
     .flatMap((l) => lessonTasks(settings, skill.id, l).map((t) => res[taskKey(skill.id, l.id, t.id)]))
     .filter((r) => !r || (mode === "passed" && !r.passed)).length;
 }
@@ -504,8 +504,8 @@ export function missingTasks(skill, progress, settings, forGate = false) {
 /** عدد فيديوهات المهارة التي لم تكتمل مشاهدتها، إن اشترط المدرّب مشاهدتها لفتح المهارة التالية. */
 export function missingVideos(skill, progress, settings, forGate = false) {
   if (!videosBeforeNextSkill(settings)) return 0;
-  const sk = forGate ? { ...skill, lessons: lessonsForGate(skill, progress) } : skill;
-  return videoWatch(allSkillVideos(sk), progress).missing.length;
+  const sk = forGate ? { ...skill, lessons: lessonsForGate(skill, progress, settings) } : skill;
+  return videoWatch(allSkillVideos(sk, settings), progress).missing.length;
 }
 
 /** سبب قفل المهارة بالعربية، لبطاقات المهارات وصفحتها و«مهامي». */

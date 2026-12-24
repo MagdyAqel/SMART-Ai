@@ -154,6 +154,11 @@ export const TASK_FIELDS = {
     { label: "نتيجة الأداة", rows: 8, out: true },
     { label: "طلب التحسين وما تغيّر", rows: 3 },
   ],
+  "skill-09/inclusive": [{"label": "المادة وهدف الدرس", "rows": 4}, {"label": "الحاجز (دون اسم أو تشخيص)", "rows": 2}, {"label": "الأمر", "rows": 4}, {"label": "النسخة بعد مراجعتك", "rows": 7, "out": true}, {"label": "ما عدّلته، وكيف ستقدّمها في الصف", "rows": 4}],
+  "skill-14/ai-friend": [{"label": "الصف والهدف", "rows": 2}, {"label": "خطوات النشاط بزمنها", "rows": 6}, {"label": "الموقف المتخيّل وأسئلة النقاش", "rows": 5}, {"label": "ثلاث قواعد بلغة الطلاب", "rows": 3}, {"label": "إن أفصح طالب عن أمر يهدد سلامته", "rows": 4}],
+  "skill-16/simulation": [{"id": "tool", "label": "الأداة التي استخدمتها", "rows": 1, "placeholder": "Gemini أو Claude أو ChatGPT"}, {"label": "المفهوم: ما يغيّره الطالب وما يراه", "rows": 3}, {"label": "الأمر", "rows": 6}, {"label": "رابط المحاكاة (إن أمكن)", "rows": 1}, {"label": "التحقق: القيمة، والمتوقع، وما ظهر", "rows": 4}, {"label": "التعديل الذي طلبته وأثره", "rows": 3}, {"label": "توقّع، ثم جرّب، ثم فسّر", "rows": 4}],
+  "skill-08/parents": [{"label": "الأمر (دون بيانات شخصية)", "rows": 5}, {"label": "الرسالة الإيجابية", "rows": 4, "out": true}, {"label": "رسالة الملاحظة بعد تعديلك", "rows": 6, "out": true}, {"label": "تغييران وسببهما", "rows": 3}, {"label": "نص الرسالة الصوتية", "rows": 3}],
+  "skill-02/weak-internet": [{"label": "الصف والموضوع والظروف", "rows": 3}, {"label": "الأوامر مرتبة بحسب الأهمية", "rows": 5}, {"label": "مادة جاهزة للورق أو السبورة", "rows": 7, "out": true}, {"label": "البديل لطالب بلا جهاز", "rows": 3}, {"label": "درس لحقيبة الطوارئ", "rows": 5}],
   "skill-15/choose-model": [{"id": "tool", "label": "الأداة التي استخدمتها", "rows": 1, "placeholder": "Claude أو ChatGPT، أو كلاهما"}, {"label": "ثلاث مهام ومستوى كل منها وسببه", "rows": 5, "placeholder": "١. المهمة: … | المستوى: … | السبب: …\n٢. …\n٣. …"}, {"label": "الأمر الذي جرّبته مرتين", "rows": 4}, {"label": "المقارنة: السرعة والجودة وهل يستحق الفرق؟", "rows": 5}, {"label": "عادتان لحفظ الحصة", "rows": 3}],
   "skill-15/projects-gpts": [
     { id: "tool", label: "الأداة التي استخدمتها", rows: 1, placeholder: "ChatGPT، أو اسم الأداة البديلة إن تعذّرت" },

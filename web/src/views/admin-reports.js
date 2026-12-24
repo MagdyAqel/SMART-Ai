@@ -37,7 +37,7 @@ export async function render(el, params = {}) {
   el.innerHTML = spinner();
   const [courses, users, ratings, platform, issued] = await Promise.all([loadCourses(true), loadAllUsers(), loadRatings().catch(() => []), loadPlatformSettings(true), loadIssued()]);
   const ratingAll = stats(ratings.filter((r) => r.answers), ITEMS.map((i) => i.id));
-  const rows = users.map((u) => summarize(u, courses));
+  const rows = users.map((u) => summarize(u, courses, platform));
   const live = courses.filter((c) => !c.comingSoon).sort((a, b) => (a.order ?? 0) - (b.order ?? 0));
   const now = Date.now();
   const n = rows.length;

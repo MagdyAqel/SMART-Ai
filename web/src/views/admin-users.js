@@ -16,7 +16,7 @@ import {
 import { deleteField, doc, serverTimestamp, setDoc, updateDoc } from "firebase/firestore";
 import { app, auth, db, useEmulators } from "../firebase.js";
 import { emptyProgress } from "../engine.js";
-import { AUTH_DEFAULTS, loadCourses, loadPublicSettings, state } from "../store.js";
+import { AUTH_DEFAULTS, loadCourses, loadPlatformSettings, loadPublicSettings, state } from "../store.js";
 import { deleteTrainee, duration, loadAllUsers, summarize } from "../admin-data.js";
 import { ar, errorMessage, esc, spinner, toast } from "../ui.js";
 import { dateInput, dayStart, signupWindow, signupWindowText } from "../signup-window.js";
@@ -84,14 +84,14 @@ const dateStr = (d) => (d ? d.toLocaleDateString("ar-EG", { day: "numeric", mont
 
 export async function render(el) {
   el.innerHTML = spinner();
-  const [pub, courses, users] = await Promise.all([loadPublicSettings(), loadCourses(true), loadAllUsers()]);
+  const [pub, courses, users, platform] = await Promise.all([loadPublicSettings(), loadCourses(true), loadAllUsers(), loadPlatformSettings()]);
   const opts = { ...AUTH_DEFAULTS, ...pub.auth };
   // مدة التسجيل المحفوظة بصيغة حقول التاريخ (آخر يوم = اليوم السابق لـ signupUntil)
   const asDate = (v) => (v?.toDate ? v.toDate() : v ? new Date(v) : null);
   const savedFrom = asDate(opts.signupFrom), savedUntil = asDate(opts.signupUntil);
   const fromVal = savedFrom ? dateInput(0, savedFrom) : "";
   const toVal = savedUntil ? dateInput(-1, savedUntil) : "";
-  let rows = users.map((u) => summarize(u, courses)).sort((a, b) => b.progress - a.progress || a.name.localeCompare(b.name, "ar"));
+  let rows = users.map((u) => summarize(u, courses, platform)).sort((a, b) => b.progress - a.progress || a.name.localeCompare(b.name, "ar"));
 
   el.innerHTML = `
     <a class="back" href="#/admin">→ لوحة التحكم</a>
@@ -309,7 +309,7 @@ export async function render(el) {
     if (ok.length) {
       toast(`أُنشئ ${ok.length} حساباً.`, "success");
       // تحديث القائمة دون مسح نتائج الاستيراد
-      rows = (await loadAllUsers()).map((u) => summarize(u, courses));
+      rows = (await loadAllUsers()).map((u) => summarize(u, courses, platform));
       paint();
     }
   });

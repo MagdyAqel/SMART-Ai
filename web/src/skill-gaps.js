@@ -1,7 +1,7 @@
 // «ما ينقصك في هذه المهارة»: تذكير واضح بما لم يُنجز بعد في نهاية المهارة وفي نهاية مجموعة مهامها
 // (اقتراح من إحدى المتدربات، ديسمبر 2026). يجمع: الدروس غير المكتملة، والمهام المطلوبة أو التي لم تُجتز
 // أو التي تنتظر التصحيح، والفيديوهات الباقية (إن اشترط المدرّب مشاهدتها)، والاختبار البعدي.
-import { lessonKey } from "./engine.js";
+import { lessonKey, requiredLessons } from "./engine.js";
 import { lessonTasks, loadSubmissions, resultView, skillPassScore, taskKey, waitingKeys } from "./store.js";
 import { ar, esc } from "./ui.js";
 import { allSkillVideos, videoRule, videoWatch } from "./video-watch.js";
@@ -24,16 +24,16 @@ export const loadWaiting = async () => waitingKeys(await loadSubmissions(300).ca
 /** ما ينقص المتعلم في المهارة. */
 export function skillGaps(skill, p, settings, waiting = new Set()) {
   const v = resultView(settings);
-  const lessons = (skill.lessons || []).filter((l) => !p?.completed?.[lessonKey(skill.id, l.id)]);
+  const lessons = requiredLessons(skill, settings).filter((l) => !p?.completed?.[lessonKey(skill.id, l.id)]);
   const tasks = [];
-  for (const l of skill.lessons || [])
+  for (const l of requiredLessons(skill, settings))
     for (const t of lessonTasks(settings, skill.id, l)) {
       const key = taskKey(skill.id, l.id, t.id);
       const r = p?.tasks?.[key];
       if (r && (r.passed || !v.pass)) continue;
       tasks.push({ l, t, state: waiting.has(key) ? "wait" : r ? "retry" : "todo", best: r?.best });
     }
-  const videos = videoRule(settings) === "off" ? [] : videoWatch(allSkillVideos(skill), p).missing;
+  const videos = videoRule(settings) === "off" ? [] : videoWatch(allSkillVideos(skill, settings), p).missing;
   const test = p?.postTests?.[skill.id];
   const hasTest = Boolean(skill.postTest?.questions?.length);
   const testMissing = hasTest && !test?.passed;

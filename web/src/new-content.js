@@ -2,6 +2,7 @@
 // المحتوى الجديد يُعلَّم في ملفات المهارات بالحقل added (تاريخ الإضافة) على المهارة أو الدرس:
 //   • درس جديد داخل مهارة اجتازها المتعلم ولم يسلّم مهمته بعد
 //   • مهارة جديدة لم يجتزها، متى اجتاز كل المهارات السابقة لها
+import { isOptional } from "./engine.js";
 import { icon } from "./icons.js";
 import { lessonTasks, resultView, skillStatuses, taskKey } from "./store.js";
 import { esc } from "./ui.js";
@@ -20,11 +21,13 @@ export function newRequired(skills, progress, settings) {
   let allBeforePassed = true;
   for (const s of ordered) {
     const st = statuses.get(s.id)?.status;
-    if (s.added) {
-      if (st !== "passed" && allBeforePassed) items.push({ kind: "skill", skill: s, added: s.added });
+    if (s.added && st !== "passed") {
+      if (allBeforePassed) items.push({ kind: "skill", skill: s, added: s.added });
     } else if (st === "passed") {
+      // تشمل المهارة المضافة حديثاً إن اجتازها المتعلم ثم زيد فيها درس
       for (const l of s.lessons || []) {
-        if (l.added && !done(s.id, l)) items.push({ kind: "lesson", skill: s, lesson: l, added: l.added });
+        // addedOn: تاريخ الإضافة الحقيقي لدرس لا يقفل المهارة التالية على أحد (added فيه تاريخ بعيد)
+        if (l.added && !isOptional(settings, s.id, l) && !done(s.id, l)) items.push({ kind: "lesson", skill: s, lesson: l, added: l.addedOn || l.added });
       }
     }
     if (!s.added && st !== "passed") allBeforePassed = false;

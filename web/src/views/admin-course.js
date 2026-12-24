@@ -498,6 +498,8 @@ function clean(course) {
     updatedAt: serverTimestamp(),
     lessons: course.lessons.map((l) => ({
       id: l.id,
+      // حقول لا يحرّرها النموذج: تاريخ الإضافة، والدرس الاختياري، وخطوات اللقطات
+      ...Object.fromEntries(["added", "addedOn", "optional", "optionalFor", "steps"].filter((k) => l[k] !== undefined).map((k) => [k, l[k]])),
       title: l.title.trim(),
       skill: l.skill || `${course.id}-${l.id}`,
       minutes: Math.max(1, Number(l.minutes) || 10),

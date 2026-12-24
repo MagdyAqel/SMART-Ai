@@ -200,13 +200,24 @@ const GROUP_KEYS_ = ["gradeDelayHours", "maxSubmissions", "taskMode", "requireTa
 function forUser_(cfg, uid, settings, user) {
   user = user || getDoc_(cfg, "users/" + uid) || {};
   const g = user.group && settings.groups && settings.groups[user.group];
-  if (!g || !g.overrides) return settings;
+  if (!g) return settings;
+  const over = g.overrides || {};
   const out = Object.assign({}, settings);
   GROUP_KEYS_.forEach(function (k) {
-    const v = g.overrides[k];
+    const v = over[k];
     if (v !== undefined && v !== null && v !== "") out[k] = v;
   });
+  out.groupName = g.name || "";
+  if (over.optionalLessons) out.optionalLessons = Object.assign({}, settings.optionalLessons, over.optionalLessons);
   return out;
+}
+/** الدرس الاختياري (web/src/engine.js: isOptional): لا تقفل مهمته المهارة التالية. */
+function isOptional_(settings, courseId, lesson) {
+  const set = (settings.optionalLessons || {})[courseId + "__" + lesson.id];
+  if (typeof set === "boolean") return set;
+  if (lesson.optional) return true;
+  const name = settings.groupName || "";
+  return Boolean(name && (lesson.optionalFor || []).some((w) => name.indexOf(w) >= 0));
 }
 /** أطول مهلة تصحيح في الإعداد العام وكل المجموعات (0: كل التصحيح فوري). */
 function anyDelay_(settings) {
@@ -390,7 +401,7 @@ function postTest_(cfg, uid, courseId, answers) {
         // درس أُضيف بعد اجتياز المتعلم المهارة السابقة لا يقفل هذه المهارة عليه (يبقى مطلوباً لإكمال البرنامج)
         const pt = tests[prev.id] || {};
         const passAt = pt.passedAt || pt.lastAt || 0;
-        (prev.lessons || []).filter((l) => !l.added || !passAt || Date.parse(l.added) <= passAt).forEach((l) => (l.tasks || []).forEach((t) => {
+        (prev.lessons || []).filter((l) => !l.added || !passAt || Date.parse(l.added) <= passAt).filter((l) => !isOptional_(settings, prev.id, l)).forEach((l) => (l.tasks || []).forEach((t) => {
           const key = prev.id + "__" + l.id + "__" + t.id;
           if (hidden.indexOf(key) >= 0) return;
           const r = res[key];

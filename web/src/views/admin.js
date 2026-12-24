@@ -2,6 +2,7 @@
 import { loadAllUsers } from "../admin-data.js";
 import { completionMap, loadIssued } from "../completion.js";
 import { loadSubmissions } from "../grading.js";
+import { isOptional } from "../engine.js";
 import { icon } from "../icons.js";
 import { lessonTasks, loadCourses, loadSettings, taskKey } from "../store.js";
 import { mountBoard } from "../trainer-board.js";
@@ -50,6 +51,7 @@ export async function render(el) {
       ${group("المحتوى والإعدادات", [
         tile("#/admin/settings", "settings", "الإعدادات", "شروط الانتقال، والتصحيح، والفيديوهات", `${ar(settings.passScore)}٪`, "للنجاح"),
         tile("#/admin/skills", "library", "المهارات", "محتوى المهارات وتعديلها", num(live.length), "مهارة"),
+        tile("#/admin/optional", "book-open", "الدروس الاختيارية", "لكل المتدربين أو لمجموعة", ar(live.reduce((n, c) => n + (c.lessons || []).filter((l) => isOptional(settings, c.id, l)).length, 0)), "درساً"),
         tile("#/admin/announce", "megaphone", "الإعلانات", "رسالة تصل كل متدرب في «ما الجديد»", "", ""),
       ])}
     </nav>

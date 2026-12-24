@@ -1,5 +1,6 @@
 // احتفالية الإنجاز: ألعاب نارية وقصاصات ملونة وبالونات وعبارة «مبروك»، تظهر مرة واحدة لكل إنجاز
 // (إنجاز كل المهام، واستحقاق الشهادة)، ويمكن إعادتها بزر. تحترم إعداد «تقليل الحركة» في الجهاز.
+import { requiredLessons } from "./engine.js";
 import { lessonTasks, resultView, taskKey } from "./store.js";
 import { esc } from "./ui.js";
 
@@ -13,7 +14,7 @@ export function tasksProgress(skills, progress, settings) {
   let total = 0;
   for (const s of skills) {
     if (s.comingSoon) continue;
-    for (const l of s.lessons || []) {
+    for (const l of requiredLessons(s, settings)) {
       for (const t of lessonTasks(settings, s.id, l)) {
         total++;
         const r = res[taskKey(s.id, l.id, t.id)];

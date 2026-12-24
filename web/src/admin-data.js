@@ -1,7 +1,8 @@
 // بيانات المتدربين للمشرف: قراءة كل الملفات، وتلخيص تقدّم كل متدرب ونشاطه (للتقارير وملف Excel).
 import { collection, getDocs } from "firebase/firestore";
 import { db } from "./firebase.js";
-import { lessonKey } from "./engine.js";
+import { lessonKey, requiredLessons } from "./engine.js";
+import { effectiveSettings } from "./groups.js";
 
 /** المتدربون (عدا المحذوفين؛ المحذوف يبقى أثره فقط ليمنع إعادة إنشاء ملفه). */
 export async function loadAllUsers() {
@@ -12,12 +13,13 @@ export async function loadAllUsers() {
 const toDate = (t) => (t?.toDate ? t.toDate() : t ? new Date(t) : null);
 
 /** ملخص متدرب واحد بالنسبة إلى المهارات المنشورة. */
-export function summarize(u, courses) {
+export function summarize(u, courses, platform) {
+  const settings = effectiveSettings(platform || {}, u); // الدروس الاختيارية تختلف من مجموعة إلى أخرى
   const live = courses.filter((c) => !c.comingSoon);
-  const totalLessons = live.reduce((s, c) => s + (c.lessons?.length || 0), 0);
+  const totalLessons = live.reduce((s, c) => s + requiredLessons(c, settings).length, 0);
   const completed = u.completed || {};
   const lessonsDone = live.reduce(
-    (s, c) => s + (c.lessons || []).filter((l) => completed[lessonKey(c.id, l.id)]).length,
+    (s, c) => s + requiredLessons(c, settings).filter((l) => completed[lessonKey(c.id, l.id)]).length,
     0,
   );
   const tests = u.postTests || {};

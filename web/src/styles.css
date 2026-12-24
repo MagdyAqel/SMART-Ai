@@ -213,6 +213,7 @@ textarea { resize: vertical; }
 .bar > span { display: block; height: 100%; background: var(--primary); border-radius: inherit; transition: width 0.4s; }
 
 .tag { font-size: 0.75rem; padding: 0.05rem 0.5rem; border-radius: 99px; background: var(--surface-2); }
+.tag.opt-tag { background: color-mix(in srgb, var(--accent) 16%, transparent); color: var(--text); }
 .tag.d1 { background: var(--ok-soft); color: var(--ok); }
 .tag.d2 { background: var(--primary-soft); color: var(--primary); }
 .tag.d3 { background: color-mix(in srgb, var(--accent) 18%, transparent); color: var(--accent); }

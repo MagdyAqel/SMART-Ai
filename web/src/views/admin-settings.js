@@ -2,6 +2,7 @@
 import { addDoc, collection, doc, serverTimestamp, setDoc } from "firebase/firestore";
 import { db } from "../firebase.js";
 import { STRICTNESS } from "../gemini-grade.js";
+import { isOptional } from "../engine.js";
 import { icon } from "../icons.js";
 import { gradingPolicy, loadCourses, loadSettings, resultView } from "../store.js";
 import { ar, errorMessage, esc, spinner, toast } from "../ui.js";
@@ -28,7 +29,7 @@ function summaries(f) {
 export async function render(el) {
   el.innerHTML = spinner();
   const [courses, settings] = await Promise.all([loadCourses(true), loadSettings(true)]);
-  const allTasks = courses.filter((c) => !c.comingSoon).reduce((n, c) => n + (c.lessons || []).reduce((m, l) => m + (l.tasks?.length || 0), 0), 0);
+  const allTasks = courses.filter((c) => !c.comingSoon).reduce((n, c) => n + (c.lessons || []).reduce((m, l) => m + (isOptional(settings, c.id, l) ? 0 : l.tasks?.length || 0), 0), 0);
   const { delayH, maxSub } = gradingPolicy(settings);
   const delayMode = delayH === 0 ? "0" : delayH === 12 ? "12" : "custom";
   const limitMode = [0, 1, 2].includes(maxSub) ? String(maxSub) : "custom";

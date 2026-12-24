@@ -29,7 +29,7 @@ export async function render(el) {
   const p = state.progress;
   const lvl = programProgress(allSkills, p, settings);
   const due = dueReviews(p.review, Date.now()).length;
-  const rec = recommendNext(courses, p, state.viewAs ? null : lastLesson(state.user.uid));
+  const rec = recommendNext(courses, p, state.viewAs ? null : lastLesson(state.user.uid), settings);
   // بعد إتمام الدروس: المهام أولاً، ثم الفيديوهات الباقية (إن اشترطها المدرّب)، والاختبار البعدي آخر شيء
   const after = rec ? null : nextAfterLessons(courses, p, settings, await loadWaiting());
   const passedSkills = visible.filter((c) => p.postTests?.[c.id]?.passed).length;
@@ -98,7 +98,7 @@ export async function render(el) {
     <details class="card fold"><summary>${icon("compass")} <b>تقدّمك في المهارات</b> <span class="muted small">${ar(passedSkills)} من ${ar(visible.length)} مجتازة، وما بقي في كل مهارة</span></summary>
         <ul class="course-progress">${visible
           .map((c) => {
-            const cc = courseCompletion(c, p);
+            const cc = courseCompletion(c, p, settings);
             const st = statuses.get(c.id);
             const s = st?.status;
             // مهارة اجتيز اختبارها وبقي فيها جديد (درس أو مهمة أو فيديو أُضيف لاحقاً) يقفل التالية: يُذكر ذلك بدل «مجتازة» وحدها

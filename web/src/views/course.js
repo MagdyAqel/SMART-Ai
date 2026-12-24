@@ -2,7 +2,7 @@
 // ترتيب العرض (مسار رأسي، بطاقات، تبويبات) يحدده قالب العرض الذي اختاره المتدرب.
 import { icon } from "../icons.js";
 import { toolLinksHtml, toolsIn } from "../tool-links.js";
-import { lessonKey } from "../engine.js";
+import { isOptional, lessonKey, requiredLessons } from "../engine.js";
 import { lessonTasks, lockReason, missingTasks, missingVideos, requireTasksMode, loadCourses, loadSettings, markStep, resultView, skillPassScore, skillStatuses, state, taskKey } from "../store.js";
 import { mountPlaylist, playlistHtml, skillVideos } from "../playlist.js";
 import { bindOfflineBox } from "../offline.js";
@@ -46,7 +46,8 @@ export async function render(el, { courseId }) {
   const p = state.progress;
   const seen = p.steps?.[skill.id] || {};
   const lessons = skill.lessons || [];
-  const lessonsDone = lessons.filter((l) => p.completed[lessonKey(skill.id, l.id)]).length;
+  const required = requiredLessons(skill, settings);
+  const lessonsDone = required.filter((l) => p.completed[lessonKey(skill.id, l.id)]).length;
   const passScore = skillPassScore(skill, settings);
   const test = p.postTests?.[skill.id];
   const done = {
@@ -54,7 +55,7 @@ export async function render(el, { courseId }) {
     video: Boolean(seen.video),
     infographic: Boolean(seen.infographic),
     examples: Boolean(seen.examples),
-    lessons: lessons.length > 0 && lessonsDone === lessons.length,
+    lessons: required.length > 0 && lessonsDone === required.length,
     posttest: Boolean(test?.passed),
   };
   const doneCount = Object.values(done).filter(Boolean).length;
@@ -98,17 +99,18 @@ export async function render(el, { courseId }) {
       <ol class="lesson-steps">${lessons
         .map((l, i) => {
           const d = p.completed[lessonKey(skill.id, l.id)];
+          const opt = isOptional(settings, skill.id, l);
           const tasks = lessonTasks(settings, skill.id, l)
             .map((t) => {
               const r = p.tasks?.[taskKey(skill.id, l.id, t.id)];
-              return `<a class="task-chip ${r?.passed ? "ok" : ""}" href="#/task/${esc(skill.id)}/${esc(l.id)}/${esc(t.id)}">📌 مهمة: ${esc(t.title)}${
+              return `<a class="task-chip ${r?.passed ? "ok" : ""}" href="#/task/${esc(skill.id)}/${esc(l.id)}/${esc(t.id)}">📌 ${opt ? "مهمة اختيارية" : "مهمة"}: ${esc(t.title)}${
                 r ? ` · ${resultView(state.settings).pass && r.passed ? "✓ " : ""}${resultView(state.settings).total ? `${ar(r.best)} / ١٠٠` : "صُحّحت"}` : ""
               }</a>`;
             })
             .join("");
           return `<li class="${d ? "done" : ""}">
             <span class="num" aria-hidden="true">${d ? "✓" : ar(i + 1)}</span>
-            <div class="grow"><a class="lesson-link" href="#/lesson/${esc(skill.id)}/${esc(l.id)}">${esc(l.title)}</a>
+            <div class="grow"><a class="lesson-link" href="#/lesson/${esc(skill.id)}/${esc(l.id)}">${esc(l.title)}</a>${opt ? ' <span class="tag opt-tag">اختياري</span>' : ""}
               <p class="muted small">${ar(l.minutes || 10)} دقيقة${d ? ` · أفضل نتيجة ${ar(d.best)}%` : ""}</p>
               ${tasks ? `<div class="task-chips">${tasks}</div>` : ""}</div>
             <a class="btn small ${d ? "" : "primary"}" href="#/lesson/${esc(skill.id)}/${esc(l.id)}">${d ? "مراجعة" : "ابدأ"}</a>
@@ -212,7 +214,7 @@ export async function render(el, { courseId }) {
 function watchBoxHtml(skill, p, settings) {
   const weight = videoWeight(settings);
   if (videoRule(settings) === "off" && !weight) return "";
-  const w = videoWatch(allSkillVideos(skill), p);
+  const w = videoWatch(allSkillVideos(skill, settings), p);
   if (!w.total) return "";
   const why = [
     videosBeforeTask(settings) && "تُفتح مهمة كل درس بعد مشاهدة فيديوهات المهارة وفيديوهات الدرس كاملة",

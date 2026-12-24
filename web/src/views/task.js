@@ -1,5 +1,5 @@
 import { icon } from "../icons.js";
-import { XP } from "../engine.js";
+import { XP, isOptional } from "../engine.js";
 import { ref, uploadBytesResumable } from "firebase/storage";
 import { FREE_PLAN, auth, callGradeSubmission, storage } from "../firebase.js";
 import { addDoc, collection, getDocs, query, serverTimestamp, where } from "firebase/firestore";
@@ -338,7 +338,7 @@ export async function render(el, { courseId, lessonId, taskId }) {
     const settings = await loadSettings();
     const all = (course.lessons || []).flatMap((l) => lessonTasks(settings, course.id, l).map((t) => ({ l, t })));
     const i = all.findIndex((x) => x.l.id === lessonId && x.t.id === taskId);
-    const nx = all[i + 1];
+    const nx = all.slice(i + 1).find((x) => !isOptional(settings, course.id, x.l));
     return nx
       ? `<div class="next-task row wrap between"><span class="muted">المهمة التالية: <b>${esc(nx.t.title)}</b> · ${esc(nx.l.title)}</span>
           <span class="row wrap"><a class="btn" href="#/lesson/${esc(course.id)}/${esc(nx.l.id)}">ادرس الدرس التالي</a>

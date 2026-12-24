@@ -1,4 +1,5 @@
 import { rootPath } from "./base.js";
+import { requiredLessons } from "./engine.js";
 // إكمال مشاهدة الفيديوهات: شرط اختياري يضعه المدرّب لتسليم المهام أو لفتح المهارة التالية،
 // ومعيار اختياري في درجة المهمة. المشاهدة تُقاس من users/{uid}.videos (video-stats.js):
 // الثواني التي شوهدت فعلاً من كل فيديو (القفز لا يُحسب) مقسومة على مدته.
@@ -34,8 +35,8 @@ const lessonVideoItems = (lesson) =>
 
 /** فيديوهات مهمة الدرس: فيديوهات المهارة العامة ثم فيديوهات الدرس نفسه. */
 export const taskVideos = (skill, lesson) => [...skillVideoItems(skill), ...lessonVideoItems(lesson)];
-/** كل فيديوهات المهارة: العامة وفيديوهات كل دروسها. */
-export const allSkillVideos = (skill) => [...skillVideoItems(skill), ...(skill?.lessons || []).flatMap(lessonVideoItems)];
+/** كل فيديوهات المهارة: العامة وفيديوهات دروسها المطلوبة (لا الاختيارية). */
+export const allSkillVideos = (skill, settings) => [...skillVideoItems(skill), ...requiredLessons(skill, settings).flatMap(lessonVideoItems)];
 
 /** نسبة مشاهدة فيديو واحد (٠–١٠٠). */
 export const watchedPct = (w) => (w?.dur ? Math.min(100, Math.round(((w.sec || 0) / w.dur) * 100)) : 0);

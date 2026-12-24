@@ -206,9 +206,25 @@ export function completeLesson(progress, { courseId, lessonId, score, total, now
   };
 }
 
-export function courseCompletion(course, progress) {
-  const total = course.lessons.length;
-  const done = course.lessons.filter((l) => progress.completed[lessonKey(course.id, l.id)]).length;
+/**
+ * الدرس الاختياري: متاح للجميع مع مهمته، ولا يدخل في الشهادة ولا المستوى ولا فتح المهارة التالية.
+ * الترتيب: ما حدّده المدرّب (settings.optionalLessons[المهارة__الدرس]: true|false، والمجموعة تتقدّم على العام)،
+ * ثم optional في ملف المهارة (اختياري دائماً)، ثم optionalFor (اختياري لمجموعة يحتوي اسمها إحدى هذه الكلمات).
+ * القاعدة نفسها في Code.gs (isOptional_).
+ */
+export function isOptional(settings, courseId, lesson) {
+  const set = settings?.optionalLessons?.[lessonKey(courseId, lesson?.id)];
+  if (typeof set === "boolean") return set;
+  if (lesson?.optional) return true;
+  const name = settings?.groupName || "";
+  return Boolean(name && (lesson?.optionalFor || []).some((w) => name.includes(w)));
+}
+export const requiredLessons = (course, settings) => (course?.lessons || []).filter((l) => !isOptional(settings, course.id, l));
+
+export function courseCompletion(course, progress, settings) {
+  const required = requiredLessons(course, settings);
+  const total = required.length;
+  const done = required.filter((l) => progress.completed[lessonKey(course.id, l.id)]).length;
   return { done, total, pct: total ? Math.round((done / total) * 100) : 0 };
 }
 
@@ -219,13 +235,14 @@ export function courseCompletion(course, progress) {
  * 2) وإلا الدرس التالي في دورة بدأها المتدرب،
  * 3) وإلا أول درس في أول دورة لم تكتمل.
  */
-export function recommendNext(courses, progress, last = null) {
+export function recommendNext(courses, progress, last = null, settings = null) {
   // 0) المهارة التي كان يدرسها آخر مرة: الدرس نفسه إن لم يكمله، وإلا التالي فيها
   const lastCourse = last && courses.find((c) => c.id === last.courseId);
   if (lastCourse) {
     const i = lastCourse.lessons.findIndex((l) => l.id === last.lessonId);
     const pending = [...lastCourse.lessons.slice(Math.max(0, i)), ...lastCourse.lessons.slice(0, Math.max(0, i))].find(
-      (l) => !progress.completed[lessonKey(lastCourse.id, l.id)],
+      // الاختياري يُقترح فقط إن كان هو آخر درس فتحه المتعلم
+      (l) => (l.id === last.lessonId || !isOptional(settings, lastCourse.id, l)) && !progress.completed[lessonKey(lastCourse.id, l.id)],
     );
     if (pending) return { course: lastCourse, lesson: pending, reason: "continue" };
   }
@@ -243,14 +260,14 @@ export function recommendNext(courses, progress, last = null) {
   }
 
   for (const course of courses) {
-    const { done, total } = courseCompletion(course, progress);
+    const { done, total } = courseCompletion(course, progress, settings);
     if (done > 0 && done < total) {
-      const lesson = course.lessons.find((l) => !progress.completed[lessonKey(course.id, l.id)]);
+      const lesson = requiredLessons(course, settings).find((l) => !progress.completed[lessonKey(course.id, l.id)]);
       return { course, lesson, reason: "continue" };
     }
   }
   for (const course of courses) {
-    const lesson = course.lessons.find((l) => !progress.completed[lessonKey(course.id, l.id)]);
+    const lesson = requiredLessons(course, settings).find((l) => !progress.completed[lessonKey(course.id, l.id)]);
     if (lesson) return { course, lesson, reason: "start" };
   }
   return null;

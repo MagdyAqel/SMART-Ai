@@ -17,7 +17,7 @@ const kpi = (ic, label, value, note = "", href = "") =>
 export function boardData({ users, subs, courses, platform, issued = null, done = completionMap(users, courses, platform, issued), group = "", now = Date.now() }) {
   const trainees = users.filter((u) => u.role !== "visitor" && !u.banned && (!group || groupOf(platform, u)?.id === group));
   const live = courses.filter((c) => !c.comingSoon).sort((a, b) => (a.order ?? 0) - (b.order ?? 0));
-  const rows = trainees.map((u) => summarize(u, courses));
+  const rows = trainees.map((u) => summarize(u, courses, platform));
   const uids = new Set(trainees.map((u) => u.uid));
   const mine = subs ? subs.filter((s) => uids.has(s.uid)) : null;
   const week = weeklyData(trainees, rows, now, done);

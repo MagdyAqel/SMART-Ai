@@ -1,4 +1,5 @@
 // «مهامي»: كل مهام الدروس في مكان واحد، مع حالة كل منها: مطلوبة، أو بانتظار التصحيح، أو منجزة، أو مقفلة.
+import { isOptional } from "../engine.js";
 import { icon } from "../icons.js";
 import { lessonTasks, lockReason, loadCourses, loadSettings, loadSubmissions, resultView, skillStatuses, state, taskKey, waitingKeys } from "../store.js";
 import { ar, esc, spinner } from "../ui.js";
@@ -16,6 +17,7 @@ const FILTERS = [
   { id: "wait", label: "بانتظار التصحيح" },
   { id: "done", label: "المنجزة" },
   { id: "locked", label: "المقفلة" },
+  { id: "opt", label: "الاختيارية" },
 ];
 
 export async function render(el) {
@@ -33,19 +35,22 @@ export async function render(el) {
     const locked = st?.status === "locked";
     const rows = [];
     for (const l of skill.lessons || []) {
+      const optional = isOptional(settings, skill.id, l);
       for (const t of lessonTasks(settings, skill.id, l)) {
         const key = taskKey(skill.id, l.id, t.id);
         const r = results[key];
         // المهمة المجتازة منجزة دائماً، ولو بقي لها تسليم أحدث ينتظر التصحيح (إعادة لتحسين الدرجة)
         const passedIt = r && (r.passed || !v.pass);
-        const state_ = locked ? "locked" : passedIt ? "done" : waiting.has(key) ? "wait" : r ? "todo" : "todo";
-        count[state_]++;
+        const state_ = locked ? "locked" : passedIt ? "done" : waiting.has(key) ? "wait" : optional ? "opt" : "todo";
+        // مهام الدروس الاختيارية تُعرض ولا تُحسب في المطلوب ولا في المجموع
+        if (!optional) count[state_]++;
         const num = v.total && r ? ` · ${ar(r.best)} / ١٠٠` : "";
         const pill = {
           locked: `<span class="tag">🔒 مقفلة</span>`,
           wait: `<span class="tag">⏳ بانتظار التصحيح</span>`,
           done: v.pass ? `<span class="tag d1">✓ ناجحة${num}</span>` : `<span class="tag d1">✓ صُحّحت${num}</span>`,
           todo: r ? `<span class="tag d3">أعد المحاولة${num}</span>` : `<span class="tag d2">مطلوبة</span>`,
+          opt: r ? `<span class="tag">اختيارية · أعد المحاولة${num}</span>` : `<span class="tag opt-tag">اختيارية</span>`,
         }[state_];
         const href = `#/task/${esc(skill.id)}/${esc(l.id)}/${esc(t.id)}`;
         rows.push(`<li class="task-row" data-state="${state_}">

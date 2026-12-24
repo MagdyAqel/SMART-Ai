@@ -50,7 +50,7 @@ function accessText(g) {
 export async function render(el) {
   el.innerHTML = spinner();
   const [platform, users, courses] = await Promise.all([loadPlatformSettings(true), loadAllUsers(), loadCourses()]);
-  const rows = users.map((u) => ({ ...summarize(u, courses), group: u.group || "" }));
+  const rows = users.map((u) => ({ ...summarize(u, courses, platform), group: u.group || "" }));
   let groups = { ...groupsOf(platform) };
   let defaultGroup = platform.defaultGroup || "";
   let editing = null; // معرّف المجموعة المعروضة في النموذج (null: مجموعة جديدة)
@@ -119,7 +119,7 @@ export async function render(el) {
             ? `<ul class="group-list">${ids
                 .map((id) => {
                   const x = groups[id];
-                  const o = Object.entries(x.overrides || {}).filter(([, v]) => v !== "" && v != null);
+                  const o = Object.entries(x.overrides || {}).filter(([k, v]) => OPTS[k] && v !== "" && v != null);
                   return `<li class="group-item ${id === editing ? "active" : ""}">
                     <div>
                       <b>${esc(x.name)}</b> ${id === defaultGroup ? '<span class="gchip">🆕 للجدد</span>' : ""}
@@ -297,6 +297,8 @@ export async function render(el) {
       }
       const id = editing || newGroupId();
       const old = groups[id];
+      // الدروس الاختيارية تُضبط من صفحتها (admin-optional.js) فلا يمحوها حفظ المجموعة
+      if (old?.overrides?.optionalLessons) overrides.optionalLessons = old.overrides.optionalLessons;
       const g = {
         name, open: f.open.checked, from: from ? from.getTime() : null, until: until ? until.getTime() : null,
         regOpen: f.regOpen.checked, regFrom: regFrom ? regFrom.getTime() : null, regUntil: regUntil ? regUntil.getTime() : null,

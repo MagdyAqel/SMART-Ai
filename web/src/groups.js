@@ -21,8 +21,11 @@ export function groupOf(platform, user) {
 /** إعدادات المتدرب الفعلية: العام، ثم ما غيّرته مجموعته. */
 export function effectiveSettings(platform, user) {
   const g = groupOf(platform, user);
-  if (!g?.overrides) return platform;
-  const o = Object.fromEntries(GROUP_KEYS.filter((k) => g.overrides[k] !== undefined && g.overrides[k] !== null && g.overrides[k] !== "").map((k) => [k, g.overrides[k]]));
+  if (!g) return platform;
+  const over = g.overrides || {};
+  const o = Object.fromEntries(GROUP_KEYS.filter((k) => over[k] !== undefined && over[k] !== null && over[k] !== "").map((k) => [k, over[k]]));
+  // الدروس الاختيارية: ما حدّدته المجموعة لدرس يتقدّم، وما سكتت عنه يبقى كالعام
+  if (over.optionalLessons) o.optionalLessons = { ...(platform.optionalLessons || {}), ...over.optionalLessons };
   return { ...platform, ...o, groupId: g.id, groupName: g.name };
 }
 

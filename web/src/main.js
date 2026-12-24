@@ -59,6 +59,7 @@ import * as adminSettings from "./views/admin-settings.js";
 import * as adminAnnounce from "./views/admin-announce.js";
 import * as adminSkills from "./views/admin-skills.js";
 import * as adminTasks from "./views/admin-tasks.js";
+import * as adminOptional from "./views/admin-optional.js";
 import * as adminGrades from "./views/admin-grades.js";
 import * as certificate from "./views/certificate.js";
 import * as updatesView from "./views/updates.js";
@@ -86,6 +87,7 @@ const routes = [
   { re: /^\/rules$/, view: rulesView, nav: "tasks" },
   { re: /^\/rate$/, view: rateView, nav: "rate" },
   { re: /^\/admin\/tasks$/, view: adminTasks, nav: "admin", admin: true },
+  { re: /^\/admin\/optional$/, view: adminOptional, nav: "admin", admin: true },
   { re: /^\/admin\/grades$/, view: adminGrades, nav: "admin", admin: true },
   { re: /^\/admin$/, view: admin, nav: "admin", admin: true },
   { re: /^\/admin\/settings$/, view: adminSettings, nav: "admin", admin: true },

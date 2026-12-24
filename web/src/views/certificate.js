@@ -1,6 +1,7 @@
 // «شهادتي»: حين يجتاز المتدرب كل مهام الدروس والاختبارات البعدية للمهارات المطلوبة، يطبع شهادة إنجاز
 // بأسماء المهارات ودرجة كل منها وتقديرها، والتقدير العام. قبل ذلك تعرض الصفحة ما بقي عليه.
 import { bindTilt } from "../depth.js";
+import { requiredLessons } from "../engine.js";
 import { icon } from "../icons.js";
 import { lessonTasks, viewUid, loadCourses, loadSettings, resultView, state, taskKey } from "../store.js";
 import { esc, spinner } from "../ui.js";
@@ -26,17 +27,17 @@ export function certificateData(skills, progress, settings) {
   const rows = [];
   for (const s of [...skills].sort((a, b) => (a.order ?? 0) - (b.order ?? 0))) {
     if (s.comingSoon) continue;
-    const tasks = (s.lessons || []).flatMap((l) => lessonTasks(settings, s.id, l).map((t) => ({ t, l, r: results[taskKey(s.id, l.id, t.id)] })));
+    const tasks = requiredLessons(s, settings).flatMap((l) => lessonTasks(settings, s.id, l).map((t) => ({ t, l, r: results[taskKey(s.id, l.id, t.id)] })));
     const test = tests[s.id];
     const missingTasks = tasks.filter((x) => !x.r?.passed);
     const testScore = test?.best ?? 0;
     const taskAvg = tasks.length ? Math.round(tasks.reduce((a, x) => a + (x.r?.best ?? 0), 0) / tasks.length) : null;
     const pct = Math.round(taskAvg == null ? testScore : (testScore + taskAvg) / 2);
-    rows.push({ skill: s, test, testScore, taskAvg, tasksTotal: tasks.length, missingTasks, done: Boolean(test?.passed) && !missingTasks.length, pct });
+    rows.push({ skill: s, test, testScore, taskAvg, tasksTotal: tasks.length, taskTimes: tasks.map((x) => x.r?.lastAt || 0), missingTasks, done: Boolean(test?.passed) && !missingTasks.length, pct });
   }
   const done = rows.length > 0 && rows.every((r) => r.done);
   const pct = rows.length ? Math.round(rows.reduce((a, r) => a + r.pct, 0) / rows.length) : 0;
-  const times = Object.values(tests).map((x) => x.lastAt || 0).concat(Object.values(results).map((x) => x.lastAt || 0));
+  const times = Object.values(tests).map((x) => x.lastAt || 0).concat(rows.flatMap((r) => r.taskTimes));
   return { rows, done, pct, completedAt: Math.max(0, ...times) || Date.now() };
 }
 
