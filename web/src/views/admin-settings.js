@@ -1,5 +1,5 @@
 // إعدادات المنصة (الإدارة): أقسام مغلقة عند الدخول، وفي عنوان كل قسم قيمته الحالية، فلا يُفتح إلا ما يُراد تغييره.
-import { addDoc, collection, doc, serverTimestamp, setDoc } from "firebase/firestore";
+import { addDoc, collection, doc, getDoc, serverTimestamp, setDoc } from "firebase/firestore";
 import { db } from "../firebase.js";
 import { STRICTNESS } from "../gemini-grade.js";
 import { isOptional } from "../engine.js";
@@ -11,6 +11,15 @@ import { videoRule, videoWeight } from "../video-watch.js";
 const fold = (id, ico, title) => `<details class="card set-fold" id="set-${id}"><summary><span class="tile-icon">${icon(ico)}</span><span class="set-t"><b>${title}</b><small data-now="${id}"></small></span></summary><div class="setting-card">`;
 
 /** القيمة الحالية لكل قسم، تُقرأ من النموذج نفسه فتتغيّر مع كل اختيار. */
+const MAIL_KINDS = [
+  ["graded", "عند تصحيح مهمة"],
+  ["deadline", "قبل انتهاء التدريب بثلاثة أيام، ثم قبله بيوم"],
+  ["idle", "عند الانقطاع سبعة أيام"],
+  ["cert", "عند اعتماد الشهادة"],
+];
+/** قيم قسم البريد في النموذج. */
+const mailOf = (f) => ({ on: f.mailOn.checked, ...Object.fromEntries(MAIL_KINDS.map(([k]) => [k, f[`mail-${k}`].checked])) });
+
 function summaries(f) {
   const pick = (name) => f.querySelector(`input[name="${name}"]:checked`)?.closest("label").querySelector("b")?.textContent || "";
   const shown = ["total", "pass", "criteria", "reasons", "feedback"].filter((k) => f[`rv-${k}`].checked).length;
@@ -22,6 +31,7 @@ function summaries(f) {
     when: f.delayMode.value === "custom" ? `بعد ${ar(Number(f.delayHours.value) || 1)} ساعة` : pick("delayMode"),
     results: shown === 5 ? "يرى كل شيء" : `يرى ${ar(shown)} من ${ar(5)} عناصر`,
     videos: `الشرط: ${pick("requireVideos")} · الجودة العالية ${f.allowHd.checked ? "متاحة" : "موقوفة"} · التنزيل ${f.allowDownload.checked ? "مسموح" : "موقوف"}`,
+    mail: f.mailOn.checked ? `مفعّلة · ${ar(MAIL_KINDS.filter(([k]) => f[`mail-${k}`].checked).length)} من ${ar(4)} أنواع` : "موقوفة",
     rating: [f.ratingRequired.checked ? "إلزامي" : "اختياري", f.ratingForCert.checked ? "شرط للشهادة" : "", f.autoCerts.checked ? "الشهادات تُعتمد تلقائياً" : "الشهادات بعد مراجعتك"].filter(Boolean).join(" · "),
   };
 }
@@ -30,6 +40,7 @@ export async function render(el) {
   el.innerHTML = spinner();
   const [courses, settings] = await Promise.all([loadCourses(true), loadSettings(true)]);
   const allTasks = courses.filter((c) => !c.comingSoon).reduce((n, c) => n + (c.lessons || []).reduce((m, l) => m + (isOptional(settings, c.id, l) ? 0 : l.tasks?.length || 0), 0), 0);
+  const mail = settings.mail || {};
   const { delayH, maxSub } = gradingPolicy(settings);
   const delayMode = delayH === 0 ? "0" : delayH === 12 ? "12" : "custom";
   const limitMode = [0, 1, 2].includes(maxSub) ? String(maxSub) : "custom";
@@ -142,6 +153,13 @@ export async function render(el) {
           <label class="check"><input type="checkbox" name="autoCerts" ${settings.autoCerts === true ? "checked" : ""} /> اعتماد شهادة كل من يُتمّ البرنامج تلقائياً، دون مراجعتي</label>
           <p class="muted small">موقوف افتراضياً: تراجع الأسماء من <a href="#/admin/reports/certs">التقارير</a> ثم تعتمدها. ويظهر عدد من ينتظرون في لوحة التحكم.</p>
         </div></details>
+        ${fold("mail", "bell", "تنبيهات البريد")}
+          <p class="muted small" id="mail-state">…</p>
+          <label class="check"><input type="checkbox" name="mailOn" ${mail.on !== false ? "checked" : ""} /> إرسال التنبيهات إلى بريد المتدربين بالعربية</label>
+          <p class="setting-label">متى تُرسل؟</p>
+          ${MAIL_KINDS.map(([k, t]) => `<label class="check"><input type="checkbox" name="mail-${k}" ${mail[k] !== false ? "checked" : ""} /> ${t}</label>`).join("")}
+          <p class="muted small">تُجمع تنبيهات المتدرب في رسالة واحدة، بين الثامنة صباحاً والتاسعة مساءً. ولكل متدرب أن يوقفها من ملفه الشخصي. الزوار والحسابات الموقوفة لا يصلهم شيء.</p>
+        </div></details>
       <div class="settings-save"><button class="btn primary" type="submit">💾 حفظ الإعدادات</button><span class="muted small" id="set-state" role="status">لا تغييرات بعد.</span></div>
     </form>`;
 
@@ -175,7 +193,7 @@ export async function render(el) {
       const results = Object.fromEntries(["total", "pass", "criteria", "reasons", "feedback"].map((k) => [k, sForm[`rv-${k}`].checked]));
       await setDoc(
         doc(db, "settings", "platform"),
-        { passScore, sequential: sForm.sequential.checked, requireTasks: sForm.requireTasks.value || "graded", taskMode: sForm.taskMode.value || "full", strictness: sForm.strictness.value || "hard", results, gradeDelayHours, maxSubmissions, requireVideos, videoWeight: videoWeightNew, allowDownload: sForm.allowDownload.checked, allowHd: sForm.allowHd.checked, ratingRequired: sForm.ratingRequired.checked, ratingForCert: sForm.ratingForCert.checked, autoCerts: sForm.autoCerts.checked },
+        { passScore, sequential: sForm.sequential.checked, requireTasks: sForm.requireTasks.value || "graded", taskMode: sForm.taskMode.value || "full", strictness: sForm.strictness.value || "hard", results, gradeDelayHours, maxSubmissions, mail: mailOf(sForm), requireVideos, videoWeight: videoWeightNew, allowDownload: sForm.allowDownload.checked, allowHd: sForm.allowHd.checked, ratingRequired: sForm.ratingRequired.checked, ratingForCert: sForm.ratingForCert.checked, autoCerts: sForm.autoCerts.checked },
         { merge: true },
       );
       // تغيّر شيء من نظام التدريب: إعلان تلقائي للمتعلمين في «ما الجديد» يشرح الجديد
@@ -223,6 +241,15 @@ export async function render(el) {
       toast(errorMessage(err));
     }
   });
+
+  // آخر جولة للبريد: يكتبها Mail.gs بعد كل تشغيل
+  getDoc(doc(db, "settings", "mailStatus"))
+    .then((d) => {
+      const s = d.exists() ? d.data() : null;
+      const box = el.querySelector("#mail-state");
+      if (box) box.textContent = s ? `آخر تشغيل: ${new Date(s.at).toLocaleString("ar-EG", { dateStyle: "medium", timeStyle: "short" })} · أُرسلت ${ar(s.sent)} · تعذّرت ${ar(s.failed || 0)} · المتبقي من رصيد اليوم ${ar(s.left)}` : "لم يعمل خادم البريد بعد: أضف الملف Mail.gs إلى Apps Script وشغّل الدالة setupMail مرة واحدة.";
+    })
+    .catch(() => {});
 
   const stateEl = el.querySelector("#set-state");
   const paintNow = () => Object.entries(summaries(sForm)).forEach(([k, v]) => (el.querySelector(`[data-now="${k}"]`).textContent = v));

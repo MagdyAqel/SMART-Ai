@@ -47,3 +47,4 @@
 - كل حساب للإنجاز (الشهادة، والدرجات، والنقاط، والتقارير) يستخدم `electiveStatus`، فلا تعدّ الدروس بـ `requiredLessons` وحدها.
 - `web/src/required.js`: بطاقة «المطلوب منك» في أعلى الرئيسية والمهارة والدرس والمهمة. أي شرط جديد على الطالب يُذكر فيها.
 - **الحاصلون على الشهادة** (طلب صاحب المشروع، تقييم جامعي): لا تتغيّر نقاطهم ولا درجاتهم بنظام الاختيار (`certifiedBefore` في `web/src/cert-code.js` و`electiveStatus`)، ودرجة الشهادة المعتمدة لا تُعدَّل (`firestore.rules`). الاختبار: `web/test/certified.test.js`.
+- **تنبيهات البريد**: `content/tools/apps-script/Mail.gs` (ملف مستقل بجانب Code.gs، يشغّله المالك بـ `setupMail`)، والإعداد `settings/platform.mail`، والسجل `mailLog/{uid}`، وإيقاف المتدرب `users/{uid}.mailOff`. الاختبار: `web/test/mail.test.js`.
