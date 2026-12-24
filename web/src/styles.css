@@ -1939,3 +1939,13 @@ details.g-win[open] { padding-bottom: 0.8rem; }
 .g-link > summary { cursor: pointer; font-weight: 600; padding: 0.3rem 0; }
 .grade-fold > summary { cursor: pointer; list-style: none; }
 .grade-fold[open] > summary { margin-bottom: 0.7rem; }
+
+/* تأكيد أن المستخدم بشري (human.js) */
+.human { border: 1px solid var(--border); border-radius: 12px; padding: 0.7rem 0.9rem; margin: 0.6rem 0; }
+.human p { margin: 0; }
+.human-opts { display: grid; grid-template-columns: repeat(4, 1fr); gap: 0.5rem; margin-top: 0.5rem; }
+.human-opts .btn { min-height: 44px; font-size: 1.1rem; justify-content: center; }
+.human-note:empty { display: none; }
+.human-note { margin-top: 0.4rem !important; color: var(--danger, #b91c1c); }
+.human.ok { border-color: var(--primary); color: var(--primary); }
+.human-trap { position: absolute; width: 1px; height: 1px; padding: 0; border: 0; opacity: 0; pointer-events: none; clip-path: inset(50%); }

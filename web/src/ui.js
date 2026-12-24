@@ -31,6 +31,9 @@ export function errorMessage(err) {
   const code = err?.code || "";
   const map = {
     "auth/invalid-credential": "البريد أو كلمة المرور غير صحيحة.",
+    "auth/wrong-password": "البريد أو كلمة المرور غير صحيحة.",
+    "auth/user-not-found": "البريد أو كلمة المرور غير صحيحة.",
+    "auth/invalid-login-credentials": "البريد أو كلمة المرور غير صحيحة.",
     "auth/invalid-email": "صيغة البريد الإلكتروني غير صحيحة.",
     "auth/email-already-in-use": "هذا البريد مسجّل مسبقاً، سجّل الدخول بدلاً من ذلك.",
     "auth/weak-password": "كلمة المرور ضعيفة: 6 أحرف على الأقل.",

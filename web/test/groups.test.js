@@ -57,3 +57,13 @@ test("رابط تسجيل المجموعة يعمل بين بداية التسج
   assert.equal(groupSignup({ regOpen: true, regFrom: now + 1 }, now).reason, "before");
   assert.equal(groupSignup({ regOpen: false }, now).reason, "closed");
 });
+
+test("سؤال التأكد من الإنسان: أربعة خيارات مختلفة بينها الجواب", async () => {
+  const { newQuestion } = await import("../src/human.js");
+  for (let i = 0; i < 300; i++) {
+    const q = newQuestion();
+    assert.equal(q.a + q.b, q.sum);
+    assert.equal(new Set(q.options).size, 4);
+    assert.ok(q.options.includes(q.sum) && q.options.every((n) => n >= 1 && n <= 10));
+  }
+});

@@ -5,6 +5,7 @@ import {
 import { sitePath } from "../base.js";
 import { auth } from "../firebase.js";
 import { groupSignup } from "../groups.js";
+import { BAD_LOGIN, HUMAN_ERROR, mountHuman } from "../human.js";
 import { icon } from "../icons.js";
 import { JOIN_FIELDS, infoError, joinExisting, loadJoin } from "../join.js";
 import { PLEDGE_TITLE, pledgeHtml } from "../pledge.js";
@@ -136,6 +137,7 @@ export async function renderJoin(root, code, { user = null, profile = null, isAd
         <label class="field">كلمة المرور <span class="muted small new-only">(٦ أحرف على الأقل)</span><input name="password" type="password" autocomplete="new-password" dir="ltr" minlength="6" required /></label>
       </div>
       <div class="new-only">${pledgeBlock(link)}</div>
+      <div id="human" ${opts.email ? "" : "hidden"}></div>
       <p class="muted small old-only" hidden>بعد الدخول تكمل بياناتك وتوافق على التعهّد.</p>
       <p class="form-error" role="alert"></p>
       <button class="btn primary block" type="submit" ${opts.email ? "" : "hidden"}>إنشاء الحساب والانضمام</button>
@@ -143,6 +145,8 @@ export async function renderJoin(root, code, { user = null, profile = null, isAd
     <div class="divider" ${opts.email && opts.google ? "" : "hidden"}><span>أو</span></div>
     <button class="btn block" id="google" type="button" ${opts.google ? "" : "hidden"}>المتابعة بحساب Google</button>`);
   const form = root.querySelector("#join-form"), err = root.querySelector(".form-error"), btn = form.querySelector("[type=submit]");
+  const human = mountHuman(root.querySelector("#human"));
+  root.querySelector("#human").addEventListener("human-ok", () => (err.textContent = ""));
   let mode = "signup";
   const setMode = (m) => {
     mode = m;
@@ -166,6 +170,10 @@ export async function renderJoin(root, code, { user = null, profile = null, isAd
     const email = form.email.value.trim(), password = form.password.value;
     const j = mode === "signup" ? collect() : null;
     if (mode === "signup" && !j) return;
+    if (!human.ok()) {
+      err.textContent = HUMAN_ERROR;
+      return;
+    }
     btn.disabled = true;
     try {
       if (j) {
@@ -176,6 +184,7 @@ export async function renderJoin(root, code, { user = null, profile = null, isAd
     } catch (e2) {
       state.pendingJoin = null;
       err.textContent = e2?.code === "auth/email-already-in-use" ? "هذا البريد له حساب في المنصة. اختر «لدي حساب» وادخل بكلمة مرورك، ثم أكمل الانضمام." : errorMessage(e2);
+      if (BAD_LOGIN.includes(e2?.code)) human.failed();
       btn.disabled = false;
     }
   });

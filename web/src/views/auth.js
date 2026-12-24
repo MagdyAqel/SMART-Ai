@@ -13,6 +13,7 @@ import { errorMessage, esc, toast } from "../ui.js";
 import { sitePath } from "../base.js";
 import { signupWindow, signupWindowText } from "../signup-window.js";
 import { groupSignup } from "../groups.js";
+import { BAD_LOGIN, HUMAN_ERROR, mountHuman } from "../human.js";
 
 export async function render(root) {
   let mode = "signin";
@@ -53,6 +54,7 @@ export async function render(root) {
         <label class="field">كلمة المرور
           <input name="password" type="password" autocomplete="current-password" dir="ltr" minlength="6" required />
         </label>
+        <div id="human"></div>
         <p class="form-error" role="alert"></p>
         <button class="btn primary block" type="submit">دخول</button>
       </form>
@@ -66,6 +68,8 @@ export async function render(root) {
   const form = root.querySelector("#auth-form");
   const errorEl = root.querySelector(".form-error");
   const submit = form.querySelector("[type=submit]");
+  const human = mountHuman(root.querySelector("#human"));
+  root.querySelector("#human").addEventListener("human-ok", () => (errorEl.textContent = ""));
 
   function setMode(next) {
     mode = next;
@@ -80,6 +84,10 @@ export async function render(root) {
   form.addEventListener("submit", async (e) => {
     e.preventDefault();
     errorEl.textContent = "";
+    if (!human.ok()) {
+      errorEl.textContent = HUMAN_ERROR;
+      return;
+    }
     const email = form.email.value.trim();
     const password = form.password.value;
     submit.disabled = true;
@@ -96,6 +104,7 @@ export async function render(root) {
       }
     } catch (err) {
       errorEl.textContent = errorMessage(err);
+      if (BAD_LOGIN.includes(err?.code)) human.failed();
     } finally {
       submit.disabled = false;
     }
