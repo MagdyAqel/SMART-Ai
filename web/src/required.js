@@ -3,7 +3,8 @@
 import { electiveStatus } from "./electives.js";
 import { lessonKey } from "./engine.js";
 import { countWord, gapsListHtml, skillGaps } from "./skill-gaps.js";
-import { lessonTasks, resultView, skillStatuses, taskKey } from "./store.js";
+import { POINTS, lessonTasks, resultView, skillStatuses, taskKey } from "./store.js";
+import { pointsTag } from "./points.js";
 import { ar, esc } from "./ui.js";
 
 const MARK = { done: "✓", wait: "⏳", todo: "○", info: "•" };
@@ -55,6 +56,7 @@ export function skillRequired(skill, g, p, settings, lessonsTotal) {
     g.videos.length ? row("todo", `الفيديوهات: بقي أن تكمل مشاهدة <b>${ar(g.videos.length)}</b>`) : "",
     g.hasTest ? row(g.testMissing ? "todo" : "done", g.testMissing ? (g.lessons.length || g.tasks.length || g.videos.length ? "الاختبار البعدي: بعد الدروس والمهام" : "الاختبار البعدي: حان وقته") : "الاختبار البعدي: اجتزته") : "",
   ].filter(Boolean);
+  const left = g.lessons.length * POINTS.lesson + g.tasks.length * POINTS.task + (g.testMissing ? POINTS.postTest : 0);
   const next = g.lessons.length
     ? [`#/lesson/${esc(skill.id)}/${esc(g.lessons[0].id)}`, `ابدأ بدرس: ${esc(g.lessons[0].title)}`]
     : task
@@ -64,18 +66,18 @@ export function skillRequired(skill, g, p, settings, lessonsTotal) {
         : g.testMissing
           ? [`#/posttest/${esc(skill.id)}`, "ابدأ الاختبار البعدي"]
           : null;
-  return box("المطلوب منك في هذه المهارة", "", rows, {
+  return box("المطلوب منك في هذه المهارة", left ? `بإكمال ما بقي هنا تكسب ${pointsTag(left)} <a href="#/rules">كيف تُحسب النقاط؟</a>` : "", rows, {
     extra: `${next ? `<a class="btn primary rq-next" href="${next[0]}">${next[1]} ←</a>` : ""}<details class="rq-all"><summary>كل ما بقي بالتفصيل</summary><ul class="gaps-list">${gapsListHtml(skill, g, settings)}</ul></details>`,
   });
 }
 
 /** أعلى صفحة الدرس: خطواته بالترتيب وحالة كل منها. note: سطر عن الدرس الاختياري. */
-export function lessonRequired(course, lesson, p, settings, waiting, { optional = false, note = "", hasVideo = false } = {}) {
+export function lessonRequired(course, lesson, p, settings, waiting, { optional = false, note = "", hasVideo = false, points = true } = {}) {
   const v = resultView(settings);
   const done = Boolean(p.completed?.[lessonKey(course.id, lesson.id)]);
   const rows = [row(done ? "done" : "todo", `${hasVideo ? "شاهد الفيديو واقرأ" : "اقرأ"} الدرس`)];
   if (lesson.questions?.length)
-    rows.push(row(done ? "done" : "todo", done ? "أجبت عن أسئلة الدرس، فاكتمل الدرس" : `<button type="button" class="linklike" data-rq="quiz">أجب عن أسئلة الدرس</button> ليُحسب مكتملاً`));
+    rows.push(row(done ? "done" : "todo", done ? "أجبت عن أسئلة الدرس، فاكتمل الدرس" : `<button type="button" class="linklike" data-rq="quiz">أجب عن أسئلة الدرس</button> ليُحسب مكتملاً ${points ? pointsTag(POINTS.lesson) : ""}`));
   for (const t of lessonTasks(settings, course.id, lesson)) {
     const key = taskKey(course.id, lesson.id, t.id);
     const r = p.tasks?.[key];
@@ -84,7 +86,7 @@ export function lessonRequired(course, lesson, p, settings, waiting, { optional 
     rows.push(
       ok ? row("done", `المهمة: ${link} ${v.pass ? "اجتزتها" : "صُحّحت"}`)
         : waiting.has(key) ? row("wait", `المهمة: ${link} سُلّمت، وهي بانتظار التصحيح`)
-          : row("todo", `${r ? "أعد تسليم" : "سلّم"} المهمة: ${link}`),
+          : row("todo", `${r ? "أعد تسليم" : "سلّم"} المهمة: ${link} ${points ? pointsTag(POINTS.task) : ""}`),
     );
   }
   return box(optional ? "هذا الدرس اختياري" : "المطلوب منك في هذا الدرس", note, rows, { cls: optional ? "opt" : rows.every((x) => x.includes("rq-done")) ? "ok" : "" });

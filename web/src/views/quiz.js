@@ -1,7 +1,8 @@
 import { applyAnswer, completeLesson, lessonKey, mastery, pickNextQuestion, skillRating } from "../engine.js";
 import { motionOn } from "../depth.js";
 import { FREE_PLAN } from "../firebase.js";
-import { POINTS, logAttempt, saveProgress, state } from "../store.js";
+import { pointsWord } from "../points.js";
+import { logAttempt, programProgress, saveProgress, state } from "../store.js";
 import { ar, esc, go, progressBar } from "../ui.js";
 
 const LESSON_QUIZ_LENGTH = 4;
@@ -160,6 +161,9 @@ function finish(s) {
     const r = completeLesson(state.progress, { courseId: s.courseId, lessonId: s.lessonId, score, total, now: Date.now() });
     s.passed = r.passed;
     s.bonus = r.bonus;
+    // النقاط الفعلية بحسب إعدادات المدرّب: درس اختياري خارج المحسوب لا يضيف نقاطاً
+    const pts = (p) => programProgress(state.courses, p, state.settings).points;
+    s.gained = r.passed ? pts(r.progress) - pts(state.progress) : 0;
     if (r.progress !== state.progress) saveProgress(r.progress);
   }
   logAttempt({
@@ -236,7 +240,7 @@ function drawSummary(el, s) {
       <h1>${headline}</h1>
       <div class="score-ring" style="--p:${pct}"><span>${ar(pct)}%</span></div>
       <p>${ar(score)} إجابات صحيحة من ${ar(total)}</p>
-      ${s.mode === "lesson" ? `<p>${s.passed ? `✅ اجتزت الدرس (+${ar(POINTS.lesson)} نقاط في مستواك)` : "تحتاج 60% لاجتياز الدرس، راجع المحتوى وحاول مجدداً."}</p>` : ""}
+      ${s.mode === "lesson" ? `<p>${s.passed ? `✅ أكملت الدرس${s.gained > 0 ? ` (+${pointsWord(s.gained)})` : ""}` : "تحتاج 60% لاجتياز الدرس، راجع المحتوى وحاول مجدداً."}</p>` : ""}
       ${skill ? `<p class="muted">إتقان المهارة: ${ar(mastery(skill))}%</p>` : ""}
       ${
         wrong.length

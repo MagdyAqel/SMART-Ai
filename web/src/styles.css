@@ -1247,6 +1247,10 @@ input[type="search"] { padding: 0.45rem 0.7rem; border: 1px solid var(--border);
 }
 
 /* جدول مصادر النقاط في بطاقة المستوى */
+.xp-table th { text-align: start; padding: 0.35rem 0.25rem; font-size: 0.82rem; color: var(--muted); }
+.xp-table th:last-child { text-align: end; }
+.tag.pts { background: var(--ok-soft); color: var(--ok); white-space: nowrap; }
+.ring-points { margin: 0.2rem 0 0.5rem; text-align: center; }
 .xp-table { width: 100%; border-collapse: collapse; margin: 0.5rem 0; font-size: 0.9rem; }
 .xp-table td { padding: 0.35rem 0.25rem; border-bottom: 1px solid var(--border); text-align: start; }
 .xp-table td:last-child { text-align: end; }

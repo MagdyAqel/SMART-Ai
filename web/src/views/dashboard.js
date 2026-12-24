@@ -8,9 +8,10 @@ import { rulesSummaryHtml } from "../training-rules.js";
 import { loadPublicSettings } from "../store.js";
 import { lastLesson } from "../last-place.js";
 import { loadWaiting, skillGaps } from "../skill-gaps.js";
+import { pointsHtml } from "../points.js";
 import { homeRequired } from "../required.js";
 import { activeStreak, courseCompletion, dueReviews, mastery, recommendNext } from "../engine.js";
-import { LEVELS, POINTS, loadCourses, loadLeaderboard, loadSettings, myLeaderboardRank, programProgress, skillLabels, skillStatuses, state } from "../store.js";
+import { LEVELS, loadCourses, loadLeaderboard, loadSettings, myLeaderboardRank, programProgress, skillLabels, skillStatuses, state } from "../store.js";
 import { ar, esc, progressBar, spinner } from "../ui.js";
 import { actsAsVisitor, isVisitor, visitorCard } from "../visitor.js";
 
@@ -49,6 +50,7 @@ export async function render(el) {
       ${heroHtml(rec, after, courses, statuses)}
       <section class="card ring-card" aria-label="تقدّمك في البرنامج">
         ${ringHtml(lvl.pct, lvl.done ? "أتممت البرنامج 🎓" : `المستوى ${ar(lvl.level)} من ${ar(LEVELS)}`, "نسبة إنجاز البرنامج")}
+        <p class="ring-points"><b>${ar(lvl.points)}</b> من ${ar(lvl.max)} نقطة</p>
         <ul class="ring-facts">
           <li><b>${ar(lvl.lessons.done)}</b><small>من ${ar(lvl.lessons.total)}</small><span>دروس</span></li>
           <li><b>${ar(lvl.tasks.done)}</b><small>من ${ar(lvl.tasks.total)}</small><span>مهام ناجحة</span></li>
@@ -116,23 +118,8 @@ export async function render(el) {
     </details>
     ${lvl.points ? tourVideoHtml() : ""}
     ${(state.isAdmin && !state.viewAs) || isVisitor() ? "" : `<details class="card fold"><summary>${icon("clipboard-list")} <b>نظام التدريب</b> <span class="muted small">التصحيح ومرات التسليم وشروط الانتقال</span></summary>${rulesSummaryHtml(settings, await loadPublicSettings())}</details>`}
-    <details class="card fold xp-card" id="xp-card"><summary>${icon("star")} <b>كيف يُحسب مستواك؟</b> <span class="muted small">نقاط الدروس والمهام والاختبارات</span></summary>
-          <p>المستوى يقيس <b>ما أنجزته من البرنامج</b>، وهو موحّد للجميع: ${ar(LEVELS)} مستويات، كل ١٠٪ من البرنامج مستوى، ومن يُنجز كل شيء يصل إلى ١٠٠٪ ويُتمّ البرنامج.</p>
-          <table class="xp-table"><tbody>
-            ${[
-              ["book-open", "دروس مكتملة", lvl.lessons, POINTS.lesson],
-              ["pin", "مهام ناجحة (٧٠ فأكثر)", lvl.tasks, POINTS.task],
-              ["target", "اختبارات بعدية ناجحة", lvl.tests, POINTS.postTest],
-            ]
-              .map(([i, label, x, each]) => `<tr><td>${icon(i)} ${label}</td><td class="nowrap">${ar(x.done)} من ${ar(x.total)} × ${ar(each)}</td><td class="nowrap"><b>${ar(x.done * each)}</b></td></tr>`)
-              .join("")}
-            <tr class="xp-total"><td>المجموع</td><td class="nowrap">من ${ar(lvl.max)}</td><td class="nowrap"><b>${ar(lvl.points)}</b></td></tr>
-          </tbody></table>
-          <ul>
-            <li>نسبتك = نقاطك ÷ نقاط البرنامج كاملاً = <b>${ar(lvl.pct)}٪</b>، فأنت في المستوى ${ar(lvl.level)}.</li>
-            <li>أسئلة التدريب والمراجعة لا تمنح نقاطاً، والخطأ فيها لا يُنقص شيئاً: هي لتتعلّم وتتقن، وأثرها يظهر في «إتقان المهارات».</li>
-            <li>إذا أُضيف محتوى جديد إلى البرنامج تُحسب النسبة من المحتوى كله، فأكمل الجديد لتعود نسبتك كاملة.</li>
-          </ul>
+    <details class="card fold xp-card" id="xp-card"><summary>${icon("star")} <b>كيف تُحسب نقاطك ومستواك؟</b> <span class="muted small">بحسب إعدادات مدرّبك</span></summary>
+      ${pointsHtml(allSkills, p, settings)}
     </details>`;
 
   bindMedals(el);
