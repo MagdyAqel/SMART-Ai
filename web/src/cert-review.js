@@ -23,7 +23,7 @@ export async function reviewCertificates(onDone) {
       ${rows.length > 1 ? `<label class="check cv-all"><input type="checkbox" checked /> تحديد الكل</label>` : ""}</header>
     <div class="cv-body">
       ${block("شهادات جديدة", "", plan.fresh)}
-      ${block("تحديث شهادات معتمدة", "تغيّر الاسم أو الدرجة بعد الاعتماد.", plan.changed)}
+      ${block("تحديث شهادات معتمدة", "تغيّر الاسم بعد الاعتماد. الدرجة والتقدير لا يتغيّران.", plan.changed)}
       ${plan.waiting.length ? `<details><summary>أتمّوا البرنامج ولم يقيّموا المنصة بعد (${ar(plan.waiting.length)})</summary><p class="muted small">تظهر أسماؤهم للاعتماد بعد إرسال التقييم.</p><ul>${plan.waiting.map((r) => `<li>${esc(r.name)} <small class="muted">${esc(r.group)}</small></li>`).join("")}</ul></details>` : ""}
     </div>
     <footer>${rows.length ? `<button class="btn primary" type="button" id="cv-ok"></button>` : ""}<button class="btn" type="button" id="cv-close">${rows.length ? "إلغاء" : "إغلاق"}</button><span class="muted small" id="cv-state" role="status"></span></footer>`;

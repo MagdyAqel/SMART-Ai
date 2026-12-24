@@ -25,15 +25,16 @@ export function pointsHtml(courses, p, settings) {
   // المهارات التي لها نسبة نجاح خاصة تُذكر، والبقية بالنسبة العامة
   const special = courses.filter((c) => !c.comingSoon && c.postTest?.questions?.length && c.postTest.passScore != null).length;
   const rows = [
-    ["book-open", "درس مكتمل", e.need ? `المطلوبة ${ar(lvl.lessons.total - e.need)}، و${ar(e.need)} من اختيارك` : "الدروس المطلوبة", lvl.lessons, POINTS.lesson],
+    ["book-open", "درس مكتمل", e.need && !e.locked ? `المطلوبة ${ar(lvl.lessons.total - e.need)}، و${ar(e.need)} من اختيارك` : "الدروس المطلوبة", lvl.lessons, POINTS.lesson],
     ["pin", "مهمة ناجحة", mode, lvl.tasks, POINTS.task],
     ["target", "اختبار بعدي ناجح", `النجاح من ${ar(settings?.passScore ?? 70)}٪${special ? "، ولبعض المهارات نسبة خاصة" : ""}`, lvl.tests, POINTS.postTest],
   ];
   const video = [videosBeforeTask(settings) && "تسليم مهمة الدرس", videosBeforeNextSkill(settings) && "فتح المهارة التالية"].filter(Boolean);
   const notes = [
     `<b>نسبتك</b> = نقاطك ÷ مجموع نقاط برنامجك: ${ar(lvl.points)} ÷ ${ar(lvl.max)} = <b>${ar(lvl.pct)}٪</b>. وكل ١٠٪ مستوى، فأنت في <b>المستوى ${ar(lvl.level)}</b> من ${ar(LEVELS)}.`,
-    e.need && `<b>الدروس الاختيارية:</b> تُحسب نقاط ${ar(e.need)} منها. ما زاد عليها للفائدة ولا يضيف نقاطاً. <a href="#/electives">دروسي الاختيارية</a>`,
-    electiveCount(settings) === 0 && "<b>الدروس الاختيارية</b> للفائدة، ولا تضيف نقاطاً ولا تنقصها.",
+    e.locked && "<b>شهادتك معتمدة:</b> نقاطك ودرجاتك محسوبة بالقاعدة التي نلتها بها، ولا يغيّرها نظام الدروس الاختيارية الجديد.",
+    !e.locked && e.need && `<b>الدروس الاختيارية:</b> تُحسب نقاط ${ar(e.need)} منها. ما زاد عليها للفائدة ولا يضيف نقاطاً. <a href="#/electives">دروسي الاختيارية</a>`,
+    !e.locked && electiveCount(settings) === 0 && "<b>الدروس الاختيارية</b> للفائدة، ولا تضيف نقاطاً ولا تنقصها.",
     `<b>المهمة</b> تُحسب حين تنجح (بنسبة النجاح المكتوبة فيها)${delayH ? `، وتظهر نقاطها بعد التصحيح، أي بعد ${ar(delayH)} ساعة من التسليم` : ""}. والدرجة الأعلى لا تزيد النقاط؛ الدرجات تُحسب وحدها.`,
     video.length && `<b>الفيديوهات</b> لا نقاط لها، لكن إكمالها شرط ل${video.join(" ول")}.`,
     weight && `<b>مشاهدة الفيديوهات</b> تمثّل ${ar(weight)}٪ من درجة المهمة، فقد تؤثر في نجاحها.`,

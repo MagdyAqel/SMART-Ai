@@ -9,7 +9,7 @@ const count = (n) => (n === 1 ? "درساً واحداً" : n === 2 ? "درسي�
 
 /** سطر التذكير في الرئيسية و«مهامي». quiet: لا يظهر بعد اكتمال الاختيار. */
 export function electivesLine(e, quiet = false) {
-  if (!e.need || (quiet && !e.left)) return "";
+  if (e.locked || !e.need || (quiet && !e.left)) return "";
   const text = e.left
     ? `اختر ${count(e.need)} من ${ar(e.pool.length)} لشهادتك${e.counted.length ? `، وبقي أن تختار ${ar(e.left)}` : ""}.`
     : e.ok
@@ -30,6 +30,10 @@ export async function render(el) {
 
   function paint() {
     const e = electiveStatus(courses, state.progress, settings);
+    if (e.locked) {
+      el.innerHTML = `${title}<div class="card"><p>🎓 شهادتك معتمدة، ودرجاتك ونقاطك محفوظة كما هي. لا يلزمك اختيار شيء، والدروس كلها متاحة لك للفائدة.</p><a class="btn" href="#/courses">المهارات ←</a></div>`;
+      return;
+    }
     if (!e.need) {
       el.innerHTML = `${title}<div class="card"><p>الدروس الاختيارية متاحة لك كلها، ولا يلزمك منها شيء للشهادة.</p><a class="btn" href="#/courses">المهارات ←</a></div>`;
       return;

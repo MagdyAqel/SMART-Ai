@@ -28,6 +28,6 @@ test("رابط تالف أو وجهة خارجية: الصفحة الرئيسي�
 });
 test("الشهادات الجديدة لا تُكتب تلقائياً إلا بإعداد صريح", () => {
   const src = readFileSync(new URL("../src/cert-issue.js", import.meta.url), "utf8");
-  assert.match(src, /autoCerts\(p\.platform\) \? \[\.\.\.p\.changed, \.\.\.p\.fresh\] : p\.changed/);
+  assert.match(src, /autoCerts\(p\.platform\) \? writeCertificates\(p\.fresh\) : null/);
   assert.match(src, /platform\?\.autoCerts === true/);
 });

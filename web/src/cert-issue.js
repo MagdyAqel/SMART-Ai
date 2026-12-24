@@ -2,6 +2,7 @@
 // تُحسب من بيانات المتعلم نفسها (المهام والاختبارات)، وتُنشر في certificates/{رقم الشهادة} ليتحقق منها أي أحد.
 import { collection, doc, getDocs, serverTimestamp, setDoc } from "firebase/firestore";
 import { PRIMARY } from "./base.js";
+import { certCode } from "./cert-code.js";
 import { db } from "./firebase.js";
 import { loadAllUsers } from "./admin-data.js";
 import { loadCourses, loadPlatformSettings } from "./store.js";
@@ -9,8 +10,7 @@ import { certificateData, gradeLabel } from "./views/certificate.js";
 import { effectiveSettings, groupOf } from "./groups.js";
 import { isComplete, ratingForCert } from "./rating.js";
 
-/** رقم الشهادة الثابت لكل متعلم (يُطبع على الشهادة). */
-export const certCode = (uid) => `SA-${String(uid || "").slice(0, 8).toUpperCase()}`;
+export { certCode };
 
 /** رابط صفحة التحقق العامة: الأساسي دائماً (والشهادات المطبوعة سابقاً برابط Firebase تُحوَّل إليه). */
 export const verifyUrl = (code) => `${import.meta.env.PROD ? PRIMARY : location.origin + import.meta.env.BASE_URL}#/verify/${code}`;
@@ -25,7 +25,7 @@ const pick = (c, name) => ({
 
 /**
  * من ينتظر الاعتماد؟ دون كتابة شيء:
- *   fresh: أتمّ البرنامج ولا شهادة له بعد · changed: شهادته معتمدة وتغيّر اسمه أو درجته · waiting: أتمّ ولم يقيّم المنصة (إن كان التقييم شرطاً).
+ *   fresh: أتمّ البرنامج ولا شهادة له بعد · changed: شهادته معتمدة وتغيّر اسمه (الدرجة ثابتة) · waiting: أتمّ ولم يقيّم المنصة (إن كان التقييم شرطاً).
  * والشهادة المعتمدة لا تسقط بدرس يُضاف لاحقاً: من لم يُكمل الدرس الجديد يُحدَّث اسمه فقط.
  */
 export function certificatePlan({ users, courses, platform, ratings, issued }) {
@@ -38,10 +38,11 @@ export function certificatePlan({ users, courses, platform, ratings, issued }) {
     const old = issued.get(code);
     if (!c.done && !old) continue;
     const next = pick(c, u.name);
-    const record = c.done ? { code, ...next } : { ...old, code, name: next.name || old.name };
+    // الشهادة المعتمدة ثابتة: درجتها وتقديرها ومهاراتها لا تتغيّر أبداً، ولا يتغيّر إلا الاسم وبموافقة المدرّب
+    const record = old ? { ...old, code, name: next.name || old.name } : { code, ...next };
     const row = { code, uid: u.uid, name: record.name || "متدرب", email: u.email || "", group: groupOf(platform || {}, u)?.name || "بلا مجموعة", pct: record.pct, label: record.label, record, old };
     if (old) {
-      if (old.name !== record.name || old.pct !== record.pct || old.skills?.length !== record.skills?.length) plan.changed.push(row);
+      if (old.name !== record.name) plan.changed.push(row);
     } else if (ratingForCert(mine) && !isComplete(ratings.get(u.uid))) plan.waiting.push(row);
     else plan.fresh.push(row);
   }
@@ -89,6 +90,6 @@ export async function issueCertificatesSometimes() {
   } catch {
     /* لا تخزين */
   }
-  // المعتمدة سابقاً يُحدَّث اسمها ودرجتها؛ والجديدة لا تُعتمد وحدها إلا إن اختار المدرّب ذلك
-  await loadCertificatePlan().then((p) => writeCertificates(autoCerts(p.platform) ? [...p.changed, ...p.fresh] : p.changed)).catch(() => {});
+  // المعتمدة سابقاً لا يُكتب فوقها تلقائياً؛ والجديدة لا تُعتمد وحدها إلا إن اختار المدرّب ذلك
+  await loadCertificatePlan().then((p) => (autoCerts(p.platform) ? writeCertificates(p.fresh) : null)).catch(() => {});
 }

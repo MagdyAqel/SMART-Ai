@@ -3,15 +3,15 @@
 import { doc, getDoc } from "firebase/firestore";
 import { db } from "./firebase.js";
 import { emptyProgress } from "./engine.js";
-import { applyGroupSettings, state } from "./store.js";
+import { applyGroupSettings, loadCertifiedBefore, state } from "./store.js";
 import { esc, go } from "./ui.js";
 
 export async function startViewAs(uid) {
-  const snap = await getDoc(doc(db, "users", uid));
+  const [snap, certifiedBefore] = await Promise.all([getDoc(doc(db, "users", uid)), loadCertifiedBefore(uid)]);
   if (!snap.exists()) throw new Error("لم نجد ملف هذا المتدرب.");
   const data = snap.data();
   state.viewAs = { uid, name: data.name || "متدرب", adminProgress: state.viewAs?.adminProgress || state.progress };
-  state.progress = { ...emptyProgress(), ...data };
+  state.progress = { ...emptyProgress(), ...data, certifiedBefore };
   state.isAdmin = false; // تظهر الصفحات كما يراها المتعلم (المهارات المقفلة تبقى مقفلة)
   applyGroupSettings(); // وبإعدادات مجموعته
   state.quiz = null;

@@ -46,3 +46,4 @@
 - عشرة دروس موسومة `elective` (ومعها `optional: true`) في ملفات المهارات، يختار كل متعلم منها ٥ (`users/{uid}.electives`). القواعد في `web/src/electives.js`، والعدد في `settings/platform.electiveCount` أو في إعداد المجموعة.
 - كل حساب للإنجاز (الشهادة، والدرجات، والنقاط، والتقارير) يستخدم `electiveStatus`، فلا تعدّ الدروس بـ `requiredLessons` وحدها.
 - `web/src/required.js`: بطاقة «المطلوب منك» في أعلى الرئيسية والمهارة والدرس والمهمة. أي شرط جديد على الطالب يُذكر فيها.
+- **الحاصلون على الشهادة** (طلب صاحب المشروع، تقييم جامعي): لا تتغيّر نقاطهم ولا درجاتهم بنظام الاختيار (`certifiedBefore` في `web/src/cert-code.js` و`electiveStatus`)، ودرجة الشهادة المعتمدة لا تُعدَّل (`firestore.rules`). الاختبار: `web/test/certified.test.js`.

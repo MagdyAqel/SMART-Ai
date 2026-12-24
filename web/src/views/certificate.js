@@ -45,7 +45,7 @@ export function certificateData(skills, progress, settings) {
 
 /** سطر الدروس الاختيارية في «ما بقي عليك». */
 const electiveRowHtml = (e) =>
-  !e.need
+  !e.need || e.locked
     ? ""
     : `<li class="task-row"><div class="grow"><b>دروسك الاختيارية</b>
         <p class="muted small">أنجزت ${ar(e.doneCount)} من ${ar(e.need)}${e.left ? ` · بقي أن تختار ${ar(e.left)}` : ""}</p></div>

@@ -115,7 +115,7 @@ export async function render(el, { courseId }) {
             .join("");
           return `<li class="${d ? "done" : ""}">
             <span class="num" aria-hidden="true">${d ? "✓" : ar(i + 1)}</span>
-            <div class="grow"><a class="lesson-link" href="#/lesson/${esc(skill.id)}/${esc(l.id)}">${esc(l.title)}</a>${counted ? ' <a class="tag opt-tag" href="#/electives">من اختيارك ✓</a>' : opt ? (l.elective && el5.need ? ' <a class="tag opt-tag" href="#/electives">اختياري · يمكنك اختياره</a>' : ' <span class="tag opt-tag">اختياري</span>') : ""}
+            <div class="grow"><a class="lesson-link" href="#/lesson/${esc(skill.id)}/${esc(l.id)}">${esc(l.title)}</a>${counted ? el5.locked ? "" : ' <a class="tag opt-tag" href="#/electives">من اختيارك ✓</a>' : opt ? (l.elective && el5.need ? ' <a class="tag opt-tag" href="#/electives">اختياري · يمكنك اختياره</a>' : ' <span class="tag opt-tag">اختياري</span>') : ""}
               <p class="muted small">${ar(l.minutes || 10)} دقيقة${d ? ` · أفضل نتيجة ${ar(d.best)}%` : ""}</p>
               ${tasks ? `<div class="task-chips">${tasks}</div>` : ""}</div>
             <a class="btn small ${d ? "" : "primary"}" href="#/lesson/${esc(skill.id)}/${esc(l.id)}">${d ? "مراجعة" : "ابدأ"}</a>

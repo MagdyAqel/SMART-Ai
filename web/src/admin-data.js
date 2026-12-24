@@ -1,5 +1,6 @@
 // بيانات المتدربين للمشرف: قراءة كل الملفات، وتلخيص تقدّم كل متدرب ونشاطه (للتقارير وملف Excel).
 import { collection, getDocs } from "firebase/firestore";
+import { certCode, certifiedBefore } from "./cert-code.js";
 import { db } from "./firebase.js";
 import { electiveStatus } from "./electives.js";
 import { lessonKey, requiredLessons } from "./engine.js";
@@ -8,8 +9,9 @@ import { programProgress } from "./store.js";
 
 /** المتدربون (عدا المحذوفين؛ المحذوف يبقى أثره فقط ليمنع إعادة إنشاء ملفه). */
 export async function loadAllUsers() {
-  const snap = await getDocs(collection(db, "users"));
-  return snap.docs.map((d) => ({ ...d.data(), uid: d.id })).filter((u) => !u.deleted);
+  const [snap, certs] = await Promise.all([getDocs(collection(db, "users")), getDocs(collection(db, "certificates"))]);
+  const old = new Set(certs.docs.filter((d) => certifiedBefore(d.data())).map((d) => d.id));
+  return snap.docs.map((d) => ({ ...d.data(), uid: d.id, certifiedBefore: old.has(certCode(d.id)) })).filter((u) => !u.deleted);
 }
 
 const toDate = (t) => (t?.toDate ? t.toDate() : t ? new Date(t) : null);

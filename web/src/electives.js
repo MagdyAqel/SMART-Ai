@@ -34,6 +34,13 @@ export function lessonDone(p, settings, c, l) {
  * left كم بقي أن يختار · fill دروس تمثّل ما لم يختره بعد (للعدّ فقط) · doneCount المنجز من المطلوب · ok اكتمل المطلوب.
  */
 export function electiveStatus(courses, p, settings) {
+  // حاصل على شهادة قبل هذا النظام: القاعدة السابقة بلا أي تغيير (ما كان مطلوباً يُحسب، وما كان اختيارياً لا يُحسب)
+  if (p?.certifiedBefore) {
+    const counted = electivePool(courses, settings)
+      .filter((x) => x.l.elective === 1 && settings?.optionalLessons?.[x.key] !== true)
+      .map((x) => ({ ...x, done: lessonDone(p, settings, x.c, x.l), picked: false }));
+    return { locked: true, pool: [], need: counted.length, counted, keys: new Set(counted.map((x) => x.key)), left: 0, fill: [], doneCount: counted.filter((x) => x.done).length, ok: counted.every((x) => x.done) };
+  }
   const mine = new Set(p?.electives || []);
   const pool = electivePool(courses, settings).map((x) => ({ ...x, done: lessonDone(p, settings, x.c, x.l), picked: mine.has(x.key) }));
   const need = Math.min(electiveCount(settings), pool.length);
@@ -42,7 +49,7 @@ export function electiveStatus(courses, p, settings) {
   const keys = new Set(counted.map((x) => x.key));
   const left = need - counted.length;
   const doneCount = counted.filter((x) => x.done).length;
-  return { pool, need, counted, keys, left, fill: pool.filter((x) => !keys.has(x.key)).slice(0, left), doneCount, ok: doneCount >= need };
+  return { pool, need, counted, keys, left, locked: false, fill: pool.filter((x) => !keys.has(x.key)).slice(0, left), doneCount, ok: doneCount >= need };
 }
 
 /** دروس المهارة التي تُحسب للمتعلم من اختياره. */

@@ -21,6 +21,7 @@ import {
   where,
 } from "firebase/firestore";
 import { FREE_PLAN, db } from "./firebase.js";
+import { certCode, certifiedBefore } from "./cert-code.js";
 import { electiveStatus } from "./electives.js";
 import { emptyProgress, requiredLessons, xpFloor } from "./engine.js";
 import { lessonTasks, taskKey } from "./lesson-tasks.js";
@@ -54,12 +55,12 @@ export async function loadProgress(user) {
     if (e && typeof e === "object") e.message = `[${step} ${user.uid.slice(0, 6)} ${user.providerData?.[0]?.providerId || ""}] ${e.message || ""}`;
     throw e;
   };
-  const snap = await getDoc(ref).catch(tag("read"));
+  const [snap, frozen] = await Promise.all([getDoc(ref).catch(tag("read")), loadCertifiedBefore(user.uid)]);
   const email = (user.email || "").toLowerCase();
   if (snap.exists()) {
     // حساب أوقفه المشرف أو حذفه
     if (snap.data().banned) throw { code: snap.data().deleted ? "app/deleted" : "app/banned" };
-    state.progress = { ...emptyProgress(), ...snap.data() };
+    state.progress = { ...emptyProgress(), ...snap.data(), certifiedBefore: frozen };
     baseXp = state.progress.xp || 0;
     // عاد صاحب حساب قائم برابط مجموعة (حساب Google مثلاً): ينضم إن لم يكن في مجموعة أخرى، وإلا أكمل من صفحة الرابط
     const j = state.pendingJoin;
@@ -184,6 +185,9 @@ export async function loadPublicSettings() {
   }
 }
 
+/** هل للمتعلم شهادة اعتُمدت قبل نظام الدروس الاختيارية؟ (تُحسب من السجل ولا تُحفظ في ملفه). */
+export const loadCertifiedBefore = (uid) => getDoc(doc(db, "certificates", certCode(uid))).then((d) => d.exists() && certifiedBefore(d.data())).catch(() => false);
+
 let saveChain = Promise.resolve();
 /** يحفظ التقدّم وسطر لوحة الصدارة. الحفظ متسلسل حتى لا تتداخل الكتابات. */
 export function saveProgress(progress) {
@@ -196,7 +200,7 @@ export function saveProgress(progress) {
   // stats يكتبها قياس النشاط بزيادات، وmustChangePassword تُغيَّر عند تغيير كلمة المرور فقط
   // videos يكتبها قياس مشاهدة الفيديو بزيادات (video-stats.js)، فلا نكتب فوقها نسخة قديمة
   // role (زائر أو متدرب) وgroup (المجموعة) يكتبهما المشرف وحده، وبيانات الانضمام والتعهّد تُكتب مرة عند التسجيل
-  const { createdAt, updatedAt, tasks, postTests, stats, videos, mustChangePassword, role, group, joinCode, joinInfo, pledge, ...rest } = progress;
+  const { createdAt, updatedAt, tasks, postTests, stats, videos, mustChangePassword, role, group, joinCode, joinInfo, pledge, certifiedBefore: _frozen, ...rest } = progress;
   // في الخطة المجانية يحفظ المتصفح نتيجة الاختبار البعدي (لا خادم يصحّحها)
   // إلا إذا صار الخادم يصحّحه (secureTests): عندها يكتب الخادم النتيجة وحده
   const data = FREE_PLAN && postTests && !state.settings?.secureTests ? { ...rest, postTests } : rest;

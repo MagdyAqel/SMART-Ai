@@ -31,7 +31,7 @@ export function homeRequired(courses, p, settings, waiting) {
     rows.push(row("todo", `<a href="#/course/${esc(c.id)}">المهارة ${ar(c.number ?? c.order)}: ${esc(c.title)}</a> بقي فيها: <b>${parts.join("، ")}</b>`));
   }
   if (open.length > 3) rows.push(row("todo", `<a href="#/courses">ومهارات أخرى مفتوحة لم تكتمل: ${ar(open.length - 3)}</a>`));
-  if (e.need && !e.ok)
+  if (!e.locked && e.need && !e.ok)
     rows.push(
       row("todo", e.left
         ? `<a href="#/electives">اختر دروسك الاختيارية</a> بقي أن تختار <b>${ar(e.left)}</b> من ${ar(e.need)}`

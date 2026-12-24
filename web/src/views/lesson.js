@@ -49,7 +49,7 @@ export async function render(el, { courseId, lessonId }) {
   el.innerHTML = `
     <a class="back" href="#/course/${esc(course.id)}">→ المهارة: ${esc(course.title)}</a>
     <article class="card lesson">
-      <p class="muted">المهارة ${ar(course.number ?? course.order)} · الدرس ${ar(idx + 1)} من ${ar(course.lessons.length)}${counted ? ' <span class="tag opt-tag">من دروسك الاختيارية</span>' : optional ? ' <span class="tag opt-tag">درس اختياري</span>' : ""}</p>
+      <p class="muted">المهارة ${ar(course.number ?? course.order)} · الدرس ${ar(idx + 1)} من ${ar(course.lessons.length)}${counted && !chosen.locked ? ' <span class="tag opt-tag">من دروسك الاختيارية</span>' : optional ? ' <span class="tag opt-tag">درس اختياري</span>' : ""}</p>
       <h1>${esc(lesson.title)}</h1>
       ${required}
       ${renderMediaList(lesson.media || [])}

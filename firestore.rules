@@ -267,9 +267,12 @@ service cloud.firestore {
       allow write: if isAdmin();
     }
 
+    // الشهادة المعتمدة ضمن تقييم جامعي: درجتها وتقديرها ومهاراتها وتواريخها لا تتغيّر بعد الاعتماد (الاسم وحده يُصحَّح)
     match /certificates/{code} {
       allow read: if true;
-      allow write: if isAdmin();
+      allow create, delete: if isAdmin();
+      allow update: if isAdmin()
+        && !request.resource.data.diff(resource.data).affectedKeys().hasAny(['pct', 'label', 'skills', 'completedAt', 'issuedAt']);
     }
 
     match /leaderboard/{uid} {
