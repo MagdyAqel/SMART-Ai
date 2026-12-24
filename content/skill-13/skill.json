@@ -382,7 +382,9 @@
           "title": "إعدادات Claude",
           "caption": "القدرات: فعّل «إنشاء الملفات» فالمهارات تحتاجه"
         }
-      ]
+      ],
+      "optional": true,
+      "elective": 1
     }
   ],
   "postTest": {

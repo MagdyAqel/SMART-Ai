@@ -1,5 +1,7 @@
 // «مهامي»: كل مهام الدروس في مكان واحد، مع حالة كل منها: مطلوبة، أو بانتظار التصحيح، أو منجزة، أو مقفلة.
-import { isOptional } from "../engine.js";
+import { electiveStatus } from "../electives.js";
+import { electivesLine } from "./electives.js";
+import { isOptional, lessonKey } from "../engine.js";
 import { icon } from "../icons.js";
 import { lessonTasks, lockReason, loadCourses, loadSettings, loadSubmissions, resultView, skillStatuses, state, taskKey, waitingKeys } from "../store.js";
 import { ar, esc, spinner } from "../ui.js";
@@ -7,7 +9,7 @@ import { celebrate, celebrateOnce } from "../celebrate.js";
 import { newContentBanner, newRequired } from "../new-content.js";
 import { policyNoteHtml, rulesSummaryHtml } from "../training-rules.js";
 import { loadPublicSettings } from "../store.js";
-import { gapsSummary, skillGaps } from "../skill-gaps.js";
+import { countWord, gapsSummary, skillGaps } from "../skill-gaps.js";
 import { isVisitor, visitorCard } from "../visitor.js";
 
 const KIND = { written: "📝 تقرير مكتوب", prompt: "💬 أمر ونتيجته", image: "🖼️ تصميم صورة", video: "🎬 فيديو", file: "📎 ملف" };
@@ -28,6 +30,7 @@ export async function render(el) {
   const results = state.progress?.tasks || {};
   const waiting = waitingKeys(subs);
   const groups = [];
+  const chosen = electiveStatus(skills, state.progress, settings);
   const count = { todo: 0, wait: 0, done: 0, locked: 0 };
   for (const skill of [...skills].sort((a, b) => (a.order ?? 0) - (b.order ?? 0))) {
     const st = statuses.get(skill.id);
@@ -35,7 +38,8 @@ export async function render(el) {
     const locked = st?.status === "locked";
     const rows = [];
     for (const l of skill.lessons || []) {
-      const optional = isOptional(settings, skill.id, l);
+      // درس اختياري اختاره المتعلم يُعامل كالمطلوب
+      const optional = isOptional(settings, skill.id, l) && !chosen.keys.has(lessonKey(skill.id, l.id));
       for (const t of lessonTasks(settings, skill.id, l)) {
         const key = taskKey(skill.id, l.id, t.id);
         const r = results[key];
@@ -84,22 +88,23 @@ export async function render(el) {
     <h1 class="page-title">${icon("pin")} مهامي</h1>
     ${isVisitor() && (!state.isAdmin || state.viewAs) ? visitorCard("تسليم المهام") : ""}
     ${(state.isAdmin && !state.viewAs) || isVisitor() ? "" : newContentBanner(newRequired(skills, state.progress, settings))}
-    ${rulesSummaryHtml(settings, await loadPublicSettings())}
-    ${isVisitor() ? "" : policyNoteHtml(settings)}
-    <p class="lead">لكل درس مهمة واحدة. هنا كل مهامك وحالة كل منها. المتاحة الآن هي مهام المهارات المفتوحة لك.</p>
+    <p class="lead">${count.todo ? `<b>المطلوب منك الآن: ${countWord(count.todo, "مهمة واحدة", "مهمتان", count.todo > 10 ? "مهمة" : "مهام")}.</b> ` : ""}لكل درس مهمة واحدة، وتُتاح مهام المهارة حين تُفتح لك.</p>
     <div class="task-summary">
       <div class="card"><b>${ar(count.todo)}</b><span>مطلوبة الآن</span></div>
       <div class="card"><b>${ar(count.wait)}</b><span>بانتظار التصحيح</span></div>
-      <div class="card"><b>${ar(count.done)}</b><span>منجزة من ${ar(total)}</span></div>
+      <div class="card"><b>${ar(count.done)}</b><span>منجزة من ${ar(total + chosen.fill.reduce((n, x) => n + lessonTasks(settings, x.c.id, x.l).length, 0))}</span></div>
       <div class="card"><b>${ar(count.locked)}</b><span>مقفلة</span></div>
     </div>
+    ${isVisitor() ? "" : electivesLine(chosen)}
+    ${rulesSummaryHtml(settings, await loadPublicSettings())}
+    ${isVisitor() ? "" : policyNoteHtml(settings)}
     <div class="row wrap task-filters" role="group" aria-label="تصفية المهام">${FILTERS.map(
       (f) => `<button type="button" class="btn small ${f.id === "all" ? "primary" : ""}" data-f="${f.id}" aria-pressed="${f.id === "all"}">${f.label}</button>`,
     ).join("")}</div>
     ${groups.join("") || `<div class="card">لا توجد مهام بعد.</div>`}
     <p class="muted small empty-filter" hidden>لا توجد مهام بهذه الحالة.</p>`;
   // أنجز كل المهام: احتفالية (مرة واحدة على الجهاز)، وزر لإعادتها
-  const allDone = total > 0 && count.done === total;
+  const allDone = total > 0 && count.done === total && !chosen.left;
   if (allDone) {
     const first = (state.progress?.name || "").split(" ")[0];
     const opts = { title: `مبروك${first ? ` يا ${first}` : ""}! 🎉`, text: `أنجزت ${ar(total)} مهمة من ${ar(total)}. إنجاز رائع يستحق الاحتفال!` };

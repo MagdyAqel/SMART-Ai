@@ -41,3 +41,8 @@
 ولقطات الشاشة الجديدة المطلوبة (ChatGPT وMagicSchool وKhanmigo) في `content/images/SHOTS.md`.
 
 آخر تحديث: 2026-12-01
+
+## الدروس الاختيارية و«المطلوب منك»
+- عشرة دروس موسومة `elective` (ومعها `optional: true`) في ملفات المهارات، يختار كل متعلم منها ٥ (`users/{uid}.electives`). القواعد في `web/src/electives.js`، والعدد في `settings/platform.electiveCount` أو في إعداد المجموعة.
+- كل حساب للإنجاز (الشهادة، والدرجات، والنقاط، والتقارير) يستخدم `electiveStatus`، فلا تعدّ الدروس بـ `requiredLessons` وحدها.
+- `web/src/required.js`: بطاقة «المطلوب منك» في أعلى الرئيسية والمهارة والدرس والمهمة. أي شرط جديد على الطالب يُذكر فيها.

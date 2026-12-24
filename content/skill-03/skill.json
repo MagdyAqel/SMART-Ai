@@ -527,7 +527,9 @@
           "title": "قصة «رحلة نُقطة»",
           "caption": "القصة الناتجة: صفحات ورسوم وصوت"
         }
-      ]
+      ],
+      "optional": true,
+      "elective": 1
     },
     {
       "id": "music-lyria",
@@ -655,7 +657,8 @@
         }
       ],
       "optional": true,
-      "added": "2100-01-01"
+      "added": "2100-01-01",
+      "elective": 2
     }
   ],
   "postTest": {

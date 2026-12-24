@@ -355,7 +355,9 @@
           "title": "الوحدة",
           "caption": "داخل الوحدة: الدروس الفرعية وزمن كل منها"
         }
-      ]
+      ],
+      "optional": true,
+      "elective": 1
     }
   ],
   "postTest": {

@@ -470,7 +470,7 @@ export async function exportUsers(rows, courses) {
   const H = (value) => ({ value, fontWeight: "bold", backgroundColor: "#E6F4F1" });
   const summary = [
     ["الاسم", "البريد الإلكتروني", "النوع", "نسبة التقدّم %", "الدروس المكتملة", "المهارات المجتازة", "المهام المرفوعة", "المهام المجتازة",
-      "نقاط الخبرة", "مرات فتح المنصة", "مدة النشاط (دقيقة)", "آخر ظهور", "تاريخ الإنشاء"].map(H),
+      "النقاط", "المستوى (من ١٠)", "مرات فتح المنصة", "مدة النشاط (دقيقة)", "آخر ظهور", "تاريخ الإنشاء"].map(H),
     ...rows.map((r) => [
       { value: r.name },
       { value: r.email },
@@ -480,7 +480,8 @@ export async function exportUsers(rows, courses) {
       { type: Number, value: r.skillsPassed },
       { type: Number, value: r.tasksSubmitted },
       { type: Number, value: r.tasksPassed },
-      { type: Number, value: r.xp },
+      { type: Number, value: r.points },
+      { type: Number, value: r.level },
       { type: Number, value: r.visits },
       { type: Number, value: Math.round(r.activeSeconds / 60) },
       r.lastSeen ? { type: Date, value: r.lastSeen, format: "yyyy-mm-dd hh:mm" } : null,
@@ -495,7 +496,7 @@ export async function exportUsers(rows, courses) {
   await writeXlsxFile([summary, skills], {
     sheets: ["تقدّم المتدربين", "المهارات المجتازة"],
     columns: [
-      [{ width: 26 }, { width: 32 }, { width: 10 }, ...Array(10).fill({ width: 16 })],
+      [{ width: 26 }, { width: 32 }, { width: 10 }, ...Array(11).fill({ width: 16 })],
       [{ width: 26 }, { width: 32 }, ...live.map(() => ({ width: 22 }))],
     ],
     fileName: `تقرير-المتدربين-${stamp}.xlsx`,

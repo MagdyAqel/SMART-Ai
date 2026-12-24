@@ -17,7 +17,7 @@ export function completion(user, courses, platform, issuedCodes) {
   return {
     issued,
     finished: issued || c.done,
-    tasksLeft: c.rows.reduce((n, r) => n + r.missingTasks.length, 0),
+    tasksLeft: c.rows.reduce((n, r) => n + r.missingTasks.length, 0) + c.electives.left,
     testsLeft: c.rows.filter((r) => !r.test?.passed).length,
   };
 }

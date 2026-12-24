@@ -565,7 +565,9 @@
           ]
         }
       ],
-      "skill": "skill-14-integrate-subjects"
+      "skill": "skill-14-integrate-subjects",
+      "optional": true,
+      "elective": 1
     }
   ],
   "postTest": {

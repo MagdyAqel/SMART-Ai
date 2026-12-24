@@ -2,10 +2,13 @@
 // ترتيب العرض (مسار رأسي، بطاقات، تبويبات) يحدده قالب العرض الذي اختاره المتدرب.
 import { icon } from "../icons.js";
 import { toolLinksHtml, toolsIn } from "../tool-links.js";
+import { electiveStatus } from "../electives.js";
 import { isOptional, lessonKey, requiredLessons } from "../engine.js";
 import { lessonTasks, lockReason, missingTasks, missingVideos, requireTasksMode, loadCourses, loadSettings, markStep, resultView, skillPassScore, skillStatuses, state, taskKey } from "../store.js";
 import { mountPlaylist, playlistHtml, skillVideos } from "../playlist.js";
 import { bindOfflineBox } from "../offline.js";
+import { skillRequired } from "../required.js";
+import { isVisitor } from "../visitor.js";
 import { gapsHtml, loadWaiting, skillGaps } from "../skill-gaps.js";
 import { allSkillVideos, videoRule, videoWatch, videoWeight, videosBeforeNextSkill, videosBeforeTask } from "../video-watch.js";
 import { ar, esc, progressBar, spinner } from "../ui.js";
@@ -47,6 +50,7 @@ export async function render(el, { courseId }) {
   const seen = p.steps?.[skill.id] || {};
   const lessons = skill.lessons || [];
   const required = requiredLessons(skill, settings);
+  const el5 = electiveStatus(skills, p, settings); // دروس يختار منها المتعلم
   const lessonsDone = required.filter((l) => p.completed[lessonKey(skill.id, l.id)]).length;
   const passScore = skillPassScore(skill, settings);
   const test = p.postTests?.[skill.id];
@@ -99,7 +103,8 @@ export async function render(el, { courseId }) {
       <ol class="lesson-steps">${lessons
         .map((l, i) => {
           const d = p.completed[lessonKey(skill.id, l.id)];
-          const opt = isOptional(settings, skill.id, l);
+          const counted = el5.keys.has(lessonKey(skill.id, l.id));
+          const opt = isOptional(settings, skill.id, l) && !counted;
           const tasks = lessonTasks(settings, skill.id, l)
             .map((t) => {
               const r = p.tasks?.[taskKey(skill.id, l.id, t.id)];
@@ -110,7 +115,7 @@ export async function render(el, { courseId }) {
             .join("");
           return `<li class="${d ? "done" : ""}">
             <span class="num" aria-hidden="true">${d ? "✓" : ar(i + 1)}</span>
-            <div class="grow"><a class="lesson-link" href="#/lesson/${esc(skill.id)}/${esc(l.id)}">${esc(l.title)}</a>${opt ? ' <span class="tag opt-tag">اختياري</span>' : ""}
+            <div class="grow"><a class="lesson-link" href="#/lesson/${esc(skill.id)}/${esc(l.id)}">${esc(l.title)}</a>${counted ? ' <a class="tag opt-tag" href="#/electives">من اختيارك ✓</a>' : opt ? (l.elective && el5.need ? ' <a class="tag opt-tag" href="#/electives">اختياري · يمكنك اختياره</a>' : ' <span class="tag opt-tag">اختياري</span>') : ""}
               <p class="muted small">${ar(l.minutes || 10)} دقيقة${d ? ` · أفضل نتيجة ${ar(d.best)}%` : ""}</p>
               ${tasks ? `<div class="task-chips">${tasks}</div>` : ""}</div>
             <a class="btn small ${d ? "" : "primary"}" href="#/lesson/${esc(skill.id)}/${esc(l.id)}">${d ? "مراجعة" : "ابدأ"}</a>
@@ -157,6 +162,7 @@ export async function render(el, { courseId }) {
         )} مراحل</span></div>
       </div>
     </header>
+    <div id="skill-required"></div>
     <nav class="step-tabs" role="tablist" aria-label="مراحل المهارة">${STEPS.map(
       (s, i) => `<button role="tab" id="tab-${s.id}" aria-controls="step-${s.id}" aria-selected="${i === 0}" data-step="${s.id}" class="${
         done[s.id] ? "done" : ""
@@ -197,7 +203,10 @@ export async function render(el, { courseId }) {
   // نهاية المهارة: تذكير واضح بما لم يُنجز بعد
   loadWaiting().then((waiting) => {
     const box = el.querySelector("#skill-gaps");
-    if (box && !(state.isAdmin && !state.viewAs)) box.innerHTML = gapsHtml(skill, skillGaps(skill, state.progress, settings, waiting), settings, { test: false });
+    if (!box || (state.isAdmin && !state.viewAs) || isVisitor()) return;
+    const g = skillGaps(skill, state.progress, settings, waiting);
+    box.innerHTML = gapsHtml(skill, g, settings, { test: false });
+    el.querySelector("#skill-required").innerHTML = skillRequired(skill, g, state.progress, settings, required.length + el5.counted.filter((x) => x.c.id === skill.id).length);
   });
   const io = new IntersectionObserver(
     (entries) =>

@@ -1,5 +1,6 @@
 // احتفالية الإنجاز: ألعاب نارية وقصاصات ملونة وبالونات وعبارة «مبروك»، تظهر مرة واحدة لكل إنجاز
 // (إنجاز كل المهام، واستحقاق الشهادة)، ويمكن إعادتها بزر. تحترم إعداد «تقليل الحركة» في الجهاز.
+import { electiveStatus } from "./electives.js";
 import { requiredLessons } from "./engine.js";
 import { lessonTasks, resultView, taskKey } from "./store.js";
 import { esc } from "./ui.js";
@@ -12,16 +13,19 @@ export function tasksProgress(skills, progress, settings) {
   const res = progress?.tasks || {};
   let done = 0;
   let total = 0;
+  const add = (s, l) => {
+    for (const t of lessonTasks(settings, s.id, l)) {
+      total++;
+      const r = res[taskKey(s.id, l.id, t.id)];
+      if (r && (r.passed || !v.pass)) done++;
+    }
+  };
   for (const s of skills) {
     if (s.comingSoon) continue;
-    for (const l of requiredLessons(s, settings)) {
-      for (const t of lessonTasks(settings, s.id, l)) {
-        total++;
-        const r = res[taskKey(s.id, l.id, t.id)];
-        if (r && (r.passed || !v.pass)) done++;
-      }
-    }
+    requiredLessons(s, settings).forEach((l) => add(s, l));
   }
+  const el = electiveStatus(skills, progress, settings);
+  [...el.counted, ...el.fill].forEach((x) => add(x.c, x.l));
   return { done, total };
 }
 

@@ -1,6 +1,7 @@
 // «شهادتي»: حين يجتاز المتدرب كل مهام الدروس والاختبارات البعدية للمهارات المطلوبة، يطبع شهادة إنجاز
 // بأسماء المهارات ودرجة كل منها وتقديرها، والتقدير العام. قبل ذلك تعرض الصفحة ما بقي عليه.
 import { bindTilt } from "../depth.js";
+import { countedIn, electiveStatus } from "../electives.js";
 import { requiredLessons } from "../engine.js";
 import { icon } from "../icons.js";
 import { lessonTasks, viewUid, loadCourses, loadSettings, resultView, state, taskKey } from "../store.js";
@@ -25,9 +26,10 @@ export function certificateData(skills, progress, settings) {
   const tests = progress?.postTests || {};
   const results = progress?.tasks || {};
   const rows = [];
+  const electives = electiveStatus(skills, progress, settings);
   for (const s of [...skills].sort((a, b) => (a.order ?? 0) - (b.order ?? 0))) {
     if (s.comingSoon) continue;
-    const tasks = requiredLessons(s, settings).flatMap((l) => lessonTasks(settings, s.id, l).map((t) => ({ t, l, r: results[taskKey(s.id, l.id, t.id)] })));
+    const tasks = [...requiredLessons(s, settings), ...countedIn(electives, s.id)].flatMap((l) => lessonTasks(settings, s.id, l).map((t) => ({ t, l, r: results[taskKey(s.id, l.id, t.id)] })));
     const test = tests[s.id];
     const missingTasks = tasks.filter((x) => !x.r?.passed);
     const testScore = test?.best ?? 0;
@@ -35,11 +37,20 @@ export function certificateData(skills, progress, settings) {
     const pct = Math.round(taskAvg == null ? testScore : (testScore + taskAvg) / 2);
     rows.push({ skill: s, test, testScore, taskAvg, tasksTotal: tasks.length, taskTimes: tasks.map((x) => x.r?.lastAt || 0), missingTasks, done: Boolean(test?.passed) && !missingTasks.length, pct });
   }
-  const done = rows.length > 0 && rows.every((r) => r.done);
+  const done = rows.length > 0 && rows.every((r) => r.done) && electives.ok;
   const pct = rows.length ? Math.round(rows.reduce((a, r) => a + r.pct, 0) / rows.length) : 0;
   const times = Object.values(tests).map((x) => x.lastAt || 0).concat(rows.flatMap((r) => r.taskTimes));
-  return { rows, done, pct, completedAt: Math.max(0, ...times) || Date.now() };
+  return { rows, done, pct, electives, completedAt: Math.max(0, ...times) || Date.now() };
 }
+
+/** سطر الدروس الاختيارية في «ما بقي عليك». */
+const electiveRowHtml = (e) =>
+  !e.need
+    ? ""
+    : `<li class="task-row"><div class="grow"><b>دروسك الاختيارية</b>
+        <p class="muted small">أنجزت ${ar(e.doneCount)} من ${ar(e.need)}${e.left ? ` · بقي أن تختار ${ar(e.left)}` : ""}</p></div>
+        <span class="tag ${e.ok ? "d1" : ""}">${e.ok ? "✓ منجزة" : "لم تكتمل"}</span>
+        ${e.ok ? "" : `<a class="btn small" href="#/electives">${e.left ? "اختر دروسك" : "افتح دروسي الاختيارية"}</a>`}</li>`;
 
 export async function render(el) {
   el.innerHTML = spinner();
@@ -59,7 +70,7 @@ export async function render(el) {
   if (!done) {
     el.innerHTML = `
       <h1 class="page-title">${icon("graduation-cap")} شهادتي</h1>
-      <p class="lead">تُتاح شهادة الإنجاز حين تجتاز <b>كل مهام الدروس</b> و<b>الاختبار البعدي لكل مهارة</b>. أنجزت حتى الآن ${ar(doneCount)} من ${ar(rows.length)} مهارة.</p>
+      <p class="lead">تُتاح شهادة الإنجاز حين تجتاز <b>كل مهام الدروس المطلوبة</b> و<b>الاختبار البعدي لكل مهارة</b>${now.electives.need ? ` و<b>${ar(now.electives.need)} من الدروس الاختيارية</b> تختارها أنت` : ""}. أنجزت حتى الآن ${ar(doneCount)} من ${ar(rows.length)} مهارة.</p>
       <div class="card"><div class="bar" role="progressbar" aria-valuemin="0" aria-valuemax="100" aria-valuenow="${Math.round((doneCount / (rows.length || 1)) * 100)}" aria-label="المهارات المنجزة"><span style="width:${(doneCount / (rows.length || 1)) * 100}%"></span></div></div>
       <section class="card"><h2>ما بقي عليك</h2><ul class="task-list">${rows
         .map(
@@ -75,7 +86,7 @@ export async function render(el) {
             <span class="tag ${r.done ? "d1" : ""}">${r.done ? "✓ منجزة" : "لم تكتمل"}</span>
             ${r.done ? "" : `<a class="btn small" href="#/course/${esc(r.skill.id)}">افتح المهارة</a>`}</li>`,
         )
-        .join("")}</ul>
+        .join("")}${electiveRowHtml(now.electives)}</ul>
         <p class="small"><a href="#/tasks">📌 افتح «مهامي»</a> لترى المهام المطلوبة.</p></section>`;
     return;
   }

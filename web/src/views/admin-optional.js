@@ -2,6 +2,7 @@
 // التخزين: settings/platform.optionalLessons = { "skill-16__voice-clone": true|false }، وللمجموعة
 // settings/platform.groups[معرّف].overrides.optionalLessons. ما لم يُحدَّد يبقى كما في ملف المهارة. القاعدة: engine.js (isOptional).
 import { deleteField, doc, updateDoc } from "firebase/firestore";
+import { ELECTIVE_DEFAULT, electiveCount, electivePool } from "../electives.js";
 import { isOptional, lessonKey } from "../engine.js";
 import { db } from "../firebase.js";
 import { effectiveSettings, groupsOf } from "../groups.js";
@@ -21,12 +22,15 @@ export async function render(el) {
     const ids = Object.keys(groups).sort((a, b) => (groups[a].name || "").localeCompare(groups[b].name || "", "ar"));
     const settings = scope ? effectiveSettings(platform, { group: scope }) : platform;
     let n = 0;
+    const pool = new Set(electivePool(skills, settings).map((x) => x.key));
+    const need = electiveCount(settings);
+    const own = scope ? groups[scope]?.overrides?.electiveCount : platform.electiveCount;
     const html = skills
       .map((s) => {
         const rows = (s.lessons || []).map((l) => {
           const opt = isOptional(settings, s.id, l);
           if (opt) n++;
-          return `<li class="task-row"><div class="grow"><b>${esc(l.title)}</b> ${opt ? '<span class="tag opt-tag">اختياري</span>' : ""}</div>
+          return `<li class="task-row"><div class="grow"><b>${esc(l.title)}</b> ${pool.has(lessonKey(s.id, l.id)) ? '<span class="tag opt-tag">🎒 من قائمة الاختيار</span>' : opt ? '<span class="tag opt-tag">اختياري</span>' : ""}</div>
             <button type="button" class="btn small ${opt ? "" : "ghost"}" data-key="${esc(lessonKey(s.id, l.id))}" data-opt="${opt}">${opt ? "اجعله مطلوباً" : "اجعله اختيارياً"}</button></li>`;
         });
         const k = (s.lessons || []).filter((l) => isOptional(settings, s.id, l)).length;
@@ -36,7 +40,7 @@ export async function render(el) {
     el.innerHTML = `
       <a class="back" href="#/admin">→ لوحة التحكم</a>
       <h1 class="page-title">${icon("book-open")} الدروس الاختيارية</h1>
-      <p class="lead">الدرس الاختياري يبقى متاحاً مع مهمته وعليه وسم «اختياري»، ولا يدخل في الشهادة ولا في فتح المهارة التالية ولا في الدرجة النهائية.</p>
+      <p class="lead">الدرس الاختياري يبقى متاحاً مع مهمته وعليه وسم «اختياري»، ولا يدخل في الشهادة ولا في فتح المهارة التالية ولا في الدرجة النهائية. أما دروس «قائمة الاختيار» فيختار كل متدرب عدداً منها يدخل في شهادته ودرجته.</p>
       <section class="card">
         <label class="field">الاختيار يسري على
           <select id="opt-scope"><option value="">كل المتدربين (الإعداد العام)</option>${ids
@@ -44,11 +48,32 @@ export async function render(el) {
             .join("")}</select></label>
         <p class="muted small">الاختيارية الآن: <b>${ar(n)}</b>. ${scope ? "ما تغيّره هنا يسري على هذه المجموعة وحدها، وما لم تغيّره يبقى كالإعداد العام." : "وما حدّدته لمجموعة بعينها يتقدّم على الإعداد العام."}</p>
       </section>
+      <section class="card">
+        <h2>🎒 قائمة الاختيار (${ar(pool.size)} دروس)</h2>
+        <label class="field">كم درساً يختار المتدرب منها؟
+          <select id="el-count">${scope ? `<option value="" ${own === undefined ? "selected" : ""}>كالإعداد العام</option>` : ""}${Array.from({ length: pool.size + 1 }, (_, i) => i)
+            .map((i) => `<option value="${i}" ${(scope ? own === i : need === i) ? "selected" : ""}>${i ? ar(i) : "٠ (كلها اختيارية بلا شرط)"}</option>`)
+            .join("")}</select></label>
+        <p class="muted small">يختارها المتدرب من صفحة «دروسي الاختيارية»، وما أنجزه منها يُحسب له ولو لم يختره. وإن جعلت درساً منها مطلوباً خرج من القائمة ولزم الجميع.</p>
+      </section>
       ${html}`;
     foldCards(el, ".task-group");
     el.querySelector("#opt-scope").addEventListener("change", (e) => {
       scope = e.target.value;
       paint();
+    });
+    el.querySelector("#el-count").addEventListener("change", async (e) => {
+      const v = e.target.value;
+      const path = scope ? `groups.${scope}.overrides.electiveCount` : "electiveCount";
+      try {
+        await updateDoc(doc(db, "settings", "platform"), { [path]: v === "" || (!scope && Number(v) === ELECTIVE_DEFAULT) ? deleteField() : Number(v) });
+        platform = await loadPlatformSettings(true);
+        paint();
+        toast("حُفظ عدد الدروس الاختيارية.", "success");
+      } catch (err) {
+        paint();
+        toast(errorMessage(err), "error");
+      }
     });
   }
 

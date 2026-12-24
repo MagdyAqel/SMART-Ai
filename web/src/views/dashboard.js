@@ -8,6 +8,7 @@ import { rulesSummaryHtml } from "../training-rules.js";
 import { loadPublicSettings } from "../store.js";
 import { lastLesson } from "../last-place.js";
 import { loadWaiting, skillGaps } from "../skill-gaps.js";
+import { homeRequired } from "../required.js";
 import { activeStreak, courseCompletion, dueReviews, mastery, recommendNext } from "../engine.js";
 import { LEVELS, POINTS, loadCourses, loadLeaderboard, loadSettings, myLeaderboardRank, programProgress, skillLabels, skillStatuses, state } from "../store.js";
 import { ar, esc, progressBar, spinner } from "../ui.js";
@@ -31,7 +32,8 @@ export async function render(el) {
   const due = dueReviews(p.review, Date.now()).length;
   const rec = recommendNext(courses, p, state.viewAs ? null : lastLesson(state.user.uid), settings);
   // بعد إتمام الدروس: المهام أولاً، ثم الفيديوهات الباقية (إن اشترطها المدرّب)، والاختبار البعدي آخر شيء
-  const after = rec ? null : nextAfterLessons(courses, p, settings, await loadWaiting());
+  const waiting = await loadWaiting();
+  const after = rec ? null : nextAfterLessons(courses, p, settings, waiting);
   const passedSkills = visible.filter((c) => p.postTests?.[c.id]?.passed).length;
   const streak = activeStreak(p);
   const skills = Object.entries(p.skills)
@@ -42,6 +44,7 @@ export async function render(el) {
 
   el.innerHTML = `
     <h1 class="page-title">أهلاً ${esc(firstName)} 👋</h1>
+    <div class="home-lead">
     <div class="home-top">
       ${heroHtml(rec, after, courses, statuses)}
       <section class="card ring-card" aria-label="تقدّمك في البرنامج">
@@ -53,6 +56,8 @@ export async function render(el) {
         </ul>
         <p class="muted small">${lvl.done ? "أتممت البرنامج كاملاً" : lvl.level >= LEVELS ? "يكتمل البرنامج عند ١٠٠٪" : `باقٍ <b>${ar(lvl.toNext)}</b> نقطة للمستوى ${ar(lvl.level + 1)}`} · <button type="button" class="xp-link">كيف يُحسب؟</button></p>
       </section>
+    </div>
+    ${(state.isAdmin && !state.viewAs) || isVisitor() ? "" : homeRequired(allSkills, p, settings, waiting)}
     </div>
     ${timerHtml()}
     ${actsAsVisitor() || (state.viewAs && isVisitor()) ? visitorCard("تسليم المهام والاختبارات البعدية والشهادة") : ""}

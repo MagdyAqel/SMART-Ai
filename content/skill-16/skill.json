@@ -251,7 +251,8 @@
       "skill": "skill-16-voice-clone",
       "added": "2100-01-01",
       "addedOn": "2026-12-19",
-      "optional": true
+      "optional": true,
+      "elective": 2
     },
     {
       "id": "avatar-video",
@@ -350,7 +351,8 @@
       ],
       "skill": "skill-16-avatar-video",
       "optional": true,
-      "added": "2100-01-01"
+      "added": "2100-01-01",
+      "elective": 2
     },
     {
       "id": "image-motion",
@@ -449,7 +451,8 @@
       ],
       "skill": "skill-16-image-motion",
       "optional": true,
-      "added": "2100-01-01"
+      "added": "2100-01-01",
+      "elective": 2
     },
     {
       "id": "simulation",

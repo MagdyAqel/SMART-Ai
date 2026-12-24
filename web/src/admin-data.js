@@ -1,8 +1,10 @@
 // بيانات المتدربين للمشرف: قراءة كل الملفات، وتلخيص تقدّم كل متدرب ونشاطه (للتقارير وملف Excel).
 import { collection, getDocs } from "firebase/firestore";
 import { db } from "./firebase.js";
+import { electiveStatus } from "./electives.js";
 import { lessonKey, requiredLessons } from "./engine.js";
 import { effectiveSettings } from "./groups.js";
+import { programProgress } from "./store.js";
 
 /** المتدربون (عدا المحذوفين؛ المحذوف يبقى أثره فقط ليمنع إعادة إنشاء ملفه). */
 export async function loadAllUsers() {
@@ -16,21 +18,24 @@ const toDate = (t) => (t?.toDate ? t.toDate() : t ? new Date(t) : null);
 export function summarize(u, courses, platform) {
   const settings = effectiveSettings(platform || {}, u); // الدروس الاختيارية تختلف من مجموعة إلى أخرى
   const live = courses.filter((c) => !c.comingSoon);
-  const totalLessons = live.reduce((s, c) => s + requiredLessons(c, settings).length, 0);
+  const el = electiveStatus(live, u, settings); // ما اختاره من الدروس الاختيارية يُحسب مع المطلوب
+  const totalLessons = live.reduce((s, c) => s + requiredLessons(c, settings).length, el.need);
   const completed = u.completed || {};
   const lessonsDone = live.reduce(
     (s, c) => s + requiredLessons(c, settings).filter((l) => completed[lessonKey(c.id, l.id)]).length,
-    0,
+    el.counted.filter((x) => completed[x.key]).length,
   );
   const tests = u.postTests || {};
   const passedSkills = live.filter((c) => tests[c.id]?.passed);
   const tasks = Object.values(u.tasks || {});
+  const pp = programProgress(live, u, settings); // النقاط والمستوى كما يراهما المتعلم ولوحة الصدارة
   const stats = u.stats || {};
   return {
     uid: u.uid,
     name: u.name || "",
     email: u.email || "",
-    xp: u.xp || 0,
+    points: pp.points,
+    level: pp.level,
     lessonsDone,
     totalLessons,
     progress: totalLessons ? Math.round((lessonsDone / totalLessons) * 100) : 0,

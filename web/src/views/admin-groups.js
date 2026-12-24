@@ -398,6 +398,7 @@ export async function render(el) {
       const old = groups[id];
       // الدروس الاختيارية تُضبط من صفحتها (admin-optional.js) فلا يمحوها حفظ المجموعة
       if (old?.overrides?.optionalLessons) overrides.optionalLessons = old.overrides.optionalLessons;
+      if (old?.overrides?.electiveCount !== undefined) overrides.electiveCount = old.overrides.electiveCount;
       // تحديد النوع يغيّر حساب كل عضو نوعه مختلف: نستأذن قبل ذلك
       const isV = f.role.value === "visitor";
       const switching = members(id).filter((r) => (r.role === "visitor") !== isV);

@@ -1,4 +1,5 @@
-import { isOptional } from "../engine.js";
+import { electiveStatus } from "../electives.js";
+import { isOptional, lessonKey } from "../engine.js";
 import { icon } from "../icons.js";
 import { FREE_PLAN } from "../firebase.js";
 import { bindMediaTabs, bindShotViewer, renderMediaList } from "../media.js";
@@ -6,7 +7,9 @@ import { toolLinksHtml, toolsIn } from "../tool-links.js";
 import { findLesson, lessonTasks, loadCourses, loadSettings, loadSubmissions, resultView, waitingKeys, skillStatuses, state, taskKey } from "../store.js";
 import { ar, esc, go, spinner } from "../ui.js";
 import { startLessonQuiz } from "./quiz.js";
+import { lessonRequired } from "../required.js";
 import { policyNoteHtml } from "../training-rules.js";
+import { isVisitor } from "../visitor.js";
 
 export async function render(el, { courseId, lessonId }) {
   el.innerHTML = spinner();
@@ -20,18 +23,32 @@ export async function render(el, { courseId, lessonId }) {
   if (st?.status === "locked" || st?.status === "soon") return go(`/course/${course.id}`);
   const idx = course.lessons.indexOf(lesson);
   const next = course.lessons[idx + 1];
-  const optional = isOptional(settings, course.id, lesson);
+  const chosen = electiveStatus(await loadCourses(), state.progress, settings);
+  const counted = chosen.keys.has(lessonKey(course.id, lesson.id));
+  const elective = Boolean(chosen.need) && chosen.pool.some((x) => x.key === lessonKey(course.id, lesson.id)) && !isVisitor();
+  const optional = isOptional(settings, course.id, lesson) && !counted;
   const tasks = lessonTasks(settings, course.id, lesson);
   const results = state.progress.tasks || {};
   // التسليمات التي تنتظر التصحيح (لم تصدر نتيجتها بعد): تظهر «سُلّمت» بدل «لم تُسلَّم بعد»
   const waiting = tasks.length ? waitingKeys(await loadSubmissions(100).catch(() => [])) : new Set();
+  const note = elective
+    ? `${
+        counted
+          ? "اخترته ضمن دروسك الاختيارية، فمهمته مطلوبة لشهادتك. ولا يؤخّر فتح المهارة التالية."
+          : `هو من ${ar(chosen.pool.length)} دروس تختار منها ${ar(chosen.need)} لشهادتك. ${chosen.left ? `بقي أن تختار ${ar(chosen.left)}.` : "اكتمل اختيارك، ويمكنك دراسته للفائدة أو تبديله بغيره."}`
+      } <a href="#/electives">دروسي الاختيارية ←</a>`
+    : optional
+      ? "لا يؤثر تركه في شهادتك ولا في فتح المهارة التالية. وقد يرد عنه سؤال في الاختبار البعدي، فيفيدك أن تطّلع عليه."
+      : "";
+  const required = (state.isAdmin && !state.viewAs) || isVisitor()
+    ? note && `<p class="muted small opt-note">${note}</p>`
+    : lessonRequired(course, lesson, state.progress, settings, waiting, { optional, note, hasVideo: (lesson.media || []).some((m) => m.type === "video" || /\.(mp4|webm)/.test(m.url || "")) });
   el.innerHTML = `
     <a class="back" href="#/course/${esc(course.id)}">→ المهارة: ${esc(course.title)}</a>
     <article class="card lesson">
-      <p class="muted">المهارة ${ar(course.number ?? course.order)} · الدرس ${ar(idx + 1)} من ${ar(course.lessons.length)}${optional ? ' <span class="tag opt-tag">درس اختياري</span>' : ""}</p>
+      <p class="muted">المهارة ${ar(course.number ?? course.order)} · الدرس ${ar(idx + 1)} من ${ar(course.lessons.length)}${counted ? ' <span class="tag opt-tag">من دروسك الاختيارية</span>' : optional ? ' <span class="tag opt-tag">درس اختياري</span>' : ""}</p>
       <h1>${esc(lesson.title)}</h1>
-      ${tasks.length ? `<button type="button" class="task-banner" id="to-task">📌 لهذا الدرس ${optional ? "مهمة اختيارية" : "مهمة"}: <b>${esc(tasks[0].title)}</b> <span aria-hidden="true">↓</span></button>` : ""}
-      ${optional ? `<p class="muted small opt-note">هذا الدرس ومهمته اختياريان: لا يؤثر تركهما في شهادتك ولا في فتح المهارة التالية. وقد يرد في الاختبار البعدي سؤال عن موضوعه، فيفيدك أن تطّلع عليه.</p>` : ""}
+      ${required}
       ${renderMediaList(lesson.media || [])}
       ${(lesson.media || []).some((m) => m.type === "gallery") ? "" : renderSteps(lesson.steps)}
       ${(lesson.content || []).map((para) => `<p>${esc(para)}</p>`).join("")}
@@ -82,9 +99,7 @@ export async function render(el, { courseId, lessonId }) {
   // تكبير لقطة الخطوة: نافذة بالحجم الكامل، وتُغلق بالضغط أو بزر Esc
   bindShotViewer(el);
   bindMediaTabs(el);
-  el.querySelector("#to-task")?.addEventListener("click", () =>
-    el.querySelector("#lesson-task")?.scrollIntoView({ behavior: "smooth", block: "start" }),
-  );
+  el.querySelector("[data-rq=quiz]")?.addEventListener("click", () => startLessonQuiz(course, lesson));
   el.querySelector("#quiz")?.addEventListener("click", () => startLessonQuiz(course, lesson));
   el.querySelector("#ask")?.addEventListener("click", () => {
     state.tutorPrefill = null;

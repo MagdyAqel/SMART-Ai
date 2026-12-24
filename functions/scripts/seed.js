@@ -72,7 +72,9 @@ let written = 0;
 // اختبار بعدي جديد) يُنشر إعلاناً في announcements دون أن يكتبه المدرّب. لا إعلانات في أول رفع لقاعدة فارغة.
 const announce = existing.size > 0 && !args.includes("--no-announce");
 const notes = [];
-const strip = ({ media, steps, ...L }) => L;
+// حقول تنظيمية لا يراها المتعلم نصاً: تغييرها ليس تحديثاً للمحتوى
+const FLAGS = ["optional", "optionalFor", "elective"];
+const strip = ({ media, steps, optional, optionalFor, elective, ...L }) => L;
 const isVideo = (m) => m && (m.type === "video" || /\.(mp4|webm)(\?|$)/.test(String(m.url || "")));
 const versionChanged = (a, b) => a?.url && b?.url && sameFile(a.url, b.url) && a.url !== b.url;
 function diffSkill(prev, next) {
@@ -131,6 +133,8 @@ for (const entry of catalog) {
       if (Array.isArray(prev.lessons)) {
         const repo = new Map(media.lessons.map((L) => [L.id, L.media || []]));
         const repoSteps = new Map(media.lessons.map((L) => [L.id, L.steps]));
+        // وسم الدرس الاختياري يُؤخذ من المستودع (المشرف يغيّره في الإعدادات لا في الدرس)، دون استبدال نص المهارة
+        const repoFlags = new Map(media.lessons.map((L) => [L.id, Object.fromEntries(FLAGS.filter((k) => L[k] !== undefined).map((k) => [k, L[k]]))]));
         let changed = false;
         const lessons = prev.lessons.map((L) => {
           const cur = repo.get(L.id) || [];
@@ -141,16 +145,19 @@ for (const entry of catalog) {
           // خطوات اللقطات: تُؤخذ من المستودع كما هي (لا يحرّرها المشرف)
           const steps = repoSteps.get(L.id);
           const stepsChanged = steps !== undefined && JSON.stringify(steps) !== JSON.stringify(L.steps);
-          if (!add.length && JSON.stringify(updated) === JSON.stringify(old) && !stepsChanged) return L;
+          const flags = repoFlags.get(L.id);
+          const flagsChanged = flags && FLAGS.some((k) => JSON.stringify(flags[k]) !== JSON.stringify(L[k]));
+          if (!add.length && JSON.stringify(updated) === JSON.stringify(old) && !stepsChanged && !flagsChanged) return L;
           changed = true;
-          return { ...L, media: [...add, ...updated], ...(stepsChanged ? { steps } : {}) };
+          const base = flagsChanged ? Object.fromEntries(Object.entries(L).filter(([k]) => !FLAGS.includes(k))) : L;
+          return { ...base, ...(flagsChanged ? flags : {}), media: [...add, ...updated], ...(stepsChanged ? { steps } : {}) };
         });
         if (changed) patch.lessons = lessons;
       }
       if (Object.keys(patch).length) {
         note(entry.id, prev, { ...prev, ...patch });
         batch.set(db.doc(`courses/${entry.id}`), patch, { merge: true });
-        console.log(`  ${entry.id}: أُضيفت وسائط جديدة (${Object.keys(patch).join("، ")})`);
+        console.log(`  ${entry.id}: حُدِّثت دون استبدال النص (${Object.keys(patch).join("، ")})`);
       }
     }
     continue;

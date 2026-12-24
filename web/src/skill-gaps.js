@@ -1,8 +1,9 @@
 // «ما ينقصك في هذه المهارة»: تذكير واضح بما لم يُنجز بعد في نهاية المهارة وفي نهاية مجموعة مهامها
 // (اقتراح من إحدى المتدربات، ديسمبر 2026). يجمع: الدروس غير المكتملة، والمهام المطلوبة أو التي لم تُجتز
 // أو التي تنتظر التصحيح، والفيديوهات الباقية (إن اشترط المدرّب مشاهدتها)، والاختبار البعدي.
+import { countedIn, electiveStatus } from "./electives.js";
 import { lessonKey, requiredLessons } from "./engine.js";
-import { lessonTasks, loadSubmissions, resultView, skillPassScore, taskKey, waitingKeys } from "./store.js";
+import { lessonTasks, loadSubmissions, resultView, skillPassScore, state, taskKey, waitingKeys } from "./store.js";
 import { ar, esc } from "./ui.js";
 import { allSkillVideos, videoRule, videoWatch } from "./video-watch.js";
 
@@ -24,9 +25,11 @@ export const loadWaiting = async () => waitingKeys(await loadSubmissions(300).ca
 /** ما ينقص المتعلم في المهارة. */
 export function skillGaps(skill, p, settings, waiting = new Set()) {
   const v = resultView(settings);
-  const lessons = requiredLessons(skill, settings).filter((l) => !p?.completed?.[lessonKey(skill.id, l.id)]);
+  // المطلوب من هذه المهارة، ومعه ما اختاره المتعلم من دروسها الاختيارية
+  const mine = [...requiredLessons(skill, settings), ...countedIn(electiveStatus(state.courses || [skill], p, settings), skill.id)];
+  const lessons = mine.filter((l) => !p?.completed?.[lessonKey(skill.id, l.id)]);
   const tasks = [];
-  for (const l of requiredLessons(skill, settings))
+  for (const l of mine)
     for (const t of lessonTasks(settings, skill.id, l)) {
       const key = taskKey(skill.id, l.id, t.id);
       const r = p?.tasks?.[key];
@@ -41,15 +44,9 @@ export function skillGaps(skill, p, settings, waiting = new Set()) {
   return { lessons, tasks, videos, test, hasTest, testMissing, todo, count: lessons.length + todo + videos.length + (testMissing ? 1 : 0) };
 }
 
-/**
- * بطاقة التذكير. opts.test: إظهار سطر الاختبار البعدي (لا داعي له في صفحة نتيجة الاختبار نفسها).
- * opts.title: عنوان البطاقة.
- */
-export function gapsHtml(skill, g, settings, { test = true, title = "📋 ما ينقصك في هذه المهارة" } = {}) {
+/** بنود ما بقي (li) مع روابطها. */
+export function gapsListHtml(skill, g, settings, test = true) {
   const v = resultView(settings);
-  const waitN = g.tasks.length - g.todo;
-  if (!g.count && !waitN)
-    return `<div class="gaps-card ok"><b>✅ أنجزت كل ما في هذه المهارة</b><span class="muted small">الدروس والمهام${g.hasTest ? " والاختبار البعدي" : ""} مكتملة.</span></div>`;
   const items = [];
   for (const x of g.tasks) {
     const href = `#/task/${esc(skill.id)}/${esc(x.l.id)}/${esc(x.t.id)}`;
@@ -68,12 +65,25 @@ export function gapsHtml(skill, g, settings, { test = true, title = "📋 ما �
     items.push(`<li><span class="gap-ico" aria-hidden="true">📝</span><span class="gap-body"><a href="#/posttest/${esc(skill.id)}">الاختبار البعدي</a> <span class="tag d2">${
       g.test ? `لم تجتزه · أفضل نتيجة ${ar(g.test.best)}٪ من ${ar(skillPassScore(skill, settings))}٪` : "لم تؤدِّه بعد"
     }</span></span></li>`);
+  return items.join("");
+}
+
+/**
+ * بطاقة التذكير. opts.test: إظهار سطر الاختبار البعدي (لا داعي له في صفحة نتيجة الاختبار نفسها).
+ * opts.title: عنوان البطاقة.
+ */
+export function gapsHtml(skill, g, settings, { test = true, title = "📋 ما ينقصك في هذه المهارة" } = {}) {
+  const v = resultView(settings);
+  const waitN = g.tasks.length - g.todo;
+  if (!g.count && !waitN)
+    return `<div class="gaps-card ok"><b>✅ أنجزت كل ما في هذه المهارة</b><span class="muted small">الدروس والمهام${g.hasTest ? " والاختبار البعدي" : ""} مكتملة.</span></div>`;
+  const items = gapsListHtml(skill, g, settings, test);
   const parts = gapsSummary(g, test);
   return `<div class="gaps-card ${g.count ? "" : "wait"}" role="status">
     <b>${esc(title)}</b>
     <p class="small">${
       g.count ? `بقي عليك: <b>${parts.join("، ")}</b>${waitN ? ` · و${countWord(waitN, "مهمة واحدة", "مهمتان", "مهام")} بانتظار التصحيح` : ""}.` : `لم يبقَ عليك شيء؛ ${countWord(waitN, "مهمة واحدة تنتظر", "مهمتان تنتظران", "مهام تنتظر")} التصحيح.`
     }</p>
-    <ul class="gaps-list">${items.join("")}</ul>
+    <ul class="gaps-list">${items}</ul>
   </div>`;
 }

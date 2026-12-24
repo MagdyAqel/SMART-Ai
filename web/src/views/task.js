@@ -1,5 +1,6 @@
 import { icon } from "../icons.js";
-import { XP, isOptional } from "../engine.js";
+import { electiveStatus } from "../electives.js";
+import { XP, isOptional, lessonKey } from "../engine.js";
 import { ref, uploadBytesResumable } from "firebase/storage";
 import { FREE_PLAN, auth, callGradeSubmission, storage } from "../firebase.js";
 import { addDoc, collection, getDocs, query, serverTimestamp, where } from "firebase/firestore";
@@ -8,6 +9,7 @@ import { db } from "../firebase.js";
 import { findLesson, lessonTasks, loadCourses, loadPublicSettings, taskHidden, viewUid, loadSettings, resultView, saveProgress, serverAwardedXp, state, taskKey } from "../store.js";
 import { blockedInViewAs } from "../viewas.js";
 import { actsAsVisitor, visitorCard } from "../visitor.js";
+import { taskNow } from "../required.js";
 import { gapsHtml, loadWaiting, skillGaps } from "../skill-gaps.js";
 import { taskVideos, videoWatch, videoWeight, videosBeforeTask } from "../video-watch.js";
 import { backupDraft, clearDraft, enableDrop, showFileChip, enableTablePaste, loadDraft, saveDraft } from "../task-helpers.js";
@@ -167,6 +169,7 @@ export async function render(el, { courseId, lessonId, taskId }) {
       <p class="task-where"><span class="tag d2">المهارة ${ar(course.number ?? course.order)}</span> <span class="tag">الدرس ${ar(course.lessons.indexOf(lesson) + 1)} من ${ar(course.lessons.length)}</span> <span class="muted small">${KIND[task.type] || "📝 مهمة"}</span></p>
       <p class="muted small">${esc(course.title)} ← ${esc(lesson.title)}</p>
       <h1>${esc(task.title)}</h1>
+      <div id="task-now"></div>
       <h2 class="small-h">المطلوب</h2>
       <p>${esc(task.instructions).replace(/\n/g, "<br>")}</p>
       ${task.deliver ? `<h2 class="small-h">ما تسلّمه</h2><p>${esc(task.deliver).replace(/\n/g, "<br>")}</p>` : ""}
@@ -299,6 +302,22 @@ export async function render(el, { courseId, lessonId, taskId }) {
         }.</p></div>`
       : "";
   };
+  // سطر في أعلى المهمة: ما على المتعلم الآن (يُسلّم، أو يعيد، أو ينتظر، أو انتهى)
+  const paintNow = (policy, st) => {
+    const at = el.querySelector("#task-now");
+    if (!at || (state.isAdmin && !state.viewAs)) return;
+    const v = resultView(settings);
+    const r = state.progress.tasks?.[key];
+    const go = (label) => `<button type="button" class="btn small primary" id="to-form">${label} ↓</button>`;
+    at.innerHTML =
+      r && (r.passed || !v.pass) && !st.pending.length ? taskNow("done", v.pass ? "اجتزت هذه المهمة، ولا يلزمك فيها شيء." : "صُحّحت مهمتك، ولا يلزمك فيها شيء.")
+      : st.pending.length ? taskNow("wait", policy.delayH && !st.due ? "سلّمت المهمة. يمكنك تعديلها قبل موعد التصحيح، ولا يلزمك غير ذلك." : "سلّمت المهمة، وهي بانتظار التصحيح.")
+      : videoBlocked ? taskNow("todo", "المطلوب الآن: أكمل مشاهدة الفيديوهات، ثم سلّم المهمة.")
+      : !st.canSubmit ? taskNow("info", "انتهت مرات التسليم المتاحة لهذه المهمة.")
+      : r ? taskNow("todo", "المطلوب الآن: راجع الملاحظات، ثم أعد التسليم.", go("إلى التسليم"))
+      : taskNow("todo", "المطلوب الآن: نفّذ الخطوات التالية، ثم سلّم المهمة.", go("إلى التسليم"));
+    at.querySelector("#to-form")?.addEventListener("click", () => el.querySelector("#manual-form")?.scrollIntoView({ behavior: "smooth", block: "start" }));
+  };
   const paintPolicy = (policy, st) => {
     canSubmit = st.canSubmit;
     delayedNow = policy.delayH > 0;
@@ -320,6 +339,7 @@ export async function render(el, { courseId, lessonId, taskId }) {
     policyEl.innerHTML = lines.length ? `<div class="card notice-card policy-card">${lines.map((l) => `<p>${l}</p>`).join("")}<p class="small"><a href="#/rules">📋 نظام التدريب كاملاً ←</a></p></div>` : "";
     const f = el.querySelector("#manual-form");
     if (f) f.hidden = !st.canSubmit || videoBlocked;
+    paintNow(policy, st);
     const sb = f?.querySelector("[type=submit]");
     if (sb && !sb.disabled) sb.textContent = policy.delayH && st.pending.length ? "حفظ التعديل (يحلّ محل تسليمك السابق)" : "تسليم المهمة";
   };
@@ -338,7 +358,8 @@ export async function render(el, { courseId, lessonId, taskId }) {
     const settings = await loadSettings();
     const all = (course.lessons || []).flatMap((l) => lessonTasks(settings, course.id, l).map((t) => ({ l, t })));
     const i = all.findIndex((x) => x.l.id === lessonId && x.t.id === taskId);
-    const nx = all.slice(i + 1).find((x) => !isOptional(settings, course.id, x.l));
+    const { keys } = electiveStatus(state.courses || [course], state.progress, settings);
+    const nx = all.slice(i + 1).find((x) => !isOptional(settings, course.id, x.l) || keys.has(lessonKey(course.id, x.l.id)));
     return nx
       ? `<div class="next-task row wrap between"><span class="muted">المهمة التالية: <b>${esc(nx.t.title)}</b> · ${esc(nx.l.title)}</span>
           <span class="row wrap"><a class="btn" href="#/lesson/${esc(course.id)}/${esc(nx.l.id)}">ادرس الدرس التالي</a>

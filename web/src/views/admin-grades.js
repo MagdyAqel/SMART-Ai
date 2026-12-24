@@ -2,7 +2,8 @@
 // وتفاصيل كل مهمة عند فتح سطره. ويُصدَّر إلى Excel (ملخص + جدول كامل بكل المهام).
 import { icon } from "../icons.js";
 import { loadAllUsers } from "../admin-data.js";
-import { isOptional } from "../engine.js";
+import { electiveStatus } from "../electives.js";
+import { isOptional, lessonKey } from "../engine.js";
 import { effectiveSettings } from "../groups.js";
 import { lessonTasks, loadCourses, loadSettings, taskKey } from "../store.js";
 import { ar, errorMessage, esc, spinner, toast, foldCards } from "../ui.js";
@@ -14,15 +15,16 @@ function allTasks(courses, settings) {
     .flatMap((c, ci) => (c.lessons || []).flatMap((l) => lessonTasks(settings, c.id, l).map((t) => ({ c, ci, l, t, key: taskKey(c.id, l.id, t.id) }))));
 }
 
-/** المهام المطلوبة من هذا المتدرب: المهمة الاختيارية (بحسب مجموعته) لا تدخل في عدده ولا متوسطه ولا درجته النهائية. */
-const requiredOf = (u, tasks, platform) => {
+/** المهام المطلوبة من هذا المتدرب، ومعها مهام ما اختاره من الدروس الاختيارية: بقية المهام الاختيارية (بحسب مجموعته) لا تدخل في عدده ولا متوسطه ولا درجته النهائية. */
+const requiredOf = (u, tasks, platform, courses) => {
   const s = effectiveSettings(platform, u);
-  return tasks.filter((x) => !isOptional(s, x.c.id, x.l));
+  const { keys } = electiveStatus(courses, u, s);
+  return tasks.filter((x) => !isOptional(s, x.c.id, x.l) || keys.has(lessonKey(x.c.id, x.l.id)));
 };
 
 function rowOf(u, allT, skills, platform) {
   const res = u.tasks || {};
-  const tasks = requiredOf(u, allT, platform);
+  const tasks = requiredOf(u, allT, platform, skills);
   const done = tasks.filter((x) => res[x.key]);
   const scores = done.map((x) => res[x.key].best ?? 0);
   const avg = scores.length ? Math.round(scores.reduce((a, b) => a + b, 0) / scores.length) : null;
