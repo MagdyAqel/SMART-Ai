@@ -5,11 +5,22 @@ import { ar, esc } from "./ui.js";
 import { duration } from "./admin-data.js";
 
 const DAY = 86_400_000;
+const NEAR = 80; // نسبة الدروس التي يُعدّ المتدرب عندها قريباً من الإنهاء
 const ms = (t) => (t?.toMillis ? t.toMillis() : typeof t === "number" ? t : t ? Date.parse(t) || 0 : 0);
 const dayKey = (t) => new Date(t).toISOString().slice(0, 10);
 
-/** أرقام الأسبوع لكل متدرب: دقائق النشاط، والدروس والمهام المنجزة، والمهام المتعثرة. */
-export function weeklyData(users, rows, now = Date.now()) {
+/** ما بقي على المتدرب ليحصل على شهادته: «مهمتان واختبار واحد» ("" إن لم يبقَ شيء). */
+export function leftToFinish(c) {
+  const unit = (n, one, two, few, many) => (n === 1 ? one : n === 2 ? two : `${ar(n)} ${n <= 10 ? few : many}`);
+  return [
+    c?.tasksLeft ? unit(c.tasksLeft, "مهمة واحدة", "مهمتان", "مهام", "مهمة") : "",
+    c?.testsLeft ? unit(c.testsLeft, "اختبار واحد", "اختباران", "اختبارات", "اختباراً") : "",
+  ].filter(Boolean).join(" و");
+}
+
+/** أرقام الأسبوع لكل متدرب: دقائق النشاط، والدروس والمهام المنجزة، والمهام المتعثرة.
+ *  done: Map من completion.js؛ من أنهى البرنامج لا يُحسب منقطعاً ولا متعثراً مهما كانت نسبة دروسه. */
+export function weeklyData(users, rows, now = Date.now(), done = new Map()) {
   const week = Array.from({ length: 7 }, (_, i) => dayKey(now - i * DAY));
   const prev = Array.from({ length: 7 }, (_, i) => dayKey(now - (i + 7) * DAY));
   const byUid = new Map(users.map((u) => [u.uid, u]));
@@ -26,17 +37,25 @@ export function weeklyData(users, rows, now = Date.now()) {
       const seen = r.lastSeen ? r.lastSeen.getTime() : 0;
       const idleDays = seen ? Math.floor((now - seen) / DAY) : null;
       const age = r.createdAt ? Math.floor((now - r.createdAt.getTime()) / DAY) : null;
-      return { ...r, secs, prevSecs, lessonsWeek: lessons, tasksWeek, failing, idleDays, age };
+      const c = done.get(r.uid) || null;
+      return { ...r, completion: c, finished: Boolean(c?.finished), secs, prevSecs, lessonsWeek: lessons, tasksWeek, failing, idleDays, age };
     });
+  const open = list.filter((x) => !x.finished);
+  const idle = open.filter((x) => x.lessonsDone > 0 && x.progress < 100 && x.idleDays !== null && x.idleDays >= 7).sort((a, b) => b.idleDays - a.idleDays);
+  const near = (x) => x.progress >= NEAR;
   return {
     list,
+    // أنهوا البرنامج بشروط الشهادة أو لهم شهادة معتمدة
+    finished: list.filter((x) => x.finished),
+    // توقفوا وقد قاربوا الإنهاء: الأولى بالتذكير
+    nearly: idle.filter(near).sort((a, b) => b.progress - a.progress),
     active: list.filter((x) => x.secs > 0),
     // كان نشطاً ثم انقطع أسبوعاً أو أكثر، ولم يُنهِ البرنامج
-    stopped: list.filter((x) => x.lessonsDone > 0 && x.progress < 100 && x.idleDays !== null && x.idleDays >= 7).sort((a, b) => b.idleDays - a.idleDays),
+    stopped: idle.filter((x) => !near(x)),
     // سجّل منذ ٣ أيام أو أكثر ولم يُنهِ درساً واحداً
-    notStarted: list.filter((x) => x.lessonsDone === 0 && (x.age === null || x.age >= 3)).sort((a, b) => (b.age || 0) - (a.age || 0)),
+    notStarted: open.filter((x) => x.lessonsDone === 0 && (x.age === null || x.age >= 3)).sort((a, b) => (b.age || 0) - (a.age || 0)),
     // مهام لم يجتزها بعد
-    struggling: list.filter((x) => x.failing > 0).sort((a, b) => b.failing - a.failing),
+    struggling: open.filter((x) => x.failing > 0).sort((a, b) => b.failing - a.failing),
     // الأكثر إنجازاً هذا الأسبوع
     stars: list.filter((x) => x.lessonsWeek + x.tasksWeek > 0).sort((a, b) => b.lessonsWeek + b.tasksWeek * 2 - (a.lessonsWeek + a.tasksWeek * 2)).slice(0, 5),
     secs: list.reduce((s, x) => s + x.secs, 0),
@@ -60,9 +79,11 @@ export function weeklyHtml(d) {
     <p class="muted small">نشط هذا الأسبوع: <b>${ar(d.active.length)}</b> من ${ar(d.list.length)} متدرباً ·
       النشاط: <b>${duration(d.secs)}</b>${trend === null ? "" : ` (${trend >= 0 ? "▲" : "▼"} ${ar(Math.abs(trend))}% عن الأسبوع السابق)`} ·
       دروس أُنجزت: <b>${ar(d.lessons)}</b> · مهام سُلّمت: <b>${ar(d.tasks)}</b></p>
+    ${group("🏁 قاربوا الإنهاء ثم توقفوا", d.nearly, (x) => `${who(x)} <span class="muted small">· آخر دخول قبل ${ar(x.idleDays)} يوماً · الدروس ${ar(x.progress)}%${leftToFinish(x.completion) ? ` · بقي للشهادة: ${leftToFinish(x.completion)}` : ""}</span>`, "لا أحد.")}
     ${group("⏸️ توقّفوا عن التقدّم (أسبوع أو أكثر)", d.stopped, (x) => `${who(x)} <span class="muted small">· آخر دخول قبل ${ar(x.idleDays)} يوماً · التقدّم ${ar(x.progress)}%</span>`, "لا أحد: كل من بدأ ما زال نشطاً 👏")}
     ${group("🚪 لم يبدؤوا بعد", d.notStarted, (x) => `${who(x)} <span class="muted small">${x.age === null ? "" : `· سجّل قبل ${ar(x.age)} يوماً`}${x.lastSeen ? "" : " · لم يدخل أبداً"}</span>`, "كل المتدربين بدؤوا.")}
     ${group("🧗 تعثّروا في مهام", d.struggling, (x) => `${who(x)} <span class="muted small">· ${ar(x.failing)} مهمة لم يجتزها بعد</span>`, "لا مهام متعثرة.")}
+    ${group("🎓 أنهوا البرنامج", d.finished, (x) => `${who(x)} <span class="muted small">· ${x.completion?.issued ? "شهادته معتمدة" : "أتمّ المطلوب، والشهادة لم تُعتمد بعد"}</span>`, "لم يُنهِ أحد البرنامج بعد.")}
     ${group("🌟 الأكثر إنجازاً هذا الأسبوع", d.stars, (x) => `${who(x)} <span class="muted small">· ${ar(x.lessonsWeek)} درس · ${ar(x.tasksWeek)} مهمة · ${duration(x.secs)}</span>`, "لا إنجازات مسجّلة هذا الأسبوع بعد.")}
   </section>`;
 }
@@ -73,6 +94,11 @@ export function weeklyText(d) {
   return [
     `📋 تقرير الأسبوع (${new Date().toLocaleDateString("ar-EG")})`,
     `نشطون: ${d.active.length} من ${d.list.length} · دروس: ${d.lessons} · مهام: ${d.tasks}`,
+    "",
+    `🎓 أنهوا البرنامج: ${d.finished.length}`,
+    "",
+    `🏁 قاربوا الإنهاء ثم توقفوا (${d.nearly.length}):`,
+    names(d.nearly, (x) => `${x.progress}%، بقي للشهادة: ${leftToFinish(x.completion) || "—"}`),
     "",
     `⏸️ توقّفوا عن التقدّم (${d.stopped.length}):`,
     names(d.stopped, (x) => `منذ ${x.idleDays} يوماً، ${x.progress}%`),

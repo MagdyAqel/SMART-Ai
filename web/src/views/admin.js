@@ -1,5 +1,6 @@
 import { motionOn } from "../depth.js";
 import { icon } from "../icons.js";
+import { loadIssued } from "../completion.js";
 import { mountBoard } from "../trainer-board.js";
 import { callGenerateCourse } from "../firebase.js";
 import { addDoc, collection, deleteDoc, doc, serverTimestamp, setDoc } from "firebase/firestore";
@@ -16,7 +17,7 @@ export async function render(el) {
   el.innerHTML = spinner();
   const [courses, settings] = await Promise.all([loadCourses(true), loadSettings(true)]);
   // أرقام حيّة لبطاقات الأقسام (لا تمنع عرض الصفحة إن تعذّر أحدها)
-  const [usersR, subsR] = await Promise.allSettled([loadAllUsers(), loadSubmissions()]);
+  const [usersR, subsR, issuedR] = await Promise.allSettled([loadAllUsers(), loadSubmissions(), loadIssued()]);
   const users = usersR.status === "fulfilled" ? usersR.value : null;
   const subs = subsR.status === "fulfilled" ? subsR.value : null;
   const pending = subs?.filter((x) => x.status === "submitted").length ?? null;
@@ -257,7 +258,7 @@ export async function render(el) {
   });
 
   // بطاقة «المهارات» تنزل إلى قائمتها في الصفحة نفسها (دون تغيير العنوان)
-  mountBoard(el.querySelector("#board"), { users, subs, courses, platform: settings });
+  mountBoard(el.querySelector("#board"), { users, subs, courses, platform: settings, issued: issuedR.value || null });
   el.querySelectorAll("[data-scroll]").forEach((a) =>
     a.addEventListener("click", (e) => {
       e.preventDefault();

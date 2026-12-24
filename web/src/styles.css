@@ -1777,3 +1777,5 @@ a.kpi:hover, a.kpi:focus-visible { border-color: var(--primary); transform: tran
 /* الشهادة بألوانها الثابتة في كل قالب، والورقة بيضاء حتى في القوالب الداكنة */
 .certificate { --muted: #5e6b66; }
 @media print { :root, :root[data-theme] { color-scheme: light; --bg: #fff; } }
+
+.board-done { margin-top: 0.9rem; border-top: 1px solid var(--border); padding-top: 0.7rem; }

@@ -1,5 +1,6 @@
 // تقارير مرئية للمشرف: مؤشرات عامة، وتوزيع التقدّم، والمهارات المجتازة، والمهام المرفوعة، والنشاط اليومي.
 // كل رسم سلسلة واحدة بلون واحد (لا مفتاح ألوان)، والقيمة تظهر عند المرور أو التركيز، ومع كل رسم جدول بياناته.
+import { completionMap, loadIssued } from "../completion.js";
 import { hbars, vbars } from "../charts.js";
 import { icon } from "../icons.js";
 import { issueCertificates } from "../cert-issue.js";
@@ -33,7 +34,7 @@ const tile = (label, value, note = "") =>
 
 export async function render(el) {
   el.innerHTML = spinner();
-  const [courses, users, ratings, platform] = await Promise.all([loadCourses(true), loadAllUsers(), loadRatings().catch(() => []), loadPlatformSettings(true)]);
+  const [courses, users, ratings, platform, issued] = await Promise.all([loadCourses(true), loadAllUsers(), loadRatings().catch(() => []), loadPlatformSettings(true), loadIssued()]);
   const ratingAll = stats(ratings.filter((r) => r.answers), ITEMS.map((i) => i.id));
   const rows = users.map((u) => summarize(u, courses));
   const live = courses.filter((c) => !c.comingSoon).sort((a, b) => (a.order ?? 0) - (b.order ?? 0));
@@ -82,7 +83,7 @@ export async function render(el) {
   });
 
 
-  const weekly = weeklyData(users, rows, now);
+  const weekly = weeklyData(users, rows, now, completionMap(users, courses, platform, issued));
   el.innerHTML = `
     <a class="back" href="#/admin">→ لوحة التحكم</a>
     <div class="row wrap between">
