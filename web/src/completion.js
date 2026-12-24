@@ -6,9 +6,9 @@ import { db } from "./firebase.js";
 import { effectiveSettings } from "./groups.js";
 import { certificateData } from "./views/certificate.js";
 
-/** أرقام الشهادات المعتمدة (للمدرّب). عند التعذّر: null، فيُحكم بالشروط وحدها. */
+/** سجل الشهادات المعتمدة للمدرّب: Map(رقم الشهادة ← بياناتها). عند التعذّر: null، فيُحكم بالشروط وحدها. */
 export const loadIssued = () =>
-  getDocs(collection(db, "certificates")).then((s) => new Set(s.docs.map((d) => d.id))).catch(() => null);
+  getDocs(collection(db, "certificates")).then((s) => new Map(s.docs.map((d) => [d.id, d.data()]))).catch(() => null);
 
 /** { finished, issued, tasksLeft, testsLeft } لمتدرب واحد بإعدادات مجموعته. */
 export function completion(user, courses, platform, issuedCodes) {

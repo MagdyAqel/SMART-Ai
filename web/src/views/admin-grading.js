@@ -51,7 +51,7 @@ export async function render(el, _params, qs) {
             <div class="quota-row"><span>🤖 رصيد التصحيح الآلي اليوم</span><b class="q-num">…</b></div>
             <div class="bar" role="progressbar" aria-label="الرصيد المتبقي" aria-valuemin="0" aria-valuemax="100"><span class="q-bar" style="width:0%"></span></div>
             <p class="muted small q-note"></p>
-            <p class="small">🎚️ مقدار التشديد: <b>${esc(strictnessOf(level).label)}</b> · <a href="#/admin">تغييره من لوحة التحكم</a></p>
+            <p class="small">🎚️ مقدار التشديد: <b>${esc(strictnessOf(level).label)}</b> · <a href="#/admin/settings">تغييره من الإعدادات</a></p>
             <p class="small">المصحّح الآلي يعمل تلقائياً كل خمس دقائق ما دامت المنصة مفتوحة في متصفحك، ويحفظ الدرجة فيراها المتعلم فوراً.</p>
             <p><button class="btn primary" id="grade-now" ${pending.length ? "" : "disabled"}>🤖 صحّح الآن (${ar(pending.length)})</button>
               <span class="muted small" id="now-status" role="status"></span></p>

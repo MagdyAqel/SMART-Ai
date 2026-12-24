@@ -52,6 +52,9 @@ if (new URLSearchParams(location.search).get("from") === "firebase") {
 import { lastPlace, rememberPlace } from "./last-place.js";
 import { newRequired, showNewContentOnce } from "./new-content.js";
 import * as tasksView from "./views/tasks.js";
+import * as adminSettings from "./views/admin-settings.js";
+import * as adminAnnounce from "./views/admin-announce.js";
+import * as adminSkills from "./views/admin-skills.js";
 import * as adminTasks from "./views/admin-tasks.js";
 import * as adminGrades from "./views/admin-grades.js";
 import * as certificate from "./views/certificate.js";
@@ -82,6 +85,9 @@ const routes = [
   { re: /^\/admin\/tasks$/, view: adminTasks, nav: "admin", admin: true },
   { re: /^\/admin\/grades$/, view: adminGrades, nav: "admin", admin: true },
   { re: /^\/admin$/, view: admin, nav: "admin", admin: true },
+  { re: /^\/admin\/settings$/, view: adminSettings, nav: "admin", admin: true },
+  { re: /^\/admin\/announce$/, view: adminAnnounce, nav: "admin", admin: true },
+  { re: /^\/admin\/skills$/, view: adminSkills, nav: "admin", admin: true },
   { re: /^\/admin\/users$/, view: adminUsers, nav: "admin", admin: true },
   { re: /^\/admin\/groups$/, view: adminGroups, nav: "admin", admin: true },
   { re: /^\/admin\/reports$/, view: adminReports, nav: "reports", admin: true },

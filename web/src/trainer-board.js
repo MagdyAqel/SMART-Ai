@@ -60,10 +60,9 @@ export function followUps(week) {
 }
 
 const SHOW = 6;
-function bodyHtml(d) {
+function kpisHtml(d) {
   const w = d.week;
   const trend = w.prevSecs ? Math.round(((w.secs - w.prevSecs) / w.prevSecs) * 100) : null;
-  const follow = followUps(w);
   const share = d.n ? Math.round((w.active.length / d.n) * 100) : 0;
   return `
     <div class="kpis">
@@ -72,9 +71,16 @@ function bodyHtml(d) {
       ${kpi("chart-line", "متوسط التقدّم", `${ar(d.avg)}٪`, "من الدروس المنشورة", "#/admin/reports")}
       ${kpi("clock", "وقت التعلّم هذا الأسبوع", duration(w.secs), trend === null ? "" : `${trend > 0 ? "▲" : trend < 0 ? "▼" : ""} ${ar(Math.abs(trend))}٪ عن الأسبوع السابق`)}
       ${kpi("list-checks", "بانتظار التصحيح", d.pending == null ? "—" : ar(d.pending), d.flagged ? `${ar(d.flagged)} للمراجعة` : "لا شيء للمراجعة", "#/admin/grading")}
-    </div>
-    <div class="board-cols">
-      <section class="card board-follow"><h2>${icon("triangle-alert")} يحتاجون متابعة <span class="tag">${ar(follow.length)}</span></h2>
+    </div>`;
+}
+
+/** تفاصيل مطوية أسفل الصفحة. */
+function moreHtml(d) {
+  const w = d.week;
+  const follow = followUps(w);
+  const sum = (ic, title, note) => `<summary>${icon(ic)} <b>${title}</b> ${note}</summary>`;
+  return `
+    <details class="card fold board-follow" data-k="follow">${sum("triangle-alert", "يحتاجون متابعة", `<span class="tag">${ar(follow.length)}</span>`)}
         ${
           follow.length
             ? `<ul>${follow
@@ -83,16 +89,15 @@ function bodyHtml(d) {
                 .join("")}</ul>${follow.length > SHOW ? `<p class="small"><a href="#/admin/reports">اعرض الجميع (${ar(follow.length)}) في التقارير</a></p>` : ""}`
             : `<p class="muted">لا أحد الآن: كل من بدأ ما زال نشطاً، ولا مهام متعثرة.</p>`
         }
-        <details class="board-done"><summary>🎓 أنهوا البرنامج <span class="tag d1">${ar(w.finished.length)}</span></summary>
+    </details>
+    <details class="card fold board-follow" data-k="done">${sum("graduation-cap", "أنهوا البرنامج", `<span class="tag d1">${ar(w.finished.length)}</span>`)}
           ${w.finished.length ? `<ul>${w.finished.map((x) => `<li><span><b>${who(x)}</b></span><span class="tag ${x.completion.issued ? "d1" : ""}">${x.completion.issued ? "شهادته معتمدة" : "أتمّ المطلوب"}</span></li>`).join("")}</ul>` : `<p class="muted small">لم يُنهِ أحد البرنامج بعد.</p>`}
           <p class="muted small">من أنهى لا يظهر في قائمة المتابعة، ولو قلّت نسبة دروسه عن ١٠٠٪ أو توقف عن الدخول.</p></details>
-      </section>
-      <section class="card"><h2>${icon("activity")} النشاط في آخر ١٤ يوماً</h2>
+    <details class="card fold" data-k="activity">${sum("activity", "النشاط في آخر ١٤ يوماً", "")}
         <p class="muted small">مجموع دقائق التعلّم في كل يوم${w.lessons || w.tasks ? ` · هذا الأسبوع: دروس مكتملة ${ar(w.lessons)}، ومهام مسلّمة ${ar(w.tasks)}` : ""}</p>
         ${d.daily.some((x) => x.value) ? vbars(d.daily, "دقيقة", 3) : `<p class="muted">لا نشاط مسجّل في هذه المدة.</p>`}
-      </section>
-    </div>
-    <details class="card fold board-skills"><summary>${icon("graduation-cap")} <b>أين وصل المتدربون؟</b> <span class="muted small">عدد من اجتاز كل مهارة، بترتيب البرنامج</span></summary>
+    </details>
+    <details class="card fold board-skills" data-k="skills"><summary>${icon("chart-line")} <b>أين وصل المتدربون؟</b> <span class="muted small">عدد من اجتاز كل مهارة، بترتيب البرنامج</span></summary>
       ${hbars(d.skills, "متدرباً")}
     </details>`;
 }
@@ -110,7 +115,13 @@ export function mountBoard(root, src) {
       : ""
   }<div class="board-body"></div>`;
   const done = completionMap(src.users, src.courses, src.platform, src.issued);
-  const paint = (group) => (root.querySelector(".board-body").innerHTML = bodyHtml(boardData({ ...src, done, group })));
+  const paint = (group) => {
+    const d = boardData({ ...src, done, group });
+    const open = [...src.more.querySelectorAll("details[open]")].map((x) => x.dataset.k);
+    root.querySelector(".board-body").innerHTML = kpisHtml(d);
+    src.more.innerHTML = moreHtml(d);
+    src.more.querySelectorAll("details[data-k]").forEach((x) => (x.open = open.includes(x.dataset.k)));
+  };
   paint("");
   root.querySelector("#board-group")?.addEventListener("change", (e) => paint(e.target.value));
 }

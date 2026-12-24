@@ -38,7 +38,7 @@ export async function render(el, { courseId }) {
   const isNew = courseId === "new";
   const existing = isNew ? null : (await loadCourses(true)).find((c) => c.id === courseId);
   if (!isNew && !existing) {
-    el.innerHTML = `<div class="card">لم نجد الدورة. <a href="#/admin">عودة</a></div>`;
+    el.innerHTML = `<div class="card">لم نجد الدورة. <a href="#/admin/skills">عودة</a></div>`;
     return;
   }
   const course = existing
@@ -253,7 +253,7 @@ export async function render(el, { courseId }) {
   function draw() {
     const y = window.scrollY;
     el.innerHTML = `
-      <a class="back" href="#/admin">→ إدارة المحتوى</a>
+      <a class="back" href="#/admin/skills">→ إدارة المحتوى</a>
       <form id="editor" class="editor" novalidate>
         <section class="card">
           <h1>${isNew ? "مهارة جديدة" : "تعديل المهارة"}</h1>
@@ -278,7 +278,7 @@ export async function render(el, { courseId }) {
         <div class="save-bar">
           <p class="form-error" role="alert"></p>
           <button class="btn primary" type="submit">حفظ ونشر</button>
-          <a class="btn ghost" href="#/admin">إلغاء</a>
+          <a class="btn ghost" href="#/admin/skills">إلغاء</a>
           ${isNew ? "" : `<button type="button" class="btn ghost danger" data-delete-course>حذف الدورة</button>`}
         </div>
       </form>`;
@@ -410,7 +410,7 @@ export async function render(el, { courseId }) {
       await loadCourses(true);
       dirty = false;
       toast("حُذفت الدورة.");
-      go("/admin");
+      go("/admin/skills");
     }
   });
 

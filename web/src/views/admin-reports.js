@@ -1,6 +1,7 @@
 // تقارير مرئية للمشرف: مؤشرات عامة، وتوزيع التقدّم، والمهارات المجتازة، والمهام المرفوعة، والنشاط اليومي.
 // كل رسم سلسلة واحدة بلون واحد (لا مفتاح ألوان)، والقيمة تظهر عند المرور أو التركيز، ومع كل رسم جدول بياناته.
 import { completionMap, loadIssued } from "../completion.js";
+import { certificateRows, mountCertReport } from "../cert-report.js";
 import { hbars, vbars } from "../charts.js";
 import { icon } from "../icons.js";
 import { issueCertificates } from "../cert-issue.js";
@@ -84,6 +85,7 @@ export async function render(el) {
 
 
   const weekly = weeklyData(users, rows, now, completionMap(users, courses, platform, issued));
+  let certs = certificateRows({ users, courses, platform, ratings, issued });
   el.innerHTML = `
     <a class="back" href="#/admin">→ لوحة التحكم</a>
     <div class="row wrap between">
@@ -99,6 +101,7 @@ export async function render(el) {
       ["tasks", "list-checks", "المهام المرفوعة", `${ar(tasksTotal)} مهمة`],
       ["videos", "clapperboard", "مشاهدة الفيديوهات", "لكل متدرب وفيديو"],
       ["learners", "users", "المتدربون", "الأعلى والأقل تقدّماً"],
+      ["certs", "graduation-cap", "الحاصلون على الشهادة", `${ar(certs.filter((c) => c.issued).length)} شهادة`],
       ["ratings", "star", "تقييم المنصة", ratingAll.n ? `${ar(ratingAll.pct)}٪ · ${ar(ratings.length)} مقيّماً` : "لا تقييمات بعد"],
     ]
       .map(([id, ico, title, note]) => `<button type="button" class="rep-card" data-rep="${id}" aria-pressed="false"><span class="ico">${icon(ico)}</span><b>${title}</b><small>${note}</small></button>`)
@@ -190,6 +193,7 @@ export async function render(el) {
       </table></div>
     </section>
     </div>
+    <div class="rep-panel" data-rep="certs" hidden></div>
     <div class="rep-panel" data-rep="ratings" hidden>
       <section class="card" id="ratings-report"><h2>${icon("star")} تقييم المنصة</h2><div id="rr-body"></div></section>
     </div>`;
@@ -214,6 +218,10 @@ export async function render(el) {
     el.querySelector(`.rep-panel[data-rep="${b.dataset.rep}"]`)?.scrollIntoView({ behavior: "smooth", block: "start" });
   }));
   showRep(savedRep());
+
+  // تقرير الشهادات
+  const paintCerts = () => mountCertReport(el.querySelector('.rep-panel[data-rep="certs"]'), certs, n);
+  paintCerts();
 
   // تقرير التقييم (مع تصفية بالمجموعة)
   const paintRatings = (g = "") => {
@@ -252,6 +260,9 @@ export async function render(el) {
     try {
       const { written, certified } = await issueCertificates();
       st.textContent = `✓ أتمّ البرنامج ${ar(certified)} متدرباً، واعتُمدت أو حُدّثت ${ar(written)} شهادة الآن.`;
+      certs = certificateRows({ users, courses, platform, ratings, issued: await loadIssued() });
+      el.querySelector('.rep-card[data-rep="certs"] small').textContent = `${ar(certs.filter((c) => c.issued).length)} شهادة`;
+      paintCerts();
     } catch (er) {
       st.textContent = `تعذّر: ${errorMessage(er)}`;
     }
