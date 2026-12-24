@@ -1,5 +1,6 @@
 import { execSync } from "node:child_process";
 import { defineConfig } from "vite";
+import { firebaseGate } from "./gate.js";
 
 // رقم الإصدار ووقت البناء: يظهران في لوحة التحكم لمعرفة النسخة المنشورة فعلاً
 let sha = (process.env.GITHUB_SHA || "").slice(0, 7);
@@ -8,6 +9,7 @@ try {
 } catch {}
 
 export default defineConfig({
+  plugins: [firebaseGate()],
   define: { __BUILD__: JSON.stringify({ sha: sha || "dev", at: new Date().toISOString() }) },
   server: { port: 5173 },
   build: {

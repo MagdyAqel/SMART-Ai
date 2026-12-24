@@ -1,7 +1,7 @@
 # ينشر المنصة على Firebase تلقائياً عند كل تحديث.
 # يحتاج سرّاً واحداً في المستودع: FIREBASE_SERVICE_ACCOUNT (محتوى ملف مفتاح حساب الخدمة JSON)،
 # وملف web/.env.production فيه إعدادات تطبيق الويب (وهي بيانات عامة، ليست سرية).
-name: نشر المنصة
+name: نشر الاحتياطي وقاعدة البيانات (Firebase)
 
 on:
   push:
@@ -111,4 +111,4 @@ jobs:
 
       - name: رابط المنصة
         if: steps.check.outputs.ready == 'true'
-        run: echo "::notice::المنصة منشورة على https://${{ steps.check.outputs.project }}.web.app"
+        run: echo "::notice::النسخة الاحتياطية وقاعدة البيانات منشورة على https://${{ steps.check.outputs.project }}.web.app"

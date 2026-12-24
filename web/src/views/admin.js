@@ -1,6 +1,6 @@
 // لوحة التحكم: مؤشرات سريعة، ثم أقسام الإدارة، ثم تفاصيل مطوية. الإعدادات والإعلانات والمهارات صفحات مستقلة.
 import { loadAllUsers } from "../admin-data.js";
-import { loadIssued } from "../completion.js";
+import { completionMap, loadIssued } from "../completion.js";
 import { loadSubmissions } from "../grading.js";
 import { icon } from "../icons.js";
 import { lessonTasks, loadCourses, loadSettings, taskKey } from "../store.js";
@@ -22,6 +22,8 @@ export async function render(el) {
   const allTasks = live.flatMap((c) => (c.lessons || []).flatMap((l) => (l.tasks || []).map((t) => taskKey(c.id, l.id, t.id))));
   const activeTasks = live.reduce((n, c) => n + (c.lessons || []).reduce((m, l) => m + lessonTasks(settings, c.id, l).length, 0), 0);
   const learners = users ? users.filter((u) => !u.banned).length : null;
+  // أتمّوا البرنامج ولم تُعتمد شهاداتهم بعد (منهم من لم يقيّم المنصة)
+  const toCertify = users && issuedR.value ? [...completionMap(users.filter((u) => !u.banned), courses, settings, issuedR.value).values()].filter((c) => c.finished && !c.issued).length : 0;
   const num = (v) => (v == null ? "—" : ar(v));
   const tile = (href, ico, title, desc, stat, note = "", alert = false) => `
     <a class="adm-link ${alert ? "alert" : ""}" href="${href}">
@@ -38,7 +40,7 @@ export async function render(el) {
       ${group("المتدربون", [
         tile("#/admin/users", "users", "المستخدمون", "إضافة واستيراد، وخيارات الدخول، والحظر", num(learners), "متدرباً"),
         tile("#/admin/groups", "puzzle", "المجموعات", "إعدادات خاصة لكل مجموعة ومواعيدها", num(Object.keys(settings.groups || {}).length), "مجموعة"),
-        tile("#/admin/reports", "chart-column", "التقارير", "التقدّم والنشاط والشهادات والتقييم", "", ""),
+        tile(toCertify ? "#/admin/reports/certs" : "#/admin/reports", "chart-column", "التقارير", "التقدّم والنشاط والشهادات والتقييم", toCertify ? ar(toCertify) : "", toCertify ? "🎓 بلا اعتماد" : "", toCertify > 0),
       ])}
       ${group("المهام والتصحيح", [
         tile("#/admin/grading", "circle-check", "تصحيح المهام", "المصحّح الآلي والمراجعة", num(pending), flagged ? `بالانتظار · 🚩 ${ar(flagged)}` : "بالانتظار", Boolean(pending || flagged)),

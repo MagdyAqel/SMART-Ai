@@ -45,7 +45,14 @@ export async function render(el) {
   const [skills, settings] = await Promise.all([loadCourses(), loadSettings()]);
   const v = resultView(settings);
   const p = state.progress || {};
-  const { rows, done, pct, completedAt } = certificateData(skills, p, settings);
+  const code = certCode(viewUid());
+  const now = certificateData(skills, p, settings);
+  // سجل الشهادات المعتمدة: من اعتُمدت شهادته تبقى له كما هي، ولو أُضيفت بعدها دروس لم يُكملها
+  const rec = await getDoc(doc(db, "certificates", code)).then((d) => (d.exists() ? d.data() : null)).catch(() => null);
+  const kept = !now.done && Boolean(rec?.skills?.length);
+  const { rows, done, pct, completedAt } = kept
+    ? { rows: rec.skills.map((s) => ({ skill: { title: s.title }, pct: s.pct })), done: true, pct: rec.pct, completedAt: rec.completedAt?.toMillis?.() || Number(rec.completedAt) || Date.now() }
+    : now;
   const doneCount = rows.filter((r) => r.done).length;
 
   if (!done) {
@@ -84,11 +91,9 @@ export async function render(el) {
     return;
   }
 
-  const code = certCode(viewUid());
   // رمز QR يفتح صفحة التحقق العامة
   const qr = await QRCode.toDataURL(verifyUrl(code), { margin: 0, width: 220, color: { dark: "#0f2e63", light: "#ffffff" } }).catch(() => "");
-  // هل اعتمد المدرّب الشهادة في السجل العام بعد؟
-  const issued = await getDoc(doc(db, "certificates", code)).then((d) => d.exists()).catch(() => false);
+  const issued = Boolean(rec); // هل اعتمد المدرّب الشهادة في السجل العام بعد؟
   const date = new Date(completedAt).toLocaleDateString("ar-EG", { year: "numeric", month: "long", day: "numeric" });
   el.innerHTML = `
     <div class="no-print cert-tools">
@@ -99,6 +104,7 @@ export async function render(el) {
           ? `✓ شهادتك معتمدة في سجل المنصة. يمكن لأي جهة التحقق منها برمز QR على الشهادة أو عبر الرابط: <a href="#/verify/${esc(code)}" dir="ltr">${esc(code)}</a>`
           : "⏳ سيعتمد المدرّب شهادتك في سجل المنصة قريباً، فيصبح رمز التحقق المطبوع عليها فعّالاً. يمكنك طباعتها الآن."
       }</p>
+      ${kept ? `<p class="small">🆕 أُضيفت دروس جديدة بعد اعتماد شهادتك. شهادتك محفوظة كما هي، ويمكنك الاستفادة من الجديد في <a href="#/tasks">مهامي</a>.</p>` : ""}
       <div class="row wrap"><button class="btn primary" id="print-cert" type="button">🖨️ طباعة الشهادة</button>
         <a class="btn" href="#/profile">✏️ تعديل الاسم</a></div>
     </div>
@@ -107,7 +113,7 @@ export async function render(el) {
         <div class="cert-head"><img class="cert-logo" src="${sitePath("/cert/logo.png")}" alt="شعار منصة التدريب الذكي" /><p class="cert-org">منصة التدريب الذكي</p></div>
         <h2 class="cert-title">شهادة إنجاز</h2>
         <p class="cert-line">تشهد منصة التدريب الذكي بإتمام</p>
-        <p class="cert-name">${esc(p.name || "")}</p>
+        <p class="cert-name">${esc((kept && rec.name) || p.name || "")}</p>
         <p class="cert-line">بنجاح جميع المهارات المطلوبة، باجتياز مهام الدروس والاختبارات البعدية، بتقدير عام <b>«${gradeLabel(pct)}»</b>${v.total ? ` ونسبة <b>${ar(pct)}٪</b>` : ""}.</p>
         <table class="cert-table">
           <thead><tr><th>المهارة</th>${v.total ? "<th>الدرجة</th>" : ""}<th>التقدير</th></tr></thead>

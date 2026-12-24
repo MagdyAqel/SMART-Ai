@@ -21,7 +21,7 @@ function summaries(f) {
     when: f.delayMode.value === "custom" ? `بعد ${ar(Number(f.delayHours.value) || 1)} ساعة` : pick("delayMode"),
     results: shown === 5 ? "يرى كل شيء" : `يرى ${ar(shown)} من ${ar(5)} عناصر`,
     videos: `الشرط: ${pick("requireVideos")} · الجودة العالية ${f.allowHd.checked ? "متاحة" : "موقوفة"} · التنزيل ${f.allowDownload.checked ? "مسموح" : "موقوف"}`,
-    rating: [f.ratingRequired.checked ? "إلزامي" : "اختياري", f.ratingForCert.checked ? "شرط للشهادة" : ""].filter(Boolean).join(" · "),
+    rating: [f.ratingRequired.checked ? "إلزامي" : "اختياري", f.ratingForCert.checked ? "شرط للشهادة" : "", f.autoCerts.checked ? "الشهادات تُعتمد تلقائياً" : "الشهادات بعد مراجعتك"].filter(Boolean).join(" · "),
   };
 }
 
@@ -129,14 +129,17 @@ export async function render(el) {
           <p class="setting-label">الجودة والتنزيل</p>
           <label class="check"><input type="checkbox" name="allowDownload" ${settings.allowDownload !== false ? "checked" : ""} /> السماح للمتعلمين بتنزيل الفيديوهات (زر «⬇ تنزيل» تحت كل فيديو، للمشاهدة دون إنترنت)</label>
           <label class="check"><input type="checkbox" name="allowHd" ${settings.allowHd === true ? "checked" : ""} /> إتاحة الجودة «🎞️ عالية» للمتعلمين</label>
-          <p class="muted small">موقوفة افتراضياً، فيشاهد المتعلمون «⚡ خفيفة» أو «🎧 صوت فقط». الفيديو العالي وحده يُحمَّل من Firebase، ونحو ٢٠ مشاهدة منه قد تستنفد حصة التنزيل المجانية ليوم كامل، فيتوقف الرابط الأصلي حتى اليوم التالي. ولا تتوفّر الجودة العالية على الرابط الاحتياطي.</p>
+          <p class="muted small">موقوفة افتراضياً، فيشاهد المتعلمون «⚡ خفيفة» أو «🎧 صوت فقط». الفيديو العالي وحده يُحمَّل من Firebase، ونحو ٢٠ مشاهدة منه قد تستنفد حصة التنزيل المجانية ليوم كامل، فتتوقف الجودة العالية والموقع الاحتياطي حتى اليوم التالي. أما الرابط الأساسي فيبقى يعمل.</p>
           <p class="muted small">الفيديو المنزَّل ملف عادي على جهاز المتعلم يمكنه مشاركته مع غيره. إيقاف التنزيل يخفي الزر، لكنه لا يمنع مَن يعرف الطرق التقنية من حفظ الفيديو.</p>
           <p class="muted small">يُحسب الفيديو مكتملاً حين يشاهد المتعلم ٩٠٪ منه فعلاً (التقديم لا يُحسب). تُقاس فيديوهات المنصة فقط، لا روابط YouTube. معيار الدرجة يُطبَّق على كل تصحيح جديد، وفي التصحيح الفوري بعد تحديث <code>Code.gs</code>.</p>
         </div></details>
-        ${fold("rating", "star", "تقييم المنصة")}
+        ${fold("rating", "star", "تقييم المنصة والشهادة")}
           <p class="muted small">يظهر التقييم للمتدرب تلقائياً بعد اجتيازه أكثر من نصف المهارات، ويُرسل مرة واحدة.</p>
           <label class="check"><input type="checkbox" name="ratingRequired" ${settings.ratingRequired === true ? "checked" : ""} /> التقييم إلزامي: بعد اجتياز نصف المهارات تُقفل المنصة عن المتدرب حتى يرسل تقييمه (ولكل مجموعة أن تغيّر ذلك)</label>
           <label class="check"><input type="checkbox" name="ratingForCert" ${settings.ratingForCert === true ? "checked" : ""} /> لا يحصل المتدرب على الشهادة إلا بعد تقييم المنصة</label>
+          <p class="setting-label">🎓 اعتماد الشهادات</p>
+          <label class="check"><input type="checkbox" name="autoCerts" ${settings.autoCerts === true ? "checked" : ""} /> اعتماد شهادة كل من يُتمّ البرنامج تلقائياً، دون مراجعتي</label>
+          <p class="muted small">موقوف افتراضياً: تراجع الأسماء من <a href="#/admin/reports/certs">التقارير</a> ثم تعتمدها. ويظهر عدد من ينتظرون في لوحة التحكم.</p>
         </div></details>
       <div class="settings-save"><button class="btn primary" type="submit">💾 حفظ الإعدادات</button><span class="muted small" id="set-state" role="status">لا تغييرات بعد.</span></div>
     </form>`;
@@ -171,7 +174,7 @@ export async function render(el) {
       const results = Object.fromEntries(["total", "pass", "criteria", "reasons", "feedback"].map((k) => [k, sForm[`rv-${k}`].checked]));
       await setDoc(
         doc(db, "settings", "platform"),
-        { passScore, sequential: sForm.sequential.checked, requireTasks: sForm.requireTasks.value || "graded", taskMode: sForm.taskMode.value || "full", strictness: sForm.strictness.value || "hard", results, gradeDelayHours, maxSubmissions, requireVideos, videoWeight: videoWeightNew, allowDownload: sForm.allowDownload.checked, allowHd: sForm.allowHd.checked, ratingRequired: sForm.ratingRequired.checked, ratingForCert: sForm.ratingForCert.checked },
+        { passScore, sequential: sForm.sequential.checked, requireTasks: sForm.requireTasks.value || "graded", taskMode: sForm.taskMode.value || "full", strictness: sForm.strictness.value || "hard", results, gradeDelayHours, maxSubmissions, requireVideos, videoWeight: videoWeightNew, allowDownload: sForm.allowDownload.checked, allowHd: sForm.allowHd.checked, ratingRequired: sForm.ratingRequired.checked, ratingForCert: sForm.ratingForCert.checked, autoCerts: sForm.autoCerts.checked },
         { merge: true },
       );
       // تغيّر شيء من نظام التدريب: إعلان تلقائي للمتعلمين في «ما الجديد» يشرح الجديد
@@ -209,7 +212,7 @@ export async function render(el) {
           text: changes.join("\n"),
           link: "#/rules", icon: "📋", date: new Date().toISOString(), auto: true, createdAt: serverTimestamp(),
         }).catch(() => {});
-        Object.assign(settings, { gradeDelayHours, maxSubmissions, strictness: strictNew, passScore, sequential: sForm.sequential.checked, requireTasks: reqNew, taskMode: sForm.taskMode.value || "full", requireVideos, videoWeight: videoWeightNew, allowDownload: sForm.allowDownload.checked, allowHd: sForm.allowHd.checked, ratingRequired: sForm.ratingRequired.checked, ratingForCert: sForm.ratingForCert.checked });
+        Object.assign(settings, { gradeDelayHours, maxSubmissions, strictness: strictNew, passScore, sequential: sForm.sequential.checked, requireTasks: reqNew, taskMode: sForm.taskMode.value || "full", requireVideos, videoWeight: videoWeightNew, allowDownload: sForm.allowDownload.checked, allowHd: sForm.allowHd.checked, ratingRequired: sForm.ratingRequired.checked, ratingForCert: sForm.ratingForCert.checked, autoCerts: sForm.autoCerts.checked });
       }
       await loadSettings(true);
       stateEl.textContent = "✓ حُفظت، وتُطبَّق على كل المتعلمين الآن.";

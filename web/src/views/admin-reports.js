@@ -4,7 +4,7 @@ import { completionMap, loadIssued } from "../completion.js";
 import { certificateRows, mountCertReport } from "../cert-report.js";
 import { hbars, vbars } from "../charts.js";
 import { icon } from "../icons.js";
-import { issueCertificates } from "../cert-issue.js";
+import { reviewCertificates } from "../cert-review.js";
 import { videoCatalog } from "../video-stats.js";
 import { loadCourses, loadPlatformSettings } from "../store.js";
 import { duration, loadAllUsers, summarize } from "../admin-data.js";
@@ -33,7 +33,7 @@ const table = (head, rows) => `<details class="chart-table"><summary>عرض ال
 const tile = (label, value, note = "") =>
   `<div class="stat-tile"><span class="muted small">${esc(label)}</span><b>${value}</b>${note ? `<span class="muted small">${esc(note)}</span>` : ""}</div>`;
 
-export async function render(el) {
+export async function render(el, params = {}) {
   el.innerHTML = spinner();
   const [courses, users, ratings, platform, issued] = await Promise.all([loadCourses(true), loadAllUsers(), loadRatings().catch(() => []), loadPlatformSettings(true), loadIssued()]);
   const ratingAll = stats(ratings.filter((r) => r.answers), ITEMS.map((i) => i.id));
@@ -86,11 +86,15 @@ export async function render(el) {
 
   const weekly = weeklyData(users, rows, now, completionMap(users, courses, platform, issued));
   let certs = certificateRows({ users, courses, platform, ratings, issued });
+  const certNote = () => {
+    const wait = certs.filter((c) => !c.issued).length;
+    return `${ar(certs.length - wait)} شهادة${wait ? ` · ${ar(wait)} بلا اعتماد` : ""}`;
+  };
   el.innerHTML = `
     <a class="back" href="#/admin">→ لوحة التحكم</a>
     <div class="row wrap between">
       <h1 class="page-title">${icon("chart-column")} تقارير المتدربين</h1>
-      <span class="row"><a class="btn small" href="#/admin/users">👥 المستخدمون</a><button class="btn primary small" id="export">⬇️ تصدير Excel</button><button class="btn small" id="issue-certs" title="اعتماد شهادات من أتمّوا البرنامج في السجل العام للتحقق">🎓 اعتماد الشهادات</button></span>
+      <span class="row"><a class="btn small" href="#/admin/users">👥 المستخدمون</a><button class="btn primary small" id="export">⬇️ تصدير Excel</button><button class="btn small" id="issue-certs" title="تعرض أسماء من أتمّوا البرنامج لتراجعها ثم تعتمدها">🎓 اعتماد الشهادات</button></span>
       <span class="muted small" id="certs-status" role="status"></span>
     </div>
 
@@ -101,7 +105,7 @@ export async function render(el) {
       ["tasks", "list-checks", "المهام المرفوعة", `${ar(tasksTotal)} مهمة`],
       ["videos", "clapperboard", "مشاهدة الفيديوهات", "لكل متدرب وفيديو"],
       ["learners", "users", "المتدربون", "الأعلى والأقل تقدّماً"],
-      ["certs", "graduation-cap", "الحاصلون على الشهادة", `${ar(certs.filter((c) => c.issued).length)} شهادة`],
+      ["certs", "graduation-cap", "الحاصلون على الشهادة", certNote()],
       ["ratings", "star", "تقييم المنصة", ratingAll.n ? `${ar(ratingAll.pct)}٪ · ${ar(ratings.length)} مقيّماً` : "لا تقييمات بعد"],
     ]
       .map(([id, ico, title, note]) => `<button type="button" class="rep-card" data-rep="${id}" aria-pressed="false"><span class="ico">${icon(ico)}</span><b>${title}</b><small>${note}</small></button>`)
@@ -217,7 +221,7 @@ export async function render(el) {
     showRep(b.dataset.rep);
     el.querySelector(`.rep-panel[data-rep="${b.dataset.rep}"]`)?.scrollIntoView({ behavior: "smooth", block: "start" });
   }));
-  showRep(savedRep());
+  showRep(params.card || savedRep());
 
   // تقرير الشهادات
   const paintCerts = () => mountCertReport(el.querySelector('.rep-panel[data-rep="certs"]'), certs, n);
@@ -256,13 +260,15 @@ export async function render(el) {
     const btn = e.currentTarget;
     const st = el.querySelector("#certs-status");
     btn.disabled = true;
-    st.textContent = "يعتمد الشهادات…";
+    st.textContent = "يحضّر قائمة الأسماء…";
     try {
-      const { written, certified } = await issueCertificates();
-      st.textContent = `✓ أتمّ البرنامج ${ar(certified)} متدرباً، واعتُمدت أو حُدّثت ${ar(written)} شهادة الآن.`;
-      certs = certificateRows({ users, courses, platform, ratings, issued: await loadIssued() });
-      el.querySelector('.rep-card[data-rep="certs"] small').textContent = `${ar(certs.filter((c) => c.issued).length)} شهادة`;
-      paintCerts();
+      await reviewCertificates(async (written) => {
+        st.textContent = `✓ اعتُمدت أو حُدّثت ${ar(written)} شهادة.`;
+        certs = certificateRows({ users, courses, platform, ratings, issued: await loadIssued() });
+        el.querySelector('.rep-card[data-rep="certs"] small').textContent = certNote();
+        paintCerts();
+      });
+      st.textContent = "";
     } catch (er) {
       st.textContent = `تعذّر: ${errorMessage(er)}`;
     }

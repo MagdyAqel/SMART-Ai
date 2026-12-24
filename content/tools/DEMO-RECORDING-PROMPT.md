@@ -97,7 +97,7 @@ skill-XX__lesson-id__demo.gif  (و ...__demo-a.gif / ...__demo-b.gif عند ال
 
 ## الجلسات بالترتيب (أداة واحدة في كل جلسة)
 
-روابط الدروس على المنصة: `https://smart-ai-training.web.app/#/lesson/<المهارة>/<الدرس>`
+روابط الدروس على المنصة: `https://magdyaqel.github.io/SMART-Ai/#/lesson/<المهارة>/<الدرس>`
 (وإن كان الأصلي متوقفاً: `https://magdyaqel.github.io/SMART-Ai/#/lesson/<المهارة>/<الدرس>`).
 رقم المهارة في الرابط (`skill-XX`) هو معرّفها الداخلي، وقد يختلف عن ترتيبها الظاهر في المنصة.
 

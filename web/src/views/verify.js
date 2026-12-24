@@ -17,7 +17,7 @@ export async function render(root, code) {
     c = undefined;
   }
   const head = `<img class="verify-logo" src="${sitePath("/brand/logo.png")}" alt="شعار منصة التدريب الذكي" /><p class="verify-org">منصة التدريب الذكي</p>`;
-  const back = `<p class="muted small"><a href="/">← الذهاب إلى المنصة</a></p>`;
+  const back = `<p class="muted small"><a href="#/">← الذهاب إلى المنصة</a></p>`;
   const card = root.querySelector(".verify-card");
   if (c === undefined) {
     card.innerHTML = `${head}<h1>تعذّر التحقق الآن</h1><p>تحقّق من اتصالك بالإنترنت وأعد المحاولة.</p>${back}`;

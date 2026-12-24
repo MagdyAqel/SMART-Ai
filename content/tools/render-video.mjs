@@ -160,7 +160,7 @@ const SITES = [
   [/Claude/i, "claude.ai"],
   [/Canva/i, "canva.com"],
   [/Google Forms/i, "forms.google.com"],
-  [/منصة التدريب الذكي/, "smart-ai-training.web.app"],
+  [/منصة التدريب الذكي/, "magdyaqel.github.io/SMART-Ai"],
 ];
 const siteOf = (text) => (SITES.find(([re]) => re.test(String(text || ""))) || [])[1] || null;
 const sceneUrl = (s) => (s.url !== undefined ? s.url : siteOf(s.window));

@@ -5,16 +5,16 @@
 // تُنتج النسخ بالأمر: bash content/tools/make-lite-media.sh
 import { esc, toast } from "./ui.js";
 import { loadSettings, state } from "./store.js";
-import { NO_HD, mediaUrl, rootPath } from "./base.js";
+import { hdUrl, mediaUrl, rootPath } from "./base.js";
 import { isSaved, offlineUrl } from "./offline-index.js";
 
 /** هل يسمح المدرّب بتنزيل الفيديوهات؟ (لوحة التحكم ← مشاهدة الفيديوهات). غير معروف بعد = مخفي حتى تُقرأ الإعدادات. */
 export const downloadAllowed = () => Boolean(state.settings) && state.settings.allowDownload !== false;
 /**
  * هل فعّل المدرّب الجودة العالية؟ (لوحة التحكم ← مشاهدة الفيديوهات). موقوفة افتراضياً، وحتى تُقرأ الإعدادات:
- * الفيديو الأصلي وحده يُحمَّل من Firebase، فيستهلك حصة التنزيل المجانية اليومية بسرعة. وليس في النسخة الاحتياطية أصلاً.
+ * الفيديو الأصلي وحده يُحمَّل من Firebase، فيستهلك حصة التنزيل المجانية اليومية بسرعة.
  */
-export const hdAllowed = () => !NO_HD && state.settings?.allowHd === true;
+export const hdAllowed = () => state.settings?.allowHd === true;
 /** يطبّق إعدادات المدرّب على الصفحة المفتوحة: زر التنزيل، وزر الجودة العالية، ومصدر المشغّلات. */
 export function refreshQuality() {
   document.querySelectorAll(".q-dl").forEach((a) => (a.hidden = !downloadAllowed()));
@@ -34,9 +34,6 @@ export const MODES = {
   lite: { label: "خفيفة", icon: "⚡", hint: "أصغر بنحو ٨ مرات: لضعف الإنترنت" },
   audio: { label: "صوت فقط", icon: "🎧", hint: "أصغر بنحو ٣٠ مرة: تسمع الشرح دون صورة" },
 };
-// النسخة الاحتياطية (GitHub Pages) بلا الفيديوهات الأصلية: الخفيفة والصوت فقط
-if (NO_HD) delete MODES.hd;
-
 
 export function getMode() {
   try {
@@ -57,7 +54,7 @@ export const hasLite = (url) => {
 
 /** رابط النسخة المطلوبة من الفيديو (مع رقم الإصدار نفسه ليتجدد مع الأصل). */
 const variant = (url, mode) =>
-  !hasLite(url) || mode === "hd" ? url : mediaUrl(String(url).replace(/\.mp4(?=[?#]|$)/, mode === "audio" ? ".audio.mp3" : ".lite.mp4"));
+  !hasLite(url) ? url : mode === "hd" ? hdUrl(url) : mediaUrl(String(url).replace(/\.mp4(?=[?#]|$)/, mode === "audio" ? ".audio.mp3" : ".lite.mp4"));
 /** raw: الرابط نفسه دون علامة الحفظ على الجهاز (للتنزيل). */
 export function srcFor(url, mode = getMode(), raw = false) {
   const want = variant(url, mode);
@@ -173,7 +170,7 @@ export function installQuality() {
       if (orig && s.src && !s.src.endsWith(orig) && /\.(lite\.mp4|audio\.mp3)/.test(s.src)) {
         if (!hdAllowed() && import.meta.env.PROD) return toast("تعذّر تحميل الفيديو. تحقّق من الإنترنت، ثم أعد فتح الصفحة.", "error");
         s.remove();
-        video.insertAdjacentHTML("afterbegin", `<source src="${esc(orig)}" type="video/mp4" />`);
+        video.insertAdjacentHTML("afterbegin", `<source src="${esc(hdUrl(orig))}" type="video/mp4" />`);
         video.load();
       }
     },

@@ -2,7 +2,7 @@
 // الصفحة (web/src/offline.js) تحفظ الملفات في ذاكرة «offline-media»، وتضيف ?off=1 إلى رابط كل ملف محفوظ؛
 // فلا يتدخّل هذا الملف إلا في هذه الروابط وحدها، ويقدّمها من الجهاز (مع دعم طلبات المقاطع Range للفيديو)،
 // وإن لم يجدها حمّلها من الشبكة كالمعتاد.
-// يُستورد في sw.js (الرابط الأصلي)، ويُسجَّل وحده في النسخة الاحتياطية على GitHub Pages.
+// يُستورد في sw.js على الموقعين. (كان يُسجَّل وحده على GitHub Pages حتى ديسمبر 2026.)
 const OFFLINE_MEDIA = "offline-media";
 
 async function serveOffline(req) {
@@ -42,7 +42,7 @@ self.addEventListener("fetch", (event) => {
   event.respondWith(serveOffline(req));
 });
 
-// وحده (النسخة الاحتياطية): يعمل فوراً دون انتظار إغلاق الصفحات المفتوحة
+// وحده (أجهزة سجّلته قبل ذلك): يعمل فوراً دون انتظار إغلاق الصفحات المفتوحة
 if (!self.SMART_MAIN_SW) {
   self.addEventListener("install", () => self.skipWaiting());
   self.addEventListener("activate", (e) => e.waitUntil(self.clients.claim()));

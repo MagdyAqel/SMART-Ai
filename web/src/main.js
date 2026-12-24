@@ -1,3 +1,4 @@
+import "./import-drafts.js"; // أولاً: قبل قراءة الصفحة المطلوبة من الرابط
 import { icon } from "./icons.js";
 import "./styles.css";
 import { applyMotion } from "./depth.js";
@@ -44,10 +45,12 @@ import { startVideoStats, stopVideoStats } from "./video-stats.js";
 import { installQuality } from "./quality.js";
 installQuality();
 
-// وصلنا من الموقع الأصلي لأنه متوقف مؤقتاً (حوّلنا إليه عامل الخدمة): نُعلم المتعلم ونُنظّف الرابط
-if (new URLSearchParams(location.search).get("from") === "firebase") {
+// وصلنا بتحويل من الرابط القديم (عامل خدمة سابق)، أو إلى الاحتياطي لأن الأساسي متوقف: نُعلم المتعلم ونُنظّف الرابط
+const arrival = new URLSearchParams(location.search);
+if (arrival.get("from") === "firebase" || arrival.has("stay")) {
   history.replaceState(null, "", location.pathname + location.hash);
-  setTimeout(() => toast("الموقع الأصلي متوقف مؤقتاً، فنقلناك إلى النسخة الاحتياطية. حسابك وتقدّمك كما هما؛ ادخل بالبريد وكلمة المرور نفسيهما.", "info", 12000), 800);
+  const text = arrival.has("stay") ? "الرابط الأساسي متوقف مؤقتاً، وهذه النسخة الاحتياطية." : "هذا هو الرابط الأساسي للمنصة الآن. احفظه في المفضلة.";
+  setTimeout(() => toast(`${text} حسابك وتقدّمك كما هما؛ ادخل بالبريد وكلمة المرور نفسيهما.`, "info", 12000), 800);
 }
 import { lastPlace, rememberPlace } from "./last-place.js";
 import { newRequired, showNewContentOnce } from "./new-content.js";
@@ -91,6 +94,7 @@ const routes = [
   { re: /^\/admin\/users$/, view: adminUsers, nav: "admin", admin: true },
   { re: /^\/admin\/groups$/, view: adminGroups, nav: "admin", admin: true },
   { re: /^\/admin\/reports$/, view: adminReports, nav: "reports", admin: true },
+  { re: /^\/admin\/reports\/([a-z]+)$/, view: adminReports, nav: "reports", admin: true, keys: ["card"] },
   { re: /^\/admin\/grading$/, view: adminGrading, nav: "admin", admin: true },
   { re: /^\/admin\/course\/([\w-]+)$/, view: adminCourse, nav: "admin", admin: true, keys: ["courseId"] },
 ];
@@ -302,12 +306,12 @@ startMediaResume();
 startUpdateCheck();
 
 // تطبيق قابل للتثبيت: عامل الخدمة يحفظ الواجهة والصور على الجهاز (في النسخة المنشورة فقط)
-if ("serviceWorker" in navigator && import.meta.env.PROD && import.meta.env.BASE_URL === "/") {
-  window.addEventListener("load", () => navigator.serviceWorker.register("/sw.js").catch(() => {}));
-} else if ("serviceWorker" in navigator && import.meta.env.PROD) {
-  // النسخة الاحتياطية: عامل خدمة صغير يقدّم الفيديوهات المحفوظة للمشاهدة دون إنترنت فقط
+// يعمل على الرابط الأساسي (GitHub Pages، المسار /SMART-Ai/) وعلى الاحتياطي (Firebase، المسار /)
+if ("serviceWorker" in navigator && import.meta.env.PROD) {
   const base = import.meta.env.BASE_URL;
-  window.addEventListener("load", () => navigator.serviceWorker.register(`${base}sw-media.js`, { scope: base }).catch(() => {}));
+  const register = () => navigator.serviceWorker.register(`${base}sw.js`, { scope: base }).catch(() => {});
+  if (document.readyState === "complete") register();
+  else window.addEventListener("load", register);
 }
 
 if (!isConfigured) {
