@@ -141,19 +141,44 @@ function renderNav(active) {
   if (!nav) return;
   const due = state.progress ? dueReviews(state.progress.review, Date.now()).length : 0;
   const news = state.progress && !state.isAdmin ? unreadCount() : 0;
-  nav.innerHTML = NAV.filter((n) => (!n.admin || state.isAdmin) && !(n.learner && state.isAdmin && !state.viewAs) && !(n.id === "rate" && !state.isAdmin && !state.rating && !ratingProgress(state.courses, state.progress).open) && !(n.ai && FREE_PLAN))
-    .map(
-      (n) => `<a href="#${n.href}" class="${n.id === active ? "active" : ""}" ${n.id === active ? 'aria-current="page"' : ""}>
+  const items = NAV.filter((n) => (!n.admin || state.isAdmin) && !(n.learner && state.isAdmin && !state.viewAs) && !(n.id === "rate" && !state.isAdmin && !state.rating && !ratingProgress(state.courses, state.progress).open) && !(n.ai && FREE_PLAN));
+  const link = (n) => `<a href="#${n.href}" class="${n.id === active ? "active" : ""}" ${n.id === active ? 'aria-current="page"' : ""}>
         <span class="nav-i">${icon(n.icon)}</span><span>${n.label}</span>${
           n.id === "review" && due
             ? `<b class="badge" aria-label="${due} أسئلة مستحقة">${due}</b>`
             : n.id === "updates" && news
               ? `<b class="badge" aria-label="${news} تحديثات جديدة">${news}</b>`
               : ""
-        }</a>`,
-    )
-    .join("");
+        }</a>`;
+  // على الهاتف: أربعة أبواب رئيسية وزر «المزيد» لبقيتها (تسعة عناصر في سطر واحد كانت صغيرة يصعب ضغطها وقراءتها)
+  const main = state.isAdmin && !state.viewAs ? ["home", "courses", "reports", "admin"] : ["home", "courses", "tasks", "review"];
+  const rest = items.filter((n) => !main.includes(n.id));
+  const inRest = rest.some((n) => n.id === active);
+  nav.classList.remove("open");
+  nav.innerHTML = `${items.map((n) => (main.includes(n.id) ? link(n) : `<span class="nav-dup">${link(n)}</span>`)).join("")}
+    <button type="button" class="nav-more ${inRest ? "active" : ""}" aria-expanded="false" aria-controls="nav-rest"><span class="nav-i">${icon("menu")}</span><span>المزيد</span>${news ? `<b class="badge" aria-label="${news} تحديثات جديدة">${news}</b>` : ""}</button>
+    <div class="nav-rest" id="nav-rest">${rest.map(link).join("")}</div>`;
+  const more = nav.querySelector(".nav-more");
+  const set = (on) => {
+    nav.classList.toggle("open", on);
+    more.setAttribute("aria-expanded", String(on));
+  };
+  more.addEventListener("click", () => set(!nav.classList.contains("open")));
+  nav.onclick = (e) => e.target.closest("a") && set(false);
+  nav.onkeydown = (e) => {
+    if (e.key === "Escape" && nav.classList.contains("open")) {
+      set(false);
+      more.focus();
+    }
+  };
 }
+document.addEventListener("click", (e) => {
+  const nav = root.querySelector(".nav.open");
+  if (nav && !nav.contains(e.target)) {
+    nav.classList.remove("open");
+    nav.querySelector(".nav-more")?.setAttribute("aria-expanded", "false");
+  }
+});
 
 // صفحة التحقق من الشهادة: عامة، تعمل دون تسجيل دخول وبلا قوائم المنصة
 const verifyCode = () => (location.hash.match(/^#\/verify\/([\w-]+)/) || [])[1];

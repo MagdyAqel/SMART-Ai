@@ -1779,3 +1779,67 @@ a.kpi:hover, a.kpi:focus-visible { border-color: var(--primary); transform: tran
 @media print { :root, :root[data-theme] { color-scheme: light; --bg: #fff; } }
 
 .board-done { margin-top: 0.9rem; border-top: 1px solid var(--border); padding-top: 0.7rem; }
+
+/* إرشاد التسليم: ما يُرفع، ومثال جيد، ومراجعة ذاتية (task-guide.js) */
+.upload-spec { margin: 0.9rem 0; padding: 0.75rem 1rem; border-radius: 12px; background: var(--primary-soft); }
+.upload-spec p { margin: 0; }
+.upload-spec ul { margin: 0.3rem 0 0; padding-inline-start: 1.3rem; font-size: 0.92rem; }
+.task-example { margin: 0.9rem 0; border: 1px solid var(--border); border-radius: 12px; padding: 0.3rem 1rem; }
+.task-example > summary { color: var(--primary); font-weight: 700; padding-block: 0.45rem; }
+.ex-body { padding-bottom: 0.7rem; }
+.ex-body dl { margin: 0.6rem 0; }
+.ex-body dt { font-weight: 700; margin-top: 0.75rem; }
+.ex-body dd { margin: 0.2rem 0 0; padding: 0.55rem 0.8rem; border-radius: 10px; background: var(--surface-2); overflow-wrap: anywhere; }
+.ex-note { margin: 0.2rem 0; color: var(--muted); font-size: 0.92rem; }
+.ex-why { margin: 0.9rem 0 0; }
+.self-check { border: 1px solid var(--border); border-radius: 12px; padding: 0.6rem 1rem 0.8rem; margin: 0.4rem 0; min-width: 0; }
+.self-check legend { font-weight: 700; padding: 0 0.4rem; }
+.self-check .check { display: flex; align-items: flex-start; gap: 0.6rem; padding: 0.4rem 0; }
+.self-check .check input { flex: none; width: 1.25rem; height: 1.25rem; margin-top: 0.25rem; }
+.sc-sum { margin: 0.4rem 0 0; }
+.sc-sum:empty { display: none; }
+
+/* شريط التنقل: «المزيد» للهاتف فقط */
+.nav-more, .nav-rest { display: none; }
+.nav-dup { display: contents; }
+
+/* الهاتف: مساحة ضغط ٤٤ بكسل على الأقل لكل زر، ولا نص أصغر من ١٢ بكسل */
+@media (max-width: 760px) {
+  .btn.small { min-height: 44px; padding-inline: 0.9rem; display: inline-flex; align-items: center; justify-content: center; }
+  .btn.small[hidden] { display: none; }
+  .topbar { padding-block: 0.35rem; }
+  .topbar .btn, .topbar .btn.small { min-height: 44px; min-width: 44px; padding-inline: 0.5rem; }
+  .topbar .user { gap: 0.15rem; }
+  .brand { min-height: 44px; }
+  .back { display: inline-flex; align-items: center; min-height: 44px; margin-bottom: 0.25rem; }
+  main#view { padding-top: 0.6rem; }
+  details > summary { min-height: 44px; padding-block: 0.55rem; }
+  .view-switch button, .q-btn, .q-dl { min-height: 44px; }
+  .q-btn { padding-inline: 1rem; }
+  .q-dl, .xp-link, .upd-link { display: inline-flex; align-items: center; }
+  .q-dl[hidden] { display: none; }
+  .xp-link, .upd-link { min-height: 44px; }
+  label.check { min-height: 44px; }
+  .tag, .upd-item .tag, .m3-state, .month .mf, .mf { font-size: 0.78rem; }
+  .course-progress a { min-height: 44px; align-items: center; }
+
+  .nav a, :root[data-nav="top"] .nav a, .nav-more { min-height: 52px; border-radius: 12px; }
+  .nav a span:nth-child(2), .nav-more span:nth-child(2) { font-size: 0.8rem; }
+  .nav-dup { display: none; }
+  .nav-more { flex: 1 1 0; min-width: 0; display: flex; flex-direction: column; align-items: center; justify-content: center; position: relative; padding: 0.3rem 0.1rem; border: 0; background: none; color: var(--text); font: inherit; cursor: pointer; }
+  .nav-more.active { background: var(--primary-soft); color: var(--primary); font-weight: 700; }
+  .nav.open, :root[data-nav="top"] .nav.open { overflow: visible; z-index: 60; }
+  .nav.open .nav-rest { display: grid; grid-template-columns: 1fr 1fr; gap: 0.35rem; position: absolute; inset-inline: 0.5rem; bottom: calc(100% + 0.5rem); padding: 0.6rem; background: var(--surface); border: 1px solid var(--border); border-radius: 16px; box-shadow: 0 10px 30px rgb(0 0 0 / 0.25); }
+  .nav-rest a, :root[data-nav="top"] .nav-rest a { flex-direction: row; justify-content: flex-start; gap: 0.7rem; padding: 0.5rem 0.9rem; text-align: start; color: var(--text); }
+  .nav-rest a.active { color: var(--primary); }
+  .nav-rest a span:nth-child(2) { font-size: 0.95rem; }
+  .nav-rest .badge { position: static; }
+
+  /* قائمة المهام: الحالة والزر في سطر واحد، والصفوف أقصر */
+  .task-list li.task-row { flex-direction: row; align-items: center; gap: 0.35rem 0.6rem; }
+  .task-list li.task-row .grow { flex: 1 0 100%; }
+  .task-row .btn.small { margin-inline-start: auto; min-width: 88px; }
+  .task-row b > a { display: inline-block; padding-block: 0.35rem; }
+  .toast { width: calc(100vw - 2rem); max-width: none; padding: 0.7rem 1rem; }
+}
+@media print { .upload-spec, .task-example, .self-check { display: none; } }

@@ -12,6 +12,7 @@ import { gapsHtml, loadWaiting, skillGaps } from "../skill-gaps.js";
 import { taskVideos, videoWatch, videoWeight, videosBeforeTask } from "../video-watch.js";
 import { backupDraft, clearDraft, enableDrop, showFileChip, enableTablePaste, loadDraft, saveDraft } from "../task-helpers.js";
 import { DRAFT_V, TASK_FIELDS, composeFields, fieldKeys, migrateDraft } from "../task-fields.js";
+import { bindExample, bindSelfCheck, copiesExample, exampleHtml, fairnessHtml, selfCheckHtml, uploadSpecHtml } from "../task-guide.js";
 import { celebrateOnce, tasksProgress } from "../celebrate.js";
 import { PDF_MAX_MB, checkPdf, submitWithPdf } from "../pdf-store.js";
 import { scoresTable } from "../score-table.js";
@@ -154,9 +155,10 @@ export async function render(el, { courseId, lessonId, taskId }) {
             ${isPrompt && !custom ? `<label class="field">٣. نتيجة الأداة (الصقها كما ظهرت، بعد التحسين)<textarea name="output" rows="8" maxlength="8000"></textarea></label>` : ""}</div>`
           : ""
       }
+      ${selfCheckHtml(task.rubric)}
       <p class="form-error" role="alert"></p>
       <button class="btn primary" type="submit">تسليم المهمة</button>
-      <p class="muted small">يصحّح المصحّح الآلي مهمتك وفق المعايير أعلاه بدقة وصرامة، وتظهر هنا درجة كل معيار من 100 وملاحظاته. وقد يستغرق ذلك بعض الوقت.</p>
+      <p class="muted small">يصحّح المصحّح الآلي مهمتك وفق المعايير أعلاه وحدها، وتظهر هنا درجة كل معيار من 100 وملاحظاته. وقد يستغرق ذلك بعض الوقت.</p>
     </form>`;
 
   el.innerHTML = `
@@ -168,9 +170,12 @@ export async function render(el, { courseId, lessonId, taskId }) {
       <h2 class="small-h">المطلوب</h2>
       <p>${esc(task.instructions).replace(/\n/g, "<br>")}</p>
       ${task.deliver ? `<h2 class="small-h">ما تسلّمه</h2><p>${esc(task.deliver).replace(/\n/g, "<br>")}</p>` : ""}
+      ${uploadSpecHtml(task)}
+      ${exampleHtml()}
       ${task.material ? `<details class="material" open><summary>المادة المرفقة</summary><p>${esc(task.material).replace(/\n/g, "<br>")}</p></details>` : ""}
       <details class="rubric" open><summary>معايير التقييم (${ar(task.rubric.length)}) · النجاح من ${ar(task.passScore || 70)}%</summary>
         <ul>${task.rubric.map((c) => `<li><b>${esc(c.criterion)}</b> — ${ar(c.points)} درجة${c.description ? `<br><span class="muted">${esc(c.description)}</span>` : ""}</li>`).join("")}</ul>
+        ${fairnessHtml(settings)}
       </details>
       ${prev ? `<p class="muted">محاولاتك: ${ar(prev.attempts)} · أفضل نتيجة ${ar(prev.best)}%${prev.passed ? " · ✓ اجتزت" : ""}</p>` : ""}
     </section>
@@ -211,6 +216,7 @@ export async function render(el, { courseId, lessonId, taskId }) {
     </form>
     <div id="result"></div>`;
 
+  bindExample(el, `${courseId}/${lessonId}`);
   // الزائر: يقرأ المهمة ومعاييرها، ولا يسلّم
   if (actsAsVisitor()) {
     for (const s of ["#manual-form", "#submit-form", "#video-gate", "#mine", "#result"]) el.querySelector(s)?.remove();
@@ -399,6 +405,7 @@ export async function render(el, { courseId, lessonId, taskId }) {
     mForm.querySelectorAll("textarea").forEach(enableTablePaste);
   }
   applyHow();
+  bindSelfCheck(mForm, task.passScore || 70);
   enableDrop(el);
   mForm?.planfile?.addEventListener("change", () => {
     const f = mForm.planfile.files[0];
@@ -462,6 +469,8 @@ export async function render(el, { courseId, lessonId, taskId }) {
     }
     if (answer.length > 20000 || output.length > 20000)
       return (err.textContent = `تسليمك طويل جداً (${ar(Math.max(answer.length, output.length))} حرفاً، والحد ${ar(20000)}). اختصر النصوص الطويلة، أو ضعها في ملف PDF وارفعه مع التسليم.`);
+    if (await copiesExample(`${courseId}/${lessonId}`, `${answer}\n${output}`))
+      return (err.textContent = "في إجابتك نص منقول من المثال المعروض. المثال للاسترشاد فقط: اكتب عملك من صفك ومادتك.");
     paintVideoGate();
     if (videoBlocked) return (err.textContent = "أكمل مشاهدة الفيديوهات المطلوبة أولاً (القائمة أعلى الصفحة).");
     // مرات التسليم: نتحقق من آخر حال قبل الإرسال (قد يكون صُحّح في الأثناء)

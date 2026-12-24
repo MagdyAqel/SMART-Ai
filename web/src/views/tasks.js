@@ -114,4 +114,6 @@ export async function render(el) {
     el.querySelectorAll(".task-group").forEach((g) => (g.hidden = !g.querySelector(".task-row:not([hidden])")));
     el.querySelector(".empty-filter").hidden = Boolean(el.querySelector(".task-row:not([hidden])"));
   });
+  // على الهاتف القائمة طويلة (٦٠ مهمة): نبدأ بالمطلوبة الآن، و«الكل» بضغطة
+  if (count.todo && matchMedia("(max-width: 760px)").matches) el.querySelector('[data-f="todo"]').click();
 }
