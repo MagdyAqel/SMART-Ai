@@ -1,5 +1,5 @@
 // قياس مشاهدة الفيديوهات لكل متدرب: الثواني التي شاهدها فعلاً من كل فيديو (لا تُحسب القفزات)،
-// وأبعد موضع وصل إليه، ومدة الفيديو، وآخر مشاهدة. تُجمع على الجهاز وتُرسل بزيادات كل دقيقة
+// وأبعد موضع وصل إليه، ومدة الفيديو، وآخر مشاهدة. تُجمع على الجهاز وتُرسل بزيادات كل ثلاث دقائق
 // وعند إخفاء الصفحة، في users/{uid}.videos.{مفتاح الفيديو}، ويعرضها المدرّب في التقارير.
 import { doc, increment, updateDoc } from "firebase/firestore";
 import { db } from "./firebase.js";
@@ -43,7 +43,7 @@ export function flush() {
     v[k] = { ...known, sec: (known.sec || 0) + Math.round(p.sec), max: Math.max(known.max || 0, Math.round(p.max)), dur: Math.round(p.dur || known.dur || 0), at: Date.now() };
   }
   pending.clear();
-  if (Object.keys(data).length) updateDoc(doc(db, "users", uid), data).catch(() => {});
+  if (Object.keys(data).length) return updateDoc(doc(db, "users", uid), data).catch(() => {});
 }
 
 let started = false;
@@ -65,7 +65,8 @@ export function startVideoStats(userId) {
   }, true);
   document.addEventListener("visibilitychange", () => document.visibilityState === "hidden" && flush());
   window.addEventListener("pagehide", flush);
-  timer = setInterval(flush, 60_000);
+  window.addEventListener("hashchange", flush);
+  timer = setInterval(flush, 180_000);
 }
 export function stopVideoStats() {
   flush();

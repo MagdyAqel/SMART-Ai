@@ -31,7 +31,16 @@ export async function render(el, { courseId }) {
   }
   const questions = shuffle(skill.postTest?.questions || []);
   const passScore = skillPassScore(skill, settings);
+  // الإجابات تُحفظ على الجهاز حتى يُصحَّح الاختبار، فلا تضيع إن تعذّر التسليم أو أُغلقت الصفحة
+  const draftKey = `smart-ai:pt:${state.user?.uid}:${courseId}`;
   const answers = {};
+  if (!state.viewAs)
+    try {
+      const saved = JSON.parse(localStorage.getItem(draftKey) || "{}");
+      for (const q of questions) if (Number.isInteger(saved[q.id]) && saved[q.id] >= 0 && saved[q.id] < q.options.length) answers[q.id] = saved[q.id];
+    } catch {
+      /* لا تخزين */
+    }
 
   el.innerHTML = `
     <a class="back" href="#/course/${esc(courseId)}">→ ${esc(skill.title)}</a>
@@ -48,7 +57,7 @@ export async function render(el, { courseId }) {
             <legend><span class="pt-n">${ar(i + 1)}</span>${esc(q.q)}</legend>
             <div class="options">${q.options
               .map(
-                (o, oi) => `<label class="option pt-opt"><input type="radio" name="${esc(q.id)}" value="${oi}" /><span class="letter">${
+                (o, oi) => `<label class="option pt-opt"><input type="radio" name="${esc(q.id)}" value="${oi}" ${answers[q.id] === oi ? "checked" : ""} /><span class="letter">${
                   LETTERS[oi]
                 }</span><span>${esc(o)}</span></label>`,
               )
@@ -74,6 +83,12 @@ export async function render(el, { courseId }) {
   form.addEventListener("change", (e) => {
     if (e.target.name) {
       answers[e.target.name] = Number(e.target.value);
+      if (!state.viewAs)
+        try {
+          localStorage.setItem(draftKey, JSON.stringify(answers));
+        } catch {
+          /* لا تخزين */
+        }
       updateCount();
     }
   });
@@ -112,6 +127,11 @@ export async function render(el, { courseId }) {
         if (data.firstPass) serverAwardedXp(POSTTEST_XP);
         state.progress = { ...state.progress, postTests: tests };
         window.dispatchEvent(new Event("progress-changed"));
+      }
+      try {
+        localStorage.removeItem(draftKey);
+      } catch {
+        /* لا تخزين */
       }
       showResult(el, skill, skills, data);
     } catch (err) {

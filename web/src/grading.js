@@ -1,7 +1,7 @@
 import { XP } from "./engine.js";
 // التصحيح الآلي وحفظ النتيجة: يُستخدم في صفحة التصحيح، وفي المصحّح الخلفي الذي يعمل في متصفح المدرّب
 // ما دامت المنصة مفتوحة عنده (الخطة المجانية بلا خادم). النتيجة تُحفظ مباشرة ويراها المتعلم.
-import { collection, collectionGroup, doc, getDoc, getDocs, increment, limit, query, serverTimestamp, updateDoc, where } from "firebase/firestore";
+import { collection, collectionGroup, doc, getDoc, getDocs, increment, limit, onSnapshot, query, serverTimestamp, updateDoc, where } from "firebase/firestore";
 import { db } from "./firebase.js";
 import { gradingPolicy, loadCourses, loadPlatformSettings, state, submissionState } from "./store.js";
 import { effectiveSettings } from "./groups.js";
@@ -14,8 +14,33 @@ const TASK_XP = XP.task;
 const EVERY = 5 * 60_000; // فحص التسليمات الجديدة كل خمس دقائق
 const GAP = 6000; // مهلة بين طلبين احتراماً لحدّ الاستخدام المجاني
 
+// مستمع واحد لكل التسليمات ما دام المدرّب في المنصة: تُقرأ كلها مرة، ثم لا يُحسب إلا ما تغيّر.
+// (كانت كل صفحة إدارة وكل جولة تصحيح تقرأ التسليمات كلها، فتُستنفد حصة القراءات اليومية.)
+let live = null;
+function liveSubmissions() {
+  if (live) return live.ready;
+  const me = (live = { snap: null, stop: null, ready: null });
+  me.ready = new Promise((resolve, reject) => {
+    const fail = (e) => {
+      if (live === me) stopSubmissions();
+      reject(e);
+    };
+    me.stop = onSnapshot(collectionGroup(db, "submissions"), { includeMetadataChanges: true }, (s) => {
+      if (me.snap === null && s.metadata.fromCache) return; // ننتظر نسخة الخادم
+      me.snap = s;
+      resolve(me);
+    }, fail);
+    setTimeout(() => me.snap === null && fail(new Error("timeout")), 15000);
+  });
+  return me.ready;
+}
+export function stopSubmissions() {
+  live?.stop?.();
+  live = null;
+}
+
 export async function loadSubmissions() {
-  const snap = await getDocs(collectionGroup(db, "submissions"));
+  const snap = await liveSubmissions().then((l) => l.snap, () => getDocs(collectionGroup(db, "submissions")));
   return snap.docs
     .map((d) => ({ ...d.data(), id: d.id, ref: d.ref, uid: d.ref.parent.parent.id }))
     .sort((a, b) => (b.createdAt?.seconds || 0) - (a.createdAt?.seconds || 0));
@@ -143,7 +168,7 @@ export async function gradePending(onProgress = () => {}, { retryErrors = false 
     const platform = await loadPlatformSettings(true);
     const userGroup = new Map();
     await Promise.all(
-      [...new Set(all.map((s) => s.uid))].map((uid) =>
+      [...new Set(all.filter((s) => s.status === "submitted").map((s) => s.uid))].map((uid) =>
         getDoc(doc(db, "users", uid)).then((d) => userGroup.set(uid, d.data() || {}), () => userGroup.set(uid, {})),
       ),
     );
@@ -156,6 +181,7 @@ export async function gradePending(onProgress = () => {}, { retryErrors = false 
     }
     const skip = new Set();
     for (const list of groups.values()) {
+      if (!list.some((x) => x.status === "submitted")) continue;
       const policy = policyOf(list[0].uid);
       const st = submissionState(list.filter((x) => !stale.includes(x)), policy);
       if (!st.pending.length) continue;

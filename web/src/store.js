@@ -231,6 +231,14 @@ export function logAttempt(attempt) {
 const coursesQuery = () => query(collection(db, "courses"), orderBy("order"));
 const toCourses = (snap) => withSitePaths(snap.docs.map((d) => ({ ...d.data(), id: d.id })));
 let refreshing = null;
+const REFRESH_KEY = "smart-ai:courses-at";
+const dueRefresh = () => {
+  try {
+    return !(Date.now() - Number(localStorage.getItem(REFRESH_KEY)) < 30 * 60_000);
+  } catch {
+    return true;
+  }
+};
 /** يحدّث المهارات من الخادم في الخلفية، ويُعلم الواجهة إن تغيّرت. */
 function refreshCourses() {
   refreshing ||= getDocsFromServer(coursesQuery())
@@ -238,6 +246,11 @@ function refreshCourses() {
       const fresh = toCourses(snap);
       const changed = JSON.stringify(fresh) !== JSON.stringify(state.courses);
       state.courses = fresh;
+      try {
+        localStorage.setItem(REFRESH_KEY, String(Date.now()));
+      } catch {
+        /* لا تخزين */
+      }
       if (changed) window.dispatchEvent(new Event("courses-changed"));
     })
     .catch(() => {}) // دون اتصال: تبقى النسخة المحفوظة
@@ -252,7 +265,8 @@ export async function loadCourses(force = false) {
     const cached = await getDocsFromCache(coursesQuery()).catch(() => null);
     if (cached && !cached.empty) {
       state.courses = toCourses(cached);
-      refreshCourses();
+      // تحديث المهارات من الخادم مرة كل نصف ساعة على الجهاز (١٦ قراءة في كل مرة)
+      if (state.isAdmin || dueRefresh()) refreshCourses();
       return state.courses;
     }
   }
@@ -323,6 +337,23 @@ export async function loadSubmissions(max = 50) {
     query(collection(db, "users", viewUid(), "submissions"), orderBy("createdAt", "desc"), limit(max)),
   );
   return snap.docs.map((d) => ({ ...d.data(), id: d.id }));
+}
+
+/**
+ * المهام التي تنتظر التصحيح، بأقل قراءات: المنتظر وحده، ثم بقية تسليمات مهامه لمعرفة الأحدث.
+ * (كانت الصفحات تقرأ كل تسليمات المتعلم في كل فتح، فتُستنفد حصة قاعدة البيانات اليومية.)
+ */
+export async function loadWaiting() {
+  try {
+    const subs = collection(db, "users", viewUid(), "submissions");
+    const rows = (await getDocs(query(subs, where("status", "==", "submitted")))).docs.map((d) => d.data());
+    const keys = [...new Set(rows.map((r) => r.taskKey))].filter(Boolean);
+    const all = [];
+    for (let i = 0; i < keys.length; i += 30) all.push(...(await getDocs(query(subs, where("taskKey", "in", keys.slice(i, i + 30))))).docs.map((d) => d.data()));
+    return waitingKeys(all);
+  } catch {
+    return new Set();
+  }
 }
 
 export async function loadSubmission(id) {

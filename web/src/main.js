@@ -12,7 +12,7 @@ import { gradingPolicy, loadCourses, loadPlatformSettings, loadProgress, loadPub
 import { groupAccess, groupOf, pageOpen } from "./groups.js";
 import { notifyTimer } from "./group-timer.js";
 import { startActivity, stopActivity } from "./activity.js";
-import { startAutoGrader, stopAutoGrader } from "./grading.js";
+import { startAutoGrader, stopAutoGrader, stopSubmissions } from "./grading.js";
 import { errorMessage, esc, go, toast } from "./ui.js";
 import * as authView from "./views/auth.js";
 import * as dashboard from "./views/dashboard.js";
@@ -356,6 +356,7 @@ if (!isConfigured) {
       stopVideoStats();
       stopProgressSync();
       stopAutoGrader();
+      stopSubmissions();
       state.isAdmin = false;
       await showSignedOut();
       return;

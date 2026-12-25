@@ -27,8 +27,18 @@ export function toast(message, kind = "info", ms = 4000) {
 }
 
 /** رسالة خطأ مفهومة من أخطاء Firebase. */
+/** ساعة تجدّد الحصة اليومية لقاعدة البيانات (منتصف الليل بتوقيت المحيط الهادئ) بتوقيت جهاز المستخدم. */
+export function quotaResetText(now = new Date()) {
+  const [h, m] = new Intl.DateTimeFormat("en-GB", { timeZone: "America/Los_Angeles", hour: "2-digit", minute: "2-digit", hourCycle: "h23" }).format(now).split(":").map(Number);
+  const at = new Date(now.getTime() + (1440 - (h * 60 + m)) * 60_000);
+  return at.toLocaleTimeString("ar-EG", { hour: "numeric", minute: "2-digit" });
+}
+
 export function errorMessage(err) {
   const code = err?.code || "";
+  // نفدت الحصة اليومية المجانية: من المتصفح مباشرة، أو من خادم التصحيح (Firestore 429)
+  if (code === "resource-exhausted" || /Firestore 429|RESOURCE_EXHAUSTED/.test(err?.message || ""))
+    return `بلغت المنصة حدّها اليومي المجاني، ولم يُحفظ هذا الإجراء بعد. لا مشكلة في عملك، وهو باقٍ في هذه الصفحة. أعد المحاولة بعد الساعة ${quotaResetText()} بتوقيت جهازك.`;
   const map = {
     "auth/invalid-credential": "البريد أو كلمة المرور غير صحيحة.",
     "auth/wrong-password": "البريد أو كلمة المرور غير صحيحة.",
@@ -42,7 +52,6 @@ export function errorMessage(err) {
     "auth/network-request-failed": "تعذّر الاتصال بالشبكة.",
     "functions/deadline-exceeded": "استغرق الطلب وقتاً أطول من المتوقع، حاول مرة أخرى.",
     "permission-denied": "ليست لديك صلاحية لهذه العملية.",
-    "resource-exhausted": "المنصة مزدحمة الآن وبلغت حدّها اليومي. ما كتبته ما زال في الصفحة؛ أعد المحاولة بعد قليل.",
     "app/banned": "تم إيقاف حسابك في المنصة. تواصل مع المشرف.",
     "app/deleted": "حُذف هذا الحساب من المنصة. تواصل مع المشرف.",
     "app/join-closed": "لم يكتمل الانضمام: انتهى التسجيل في هذه المجموعة أو تغيّر رابطها. تواصل مع المدرّب.",

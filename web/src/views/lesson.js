@@ -4,7 +4,7 @@ import { icon } from "../icons.js";
 import { FREE_PLAN } from "../firebase.js";
 import { bindMediaTabs, bindShotViewer, renderMediaList } from "../media.js";
 import { toolLinksHtml, toolsIn } from "../tool-links.js";
-import { findLesson, lessonTasks, loadCourses, loadSettings, loadSubmissions, resultView, waitingKeys, skillStatuses, state, taskKey } from "../store.js";
+import { findLesson, lessonTasks, loadCourses, loadSettings, loadWaiting, resultView, skillStatuses, state, taskKey } from "../store.js";
 import { ar, esc, go, spinner } from "../ui.js";
 import { startLessonQuiz } from "./quiz.js";
 import { lessonRequired } from "../required.js";
@@ -30,7 +30,7 @@ export async function render(el, { courseId, lessonId }) {
   const tasks = lessonTasks(settings, course.id, lesson);
   const results = state.progress.tasks || {};
   // التسليمات التي تنتظر التصحيح (لم تصدر نتيجتها بعد): تظهر «سُلّمت» بدل «لم تُسلَّم بعد»
-  const waiting = tasks.length ? waitingKeys(await loadSubmissions(100).catch(() => [])) : new Set();
+  const waiting = tasks.length ? await loadWaiting() : new Set();
   const note = elective
     ? `${
         counted

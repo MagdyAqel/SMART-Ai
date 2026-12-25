@@ -3,7 +3,7 @@
 // أو التي تنتظر التصحيح، والفيديوهات الباقية (إن اشترط المدرّب مشاهدتها)، والاختبار البعدي.
 import { countedIn, electiveStatus } from "./electives.js";
 import { lessonKey, requiredLessons } from "./engine.js";
-import { lessonTasks, loadSubmissions, resultView, skillPassScore, state, taskKey, waitingKeys } from "./store.js";
+import { lessonTasks, loadWaiting, resultView, skillPassScore, state, taskKey } from "./store.js";
 import { ar, esc } from "./ui.js";
 import { allSkillVideos, videoRule, videoWatch } from "./video-watch.js";
 
@@ -20,7 +20,7 @@ export const gapsSummary = (g, test = true) =>
   ].filter(Boolean);
 
 /** مفاتيح المهام التي تنتظر التصحيح للمتعلم الحالي (لا تمنع العرض إن تعذّرت القراءة). */
-export const loadWaiting = async () => waitingKeys(await loadSubmissions(300).catch(() => []));
+export { loadWaiting };
 
 /** ما ينقص المتعلم في المهارة. */
 export function skillGaps(skill, p, settings, waiting = new Set()) {

@@ -10,6 +10,7 @@ import { findLesson, lessonTasks, loadCourses, loadPublicSettings, taskHidden, v
 import { blockedInViewAs } from "../viewas.js";
 import { actsAsVisitor, visitorCard } from "../visitor.js";
 import { taskNow } from "../required.js";
+import { flush as flushVideos } from "../video-stats.js";
 import { gapsHtml, loadWaiting, skillGaps } from "../skill-gaps.js";
 import { taskVideos, videoWatch, videoWeight, videosBeforeTask } from "../video-watch.js";
 import { backupDraft, clearDraft, enableDrop, showFileChip, enableTablePaste, loadDraft, saveDraft } from "../task-helpers.js";
@@ -526,6 +527,7 @@ export async function render(el, { courseId, lessonId, taskId }) {
         name: String(state.progress.name || "").slice(0, 60),
         status: "submitted", createdAt: serverTimestamp(),
       };
+      await Promise.race([flushVideos(), new Promise((r) => setTimeout(r, 3000))]); // المشاهدة قد تدخل في الدرجة
       const ref = pdf ? await submitWithPdf(state.user.uid, data, pdf) : await addDoc(collection(db, "users", state.user.uid, "submissions"), data);
       if (delayed) {
         // مهلة المراجعة: تبقى الخانات كما كتبها ليعدّلها ويسلّم من جديد (الملف المرفوع يُعاد اختياره)

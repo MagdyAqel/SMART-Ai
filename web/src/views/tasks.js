@@ -3,7 +3,7 @@ import { electiveStatus } from "../electives.js";
 import { electivesLine } from "./electives.js";
 import { isOptional, lessonKey } from "../engine.js";
 import { icon } from "../icons.js";
-import { lessonTasks, lockReason, loadCourses, loadSettings, loadSubmissions, resultView, skillStatuses, state, taskKey, waitingKeys } from "../store.js";
+import { lessonTasks, lockReason, loadCourses, loadSettings, loadWaiting, resultView, skillStatuses, state, taskKey } from "../store.js";
 import { ar, esc, spinner } from "../ui.js";
 import { celebrate, celebrateOnce } from "../celebrate.js";
 import { newContentBanner, newRequired } from "../new-content.js";
@@ -24,11 +24,10 @@ const FILTERS = [
 
 export async function render(el) {
   el.innerHTML = spinner();
-  const [skills, settings, subs] = await Promise.all([loadCourses(), loadSettings(), loadSubmissions(300).catch(() => [])]);
+  const [skills, settings, waiting] = await Promise.all([loadCourses(), loadSettings(), loadWaiting()]);
   const v = resultView(settings);
   const statuses = skillStatuses(skills, state.progress, settings, state.isAdmin);
   const results = state.progress?.tasks || {};
-  const waiting = waitingKeys(subs);
   const groups = [];
   const chosen = electiveStatus(skills, state.progress, settings);
   const count = { todo: 0, wait: 0, done: 0, locked: 0 };

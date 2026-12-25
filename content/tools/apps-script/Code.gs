@@ -645,7 +645,9 @@ function gradeDue() {
   const settings = getDoc_(cfg, "settings/platform") || {};
   if (!anyDelay_(settings)) return;
   const rows = fs_(cfg, "post", base_(cfg).replace(/documents\/$/, "documents:runQuery"), {
-    structuredQuery: { from: [{ collectionId: "submissions", allDescendants: true }], select: { fields: [{ fieldPath: "status" }, { fieldPath: "taskKey" }, { fieldPath: "createdAt" }] } },
+    structuredQuery: { from: [{ collectionId: "submissions", allDescendants: true }], select: { fields: [{ fieldPath: "status" }, { fieldPath: "taskKey" }, { fieldPath: "createdAt" }] },
+      // المنتظر وحده: قراءة كل التسليمات كل نصف ساعة تستنفد حصة قاعدة البيانات اليومية
+      where: { fieldFilter: { field: { fieldPath: "status" }, op: "EQUAL", value: { stringValue: "submitted" } } } },
   }) || [];
   const groups = {};
   rows.forEach(function (r) {
