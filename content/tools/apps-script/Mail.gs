@@ -1,7 +1,8 @@
 /**
  * تنبيه المتدربين عبر البريد بالعربية (ديسمبر 2026، طلب صاحب المشروع).
  * ملف مستقل بجانب Code.gs في مشروع Apps Script نفسه، ويستعمل دواله (props_, fs_, getDoc_, listDocsWithId_, forUser_, toValue_).
- * التفعيل مرة واحدة: شغّل setupMail من المحرّر. بعدها يعمل كل ساعة بين الثامنة صباحاً والتاسعة مساءً.
+ * التفعيل مرة واحدة: شغّل setupMail من المحرّر. بعدها يعمل مرة واحدة يومياً نحو الخامسة مساءً،
+ * لأن كل جولة تقرأ سجلات المتدربين والشهادات من حصة قاعدة البيانات المجانية حتى لو لم ترسل شيئاً.
  *
  * ما يُرسل (ولكل نوع زر في «الإدارة ← الإعدادات ← تنبيهات البريد»، settings/platform.mail):
  *   graded: صُحّحت مهمة · deadline: بقي ٣ أيام ثم يوم على انتهاء التدريب · idle: انقطع ٧ أيام · cert: اعتُمدت شهادته
@@ -15,8 +16,9 @@ const MAIL_KEEP_ = 5; // يُترك من رصيد اليوم لبريدك الش
 /** شغّلها مرة واحدة من المحرّر: تمنح الصلاحية، وتنشئ المؤقّت، وترسل إليك رسالة تجريبية. */
 function setupMail() {
   props_();
-  const has = ScriptApp.getProjectTriggers().some(function (t) { return t.getHandlerFunction() === "mailTick"; });
-  if (!has) ScriptApp.newTrigger("mailTick").timeBased().everyHours(1).create();
+  // يُستبدل أي مؤقّت سابق (النسخة الأولى كانت تعمل كل ساعة)
+  ScriptApp.getProjectTriggers().forEach(function (t) { if (t.getHandlerFunction() === "mailTick") ScriptApp.deleteTrigger(t); });
+  ScriptApp.newTrigger("mailTick").timeBased().everyDays(1).atHour(17).inTimezone("Asia/Riyadh").create();
   const p = PropertiesService.getScriptProperties();
   // ما حدث قبل التفعيل لا تُرسل عنه رسائل
   if (!p.getProperty("MAIL_SINCE")) p.setProperty("MAIL_SINCE", String(Date.now()));
@@ -33,7 +35,7 @@ function stopMail() {
   Logger.log("أُوقفت التنبيهات.");
 }
 
-/** الجولة: يشغّلها المؤقّت كل ساعة. */
+/** الجولة: يشغّلها المؤقّت مرة يومياً. */
 function mailTick() {
   const hour = Number(Utilities.formatDate(new Date(), "Asia/Riyadh", "H"));
   if (hour < 8 || hour >= 21) return;

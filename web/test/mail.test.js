@@ -87,3 +87,19 @@ test("الإيقاف من لوحة التحكم، ونوع واحد، ونفاد
   bad.tick();
   assert.deepEqual(Object.keys(bad.store.mailLog.abcdefgh1), []); // تُعاد المحاولة لاحقاً
 });
+test("التفعيل: مؤقّت يومي واحد يحل محل القديم كل ساعة، ولا يمس مؤقّت التصحيح", () => {
+  const r = { triggers: ["mailTick", "gradeDue"], made: [] }, props = { GEMINI_KEY: "x", FIREBASE_API_KEY: "x", PROJECT_ID: "p" };
+  const chain = (name, calls = []) => new Proxy({}, { get: (_, k) => (...a) => (k === "create" ? (r.triggers.push(name), r.made.push(calls.join(" "))) : chain(name, [...calls, `${k}:${a}`])) });
+  const ctx = vm.createContext({
+    Logger: { log() {} },
+    Session: { getEffectiveUser: () => ({ getEmail: () => "t@demo.test" }) },
+    MailApp: { sendEmail() {}, getRemainingDailyQuota: () => 99 },
+    PropertiesService: { getScriptProperties: () => ({ getProperty: (k) => props[k] ?? null, setProperty: (k, v) => (props[k] = v) }) },
+    ScriptApp: { getProjectTriggers: () => r.triggers.map((n) => ({ getHandlerFunction: () => n })), deleteTrigger: (t) => r.triggers.splice(r.triggers.indexOf(t.getHandlerFunction()), 1), newTrigger: (n) => chain(n) },
+  });
+  for (const f of ["Code.gs", "Mail.gs"]) vm.runInContext(readFileSync(new URL(`../../content/tools/apps-script/${f}`, import.meta.url), "utf8"), ctx);
+  ctx.setupMail();
+  ctx.setupMail();
+  assert.deepEqual(r.triggers.sort(), ["gradeDue", "mailTick"]);
+  assert.match(r.made[0], /everyDays:1 atHour:17/);
+});

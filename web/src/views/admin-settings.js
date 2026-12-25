@@ -158,7 +158,7 @@ export async function render(el) {
           <label class="check"><input type="checkbox" name="mailOn" ${mail.on !== false ? "checked" : ""} /> إرسال التنبيهات إلى بريد المتدربين بالعربية</label>
           <p class="setting-label">متى تُرسل؟</p>
           ${MAIL_KINDS.map(([k, t]) => `<label class="check"><input type="checkbox" name="mail-${k}" ${mail[k] !== false ? "checked" : ""} /> ${t}</label>`).join("")}
-          <p class="muted small">تُجمع تنبيهات المتدرب في رسالة واحدة، بين الثامنة صباحاً والتاسعة مساءً. ولكل متدرب أن يوقفها من ملفه الشخصي. الزوار والحسابات الموقوفة لا يصلهم شيء.</p>
+          <p class="muted small">تُجمع تنبيهات المتدرب في رسالة واحدة تُرسل مرة يومياً نحو الخامسة مساءً. ولكل متدرب أن يوقفها من ملفه الشخصي. الزوار والحسابات الموقوفة لا يصلهم شيء.</p>
         </div></details>
       <div class="settings-save"><button class="btn primary" type="submit">💾 حفظ الإعدادات</button><span class="muted small" id="set-state" role="status">لا تغييرات بعد.</span></div>
     </form>`;
