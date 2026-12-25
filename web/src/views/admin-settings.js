@@ -247,7 +247,7 @@ export async function render(el) {
     .then((d) => {
       const s = d.exists() ? d.data() : null;
       const box = el.querySelector("#mail-state");
-      if (box) box.textContent = s ? `آخر تشغيل: ${new Date(s.at).toLocaleString("ar-EG", { dateStyle: "medium", timeStyle: "short" })} · أُرسلت ${ar(s.sent)} · تعذّرت ${ar(s.failed || 0)} · المتبقي من رصيد اليوم ${ar(s.left)}` : "لم يعمل خادم البريد بعد: أضف الملف Mail.gs إلى Apps Script وشغّل الدالة setupMail مرة واحدة.";
+      if (box) box.textContent = s ? `آخر تشغيل: ${new Date(s.at).toLocaleString("ar-EG", { dateStyle: "medium", timeStyle: "short" })} · أُرسلت ${ar(s.sent)} · تعذّرت ${ar(s.failed || 0)} · المتبقي من رصيد اليوم ${ar(s.left)}` : "لم تُسجَّل أي جولة إرسال بعد. إن شغّلت setupMail في Apps Script فالتنبيهات مفعّلة، وتظهر النتيجة هنا بعد أول جولة يومية (نحو الخامسة مساءً). وإن لم تشغّلها فأضف الملف Mail.gs وشغّلها مرة واحدة.";
     })
     .catch(() => {});
 
