@@ -50,7 +50,7 @@ export async function render(el) {
       ${heroHtml(rec, after, courses, statuses)}
       <section class="card ring-card" aria-label="تقدّمك في البرنامج">
         ${ringHtml(lvl.pct, lvl.done ? "أتممت البرنامج 🎓" : `المستوى ${ar(lvl.level)} من ${ar(LEVELS)}`, "نسبة إنجاز البرنامج")}
-        <p class="ring-points"><b>${ar(lvl.points)}</b> من ${ar(lvl.max)} نقطة</p>
+        <p class="ring-points"><b>${ar(lvl.base)}</b> من ${ar(lvl.max)} نقطة${lvl.bonus ? `<br><small class="muted">+${ar(lvl.bonus)} إضافية من دروس اختيارية</small>` : ""}</p>
         <ul class="ring-facts">
           <li><b>${ar(lvl.lessons.done)}</b><small>من ${ar(lvl.lessons.total)}</small><span>دروس</span></li>
           <li><b>${ar(lvl.tasks.done)}</b><small>من ${ar(lvl.tasks.total)}</small><span>مهام ناجحة</span></li>

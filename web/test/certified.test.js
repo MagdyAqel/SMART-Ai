@@ -35,10 +35,12 @@ test("certified learners keep exactly the same numbers under every setting", asy
       }
       const s = settings[i % settings.length];
       const kept = { ...u, certifiedBefore: true };
-      assert.deepEqual(programProgress(now, kept, s), programProgress(before, u, s));
+      // المرجع: القاعدة السابقة بلا النقاط الإضافية التي أُضيفت لاحقاً لغير حاملي الشهادة
+      const ref = programProgress(before, u, s);
+      assert.deepEqual(programProgress(now, kept, s), { ...ref, points: ref.base, bonus: 0 });
       const pick = (c) => [c.pct, c.done, c.rows.map((r) => [r.pct, r.tasksTotal, r.missingTasks.length])];
       assert.deepEqual(pick(certificateData(now, kept, s)), pick(certificateData(before, u, s)));
-      assert.deepEqual(summarize(kept, now, s), summarize(u, before, s));
+      assert.deepEqual(summarize(kept, now, s), { ...summarize(u, before, s), points: ref.base });
       // السجل: لا يُقترح تغيير لشهادة معتمدة ولو اختلفت الدرجة المحسوبة
       const code = `SA-${u.uid.slice(0, 8).toUpperCase()}`;
       const plan = certificatePlan({ users: [kept], courses: now, platform: s, ratings: new Map(), issued: new Map([[code, { code, name: "س", pct: 1, label: "x", skills: [] }]]) });

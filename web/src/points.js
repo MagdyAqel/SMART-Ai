@@ -31,10 +31,10 @@ export function pointsHtml(courses, p, settings) {
   ];
   const video = [videosBeforeTask(settings) && "تسليم مهمة الدرس", videosBeforeNextSkill(settings) && "فتح المهارة التالية"].filter(Boolean);
   const notes = [
-    `<b>نسبتك</b> = نقاطك ÷ مجموع نقاط برنامجك: ${ar(lvl.points)} ÷ ${ar(lvl.max)} = <b>${ar(lvl.pct)}٪</b>. وكل ١٠٪ مستوى، فأنت في <b>المستوى ${ar(lvl.level)}</b> من ${ar(LEVELS)}.`,
+    `<b>نسبتك</b> = نقاط المطلوب التي نلتها ÷ مجموع نقاط برنامجك: ${ar(lvl.base)} ÷ ${ar(lvl.max)} = <b>${ar(lvl.pct)}٪</b>. وكل ١٠٪ مستوى، فأنت في <b>المستوى ${ar(lvl.level)}</b> من ${ar(LEVELS)}.`,
     e.locked && "<b>شهادتك معتمدة:</b> نقاطك ودرجاتك محسوبة بالقاعدة التي نلتها بها، ولا يغيّرها نظام الدروس الاختيارية الجديد.",
-    !e.locked && e.need && `<b>الدروس الاختيارية:</b> تُحسب نقاط ${ar(e.need)} منها. ما زاد عليها للفائدة ولا يضيف نقاطاً. <a href="#/electives">دروسي الاختيارية</a>`,
-    !e.locked && electiveCount(settings) === 0 && "<b>الدروس الاختيارية</b> للفائدة، ولا تضيف نقاطاً ولا تنقصها.",
+    !e.locked && e.need && `<b>الدروس الاختيارية:</b> يدخل ${ar(e.need)} منها في نسبتك ومستواك. وما تنجزه زيادةً عليها يضيف إلى نقاطك (${pointsWord(POINTS.lesson)} للدرس و${pointsWord(POINTS.task)} لمهمته) دون أن يغيّر نسبتك. <a href="#/electives">دروسي الاختيارية</a>`,
+    !e.locked && electiveCount(settings) === 0 && `<b>الدروس الاختيارية:</b> ما تنجزه منها يضيف إلى نقاطك (${pointsWord(POINTS.lesson)} للدرس و${pointsWord(POINTS.task)} لمهمته) دون أن يغيّر نسبتك ومستواك.`,
     `<b>المهمة</b> تُحسب حين تنجح (بنسبة النجاح المكتوبة فيها)${delayH ? `، وتظهر نقاطها بعد التصحيح، أي بعد ${ar(delayH)} ساعة من التسليم` : ""}. والدرجة الأعلى لا تزيد النقاط؛ الدرجات تُحسب وحدها.`,
     video.length && `<b>الفيديوهات</b> لا نقاط لها، لكن إكمالها شرط ل${video.join(" ول")}.`,
     weight && `<b>مشاهدة الفيديوهات</b> تمثّل ${ar(weight)}٪ من درجة المهمة، فقد تؤثر في نجاحها.`,
@@ -46,6 +46,7 @@ export function pointsHtml(courses, p, settings) {
       <tbody>${rows
         .map(([i, label, hint, x, each]) => `<tr><td>${icon(i)} <b>${label}</b><br><span class="muted small">${esc(hint)}</span></td><td class="nowrap">${ar(each)}</td><td class="nowrap">${ar(x.done)} من ${ar(x.total)}</td><td class="nowrap"><b>${ar(x.done * each)}</b></td></tr>`)
         .join("")}
-        <tr class="xp-total"><td colspan="3"><b>نقاطك من ${ar(lvl.max)}</b></td><td class="nowrap"><b>${ar(lvl.points)}</b></td></tr></tbody></table></div>
+        ${lvl.bonus ? `<tr><td colspan="3">${icon("sparkles")} <b>نقاط إضافية</b><br><span class="muted small">دروس اختيارية أنجزتها زيادةً على المطلوب</span></td><td class="nowrap"><b>${ar(lvl.bonus)}</b></td></tr>` : ""}
+        <tr class="xp-total"><td colspan="3"><b>${lvl.bonus ? "مجموع نقاطك" : `نقاطك من ${ar(lvl.max)}`}</b></td><td class="nowrap"><b>${ar(lvl.points)}</b></td></tr></tbody></table></div>
     <ul>${notes.map((n) => `<li>${n}</li>`).join("")}</ul>`;
 }

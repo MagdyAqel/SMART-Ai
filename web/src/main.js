@@ -442,11 +442,16 @@ async function gradeMyDue() {
     return r.json().catch(() => ({}));
   };
   let graded = 0;
-  if (gradingPolicy(await loadSettings()).delayH) {
+  // المنتظر وحده (قراءة واحدة إن لم يوجد)، ولا يُستدعى الخادم إلا إن وُجد ما حان تصحيحه
+  const { delayH } = gradingPolicy(await loadSettings());
+  const snap = await getDocs(query(collection(db, "users", auth.currentUser.uid, "submissions"), where("status", "==", "submitted")));
+  if (snap.empty) return;
+  if (delayH) {
+    const oldest = Math.min(...snap.docs.map((x) => x.data().createdAt?.toMillis?.() || Date.now()));
+    if (Date.now() < oldest + delayH * 3600_000) return;
     const d = await post({ action: "due" });
     graded = d.ok ? d.graded || 0 : 0;
   } else {
-    const snap = await getDocs(query(collection(db, "users", auth.currentUser.uid, "submissions"), where("status", "==", "submitted")));
     const stuck = snap.docs.filter((x) => (x.data().createdAt?.toMillis?.() || Date.now()) < Date.now() - 10 * 60_000).slice(0, 3);
     for (const x of stuck) {
       const d = await post({ path: x.ref.path }).catch(() => ({}));

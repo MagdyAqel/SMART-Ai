@@ -175,11 +175,14 @@ export function stopProgressSync() {
 
 /** إعدادات عامة يقرؤها حتى غير المسجّل (طرق الدخول المتاحة في صفحة الدخول). */
 export const AUTH_DEFAULTS = { email: true, google: true, signup: true };
+let pub = null; // تُحفظ خمس دقائق للمتعلم توفيراً للقراءات
 export async function loadPublicSettings() {
+  if (pub && !state.isAdmin && Date.now() - pub.at < 5 * 60_000) return pub.data;
   try {
     const snap = await getDoc(doc(db, "settings", "public"));
     const d = snap.exists() ? snap.data() : {};
-    return { ...d, auth: { ...AUTH_DEFAULTS, ...(d.auth || {}) } };
+    pub = { at: Date.now(), data: { ...d, auth: { ...AUTH_DEFAULTS, ...(d.auth || {}) } } };
+    return pub.data;
   } catch {
     return { auth: { ...AUTH_DEFAULTS } };
   }
@@ -234,7 +237,7 @@ let refreshing = null;
 const REFRESH_KEY = "smart-ai:courses-at";
 const dueRefresh = () => {
   try {
-    return !(Date.now() - Number(localStorage.getItem(REFRESH_KEY)) < 30 * 60_000);
+    return !(Date.now() - Number(localStorage.getItem(REFRESH_KEY)) < 2 * 3600_000);
   } catch {
     return true;
   }
@@ -265,7 +268,7 @@ export async function loadCourses(force = false) {
     const cached = await getDocsFromCache(coursesQuery()).catch(() => null);
     if (cached && !cached.empty) {
       state.courses = toCourses(cached);
-      // تحديث المهارات من الخادم مرة كل نصف ساعة على الجهاز (١٦ قراءة في كل مرة)
+      // تحديث المهارات من الخادم مرة كل ساعتين على الجهاز (١٦ قراءة في كل مرة)
       if (state.isAdmin || dueRefresh()) refreshCourses();
       return state.courses;
     }
@@ -300,7 +303,7 @@ const LB_KEY = "smart-ai:leaderboard";
 export async function loadLeaderboard() {
   try {
     const c = JSON.parse(sessionStorage.getItem(LB_KEY) || "null");
-    if (c && Date.now() - c.at < 10 * 60 * 1000) return c.rows;
+    if (c && Date.now() - c.at < 30 * 60 * 1000) return c.rows;
   } catch {
     /* لا تخزين */
   }
@@ -393,13 +396,26 @@ export function programProgress(courses, p, settings) {
       if (p?.postTests?.[c.id]?.passed) tests.done++;
     }
   }
-  const points = lessons.done * POINTS.lesson + tasks.done * POINTS.task + tests.done * POINTS.postTest;
+  const base = lessons.done * POINTS.lesson + tasks.done * POINTS.task + tests.done * POINTS.postTest;
+  // ما أنجزه المتعلم من دروس اختيارية زائدة نقاط إضافية له: لا تضيع نقاط عمل أنجزه حين يصير درسه اختيارياً.
+  // لا تدخل في النسبة ولا المستوى (فلا تغني عن المطلوب)، ولا تُحسب لمن اعتُمدت شهادته قبل هذا النظام (بياناته ثابتة).
+  let bonus = 0;
+  if (!el.locked)
+    for (const c of live) {
+      const required = new Set(requiredLessons(c, settings).map((l) => l.id));
+      for (const l of c.lessons || []) {
+        if (required.has(l.id) || el.keys.has(`${c.id}__${l.id}`) || el.fill.some((x) => x.key === `${c.id}__${l.id}`)) continue;
+        if (p?.completed?.[`${c.id}__${l.id}`]) bonus += POINTS.lesson;
+        for (const t of lessonTasks(settings, c.id, l)) if (p?.tasks?.[taskKey(c.id, l.id, t.id)]?.passed) bonus += POINTS.task;
+      }
+    }
+  const points = base + bonus;
   const max = lessons.total * POINTS.lesson + tasks.total * POINTS.task + tests.total * POINTS.postTest;
-  const pct = max ? Math.min(100, Math.floor((points / max) * 100)) : 0;
+  const pct = max ? Math.min(100, Math.floor((base / max) * 100)) : 0;
   const level = pct >= 100 ? LEVELS : Math.min(LEVELS, Math.floor(pct / 10) + 1);
   const nextPct = level >= LEVELS ? 100 : level * 10;
-  const toNext = Math.max(0, Math.ceil((nextPct / 100) * max) - points);
-  return { points, max, pct, level, nextPct, toNext, done: pct >= 100, lessons, tasks, tests };
+  const toNext = Math.max(0, Math.ceil((nextPct / 100) * max) - base);
+  return { points, bonus, base, max, pct, level, nextPct, toNext, done: pct >= 100, lessons, tasks, tests };
 }
 
 /** ترتيب المتعلم في لوحة الصدارة حين لا يكون ضمن العشرة الأوائل (قراءة واحدة لكل ١٠٠٠ صف). */
@@ -412,9 +428,18 @@ export async function myLeaderboardRank(xp) {
 export function syncLeaderboard(progress = state.progress) {
   if (!progress || state.viewAs || !state.user || !state.courses || !state.settings) return Promise.resolve();
   const pp = programProgress(state.courses, progress, state.settings);
-  return setDoc(doc(db, "leaderboard", state.user.uid), {
-    name: String(progress.name || "متدرب").slice(0, 60), xp: pp.points, level: pp.level, updatedAt: serverTimestamp(),
-  }).catch(() => {});
+  const name = String(progress.name || "متدرب").slice(0, 60);
+  // لا يُكتب السطر إلا إن تغيّر (كل كتابة تُحسب من الحصة اليومية)
+  const KEY = "smart-ai:lb-row";
+  const row = JSON.stringify([state.user.uid, name, pp.points, pp.level]);
+  try {
+    if (localStorage.getItem(KEY) === row) return Promise.resolve();
+  } catch {
+    /* لا تخزين */
+  }
+  return setDoc(doc(db, "leaderboard", state.user.uid), { name, xp: pp.points, level: pp.level, updatedAt: serverTimestamp() })
+    .then(() => localStorage.setItem(KEY, row))
+    .catch(() => {});
 }
 
 // ---------- المهارات والانتقال بينها ----------

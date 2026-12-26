@@ -161,7 +161,7 @@ function finish(s) {
     const r = completeLesson(state.progress, { courseId: s.courseId, lessonId: s.lessonId, score, total, now: Date.now() });
     s.passed = r.passed;
     s.bonus = r.bonus;
-    // النقاط الفعلية بحسب إعدادات المدرّب: درس اختياري خارج المحسوب لا يضيف نقاطاً
+    // النقاط الفعلية بحسب إعدادات المدرّب: ومنها النقاط الإضافية للدروس الاختيارية
     const pts = (p) => programProgress(state.courses, p, state.settings).points;
     s.gained = r.passed ? pts(r.progress) - pts(state.progress) : 0;
     if (r.progress !== state.progress) saveProgress(r.progress);

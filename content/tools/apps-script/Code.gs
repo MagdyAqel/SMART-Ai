@@ -123,6 +123,15 @@ function listDocsWithId_(cfg, path) {
   } while (token);
   return out;
 }
+/** تسليمات متعلم بشرط واحد (الحقل = القيمة): تُحسب من حصة القراءات بعدد ما طابق فقط، لا بكل تسليماته. */
+function subsWhere_(cfg, uid, field, value) {
+  const rows = fs_(cfg, "post", base_(cfg) + "users/" + uid + ":runQuery", {
+    structuredQuery: { from: [{ collectionId: "submissions" }], where: { fieldFilter: { field: { fieldPath: field }, op: "EQUAL", value: { stringValue: String(value) } } } },
+  }) || [];
+  return rows.filter(function (r) { return r.document; }).map(function (r) {
+    return Object.assign(fromFields_(r.document.fields || {}), { id: r.document.name.split("/").pop() });
+  });
+}
 function fromValue_(v) {
   if ("stringValue" in v) return v.stringValue;
   if ("integerValue" in v) return Number(v.integerValue);
@@ -177,7 +186,7 @@ function applyPolicy_(cfg, uid, sub, sid, settings) {
   const pol = policy_(settings);
   if (!pol.delayH && !pol.maxSub) return { sid: sid };
   const t = (x) => Date.parse(x.createdAt || "") || Date.now();
-  const all = listDocsWithId_(cfg, "users/" + uid + "/submissions").filter(function (x) { return x.taskKey === sub.taskKey; });
+  const all = subsWhere_(cfg, uid, "taskKey", sub.taskKey);
   const pending = all.filter(function (x) { return x.status === "submitted"; }).sort(function (a, b) { return t(a) - t(b); });
   const used = all.filter(function (x) { return x.status === "graded" && !x.gradeFailed; }).length;
   let target = sid;
@@ -219,15 +228,6 @@ function isOptional_(settings, courseId, lesson) {
   const name = settings.groupName || "";
   return Boolean(name && (lesson.optionalFor || []).some((w) => name.indexOf(w) >= 0));
 }
-/** أطول مهلة تصحيح في الإعداد العام وكل المجموعات (0: كل التصحيح فوري). */
-function anyDelay_(settings) {
-  const groups = settings.groups || {};
-  return Object.keys(groups).reduce(function (m, k) {
-    const o = groups[k].overrides || {};
-    return o.gradeDelayHours === undefined || o.gradeDelayHours === "" ? m : Math.max(m, Number(o.gradeDelayHours) || 0);
-  }, policy_(settings).delayH);
-}
-
 function grade_(cfg, uid, sid, settings) {
   settings = forUser_(cfg, uid, settings || getDoc_(cfg, "settings/platform") || {});
   let subPath = "users/" + uid + "/submissions/" + sid;
@@ -257,7 +257,7 @@ function grade_(cfg, uid, sid, settings) {
   const level = settings.strictness || "hard";
   // تسليم مطابق سبق تصحيحه للمتعلم نفسه في المهمة نفسها: يأخذ درجته نفسها (ثبات الدرجات)
   const hash = contentHash_(sub, file && file.data);
-  const same = listDocs_(cfg, "users/" + uid + "/submissions").filter(function (x) {
+  const same = subsWhere_(cfg, uid, "taskKey", sub.taskKey).filter(function (x) {
     return x.taskKey === sub.taskKey && x.status === "graded" && x.contentHash === hash && !x.gradeFailed && Array.isArray(x.scores);
   })[0];
   const out = same
@@ -347,6 +347,7 @@ function watch_(course, lesson, user) {
 }
 
 function recordFailure_(cfg, uid, sid, msg) {
+  if (/Firestore 429/.test(msg)) return; // نفاد حصة قاعدة البيانات ليس خطأ في التسليم: لا تُحسب محاولة
   const path = "users/" + uid + "/submissions/" + sid;
   const sub = getDoc_(cfg, path);
   if (!sub || sub.status !== "submitted") return;
@@ -638,14 +639,14 @@ function gemini_(cfg, task, sub, file, video, level) {
 // ---------------------------------------------------------------- التصحيح المؤجَّل (مهلة المراجعة)
 /**
  * يعمل تلقائياً كل ثلاثين دقيقة (بعد تشغيل setupTimer مرة واحدة): يصحّح كل مهمة انتهت مهلة مراجعتها،
- * حتى لو لم يفتح المتعلم ولا المدرّب المنصة. يكتفي بعشر مهام في الجولة احتراماً لحدود Apps Script وGemini.
+ * وكل مهمة تعذّر تصحيحها الفوري وبقيت منتظرة أكثر من عشر دقائق (ضغط أو نفاد حصة)،
+ * حتى لو لم يفتح المتعلم ولا المدرّب المنصة. يكتفي بعشرين مهمة أو أربع دقائق في الجولة احتراماً لحدود Apps Script وGemini.
  */
 function gradeDue() {
   const cfg = props_();
   const settings = getDoc_(cfg, "settings/platform") || {};
-  if (!anyDelay_(settings)) return;
   const rows = fs_(cfg, "post", base_(cfg).replace(/documents\/$/, "documents:runQuery"), {
-    structuredQuery: { from: [{ collectionId: "submissions", allDescendants: true }], select: { fields: [{ fieldPath: "status" }, { fieldPath: "taskKey" }, { fieldPath: "createdAt" }] },
+    structuredQuery: { from: [{ collectionId: "submissions", allDescendants: true }], select: { fields: [{ fieldPath: "status" }, { fieldPath: "taskKey" }, { fieldPath: "createdAt" }, { fieldPath: "gradeTries" }] },
       // المنتظر وحده: قراءة كل التسليمات كل نصف ساعة تستنفد حصة قاعدة البيانات اليومية
       where: { fieldFilter: { field: { fieldPath: "status" }, op: "EQUAL", value: { stringValue: "submitted" } } } },
   }) || [];
@@ -657,7 +658,7 @@ function gradeDue() {
     const m = r.document.name.match(/users\/([^/]+)\/submissions\/([^/]+)$/);
     if (!m) return;
     const k = m[1] + "|" + d.taskKey;
-    if (!groups[k] || Date.parse(d.createdAt) < Date.parse(groups[k].createdAt)) groups[k] = { uid: m[1], sid: m[2], createdAt: d.createdAt };
+    if (!groups[k] || Date.parse(d.createdAt) < Date.parse(groups[k].createdAt)) groups[k] = { uid: m[1], sid: m[2], createdAt: d.createdAt, tries: Number(d.gradeTries) || 0 };
   });
   // مهلة كل متعلم بحسب مجموعته
   const delayOf = {};
@@ -666,16 +667,17 @@ function gradeDue() {
     return delayOf[uid];
   };
   const due = Object.keys(groups).map(function (k) { return groups[k]; })
-    .filter(function (g) { const d = delayMs(g.uid); return d && Date.now() >= Date.parse(g.createdAt) + d; })
-    .sort(function (a, b) { return Date.parse(a.createdAt) - Date.parse(b.createdAt); });
+    .filter(function (g) { return Date.now() >= Date.parse(g.createdAt) + Math.max(delayMs(g.uid), 10 * 60000); })
+    .sort(function (a, b) { return a.tries - b.tries || Date.parse(a.createdAt) - Date.parse(b.createdAt); });
   let done = 0;
-  for (let i = 0; i < due.length && done < 10; i++) {
+  const started = Date.now();
+  for (let i = 0; i < due.length && done < 20 && Date.now() - started < 240000; i++) {
     try {
       grade_(cfg, due[i].uid, due[i].sid, settings);
       done++;
     } catch (err) {
       Logger.log("تعذّر تصحيح " + due[i].uid + "/" + due[i].sid + ": " + err);
-      if (/حدّ الاستخدام/.test(String(err))) break;
+      if (/حدّ الاستخدام|Firestore 429/.test(String(err))) break;
     }
     Utilities.sleep(4000);
   }
@@ -688,7 +690,7 @@ function gradeMyDue_(cfg, uid) {
   const pol = policy_(settings);
   if (!pol.delayH) return { graded: 0 };
   const first = {};
-  listDocsWithId_(cfg, "users/" + uid + "/submissions").forEach(function (x) {
+  subsWhere_(cfg, uid, "status", "submitted").forEach(function (x) {
     if (x.status !== "submitted") return;
     if (!first[x.taskKey] || Date.parse(x.createdAt) < Date.parse(first[x.taskKey].createdAt)) first[x.taskKey] = x;
   });

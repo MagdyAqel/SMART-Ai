@@ -11,7 +11,7 @@ import { taskVideos, videoWatch, videoWeight, withWatch } from "./video-watch.js
 import { issueCertificatesSometimes } from "./cert-issue.js";
 
 const TASK_XP = XP.task;
-const EVERY = 5 * 60_000; // فحص التسليمات الجديدة كل خمس دقائق
+const EVERY = 15 * 60_000; // المصحّح الأساسي في Apps Script؛ وهذا احتياطي يفحص كل ربع ساعة
 const GAP = 6000; // مهلة بين طلبين احتراماً لحدّ الاستخدام المجاني
 
 // مستمع واحد لكل التسليمات ما دام المدرّب في المنصة: تُقرأ كلها مرة، ثم لا يُحسب إلا ما تغيّر.
@@ -44,6 +44,17 @@ export async function loadSubmissions() {
   return snap.docs
     .map((d) => ({ ...d.data(), id: d.id, ref: d.ref, uid: d.ref.parent.parent.id }))
     .sort((a, b) => (b.createdAt?.seconds || 0) - (a.createdAt?.seconds || 0));
+}
+
+/** المنتظر عند كل المتدربين مع بقية تسليمات المهام نفسها فقط (لا كل التسليمات). */
+async function loadWaitingSubmissions() {
+  if (live?.snap) return loadSubmissions(); // لوحة التحكم مفتوحة: كلها محمّلة أصلاً
+  const map = new Map();
+  const add = (snap) => snap.docs.forEach((d) => map.set(d.ref.path, { ...d.data(), id: d.id, ref: d.ref, uid: d.ref.parent.parent.id }));
+  add(await getDocs(query(collectionGroup(db, "submissions"), where("status", "==", "submitted"))));
+  const tasks = new Map([...map.values()].map((s) => [s.uid + "|" + s.taskKey, s]));
+  for (const s of tasks.values()) add(await getDocs(query(collection(db, "users", s.uid, "submissions"), where("taskKey", "==", s.taskKey))));
+  return [...map.values()].sort((a, b) => (b.createdAt?.seconds || 0) - (a.createdAt?.seconds || 0));
 }
 
 export function taskOf(courses, s) {
@@ -153,7 +164,7 @@ export async function gradePending(onProgress = () => {}, { retryErrors = false 
   let error = null;
   let pending = [];
   try {
-    const [courses, all] = await Promise.all([loadCourses(), loadSubmissions()]);
+    const [courses, all] = await Promise.all([loadCourses(), loadWaitingSubmissions()]);
     // الأقدم أولاً. لا تبقى مهمة بلا تصحيح: التسليم المتعثّر يُعاد تلقائياً (كل ربع ساعة)،
     // وبعد ثلاث محاولات فاشلة، أو إن كان سبب التعذّر نهائياً (رابط ليس YouTube أو مهمة محذوفة)، يُرصد صفراً مع السبب.
     const transient = (e) => /مشغول|تأخر|50\d|high demand|overloaded/i.test(String(e || ""));
@@ -263,7 +274,7 @@ async function hasWaiting() {
   }
 }
 
-/** المصحّح الخلفي: يعمل عند دخول المدرّب وكل خمس دقائق ما دامت المنصة مفتوحة. */
+/** المصحّح الخلفي: يعمل عند دخول المدرّب وكل ربع ساعة ما دامت المنصة مفتوحة. */
 let timer = null;
 export function startAutoGrader() {
   stopAutoGrader();

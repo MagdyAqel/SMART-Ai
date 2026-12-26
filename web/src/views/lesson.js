@@ -40,9 +40,9 @@ export async function render(el, { courseId, lessonId }) {
     : optional
       ? "لا يؤثر تركه في شهادتك ولا في فتح المهارة التالية. وقد يرد عنه سؤال في الاختبار البعدي، فيفيدك أن تطّلع عليه."
       : "";
-  // نقاط الدرس بحسب إعدادات المدرّب: المحسوب من الاختيارية عددٌ محدد، وما زاد للفائدة
+  // نقاط الدرس بحسب إعدادات المدرّب: المحسوب من الاختيارية في النسبة عددٌ محدد، وما زاد نقاط إضافية
   const openElective = elective && !counted && chosen.doneCount < chosen.need;
-  const pointsNote = !optional ? "" : openElective ? " إن أنجزت مهمته حُسبت لك نقاطه." : " لا يضيف نقاطاً، فهو للفائدة.";
+  const pointsNote = !optional ? "" : state.progress?.certifiedBefore ? " شهادتك معتمدة، فلا يغيّر نقاطك." : openElective ? " إن أنجزت مهمته حُسبت لك نقاطه." : " يضيف إلى نقاطك إن أنجزته، ولا يغيّر نسبتك.";
   const required = (state.isAdmin && !state.viewAs) || isVisitor()
     ? note && `<p class="muted small opt-note">${note}</p>`
     : lessonRequired(course, lesson, state.progress, settings, waiting, { optional, points: !optional || openElective, note: note + pointsNote, hasVideo: (lesson.media || []).some((m) => m.type === "video" || /\.(mp4|webm)/.test(m.url || "")) });
